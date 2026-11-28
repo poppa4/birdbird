@@ -56,16 +56,24 @@
 .fp-facts b{display:block;margin-bottom:3px;font-family:var(--disp);font-stretch:88%;font-size:26px;font-weight:700;line-height:1;color:var(--nv)}
 
 /* devices, drawn in CSS around real NORDAP screenshots */
-.fp-devs{position:relative;margin:0;padding:0 0 8% 6%}
+.fp-devs{position:relative;margin:0;padding:0 0 8% 6%;container-type:inline-size}
 .dv-lap{padding:0 5%}
 .dv-lap .scr{position:relative;padding:1.7% 1.7% 2.1%;background:#11161D;border-radius:16px 16px 6px 6px;box-shadow:0 0 0 1px #2A323C inset,0 2px 2px rgba(11,30,52,.08),0 40px 80px -40px rgba(11,30,52,.55)}
 .dv-lap .scr::before{content:"";position:absolute;top:.75%;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2D3540}
 .dv-lap img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:50% 0;border-radius:3px;background:#0B0F14}
 .dv-lap .base{position:relative;height:clamp(10px,1.3vw,16px);margin:0 -5%;background:linear-gradient(180deg,#E3E8ED 0%,#C3CCD4 60%,#A9B3BC 100%);border-radius:0 0 14px 14px;box-shadow:0 18px 30px -18px rgba(11,30,52,.5)}
 .dv-lap .base::before{content:"";position:absolute;top:0;left:50%;width:16%;height:38%;margin-left:-8%;background:#B4BEC7;border-radius:0 0 8px 8px}
-.dv-tab{position:absolute;left:0;bottom:0;width:34%;padding:2.4%;background:#11161D;border-radius:22px;box-shadow:0 0 0 1px #2A323C inset,0 30px 60px -24px rgba(11,30,52,.6)}
-.ft{position:relative;display:flex;flex-direction:column;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#0E1319;color:#E8EEF3}
-.ft-top{display:flex;flex-direction:column;gap:1px;padding:7% 8% 4%;font-size:clamp(8px,.8vw,11px);line-height:1.25;background:#0E1319;border-bottom:1px solid #222B35}
+/* tablet: aluminium edge, black glass bezel, concentric corners (sized from .fp-devs via cqw) */
+.dv-tab{position:absolute;left:0;bottom:0;width:34%;padding:.3cqw;border-radius:3.1cqw;background:linear-gradient(140deg,#E6E9EC 0%,#A9B0B8 20%,#D9DDE1 46%,#8F969F 72%,#CDD2D7 100%);box-shadow:0 1px 1px rgba(11,30,52,.2),0 30px 60px -24px rgba(11,30,52,.6)}
+.dv-tab .glass{position:relative;padding:1.3cqw;border-radius:2.8cqw;background:#000;box-shadow:inset 0 0 0 1px #23282E}
+.dv-tab .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,0) 36%)}
+.dv-tab .cam{position:absolute;top:.47cqw;left:50%;width:.42cqw;height:.42cqw;margin-left:-.21cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4A5A70,#0E1218 70%);box-shadow:0 0 0 1px #15191E}
+.ft{position:relative;display:flex;flex-direction:column;aspect-ratio:1668/2388;border-radius:1.5cqw;overflow:hidden;background:#0E1319;box-shadow:0 0 0 1px #10151B;color:#E8EEF3}
+.ft::after{content:"";position:absolute;left:33%;right:33%;bottom:1.5%;height:max(2px,.3cqw);border-radius:99px;background:rgba(255,255,255,.6)}
+.ft-sb{display:flex;align-items:center;justify-content:space-between;padding:3.4% 6.5% 0;font:600 clamp(6px,.62cqw,9px)/1 var(--f-body,system-ui);letter-spacing:.01em;color:#E8EEF3;background:#0E1319}
+.ft-sb i{display:flex;align-items:center;gap:.5em;font-style:normal}
+.ft-sb svg{display:block;height:1.05em;width:1.4em;fill:currentColor}.ft-sb svg+svg{width:2.25em}
+.ft-top{display:flex;flex-direction:column;gap:1px;padding:4% 8% 4%;font-size:clamp(8px,.8vw,11px);line-height:1.25;background:#0E1319;border-bottom:1px solid #222B35}
 .ft-top b{font-family:var(--disp);font-stretch:88%;font-size:1.25em;font-weight:700;color:#fff}
 .ft-top span{color:#93A4B6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft-svg{flex:1;display:block;width:100%;min-height:0}
@@ -74,7 +82,7 @@
 .ft-dots text{font:700 15px var(--f-body,system-ui);fill:#13202A;text-anchor:middle;dominant-baseline:central}
 .ft-dots g{transform-box:fill-box;transform-origin:center;animation:ftIn .35s ease-out both}
 @keyframes ftIn{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
-.ft-cap{display:flex;align-items:center;gap:8px;padding:5% 7% 6%;font-size:clamp(8.5px,.82vw,12px);line-height:1.3;background:#0E1319;border-top:1px solid #222B35;min-height:3.6em}
+.ft-cap{display:flex;align-items:center;gap:8px;padding:5% 7% 8.5%;font-size:clamp(8.5px,.82vw,12px);line-height:1.3;background:#0E1319;border-top:1px solid #222B35;min-height:3.6em}
 .ft-cap i{flex:0 0 auto;display:grid;place-items:center;width:2em;height:2em;border-radius:50%;background:#F2C230;color:#13202A;font-style:normal;font-weight:700}
 .ft-cap span{transition:opacity .25s}
 
@@ -235,7 +243,7 @@
   .fp-facts{grid-template-columns:repeat(3,minmax(0,1fr));font-size:12.5px;margin-top:32px!important}
   .fp-facts li{padding:0 10px}.fp-facts b{font-size:21px}
   .dv-lap .scr{border-radius:10px 10px 4px 4px}
-  .dv-tab{border-radius:12px;width:44%}.ft{border-radius:7px;aspect-ratio:4/5}.ft-top span{display:none}.ft-top{padding:6% 8% 4%;font-size:9.5px}.ft-cap{font-size:9.5px;padding:5% 6%}
+  .dv-tab{width:42%;padding:.4cqw;border-radius:3.9cqw}.dv-tab .glass{padding:1.6cqw;border-radius:3.5cqw}.dv-tab .cam{top:.6cqw}.ft{border-radius:1.9cqw}.ft-sb{font-size:7px}.ft-top span{display:none}.ft-top{padding:6% 8% 4%;font-size:9.5px}.ft-cap{font-size:9.5px;padding:5% 6%}
   .fp-sw{padding-top:64px}
   .fp-tab{padding:13px 0 13px 14px}.fp-tab b{font-size:19px}
   .fp-sec{padding-top:52px}
@@ -275,11 +283,11 @@
       </div>
       <figure class="fp-devs">
         <div class="dv-lap"><div class="scr"><img class="" src="img/front/a320-day-1600.webp" srcset="img/front/a320-day-1000.webp 1000w, img/front/a320-day-1600.webp 1600w, img/front/a320-day-1800.webp 1800w" sizes="(max-width:1100px) 92vw, 760px" width="1600" height="1000" decoding="async" fetchpriority="high" alt="The A320 flight deck in daylight, rendered from the 3D model behind NORDAP's cockpit trainer: FCU, both PFD and ND pairs, ECAM and the standby instruments." data-alt-no="A320-cockpiten i dagslys, rendret fra 3D-modellen bak NORDAPs cockpittrener: FCU, begge PFD- og ND-parene, ECAM og standby-instrumentene."></div><div class="base"></div></div>
-        <div class="dv-tab"><div class="ft" id="ftDemo" aria-label="The flow trainer playing the A320 before-takeoff flow, step by step." data-aria-no="Flow-treneren spiller av flowen før avgang for A320, steg for steg." role="img">
-          <div class="ft-top"><b>Flow trainer</b><span>A320 · Before takeoff</span></div>
+        <div class="dv-tab"><div class="glass"><span class="cam"></span><div class="ft" id="ftDemo" aria-label="The flow trainer playing the A320 before-takeoff flow, step by step." data-aria-no="Flow-treneren spiller av flowen før avgang for A320, steg for steg." role="img">
+          <div class="ft-sb" aria-hidden="true"><span>09:41</span><i><svg viewBox="0 0 16 12"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.6a9.2 9.2 0 0 1 13 0"/><path d="M4 7.2a5.6 5.6 0 0 1 8 0"/></g><circle cx="8" cy="10.2" r="1.5"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6"/><path d="M24 4v4a2 2 0 0 0 0-4z" fill-opacity=".5"/></svg></i></div><div class="ft-top"><b>Flow trainer</b><span>A320 · Before takeoff</span></div>
           <svg class="ft-svg" viewBox="300 1150 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="img/cockpits/a320-deck-1500.webp" x="0" y="0" width="1000" height="1678"/><g class="ft-lines"></g><g class="ft-dots"></g></svg>
           <div class="ft-cap" aria-hidden="true"><i>1</i><span>ENG MASTER 1 and 2 – OFF</span></div>
-        </div></div>
+        </div></div></div>
       </figure>
     </div>
   </section>
@@ -416,7 +424,7 @@ function all(){ const no=LAB.lang==='no'; areas();
 LAB.start('home');
 (function flowDemo(){ const box=document.getElementById('ftDemo'); if(!box) return;
   const P=[[508, 1065, "Brake temperature – CHECK", "PM", 1], [630, 1434, "TCAS – TA/RA", "PM", 2], [421, 736, "Exterior lights – SET, STROBE ON", "PF", 1], [417, 662, "Packs 1 and 2 – AS RQRD", "PM", 3], [474, 766, "Cleared for take-off: NOSE light – T.O", "PF", 2], [439, 766, "Landing lights – ON", "PF", 3]];
-  const svg=box.querySelector('svg'), gl=box.querySelector('.ft-lines'), gd=box.querySelector('.ft-dots'), capN=box.querySelector('.ft-cap i'), capT=box.querySelector('.ft-cap span');
+  const svg=box.querySelector('.ft-svg'), gl=box.querySelector('.ft-lines'), gd=box.querySelector('.ft-dots'), capN=box.querySelector('.ft-cap i'), capT=box.querySelector('.ft-cap span');
   const NS='http://www.w3.org/2000/svg', W=1000, H=1678, VW=400, VH=520;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vb=(x,y,w,h)=>svg.setAttribute('viewBox',`${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
