@@ -96,12 +96,13 @@ function pathD(a, b) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.
   const cx = mx - dy / L0 * k, cy = my + dx / L0 * k, r = 15 * cur.style.ls, ta = r / L0, tb = 1 - (r + 4) / L0;
   const q = t => [(1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cx + t * t * b.x, (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y];
   const p0 = q(Math.min(.45, ta)), p1 = q(Math.max(.55, tb)); return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`; }
-/* draw(o): o.upto = number of steps shown (watch), o.only = set of step ids shown (practise), o.hideAll */
+/* draw(o): o.upto = number of steps shown (watch), o.only = set of step ids shown (practise), o.hideAll, o.lines = draw the lines even in view mode */
 function draw(o) { o = o || {}; marksDraw(); const g = $('ov'); if (!cur) { g.innerHTML = ''; return; } const ls = cur.style.ls, lw = cur.style.lw, out = [];
   const shown = cur.steps.filter((s, i) => (o.upto == null || i < o.upto) && (!o.only || o.only.has(s.id)) && !hidden[s.r] && F.placed(s) && (!o.role || s.r === o.role));
   out.push('<defs>' + cur.roles.map(r => `<marker id="ah-${r}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${3.2}" markerHeight="${3.2}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col(r)}"/></marker>`).join('') + '</defs>');
   if (!o.hideAll) {
-    cur.roles.forEach(r => { const S = shown.filter(s => s.r === r); for (let i = 1; i < S.length; i++) { const last = o.anim && i === S.length - 1 && S[i].id === o.anim;
+    /* no lines when you just look at a flow (view mode): they are drawn only when the flow is played */
+    if (mode !== 'view' || o.lines) cur.roles.forEach(r => { const S = shown.filter(s => s.r === r); for (let i = 1; i < S.length; i++) { const last = o.anim && i === S.length - 1 && S[i].id === o.anim;
       out.push(`<path d="${pathD(S[i - 1], S[i])}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="${lw + 3}" stroke-linecap="round"${last ? ' class="grow"' : ''}/><path d="${pathD(S[i - 1], S[i])}" fill="none" stroke="${col(r)}" stroke-width="${lw}" stroke-linecap="round" marker-end="url(#ah-${r})"${last ? ' class="grow"' : ''}/>`); } });
     shown.forEach(s => { const c = col(s.r), R = 15 * ls, on = sel === s.id, nw = o.anim === s.id, b = F.badge(cur, s), call = s.k === 'call';
       out.push(`<g class="bdg${on ? ' on' : ''}${nw ? ' nw' : ''}" data-s="${s.id}" transform="translate(${s.x} ${s.y})">` + (on ? `<circle r="${R + 7}" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>` : '') +
@@ -597,13 +598,13 @@ async function share() { const url = location.origin + location.pathname + '#f='
   catch (e) { prompt(L({ en: 'Copy the link', no: 'Kopier lenken' }), url); } }
 const bgFile = () => PH() ? PH().file : ac && ac.img ? ac.img.hi : '';
 async function phData(x) { try { const b = await (await fetch(bgFile())).blob(); const d = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); return x.replace(/href="[^"]+"/, () => `href="${d}"`); } catch (e) { return x; } }
-async function png() { const svg = $('cv'), Hh = H(), sc = 2; draw(mode === 'practise' ? {} : { notes: true });
+async function png() { const svg = $('cv'), Hh = H(), sc = 2; draw(mode === 'practise' ? { lines: true } : { notes: true, lines: true });
   let bgx = $('bg').innerHTML; if (bgFile()) bgx = await phData(bgx); else if (cur.ac === 'img' && imgURL) { const r = await imgGet(cur.img.id); const d = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(r.blob); }); bgx = `<image href="${d}" x="0" y="0" width="1000" height="${Hh}" preserveAspectRatio="none"/>`; }
   const legend = cur.roles.map((r, i) => `<circle cx="${30 + i * 120}" cy="${Hh + 30}" r="9" fill="${col(r)}"/><text x="${46 + i * 120}" y="${Hh + 35}" font-family="sans-serif" font-size="15" fill="#fff">${r}</text>`).join('') + `<text x="980" y="${Hh + 35}" text-anchor="end" font-family="sans-serif" font-size="14" fill="#9AA5B1">${esc(cur.name)} · nordap.eu</text>`;
   const css = '.fz{font:700 11px sans-serif;fill:#9AA5B1;letter-spacing:.08em}.pbl{font-family:monospace;font-weight:800}.phc{font:600 12px sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px;opacity:.85}.fpn{font:700 11px sans-serif;fill:#D7DCE1}.fpn.scr{fill:#7FD1A0}.ftn{font-family:sans-serif;fill:#E9ECEF}.bn{font:800 15px sans-serif;fill:#0B0F12}.bl{font:700 13px sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px}.nt{font:600 12px sans-serif;fill:#3B3000}';
   const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ${Hh + 60}" width="${1000 * sc}" height="${(Hh + 60) * sc}"><style>${css}</style><rect width="1000" height="${Hh + 60}" fill="#14181C"/>${bgx}${$('ov').innerHTML}${legend}</svg>`;
   const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = 1000 * sc; c.height = (Hh + 60) * sc; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(b => download(fileName('.png'), b), 'image/png'); };
-  img.onerror = () => msg(L({ en: 'Could not make the picture.', no: 'Kunne ikke lage bildet.' }), 'err'); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); if (mode === 'watch') draw({ upto: W.i }); }
+  img.onerror = () => msg(L({ en: 'Could not make the picture.', no: 'Kunne ikke lage bildet.' }), 'err'); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); if (mode === 'watch') draw({ upto: W.i }); else if (mode === 'view') draw(); }
 
 /* ---------- video: the flow drawn step by step, recorded from a canvas (MP4 where the browser can, else WebM) ---------- */
 async function video() { if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { msg(L({ en: 'This browser cannot record video. Try Chrome, Edge or Safari.', no: 'Denne nettleseren kan ikke ta opp video. Prøv Chrome, Edge eller Safari.' }), 'err'); return; }
@@ -795,7 +796,7 @@ function init() { load(); wirePanel(); manWire();
     msg(left ? L({ en: `${S.length} steps added. ${left} to place: tap the cockpit where each one is.`, no: `${S.length} steg lagt til. ${left} må plasseres: trykk i cockpiten der hvert av dem er.` }) : L({ en: `${S.length} steps added and placed. Ready to practise.`, no: `${S.length} steg lagt til og plassert. Klar til øving.` }), 'ok'); });
   $('fmenu').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || !cur) return; $('fmenu').closest('details').open = false; const a = b.dataset.a;
     if (a === 'lib') return window.BBFLOWLIB.browse(); if (a === 'pub') return window.BBFLOWLIB.publish();
-    if (a === 'share') return share(); if (a === 'file') return exportFile(); if (a === 'png') return png(); if (a === 'video') return video(); if (a === 'print') { window.print(); return; }
+    if (a === 'share') return share(); if (a === 'file') return exportFile(); if (a === 'png') return png(); if (a === 'video') return video(); if (a === 'print') { if (mode === 'view') draw({ lines: true }); window.print(); if (mode === 'view') draw(); return; }
     if (a === 'import') return $('fimp').click();
     if (a === 'pdf') return $('fpdf').click();
     if (a === 'unimp') { if (!LASTIMP.length || !confirm(L({ en: `Remove the ${LASTIMP.length} flows from the last import? This cannot be undone.`, no: `Fjerne de ${LASTIMP.length} flowene fra siste import? Dette kan ikke angres.` }))) return; const ids = new Set(LASTIMP), gone2 = FL.filter(f => ids.has(f.id)); FL = FL.filter(f => !ids.has(f.id));

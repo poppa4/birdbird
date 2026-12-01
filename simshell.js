@@ -30,9 +30,10 @@ if(G.LAB&&G.LAB.add) G.LAB.add({},{
   [NOTE_EN]:NOTE_NO
 });
 
-/* ---------- one mute for every sim: a speaker button in the toolbar, remembered across all cockpit pages.
+/* ---------- one mute for every sim: a speaker button in the toolbar. Every sim opens with the sound OFF;
+   the user turns it on with the speaker button (not carried over between visits).
    Muting silences everything the page makes (Web Audio and the speech voice), not only what the page's own flag covers. */
-const MUTE_K='nordap.simMuted'; let MUTED=false; try{ MUTED=G.localStorage.getItem(MUTE_K)==='1'; }catch(e){}
+const MUTE_K='nordap.simMuted'; let MUTED=true;
 const ACS=[];
 (function(){ const A=G.AudioContext||G.webkitAudioContext; if(!A) return;
   function W(a){ const c=a===undefined?new A():new A(a); ACS.push(c); const res=c.resume.bind(c);
