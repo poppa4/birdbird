@@ -76,7 +76,7 @@
   const sealHead='<img src="logo-seal.webp" width="42" height="42" alt="" class="seal">';
   /* the NORDAP logo (2026-11-26): the seal (ring, globe and bird) beside the wordmark, with the line under the wordmark
      (as EASA sets its name). Navy on light pages; the white files are for navy backgrounds. Source: tools/logo/seal/build.py */
-  const brand=(c)=>`<span class="lgx ${c||''}"><img class="lg-seal" src="img/brand/nordap-seal-navy.svg?v=7" width="38" height="38" alt=""><span class="lgt"><img class="lg lg-n" src="img/brand/nordap-word-navy.svg?v=7" width="136" height="21" alt=""><img class="lg lg-w" src="img/brand/nordap-word-white.svg?v=7" width="136" height="21" alt=""><small>Nordic Aviation Platform</small></span></span>`;
+  const brand=(c)=>`<span class="lgx ${c||''}"><img class="lg-seal" src="img/brand/nordap-seal-navy.svg?v=8" width="38" height="38" alt=""><span class="lgt"><img class="lg lg-n" src="img/brand/nordap-word-navy.svg?v=8" width="136" height="21" alt=""><img class="lg lg-w" src="img/brand/nordap-word-white.svg?v=8" width="136" height="21" alt=""><small>Nordic Aviation Platform</small></span></span>`;
 
   /* ---------- rang og progresjon (lokalt; klar for synk mot konto senere) ---------- */
   const PK='naeroson-prog';

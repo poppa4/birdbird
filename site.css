@@ -502,7 +502,7 @@ p.mstat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0
 p.mstat a{font-size:13.5px;margin-left:4px;color:var(--accent)}
 /* the NORDAP logo on phones: the tagline set to the logo's width so the Menu button keeps its place on the first line */
 @media (max-width:520px){.site .logo .lg{width:118px;height:18.10px}.site .logo .lg-seal{width:34px;height:34px}.site .logo .lgx{gap:7px}.site .logo .lgt{gap:5px}.site .logo .lgx small{font-size:6.8px;letter-spacing:.06em}}
-@media (max-width:429px){.site .logo .lg-seal{width:30px;height:30px}.site .logo .lg{width:104px;height:14.34px}.site .logo .lgx{gap:6px}.site .logo .lgt{gap:4px}.site .logo .lgx small{font-size:6px;letter-spacing:.05em}}
+@media (max-width:429px){.site .logo .lg-seal{width:30px;height:30px}.site .logo .lg{width:104px;height:14.34px}.site .logo .lgx{gap:6px}.site .logo .lgt{gap:4px}.site .logo .lgx small{font-size:6.6px;letter-spacing:.02em}}
 @media (max-width:389px){.site .logo .lg-seal{width:28px;height:28px}.site .logo .lg{width:98px;height:13.51px}.site .logo .lgx small{display:none}}
 @media (max-width:369px){.site .logo .lg-seal{width:26px;height:26px}.site .logo .lg{width:92px;height:12.68px}.site .logo .lgx{gap:5px}}
 /* footer logo: a plain link, whatever a browser or a touch rule gives links (iOS showed a large dark box behind it) */
