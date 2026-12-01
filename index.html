@@ -279,6 +279,17 @@
 .dv-34 .scr::before{display:none}
 .dv-34 img{aspect-ratio:auto!important;object-fit:contain!important;background:none!important;border-radius:0!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
 @media (max-width:1100px){.dv-lap.dv-34{margin:0 -5%}}
+
+/* overview video: a play link in the hero, the film in a dialog (nothing loads until it is opened) */
+.fp-play{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:600;font-size:15.5px}
+.fp-play i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid currentColor}
+.fp-play i svg{width:13px;height:13px;fill:currentColor;margin-left:2px}
+.fp-play small{font-size:13px;font-weight:500;opacity:.7}
+.fp-vid{padding:0;border:0;background:transparent;width:min(1120px,94vw);max-width:none;overflow:visible}
+.fp-vid::backdrop{background:rgba(6,16,30,.86)}
+.fp-vid video{display:block;width:100%;aspect-ratio:16/9;background:#0B2545;border-radius:10px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.fp-vid .x{position:absolute;right:0;top:-46px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.fp-vid .x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nordap.eu/#org","name":"NORDAP","alternateName":"Nordic Aviation Platform","url":"https://nordap.eu/","logo":"https://nordap.eu/apple-touch-icon.png","founder":{"@type":"Person","name":"Daniel Nilsson","jobTitle":"Commercial pilot"}},{"@type":"WebSite","@id":"https://nordap.eu/#site","name":"NORDAP","alternateName":"Nordic Aviation Platform","url":"https://nordap.eu/","inLanguage":["en","nb"],"publisher":{"@id":"https://nordap.eu/#org"}}]}</script>
@@ -293,7 +304,7 @@
       <div class="fp-copy">
         <h1 id="fp-h1" data-tx="h1">The Nordic Aviation Platform</h1>
         <p class="fp-lede" data-tx="lede">Interactive theory, flow and cockpit trainers, and a briefing pack for every flight. In your browser, built on EASA rules.</p>
-        <div class="fp-act"><a class="fp-btn pri" href="#platform" data-tx="b1">Explore the platform</a><a class="fp-link" href="a320-3d.html"><span data-tx="b2">Open the A320 trainer</span><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
+        <div class="fp-act"><a class="fp-btn pri" href="#platform" data-tx="b1">Explore the platform</a><button type="button" class="fp-link fp-play" id="fpPlay" aria-haspopup="dialog"><i aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M5.5 3.6v8.8L12.6 8z"/></svg></i><span data-tx="b3">Watch the overview</span><small>1 min</small></button><a class="fp-link" href="a320-3d.html"><span data-tx="b2">Open the A320 trainer</span><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></div>
         <ul class="fp-facts">
           <li><b>26</b><span data-tx="f1">interactive labs</span></li>
           <li><b>13</b><span data-tx="f2">aircraft in the flow trainer</span></li>
@@ -402,6 +413,25 @@
   </section>
 
 </main>
+<dialog class="fp-vid" id="fpVid" aria-label="NORDAP overview video">
+  <button type="button" class="x" id="fpVidX" aria-label="Close">&times;</button>
+  <video controls playsinline preload="none" poster="media/video/NORDAP_overview_poster.jpg">
+    <source src="media/video/NORDAP_overview_720p.mp4" type="video/mp4" media="(max-width: 900px)">
+    <source src="media/video/NORDAP_overview_1080p.mp4" type="video/mp4">
+    <track kind="captions" src="media/video/NORDAP_overview_en.vtt" srclang="en" label="English">
+  </video>
+</dialog>
+<script>
+(function(){
+  const d=document.getElementById('fpVid'), v=d&&d.querySelector('video'), b=document.getElementById('fpPlay');
+  if(!d||!v||!b) return;
+  b.addEventListener('click',()=>{ if(d.showModal) d.showModal(); else d.setAttribute('open',''); v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{}); });
+  document.getElementById('fpVidX').addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{ if(e.target===d) d.close(); });
+  d.addEventListener('close',()=>v.pause());
+})();
+</script>
+
 <script src="lab.js?v=63"></script>
 <script src="reqplane.js?v=3" defer></script>
 <script src="front-fi.js?v=20" defer></script>
@@ -413,7 +443,7 @@ LAB.add({},{'Examples':'Eksempler','Ask Flight Intelligence':'Spør Flight Intel
 LAB.tx({
  h1:'Den nordiske luftfartsplattformen',
  lede:'Interaktiv teori, flow- og cockpittrenere og en briefingpakke for hver flyging. I nettleseren, bygget på EASA-regelverket.',
- b1:'Utforsk plattformen', b2:'Åpne A320-treneren',
+ b1:'Utforsk plattformen', b2:'Åpne A320-treneren', b3:'Se oversikten',
  f1:'interaktive labber', f2:'flytyper i flow-treneren', f3:'eneste kilde for regelverk',
  hSw:'Fra teori til cockpit', pSw:'Fire verktøy på ett sted, alle i nettleseren. Ingenting å installere.',
  sVl:'26 interaktive labber i EASA ATPL-fagene. Endre en verdi og se flyet, været eller motoren reagere.', gVl:'Åpne Virtual Labs',
