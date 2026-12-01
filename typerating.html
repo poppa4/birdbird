@@ -172,12 +172,17 @@ svg.schem{display:block;width:100%;min-width:470px;height:auto;font-family:"IBM 
 #kp .kpi:nth-child(odd){border-left:0;padding-left:0}
 #kp .kpi:nth-child(n+3){border-top:1px solid var(--rule-2)}
 @media (pointer:coarse){.labs a{display:inline-flex;align-items:center;min-height:44px;border-radius:22px;padding-inline:14px}.scen .opts button{min-height:44px}.ctl input[type=range]{min-height:44px}}
+
+/* the front is the route (trainhome.js) */
+.page>.lhead{display:none!important}
 </style>
+<link rel="stylesheet" href="trainhome.css?v=7">
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Type rating trainer: King Air B200">
 <script src="site.js?v=150"></script>
 <div class="page">
+  <div class="rt-host" id="route" aria-label="Course" data-aria-no="Kurs"></div>
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP · Training</div>
@@ -300,6 +305,7 @@ svg.schem{display:block;width:100%;min-width:470px;height:auto;font-family:"IBM 
 <script src="store.js?v=4"></script>
 <script src="b200-qbank.js?v=2"></script>
 <script src="b200-sim.js?v=6"></script>
+<script src="trainhome.js?v=3"></script>
 <script>
 (function(){
 'use strict';
@@ -322,7 +328,7 @@ function modQs(m){ if(!m) return Q;
 let ST=ld('stats',{}); // id -> {n,c,last,t}
 function mastery(list){ if(!list.length) return null; const ok=list.filter(q=>ST[q.id]&&ST[q.id].last===1).length; return Math.round(ok/list.length*100); }
 function seen(list){ return list.filter(q=>ST[q.id]).length; }
-function record(q,ok){ const s=ST[q.id]||{n:0,c:0}; s.n++; if(ok) s.c++; s.last=ok?1:0; s.t=Date.now(); ST[q.id]=s; sv('stats',ST); }
+function record(q,ok){ const s=ST[q.id]||{n:0,c:0}; s.n++; if(ok) s.c++; s.last=ok?1:0; s.t=Date.now(); ST[q.id]=s; sv('stats',ST); if(typeof routeUi==='function') routeUi(); }
 
 /* ---------- dashboard ---------- */
 function drawKpi(){ const m=Q.length&&seen(Q)? mastery(Q) : null; const missed=Q.filter(q=>ST[q.id]&&ST[q.id].last===0).length; const due=fcDue().length; const started=MODS.filter(md=>seen(modQs(md))>0).length;
@@ -518,6 +524,26 @@ drawScen();
 
 /* ---------- start ---------- */
 drawMods(); drawStats(); fcNext(true); drawKpi(); loadDocs();
+/* the front: the type rating as one route (trainhome.js), the same on every trainer */
+const TRS='seen-sec';
+function routeUi(){ const box=el('route'); if(!box||!window.TRAINHOME||!TRAINHOME.route) return; const D=ld(TRS,{}), L=o=>LAB.L(o);
+  const modLv=m=>{ const qs=modQs(m), p=mastery(qs); return {id:'m:'+m.id,name:m.t,done:!!(qs.length?(seen(qs)&&p>=80):D['m:'+m.id]),d:1}; };
+  const chunks=[[0,5,'Systems I','Systemer I'],[5,10,'Systems II','Systemer II'],[10,15,'Systems III','Systemer III']];
+  const units=chunks.map(([a,b,en,no],i)=>({k:'s'+i,name:L({en,no}),levels:MODS.slice(a,b).map(modLv)})).filter(u=>u.levels.length);
+  const rest=MODS.slice(15).map(modLv); if(rest.length) units[units.length-1].levels.push(...rest);
+  const sec=(k,en,no,d)=>({id:'s:'+k,name:L({en,no}),done:!!D['s:'+k],d});
+  units.push({k:'drill',name:L({en:'Drill and check',no:'Drill og sjekk'}),levels:[sec('cockpit','Cockpit systems simulator','Cockpitsystem-simulator',2),sec('cards','Flashcards: key numbers','Flashkort: nøkkeltall',1),sec('quiz','Questions','Spørsmål',2),sec('flows','Procedures','Prosedyrer',2),sec('oral','Oral exam','Muntlig eksamen',3)]});
+  const mark=k=>{ const d=ld(TRS,{}); if(!d[k]){ d[k]=1; sv(TRS,d); } };
+  TRAINHOME.route(box,{key:'tr',title:{en:'Type rating · King Air B200',no:'Typerating · King Air B200'},
+    lead:{en:'How a NORDAP instructor can be set up for a type rating: a study plan through every system, cockpit simulators for the logic, flashcards, questions and an oral exam.',no:'Slik kan en NORDAP-instruktør settes opp for en typerating: en studieplan gjennom hvert system, cockpitsimulatorer for logikken, flashkort, spørsmål og en muntlig eksamen.'},
+    img:{src:'img/training/b200-panel-1216.webp',alt:{en:'The King Air B200 trainer’s flight deck.',no:'Cockpiten i King Air B200-treneren.'}},
+    units, start:id=>{ const [t,k]=id.split(':'); mark(id);
+      if(t==='m'){ const d=el('mod-'+k); if(d){ d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'}); } routeUi(); return; }
+      const s=el(k); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); routeUi(); },
+    tabs:[{label:{en:'Route',no:'Rute'}},{label:{en:'Cockpit systems',no:'Cockpitsystemer'},run:()=>el('cockpit').scrollIntoView({behavior:'smooth',block:'start'})},{label:{en:'Oral exam',no:'Muntlig eksamen'},run:()=>el('oral').scrollIntoView({behavior:'smooth',block:'start'})}],
+    acts:[{label:{en:'Your documents',no:'Dokumentene dine'},run:()=>{ location.href='fi.html'; }}],
+    note:{en:'Illustrative model. Always follow the approved AFM/POH and your operator’s procedures.',no:'Illustrerende modell. Følg alltid godkjent AFM/POH og operatørens prosedyrer.'}}); }
+routeUi(); LAB.onLang&&LAB.onLang(routeUi);
 const h=(location.hash||'').slice(1); const sk=h.startsWith('cockpit-')?h.slice(8):'';
 showSim(SIMS.some(s=>s[0]===sk)?sk:'elec',false,true);
 if(sk) setTimeout(()=>el('cockpit').scrollIntoView(),50);

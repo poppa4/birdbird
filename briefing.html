@@ -158,12 +158,17 @@
   body.pchart #rchart svg{min-width:0!important;width:100%;max-height:270mm}
   body.pchart #rchart .hs{display:none}
 }
+
+/* the front is the route (trainhome.js) */
+.page>.lhead{display:none!important}
 </style>
+<link rel="stylesheet" href="trainhome.css?v=7">
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Briefings">
 <script src="site.js?v=150"></script>
 <div class="page">
+  <div class="rt-host" id="route" aria-label="Course" data-aria-no="Kurs"></div>
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP · Training</div>
@@ -256,6 +261,7 @@
 <script src="lab.js?v=63"></script>
 <script src="ops.js?v=4"></script>
 <script src="brief.js?v=11"></script>
+<script src="trainhome.js?v=3"></script>
 <script src="chart.js?v=7"></script>
 <script src="ai.js?v=8"></script>
 <script src="store.js?v=4"></script>
@@ -432,10 +438,45 @@ function draw(){
 }
 function hist(){ let h=[]; try{ h=JSON.parse(localStorage.getItem('naeroson-brief-hist')||'[]'); }catch(e){} const k=h.filter(x=>x.k===kind).slice(-6);
   el('hist').textContent= k.length? L({en:'Your last scores: ',no:'Dine siste resultater: '})+k.map(x=>x.s+' %').join(' · ') : ''; }
-function pushHist(sc){ let h=[]; try{ h=JSON.parse(localStorage.getItem('naeroson-brief-hist')||'[]'); }catch(e){} h.push({k:kind,s:Math.round(sc),t:Date.now()}); h=h.slice(-40); try{ localStorage.setItem('naeroson-brief-hist',JSON.stringify(h)); }catch(e){} hist(); }
+function pushHist(sc){ let h=[]; try{ h=JSON.parse(localStorage.getItem('naeroson-brief-hist')||'[]'); }catch(e){} h.push({k:kind,r:rules,s:Math.round(sc),t:Date.now()}); h=h.slice(-40); try{ localStorage.setItem('naeroson-brief-hist',JSON.stringify(h)); }catch(e){} hist(); routeUi(); }
 const kseg=LAB.seg(el('kind'),[['dep','Departure'],['app','Approach'],['land','VFR arrival']],kind,v=>{ kind=v; history.replaceState(null,'','#'+v); scenario(); });
 const rseg=LAB.seg(el('rules'),[['ifr','IFR'],['vfr','VFR']],rules,v=>{ rules=v; scenario(); });
 el('newsc').onclick=()=>scenario();
+/* the front: the whole briefing course as one route (trainhome.js), the same on every trainer */
+const BSK='bb-brief-seen';
+const bSeen=()=>{ try{ return JSON.parse(localStorage.getItem(BSK)||'{}')||{}; }catch(e){ return {}; } };
+const bMark=k=>{ const d=bSeen(); if(d[k]) return; d[k]=1; try{ localStorage.setItem(BSK,JSON.stringify(d)); }catch(e){} routeUi(); };
+function routeUi(){ const box=el('route'); if(!box||!window.TRAINHOME||!TRAINHOME.route) return;
+  let h=[]; try{ h=JSON.parse(localStorage.getItem('naeroson-brief-hist')||'[]'); }catch(e){}
+  const did=(k,r)=>h.some(x=>x.k===k&&(x.r||'ifr')===r), D=bSeen();
+  const T=(en,no)=>L({en,no});
+  const units=[
+    {k:'learn',name:T('Before you brief','Før du briefer'),levels:[
+      {id:'reading',name:T('Reading an approach chart','Lese et innflygingskart'),done:!!D.reading,d:1},
+      {id:'plate',name:T('How to brief a plate','Slik brifer du et kart'),done:!!D.plate,d:1},
+      {id:'crew',name:T('Briefing formats','Briefingformater'),done:!!D.crew,d:1},
+      {id:'speeds',name:T('A320 speed card','A320-fartskort'),done:!!D.speeds,d:1}]},
+    {k:'dep',name:T('Departure briefing','Avgangsbriefing'),levels:[
+      {id:'dep-ifr',name:T('IFR departure (T-RIBETS)','IFR-avgang (T-RIBETS)'),done:did('dep','ifr'),d:2},
+      {id:'dep-vfr',name:T('VFR departure','VFR-avgang'),done:did('dep','vfr'),d:2}]},
+    {k:'app',name:T('Approach briefing','Innflygingsbriefing'),levels:[
+      {id:'app-ifr',name:T('IFR approach (TSADMM)','IFR-innflyging (TSADMM)'),done:did('app','ifr'),d:3},
+      {id:'land-vfr',name:T('VFR arrival','VFR-ankomst'),done:did('land','vfr')||did('land','ifr'),d:2}]},
+    {k:'own',name:T('Your own flight','Din egen flyging'),levels:[
+      {id:'pack',name:T('Brief from your briefing pack','Brief fra briefingpakken din'),done:!!D.pack,d:3}]}];
+  const go=(k,r)=>{ kind=k; kseg.set(k); history.replaceState(null,'','#'+k); if(r){ rules=r; rseg.set(r); } el('scen').value=''; scenario(); el('trainer').scrollIntoView({behavior:'smooth',block:'start'}); };
+  TRAINHOME.route(box,{key:'brief',title:{en:'Briefing trainer',no:'Briefingtrener'},
+    lead:{en:'Brief a departure or an approach out loud, the way you will in the aircraft. Today’s weather, the chart and the numbers; scored on structure, numbers and threats.',no:'Brief en avgang eller en innflyging høyt, slik du gjør i flyet. Dagens vær, kartet og tallene; vurdert på struktur, tall og trusler.'},
+    img:{src:'img/training/hub5-brief-1200.webp',alt:{en:'An approach chart on a tablet on the glareshield, with a briefing card.',no:'Et innflygingskart på et nettbrett på glareshielden, med et briefingkort.'}},
+    units, start:id=>{
+      if(['reading','plate','crew','speeds'].includes(id)){ bMark(id); const sec=el(id); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+      if(id==='dep-ifr') return go('dep','ifr'); if(id==='dep-vfr') return go('dep','vfr');
+      if(id==='app-ifr') return go('app','ifr'); if(id==='land-vfr') return go('land');
+      if(id==='pack'){ bMark('pack'); if(PACKS.length){ el('scen').value=PACKS[0].id; scenario(); el('trainer').scrollIntoView({behavior:'smooth',block:'start'}); } else location.href='prep.html'; } },
+    tabs:[{label:{en:'Route',no:'Rute'}},{label:{en:'Free practice',no:'Fri trening'},run:()=>{ scenario(); el('trainer').scrollIntoView({behavior:'smooth',block:'start'}); }},{label:{en:'Formats',no:'Formater'},run:()=>{ const c=el('crew'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); }}],
+    acts:[{label:{en:'Open the briefing pack',no:'Åpne briefingpakken'},run:()=>{ location.href='prep.html'; }}],
+    note:{en:'Fictional training data. Not for navigation.',no:'Fiktive treningsdata. Ikke for navigasjon.'}}); }
+routeUi(); LAB.onLang(routeUi);
 el('sc').onclick=()=>BRIEF.score(kind,V,el('bt').value,{out:el('out'),note:el('bn'),btn:el('sc'),done:r=>pushHist(r.score)});
 el('model').onclick=()=>{ el('out').innerHTML=`<div class="why" style="font-size:15px;background:var(--sheet);border-left:3px solid var(--chart-blue);padding:12px 14px"><b>${L({en:'Model briefing',no:'Modellbriefing'})}</b><br>${esc(BRIEF.model(kind,V)).replace(/\n/g,'<br>')}</div>`; };
 el('clear').onclick=()=>{ el('bt').value=''; el('out').innerHTML=''; };
