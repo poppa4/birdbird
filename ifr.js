@@ -869,7 +869,18 @@ function openGuide(){ TRAINHOME.guide({title:t2('IFR trainer · Guide me','IFR-t
     return {t:t2('The refresher check','Oppfriskningssjekken'),why:t2('Six core procedures flown the way a check is flown: map hidden, wind, no instructor. You get one result showing exactly what to brush up on. About 30 minutes.','Seks kjerneprosedyrer flydd slik en sjekk flys: skjult kart, vind, ingen instruktør. Du får ett resultat som viser nøyaktig hva du bør friske opp. Omtrent 30 minutter.'),go:chk,alt:{label:t2('Practise one procedure','Øv på én prosedyre'),run:()=>{ if(MODE!=='refresh') setMode('refresh',true); el('all').scrollIntoView({block:'start'}); }}};
   }}); }
 document.body.classList.toggle('mode-refresh',MODE==='refresh');
-function renderHome(){ renderModeSw(); renderHero(); renderCheck(); renderPath(); renderCat(); }
+function renderHome(){ renderModeSw(); renderHero(); renderCheck(); renderPath(); renderCat(); renderRoute(); }
+/* the front: the whole course as one route (trainhome.js), the same on every trainer */
+function renderRoute(){ const box=el('route'); if(!box||!window.TRAINHOME||!TRAINHOME.route) return;
+  TRAINHOME.route(box,{key:'ifr',title:t2('IFR trainer','IFR-trener'),
+    lead:t2('Instrument procedures one at a time, from tracking a radial to the ILS. The instructor on screen tells you the next step; the replay marks your first mistake.','Instrumentprosedyrer én om gangen, fra å følge en radial til ILS. Instruktøren på skjermen sier neste steg; replayen viser den første feilen.'),
+    img:{src:'img/training/ifr-hero-1600.webp?v=2',srcset:'img/training/ifr-hero-900.webp?v=2 900w, img/training/ifr-hero-1600.webp?v=2 1600w',alt:t2('Above the clouds at sunset, the instruments below the windscreen.','Over skyene i solnedgang, med instrumentene under frontruten.')},
+    mode:el('modeSw'),
+    units:I.GROUPS.map(g=>({k:g,name:L(W.group[g]),levels:I.ITEMS.filter(it=>it.g===g).map(it=>({id:it.id,name:L(IT[it.id].n),done:passed(it.id)>0,d:it.d}))})),
+    next:recommended(), start:id=>openItem(id),
+    tabs:[{label:t2('Route','Rute')},{label:t2('Free practice','Fri trening'),run:()=>openBld()},{label:t2('All exercises','Alle øvelser'),run:()=>el('all').scrollIntoView({behavior:'smooth',block:'start'})}],
+    acts:[{label:t2('Guide me','Guide meg'),run:openGuide}],
+    note:t2('Illustrative model with fictional training data. Not for navigation.','Illustrerende modell med fiktive treningsdata. Ikke for navigasjon.')}); }
 /* ---------- refresher check: for instrument-rated pilots. Six core procedures in a row, map hidden, wind, no help; one score at the end ---------- */
 const CHECK=['trackIn','intIn','holdEntry','hold','dme','ils'], CHK_LV=3;
 function renderCheck(){

@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=44">
-<link rel="stylesheet" href="trainhome.css?v=3">
+<link rel="stylesheet" href="trainhome.css?v=6">
 <link rel="stylesheet" href="train.css?v=5">
 <style>
 /* ---- radio trainer ---- */
@@ -357,12 +357,18 @@ body.rt-in .rt-head,body.rt-in #home,body.rt-in .snav{display:none}
   .rs .rs-main{height:auto!important;min-height:0!important}
   .rs:not(.hasmap) .log{flex:none!important;height:20svh!important;min-height:140px!important}
 }
+
+/* the front is the route (trainhome.js): the old head and Start-here path stay in the page for the scripts, hidden */
+.rt-head{display:none!important}
+#pathSec{display:none!important}
+body.rt-in #route{display:none}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Radio trainer">
 <script src="site.js?v=150"></script>
 <div class="page">
+  <div class="rt-host" id="route" aria-label="Course" data-aria-no="Kurs"></div>
   <header class="lhead th-head rt-head">
     <div class="brand">
       <div class="eyebrow">NORDAP · Training</div>
@@ -648,7 +654,7 @@ el('alpha').innerHTML=AL.map(a=>`<div><b>${a[0]}</b>${a[1]}<small>${a[2]}</small
 LAB.start('radio');
 })();
 </script>
-<script src="trainhome.js?v=1"></script>
-<script src="radiotrainer.js?v=31"></script>
+<script src="trainhome.js?v=3"></script>
+<script src="radiotrainer.js?v=32"></script>
 </body>
 </html>

@@ -133,13 +133,20 @@
 .ndm{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-left:auto;margin-right:8px}.ndm button{font:700 12px var(--f-mono,monospace);padding:6px 9px;border:0;background:#fff;cursor:pointer}.ndm button+button{border-left:1px solid var(--rule)}.ndm button[aria-pressed="true"]{background:#0E1114;color:#fff}
 .mfcu{gap:4px}.mfcu button{padding:0 6px}.mfcu input{width:42px}
 @media print{.mcol,.mlist{display:none}}
+
+/* the front is the route (trainhome.js): the old head and Start-here path stay in the page for the scripts, hidden */
+.page>.lhead{display:none!important}
+#h-course,#course>.msub,#mcourse{display:none!important}
+#course:has(#mcmod[hidden]){display:none}
 </style>
 <link rel="stylesheet" href="unit3d.css?v=1">
+<link rel="stylesheet" href="trainhome.css?v=6">
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="MCDU trainer">
 <script src="site.js?v=150"></script>
 <div class="page">
+  <div class="rt-host" id="route" aria-label="Course" data-aria-no="Kurs"></div>
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP · Training</div>
@@ -214,6 +221,7 @@ LAB.add({},{
 });
 LAB.start('mcdu');
 </script>
-<script src="mcdu.js?v=11"></script>
+<script src="trainhome.js?v=3"></script>
+<script src="mcdu.js?v=12"></script>
 </body>
 </html>

@@ -300,7 +300,19 @@ function drawSet(){
   const st=jget(K.stats,{}); const weak=Object.entries(st).filter(([k,o])=>o.n>=2&&KIND[k]&&o.ok/o.n<0.9).map(([k,o])=>[k,o.ok/o.n]).sort((a,b)=>a[1]-b[1]).slice(0,3);
   el('homeStats').innerHTML= weak.length? `<b>${L({en:'Your weakest items so far',no:'Dine svakeste elementer så langt'})}:</b> `+weak.map(([k,v])=>`<span class="pill ${v<0.6?'bad':v<0.85?'mid':'good'}">${esc(L(KIND[k]))} ${Math.round(v*100)} %</span>`).join(' ') : '';
 }
-function drawHome(){ drawHero(); drawCheck(); drawPath(); drawAll(); drawMore(); drawSet(); }
+function drawHome(){ drawHero(); drawCheck(); drawPath(); drawAll(); drawMore(); drawSet(); drawRoute(); }
+/* the front: the whole course as one route (trainhome.js), the same on every trainer */
+function drawRoute(){ const box=el('route'); if(!box||!window.TRAINHOME||!TRAINHOME.route) return;
+  TRAINHOME.route(box,{key:'radio',title:{en:'Radio trainer',no:'Radiotrener'},
+    lead:{en:'Talk to a controller by voice or keyboard, one call at a time, from the phonetic alphabet to a whole IFR flight. Every call is checked against EASA SERA.',no:'Snakk med en flygeleder med stemme eller tastatur, ett oppkall om gangen, fra det fonetiske alfabetet til en hel IFR-flyging. Hvert oppkall sjekkes mot EASA SERA.'},
+    img:{src:'img/training/radio-hero-1600.webp?v=1',srcset:'img/training/radio-hero-900.webp?v=1 900w, img/training/radio-hero-1600.webp?v=1 1600w',alt:{en:'Short final at dusk, Tower on the radio.',no:'Kort finale i skumringen, Tower på radioen.'}},
+    mode:el('modeSw'),
+    units:PATH.map(k=>({k,name:L(GROUPS[k].t),levels:inGroup(k).map(sc=>({id:sc.k,name:L(sc.t),done:best(sc.k)>0,d:sc.lvl}))})),
+    next:(nextIn(recGroup())||{}).k,
+    start:id=>{ const sc=S.ALL.find(x=>x.k===id); if(sc) startScenario(sc); },
+    tabs:[{label:{en:'Route',no:'Rute'}},{label:{en:'Free flight',no:'Fri flyging'},run:()=>{ location.href='radio.html'; }},{label:{en:'All lessons',no:'Alle leksjoner'},run:()=>el('all').scrollIntoView({behavior:'smooth',block:'start'})}],
+    acts:[{label:{en:'Guide me',no:'Guide meg'},run:openGuide},{label:{en:'Mic and settings',no:'Mikrofon og innstillinger'},run:()=>{ const s=el('setSec'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); }}],
+    note:{en:'Callsigns and traffic are fictional. Training material only.',no:'Kallesignaler og trafikk er fiktive. Kun treningsmateriell.'}}); }
 
 /* Guide me: the same short dialog as on the IFR trainer */
 function openGuide(){ TRAINHOME.guide({title:tr('Radio trainer · Guide me','Radiotrener · Guide meg'),

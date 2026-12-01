@@ -2,6 +2,12 @@
    TRAINHOME.track(box, current, onPick)       the two tracks: Learn the basics / Refresher for pilots
    TRAINHOME.promise(box, items)               the three numbered steps under the lead
    TRAINHOME.guideBtn()                        markup for the "Guide me" button
+   TRAINHOME.route(box, cfg)                   the trainer's front: picture + title on the left, the route on the right.
+     The route is the whole course as legs (units) and waypoints (exercises), drawn like a flight plan:
+     all legs in one strip, the chosen leg as a list of waypoints, the next one marked. Same on every trainer.
+     cfg = {key, eyebrow, title:{en,no}, lead:{en,no}, img:{src,srcset,alt}, mode?:Element (moved in, e.g. the track switch),
+            units:[{k, name, levels:[{id, name, done, d?}]}], next?:id, start(id), unitOf?(id),
+            tabs:[{k, label, run?()}]  (first tab is the route), acts:[{label, run(), pri?}], note?:{en,no}}
    TRAINHOME.guide(cfg)                        a short dialog: two or three questions, then one place to start
      cfg = {title, steps:[{id, q:{en,no}, sub?, opts:[{v, t:{en,no}, d:{en,no}}], when?(answers)}],
             result(answers) -> {t:{en,no}, why:{en,no}, plan?:[{en,no}], go:{label:{en,no}, run()}, alt?:{label, run()}}} */
@@ -50,5 +56,45 @@ function guide(cfg){
   }
   draw(); if(!dlg.open) dlg.showModal();
 }
-window.TRAINHOME={track,promise,guideBtn,guide,esc};
+
+/* ---------- the route: one front for every trainer ---------- */
+const RT={};
+function route(box,cfg){ if(!box) return;
+  const units=cfg.units.filter(u=>u.levels.length);
+  const all=[].concat(...units.map(u=>u.levels));
+  const nextId=cfg.next&&all.some(l=>l.id===cfg.next)?cfg.next:((all.find(l=>!l.done)||all[0]||{}).id);
+  const uOf=id=>units.findIndex(u=>u.levels.some(l=>l.id===id));
+  const st=RT[cfg.key]||(RT[cfg.key]={u:Math.max(0,uOf(nextId))});
+  if(st.u>=units.length) st.u=0;
+  const done=all.filter(l=>l.done).length, nextL=all.find(l=>l.id===nextId);
+  const pad=n=>String(n).padStart(2,'0');
+  const dif=d=>d?`<span class="rt-d" aria-label="${esc(L({en:'Difficulty',no:'Vanskelighet'}))} ${d}/3">${[1,2,3].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span>`:'';
+  const u=units[st.u];
+  const legs=units.map((x,i)=>{ const n=x.levels.length, dn=x.levels.filter(l=>l.done).length, here=x.levels.some(l=>l.id===nextId);
+    return `<button type="button" class="rt-leg${i===st.u?' on':''}${here?' nx':''}" data-u="${i}" aria-pressed="${i===st.u}" title="${esc(x.name)}"><span class="rt-ln">${pad(i+1)}</span><span class="rt-lt">${esc(x.name)}</span><span class="rt-lf" aria-hidden="true"><i style="width:${n?Math.round(dn/n*100):0}%"></i></span></button>`; }).join('');
+  const wps=u.levels.map((l,i)=>{ const nx=l.id===nextId;
+    return `<li class="rt-wp${l.done?' dn':''}${nx?' nx':''}"><button type="button" data-go="${esc(l.id)}"><span class="rt-nd" aria-hidden="true">${l.done?'<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>':pad(i+1)}</span><span class="rt-wn">${esc(l.name)}</span>${dif(l.d)}<span class="rt-ws">${l.done?esc(L({en:'Done',no:'Ferdig'})):nx?`<em>${esc(L({en:'Next',no:'Neste'}))} →</em>`:''}</span></button></li>`; }).join('');
+  const tabs=cfg.tabs.map((t,i)=>`<button type="button" role="tab" class="rt-tab" data-t="${i}" aria-selected="${i===0}">${esc(L(t.label))}</button>`).join('');
+  const acts=(cfg.acts||[]).map((a,i)=>`<button type="button" class="rt-act${a.pri?' pri':''}" data-a="${i}">${esc(L(a.label))}</button>`).join('');
+  box.innerHTML=`<div class="rt">
+    <div class="rt-ph">${cfg.img?`<img src="${esc(cfg.img.src)}"${cfg.img.srcset?` srcset="${esc(cfg.img.srcset)}" sizes="(max-width:900px) 100vw, 42vw"`:''} alt="${esc(L(cfg.img.alt||{en:'',no:''}))}" decoding="async" fetchpriority="high">`:''}
+      <div class="rt-hd"><span class="rt-eb">${esc(L(cfg.eyebrow||{en:'NORDAP · Training hub',no:'NORDAP · Treningshub'}))}</span><h1>${esc(L(cfg.title))}</h1>${cfg.lead?`<p>${esc(L(cfg.lead))}</p>`:''}<div class="rt-mode"></div></div></div>
+    <div class="rt-main">
+      <div class="rt-tabs" role="tablist">${tabs}</div>
+      <div class="rt-sum"><span><b>${done}</b> / ${all.length} ${esc(L({en:'done',no:'gjort'}))}</span>${nextL?`<span class="rt-nxt">${esc(L({en:'Next',no:'Neste'}))}: <b>${esc(nextL.name)}</b></span>`:''}</div>
+      <div class="rt-legs" role="group" aria-label="${esc(L({en:'Course',no:'Kurs'}))}">${legs}</div>
+      <div class="rt-u"><span class="rt-uk">${esc(L({en:'Unit',no:'Del'}))} ${pad(st.u+1)} / ${pad(units.length)}</span><h2>${esc(u.name)}</h2><span class="rt-uc">${u.levels.length} ${esc(L(u.levels.length===1?{en:'exercise',no:'øvelse'}:{en:'exercises',no:'øvelser'}))}</span>
+        <span class="rt-nav"><button type="button" data-step="-1" aria-label="${esc(L({en:'Previous unit',no:'Forrige del'}))}" ${st.u?'':'disabled'}>‹</button><button type="button" data-step="1" aria-label="${esc(L({en:'Next unit',no:'Neste del'}))}" ${st.u<units.length-1?'':'disabled'}>›</button></span></div>
+      <ol class="rt-wps">${wps}</ol>
+      <div class="rt-acts">${nextL?`<button type="button" class="rt-act pri" data-go="${esc(nextL.id)}">${esc(L(done?{en:'Continue',no:'Fortsett'}:{en:'Start',no:'Start'}))}: ${esc(nextL.name)}</button>`:''}${acts}</div>
+    </div></div>${cfg.note?`<p class="rt-note">${esc(L(cfg.note))}</p>`:''}`;
+  if(cfg.mode) box.querySelector('.rt-mode').appendChild(cfg.mode);
+  box.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ st.u=+b.dataset.u; route(box,cfg); const f=box.querySelector(`[data-u="${st.u}"]`); if(f) f.focus(); });
+  box.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{ st.u=Math.max(0,Math.min(units.length-1,st.u+(+b.dataset.step))); route(box,cfg); });
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>cfg.start(b.dataset.go));
+  box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>cfg.acts[+b.dataset.a].run());
+  box.querySelectorAll('.rt-tab').forEach(b=>b.onclick=()=>{ const t=cfg.tabs[+b.dataset.t]; if(t.run) t.run(); });
+  const lw=box.querySelector('.rt-legs'), lg=box.querySelector('.rt-leg.on'); if(lw&&lg&&lw.scrollWidth>lw.clientWidth) lw.scrollLeft=Math.max(0,lg.offsetLeft-lw.offsetLeft-16);
+}
+window.TRAINHOME={track,promise,guideBtn,guide,route,esc};
 })();

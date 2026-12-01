@@ -1426,7 +1426,7 @@ function refresh(){
   const n=SC.steps.length, i=stepIdx();
   const now=el('mnow');
   if(MODE==='guided'&&n){
-    if(i>=n){ now.innerHTML=`<b>${esc(Lx(tt('Done.','Ferdig.')))}</b> ${esc(Lx(tt('Every step is complete. Now try the same task “On your own”, without the steps.','Alle stegene er gjort. Prøv nå samme oppgave «På egen hånd», uten stegene.')))}`; now.className='mnow ok'; if(!DONE){ DONE=true; } }
+    if(i>=n){ now.innerHTML=`<b>${esc(Lx(tt('Done.','Ferdig.')))}</b> ${esc(Lx(tt('Every step is complete. Now try the same task “On your own”, without the steps.','Alle stegene er gjort. Prøv nå samme oppgave «På egen hånd», uten stegene.')))}`; now.className='mnow ok'; if(!DONE){ DONE=true; mdMark(SC.id+':guided'); } }
     else { const st=SC.steps[i]; now.className='mnow'; now.innerHTML=`<span class="mst">${esc(Lx(tt('Step','Steg')))} ${i+1}/${n}</span><span class="mtx">${esc(Lx(st.t))}</span><button type="button" class="mhint" id="mhint">${esc(Lx(tt('Hint','Hint')))}</button><div class="mhk" id="mhk" hidden></div>`; el('mhint').onclick=()=>{ HINT=i; showHint(st); }; if(HINT===i) showHint(st); }
   } else if(MODE==='practice'&&n){
     now.className='mnow pr'; now.innerHTML=`<span class="mtx">${esc(Lx(SC.d))}</span><button type="button" class="mhint" id="mchk">${esc(Lx(tt('Check my setup','Sjekk oppsettet')))}</button>`; el('mchk').onclick=check;
@@ -1449,7 +1449,7 @@ function drawSteps(cur){
   if(MODE==='practice'&&!CHECKED){ box.innerHTML=`<p class="note">${esc(Lx(tt('On your own, the steps are hidden. Do the task from the paperwork, then press “Check my setup”.','På egen hånd er stegene skjult. Gjør oppgaven etter papirene, og trykk «Sjekk oppsettet».')))}</p>`; return; }
   box.innerHTML='<ol class="msl">'+SC.steps.map((s,i)=>{ const ok=stepOk(i); const cl=MODE==='practice'?(ok?'ok':'no'):(i<cur?'ok':i===cur?'cur':''); return `<li class="${cl}">${esc(Lx(s.t))}</li>`; }).join('')+'</ol>';
 }
-function check(){ CHECKED=true; stepIdx(); const n=SC.steps.length, ok=SC.steps.filter((s,i)=>stepOk(i)).length; drawSteps(stepIdx()); const r=el('mres'); r.hidden=false; r.className='mres '+(ok===n?'ok':'part'); r.textContent=ok===n?Lx(tt(`All ${n} items correct.`,`Alle ${n} punktene er riktige.`)):Lx(tt(`${ok} of ${n} correct. The list shows what is missing.`,`${ok} av ${n} riktige. Listen viser hva som mangler.`)); }
+function check(){ CHECKED=true; stepIdx(); const n=SC.steps.length, ok=SC.steps.filter((s,i)=>stepOk(i)).length; if(ok===n) mdMark(SC.id+':practice'); drawSteps(stepIdx()); const r=el('mres'); r.hidden=false; r.className='mres '+(ok===n?'ok':'part'); r.textContent=ok===n?Lx(tt(`All ${n} items correct.`,`Alle ${n} punktene er riktige.`)):Lx(tt(`${ok} of ${n} correct. The list shows what is missing.`,`${ok} av ${n} riktige. Listen viser hva som mangler.`)); }
 function loadScn(id){
   if(S) S.run=false; SC=SCN.find(s=>s.id===id)||SCN[0]; S=blank(); SC.setup(); S.log=[]; S.seen={}; S.seen[S.page]=1; HINT=-1; LATCH=[]; NDC=null; NDR=S.phase==='PRE'?2:3;
   DONE=false; CHECKED=false; const r=el('mres'); if(r) r.hidden=true;
@@ -1467,6 +1467,32 @@ function buildList(){
   box.onclick=e=>{ const b=e.target.closest('button[data-s]'); if(b){ if(MODE==='drill') setMode('guided'); loadScn(b.dataset.s); const a=el('mcdu'); if(a&&innerWidth<980) a.scrollIntoView({block:'nearest',behavior:'smooth'}); } };
 }
 function setMode(m){ if(m!=='drill'&&MODE==='drill'&&SC&&SC.id==='drill'){ MODE=m; loadScn('prep'); } if(m==='drill'&&(!DRL||DRL.i>=DRL.list.length)&&MODE!=='drill'){ MODE='drill'; startDrill(null); return; } MODE=m; CHECKED=false; const r=el('mres'); if(r) r.hidden=true; document.querySelectorAll('#mmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m?'true':'false')); clearHl(); refresh(); }
+
+/* what you have done in the course, for the route on the front (kept in this browser only) */
+const MDK='bb-mcdu-done';
+function mdGet(){ try{ return JSON.parse(localStorage.getItem(MDK)||'{}')||{}; }catch(e){ return {}; } }
+function mdMark(k){ const d=mdGet(); if(d[k]) return; d[k]=1; try{ localStorage.setItem(MDK,JSON.stringify(d)); }catch(e){} routeUi(); }
+/* the front: the whole course as one route (trainhome.js), the same on every trainer.
+   Each module: key points → each task with help → on your own → find the field → check yourself */
+function routeUi(){ const box=el('route'); if(!box||!window.TRAINHOME||!TRAINHOME.route) return; const D=mdGet();
+  const lv=(id,n,d)=>({id,name:n,done:!!D[id],d});
+  const units=COURSE.map(m=>{ const L0=[lv(m.id+':read',Lx(tt('Key points','Det viktigste')),1)];
+    m.tasks.forEach(id=>{ const sc=SCN.find(x=>x.id===id); if(!sc) return;
+      if(id==='free'){ L0.push(lv('free:guided',Lx(tt('Free practice','Fri trening')),1)); return; }
+      L0.push(lv(id+':guided',Lx(sc.t)+' · '+Lx(tt('with help','med hjelp')),2));
+      if(sc.steps.length) L0.push(lv(id+':practice',Lx(sc.t)+' · '+Lx(tt('on your own','på egen hånd')),3)); });
+    if(m.drill&&m.drill.length) L0.push(lv(m.id+':drill',Lx(tt('Find the field','Finn feltet')),2));
+    if(m.quiz&&m.quiz.length) L0.push(lv(m.id+':quiz',Lx(tt('Check yourself','Test deg selv')),1));
+    return {k:m.id,name:Lx(m.t),levels:L0}; });
+  const goTask=(id,mode)=>{ setMode(mode); loadScn(id); setMode(mode); el('app').scrollIntoView({behavior:'smooth'}); };
+  const openMod=(mid,sel)=>{ MOD=mid; courseUi(); const p=el('mcmod'); if(!p) return; const t=sel?p.querySelector(sel):p; (t||p).scrollIntoView({behavior:'smooth',block:'start'}); };
+  TRAINHOME.route(box,{key:'mcdu',title:tt('MCDU trainer','MCDU-trener'),
+    lead:tt('The A320 MCDU before the simulator, one small step at a time: read the key points, do the task with help, then on your own. The ND shows what the aircraft will fly.','A320-MCDU-en før simulatoren, ett lite steg om gangen: les det viktigste, gjør oppgaven med hjelp, så på egen hånd. ND-en viser hva flyet kommer til å fly.'),
+    img:{src:'img/training/hub5-avionics-1200.webp',alt:tt('An A320 MCDU with the flight plan page.','En A320-MCDU med flyplansiden.')},
+    units, start:k=>{ const [a,b]=k.split(':'); if(b==='read'){ mdMark(k); openMod(a); return; } if(b==='quiz'){ mdMark(k); openMod(a,'.mquiz'); return; } if(b==='drill'){ mdMark(k); startDrill(a); return; } goTask(a,b); },
+    tabs:[{label:tt('Route','Rute')},{label:tt('Free practice','Fri trening'),run:()=>goTask('free','guided')},{label:tt('All tasks','Alle oppgaver'),run:()=>el('app').scrollIntoView({behavior:'smooth',block:'start'})}],
+    acts:[{label:tt('Find the field','Finn feltet'),run:()=>startDrill(null)},{label:tt('MCDU on one page','MCDU-en på én side'),run:()=>{ const r=el('ref'); if(r) r.scrollIntoView({behavior:'smooth',block:'start'}); }}],
+    note:tt('Training model of the A320 MCDU. Not the aircraft software.','Treningsmodell av A320-MCDU-en. Ikke flyets programvare.')}); }
 function init(){
   if(!el('mcdu')) return;
   buildMcdu(); buildList();
@@ -1478,8 +1504,8 @@ function init(){
   let first='prep'; try{ const s=localStorage.getItem('bb-mcdu-scn'); if(s&&SCN.some(x=>x.id===s)) first=s; }catch(e){}
   const h=location.hash.replace('#',''); if(SCN.some(x=>x.id===h)) first=h;
   loadScn(first);
-  courseUi(); refUi();
-  if(LB()) LB().onLang(()=>{ buildList(); loadScnKeep(); courseUi(); refUi(); });
+  courseUi(); refUi(); routeUi();
+  if(LB()) LB().onLang(()=>{ buildList(); loadScnKeep(); courseUi(); refUi(); routeUi(); });
 }
 function loadScnKeep(){ /* language change: redraw texts without resetting the state */ el('mdocs').innerHTML=SC.docs.map(docHtml).join(''); el('mtitle').textContent=Lx(SC.t); document.querySelectorAll('#mlist button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===SC.id?'true':'false')); refresh(); }
 
