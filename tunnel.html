@@ -516,7 +516,7 @@ body.depth-instructor .memo h3{font-size:20px}
           <div class="seg" id="segContam"></div></div>
         <div class="ctl"><label><span>Vis</span></label>
           <label class="tog"><input type="checkbox" id="p_field" checked> Fargefelt</label>
-          <div class="seg pfm" id="pFieldM"><button data-v="cp" class="on">Trykk Cp</button><button data-v="v">Fart V/V∞</button></div>
+          <div class="seg pfm" id="pFieldM"><button data-v="v" class="on">Fart V/V∞</button><button data-v="cp">Trykk Cp</button></div>
           <label class="tog"><input type="checkbox" id="p_flow" checked> Røyklinjer</label>
           <label class="tog"><input type="checkbox" id="p_press"> Trykkpiler</label></div>
         <div class="ctl pconf"><label><span>Klaffkonfigurasjon <i class="tm">A320-lignende</i></span><output id="pConfH"></output></label>
@@ -531,7 +531,7 @@ body.depth-instructor .memo h3{font-size:20px}
           <span><i style="background:var(--amber)"></i>Turbulent</span>
           <span><i style="background:var(--red)"></i>Separert</span>
           <span id="pLegSlot" hidden><i style="background:#9ff0ff"></i>Spalteluft (skjematisk)</span>
-          <span class="dim">Grensesjikt tegnet 5× tykkere</span>
+          <span class="dim">Grensesjikt tegnet 3× tykkere</span>
         </div>
       <div class="pgrid">
         <div class="rgroup pread" id="pRead"></div>
@@ -885,7 +885,7 @@ const KC=[
   {en:'Where the flow divides on the leading edge and comes to rest: the highest pressure (Cp = +1). As α increases it moves <b>down and aft</b> under the nose.',no:'Der strømmen deler seg ved forkanten og stopper opp: høyest trykk (Cp = +1). Når α øker, flytter det seg <b>ned og bakover</b> under nesen.'},
   {en:'That is why the stall warning vane sits under the leading edge: it senses the air starting to flow upward around the nose.',no:'Derfor sitter stallvarslerens føler under forkanten: den merker at luften begynner å strømme oppover rundt nesen.'}],
  ['bl',{en:'Boundary layer',no:'Grensesjikt'},
-  {en:'The thin layer next to the skin where friction slows the air from zero (at the surface) up to the local speed. It grows along the chord. In the model it is drawn 5× thicker.',no:'Det tynne laget nær flaten der friksjon bremser luften fra null (ved flaten) opp til lokal fart. Det vokser langs korden. I modellen er det tegnet 5× tykkere.'},
+  {en:'The thin layer next to the skin where friction slows the air from zero (at the surface) up to the local speed. It grows along the chord. In the model it is drawn 3× thicker.',no:'Det tynne laget nær flaten der friksjon bremser luften fra null (ved flaten) opp til lokal fart. Det vokser langs korden. I modellen er det tegnet 3× tykkere.'},
   {en:'A thicker or slower boundary layer has less energy to push against a pressure rise, so it separates earlier. Roughness (ice, insects) thickens it.',no:'Et tykkere eller tregere grensesjikt har mindre energi til å presse mot trykkøkning, så det løsner tidligere. Ruhet (is, insekter) gjør det tykkere.'}],
  ['tr',{en:'Transition: laminar to turbulent',no:'Omslag: laminært til turbulent'},
   {en:'<b>Laminar</b> flow is smooth with low friction, but separates easily. After <b>transition</b> the <b>turbulent</b> layer mixes in fast air: more friction, but it can follow a stronger pressure rise.',no:'<b>Laminær</b> strømning er jevn med lav friksjon, men løsner lett. Etter <b>omslaget</b> blander det <b>turbulente</b> laget inn rask luft: mer friksjon, men det tåler sterkere trykkøkning.'},
@@ -955,7 +955,7 @@ const NO2EN={
 'Festet':'Attached','Grensesjikt':'Boundary layer','Angrepsvinkel α':'Angle of attack α','Reynolds-tall':'Reynolds number',
 'Hent fra fart, korde og høyde i tunnelen':'Take from tunnel speed, chord and altitude','Forkant':'Leading edge','Vis':'Show',
 'Trykkpiler':'Pressure arrows','Laminært':'Laminar','Turbulent':'Turbulent','Separert':'Separated',
-'Grensesjikt tegnet 5× tykkere':'Boundary layer drawn 5× thicker','Trykkfordeling −Cp':'Pressure distribution −Cp',
+'Grensesjikt tegnet 3× tykkere':'Boundary layer drawn 3× thicker','Trykkfordeling −Cp':'Pressure distribution −Cp',
 'Sug opp. Usynlig strømning rundt profilet.':'Suction up. Inviscid flow around the airfoil.',
 'CL mot α, med grensesjikt':'CL vs α, with boundary layer','Topp = CL maks ved kritisk angrepsvinkel':'Peak = CL max at the critical angle of attack',
 'Prøv dette':'Try this','Bakkeeffekt':'Ground effect','Test deg selv':'Test yourself',
@@ -3221,7 +3221,7 @@ function drawCharts(){
 const SEC=window.SEC=(function(){
   const V=window.VSection;
   const cv=document.getElementById('sec2d'); let ctx=cv.getContext('2d'); const ctx0=ctx;
-  const ps={alpha:6, logRe:6.7, link:true, contam:0, press:false, flow:true, field:true, fm:'cp'};
+  const ps={alpha:6, logRe:6.7, link:true, contam:0, press:false, flow:true, field:true, fm:'v'};
   const LOW2D=(window.innerWidth<=640)||((navigator.hardwareConcurrency||4)<=4);
   let g=null, inv=null, vis=null, pol=null, polKey='', dirty=true, W=0, H=0, dpr=1;
   const XR=[-0.48,1.62], YR=[-0.525,0.525], GX=72, GY=38;
@@ -3300,41 +3300,83 @@ const SEC=window.SEC=(function(){
   }
   /* Hastighetsfelt på et fint rutenett i profilrammen. Hess–Smith-løsningen er lineær i (cos α, sin α),
      så feltet regnes én gang per geometri for α = 0° og α = 90° og blandes deretter for hver α. */
-  let GF=null;
+  let GF=null, GF2=null;
   const GD=LOW2D?0.027:0.019, AX0=-0.95, AX1=2.25, AY0=-1.42, AY1=1.42;
-  function precompute(){
-    const nx=Math.round((AX1-AX0)/GD)+1, ny=Math.round((AY1-AY0)/GD)+1, n=nx*ny;
-    const s0=V.inviscid(g,0), s9=V.inviscid(g,90), N=g.N, TP2=2*Math.PI;
-    const U0=new Float32Array(n), V0=new Float32Array(n), U9=new Float32Array(n), V9=new Float32Array(n), M=new Uint8Array(n);
-    let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9; for(let i=0;i<g.X.length;i++){ bx0=Math.min(bx0,g.X[i]); bx1=Math.max(bx1,g.X[i]); by0=Math.min(by0,g.Y[i]); by1=Math.max(by1,g.Y[i]); }
-    for(let j=0;j<ny;j++){ const y=AY0+j*GD; for(let i=0;i<nx;i++){ const x=AX0+i*GD, k=j*nx+i;
-      if(x>bx0-0.01&&x<bx1+0.01&&y>by0-0.01&&y<by1+0.01&&inside(x,y)){ M[k]=1; continue; }
-      let u0=1,v0=0,u9=0,v9=1;
-      for(let p=0;p<N;p++){
-        const dx=x-g.X[p], dy=y-g.Y[p], c=g.cs[p], s=g.sn[p], L=g.len[p];
-        const xl=dx*c+dy*s, yl=-dx*s+dy*c, r1=xl*xl+yl*yl, r2=(xl-L)*(xl-L)+yl*yl;
-        if(r1<1e-12||r2<1e-12) continue;
-        const dth=(Math.atan2(yl,xl-L)-Math.atan2(yl,xl))/TP2, lg=Math.log(r1/r2)/(2*TP2);
-        let a=s0.q[p]*lg+s0.gam*dth, b=s0.q[p]*dth-s0.gam*lg; u0+=a*c-b*s; v0+=a*s+b*c;
-        a=s9.q[p]*lg+s9.gam*dth; b=s9.q[p]*dth-s9.gam*lg; u9+=a*c-b*s; v9+=a*s+b*c;
-      }
-      U0[k]=u0; V0[k]=v0; U9[k]=u9; V9[k]=v9; } }
-    // fyll noder inne i profilet fra naboene, så bilineær interpolasjon nær veggen blir glatt
-    for(let it=0;it<3;it++){ const done=[]; for(let k=0;k<n;k++){ if(M[k]!==1) continue; let su=[0,0,0,0], c=0;
-      for(const d of [-1,1,-nx,nx]){ const q=k+d; if(q<0||q>=n||M[q]===1) continue; su[0]+=U0[q]; su[1]+=V0[q]; su[2]+=U9[q]; su[3]+=V9[q]; c++; }
-      if(c){ done.push([k,su[0]/c,su[1]/c,su[2]/c,su[3]/c]); } }
-      for(const [k,a,b,c2,d] of done){ U0[k]=a; V0[k]=b; U9[k]=c2; V9[k]=d; M[k]=2; } }
-    GF={nx,ny,U0,V0,U9,V9,M,bx0,bx1,by0,by1,U:new Float32Array(n),V:new Float32Array(n)};
+  const GD2=LOW2D?0.0075:0.0042, DWC=0.032, DWF=0.016;   // fint nærfelt rundt profilet; veggsone der panelfeltet erstattes
+  /* Panelbidrag i et punkt for α = 0° og 90° (4 komponenter) */
+  const PV=new Float64Array(4);
+  function panelVel(x,y,s0,s9){
+    let u0=1,v0=0,u9=0,v9=1; const N=g.N, TP2=2*Math.PI;
+    for(let p=0;p<N;p++){
+      const dx=x-g.X[p], dy=y-g.Y[p], c=g.cs[p], s=g.sn[p], L=g.len[p];
+      const xl=dx*c+dy*s, yl=-dx*s+dy*c, r1=xl*xl+yl*yl, r2=(xl-L)*(xl-L)+yl*yl;
+      if(r1<1e-12||r2<1e-12) continue;
+      const dth=(Math.atan2(yl,xl-L)-Math.atan2(yl,xl))/TP2, lg=Math.log(r1/r2)/(2*TP2);
+      let a=s0.q[p]*lg+s0.gam*dth, b=s0.q[p]*dth-s0.gam*lg; u0+=a*c-b*s; v0+=a*s+b*c;
+      a=s9.q[p]*lg+s9.gam*dth; b=s9.q[p]*dth-s9.gam*lg; u9+=a*c-b*s; v9+=a*s+b*c;
+    }
+    PV[0]=u0; PV[1]=v0; PV[2]=u9; PV[3]=v9; return PV;
   }
-  function blend(){ const ca=Math.cos(ps.alpha*DEG), sa=Math.sin(ps.alpha*DEG), F=GF; for(let k=0;k<F.U.length;k++){ F.U[k]=ca*F.U0[k]+sa*F.U9[k]; F.V[k]=ca*F.V0[k]+sa*F.V9[k]; } }
+  /* nærmeste punkt på konturen: panel, posisjon langs panelet og avstand */
+  const NR={j:0,t:0,d:0,fx:0,fy:0};
+  function nearest(x,y){
+    let best=1e9; const N=g.N;
+    for(let p=0;p<N;p++){ const dx=x-g.X[p], dy=y-g.Y[p], L=g.len[p]; let t=(dx*g.cs[p]+dy*g.sn[p])/L; t=t<0?0:t>1?1:t;
+      const ex=dx-t*L*g.cs[p], ey=dy-t*L*g.sn[p], d=ex*ex+ey*ey; if(d<best){ best=d; NR.j=p; NR.t=t; } }
+    const p=NR.j; NR.d=Math.sqrt(best); NR.fx=g.X[p]+NR.t*g.len[p]*g.cs[p]; NR.fy=g.Y[p]+NR.t*g.len[p]*g.sn[p]; return NR;
+  }
+  /* flatefart (tangentiell, lineært mellom panelmidtpunktene) for α = 0° og 90° */
+  const SV=new Float64Array(4);
+  function surfVel(s0,s9){
+    const N=g.N, j=NR.j; let k=NR.t<0.5? j-1 : j+1; if(k<0||k>=N) k=j;
+    const w= k===j? 0 : Math.abs(NR.t-0.5);
+    const a0=s0.Vt[j]*(1-w)+s0.Vt[k]*w, a9=s9.Vt[j]*(1-w)+s9.Vt[k]*w, c=g.cs[j], s=g.sn[j];
+    SV[0]=a0*c; SV[1]=a0*s; SV[2]=a9*c; SV[3]=a9*s; return SV;
+  }
+  function makeGrid(x0,x1,y0,y1,gd,dw,s0,s9,bb){
+    const nx=Math.round((x1-x0)/gd)+1, ny=Math.round((y1-y0)/gd)+1, n=nx*ny;
+    const U0=new Float32Array(n), V0=new Float32Array(n), U9=new Float32Array(n), V9=new Float32Array(n), M=new Uint8Array(n);
+    for(let j=0;j<ny;j++){ const y=y0+j*gd; for(let i=0;i<nx;i++){ const x=x0+i*gd, k=j*nx+i;
+      const near= x>bb[0]-dw&&x<bb[1]+dw&&y>bb[2]-dw&&y<bb[3]+dw;
+      const ins= near && x>bb[0]&&x<bb[1]&&y>bb[2]&&y<bb[3] && inside(x,y);
+      let w=1; if(near){ nearest(x,y); if(ins){ w=0; M[k]=1; } else if(NR.d<dw) w=NR.d/dw; }
+      if(w>=1){ const v=panelVel(x,y,s0,s9); U0[k]=v[0]; V0[k]=v[1]; U9[k]=v[2]; V9[k]=v[3]; continue; }
+      /* veggsone: lineært mellom flatefarten (eksakt fra panelløsningen) og panelfeltet ett veggsone-mål ut langs normalen.
+         Unngår de logaritmiske toppene ved panelendene, så feltet blir glatt helt inn til flaten. */
+      const sv=surfVel(s0,s9), a0=sv[0], b0=sv[1], a9=sv[2], b9=sv[3];
+      const nxp=-g.sn[NR.j], nyp=g.cs[NR.j], v=panelVel(NR.fx+nxp*dw,NR.fy+nyp*dw,s0,s9);
+      U0[k]=a0+(v[0]-a0)*w; V0[k]=b0+(v[1]-b0)*w; U9[k]=a9+(v[2]-a9)*w; V9[k]=b9+(v[3]-b9)*w; } }
+    return {x0,y0,gd,nx,ny,U0,V0,U9,V9,M,U:new Float32Array(n),V:new Float32Array(n),Q:new Float32Array(n),D:new Float32Array(n)};
+  }
+  function precompute(){
+    const s0=V.inviscid(g,0), s9=V.inviscid(g,90);
+    let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9; for(let i=0;i<g.X.length;i++){ bx0=Math.min(bx0,g.X[i]); bx1=Math.max(bx1,g.X[i]); by0=Math.min(by0,g.Y[i]); by1=Math.max(by1,g.Y[i]); }
+    const bb=[bx0,bx1,by0,by1];
+    GF=makeGrid(AX0,AX1,AY0,AY1,GD,DWC,s0,s9,bb); Object.assign(GF,{bx0,bx1,by0,by1});
+    const m=0.16; GF2=makeGrid(Math.floor((bx0-m)/GD2)*GD2,Math.ceil((bx1+m)/GD2)*GD2,Math.floor((by0-m)/GD2)*GD2,Math.ceil((by1+m)/GD2)*GD2,GD2,DWF,s0,s9,bb);
+  }
+  function blend(){ const ca=Math.cos(ps.alpha*DEG), sa=Math.sin(ps.alpha*DEG);
+    for(const F of [GF,GF2]) for(let k=0;k<F.U.length;k++){ F.U[k]=ca*F.U0[k]+sa*F.U9[k]; F.V[k]=ca*F.V0[k]+sa*F.V9[k]; } }
+  /* bilineær prøve i ett rutenett; null utenfor */
+  function sampleG(F,A,x,y){ const fx=(x-F.x0)/F.gd, fy=(y-F.y0)/F.gd; const i=Math.floor(fx), j=Math.floor(fy);
+    if(i<0||j<0||i>=F.nx-1||j>=F.ny-1) return null; const tx=fx-i, ty=fy-j, k=j*F.nx+i, nx=F.nx;
+    return (A[k]*(1-tx)+A[k+1]*tx)*(1-ty)+(A[k+nx]*(1-tx)+A[k+nx+1]*tx)*ty; }
+  /* vekt for det fine nærfeltet: 1 inne, glir til 0 over de ytterste 6 cellene */
+  function fineW(x,y){ const F=GF2, e=6*F.gd; const a=Math.min(x-F.x0,F.x0+(F.nx-1)*F.gd-x,y-F.y0,F.y0+(F.ny-1)*F.gd-y); return a<=0?0:a>=e?1:a/e; }
   const VA=[0,0];
   function velA(x,y){ // profilramme
-    const F=GF, fx=(x-AX0)/GD, fy=(y-AY0)/GD; let i=Math.floor(fx), j=Math.floor(fy);
-    if(i<0||j<0||i>=F.nx-1||j>=F.ny-1){ VA[0]=Math.cos(ps.alpha*DEG); VA[1]=Math.sin(ps.alpha*DEG); return VA; }
-    const tx=fx-i, ty=fy-j, k=j*F.nx+i, U=F.U, Vv=F.V, nx=F.nx;
-    VA[0]=(U[k]*(1-tx)+U[k+1]*tx)*(1-ty)+(U[k+nx]*(1-tx)+U[k+nx+1]*tx)*ty;
-    VA[1]=(Vv[k]*(1-tx)+Vv[k+1]*tx)*(1-ty)+(Vv[k+nx]*(1-tx)+Vv[k+nx+1]*tx)*ty; return VA;
+    const w=fineW(x,y);
+    if(w>=1){ VA[0]=sampleG(GF2,GF2.U,x,y); VA[1]=sampleG(GF2,GF2.V,x,y); return VA; }
+    let u=sampleG(GF,GF.U,x,y); if(u==null){ VA[0]=Math.cos(ps.alpha*DEG); VA[1]=Math.sin(ps.alpha*DEG); return VA; }
+    let v=sampleG(GF,GF.V,x,y);
+    if(w>0){ u+= (sampleG(GF2,GF2.U,x,y)-u)*w; v+=(sampleG(GF2,GF2.V,x,y)-v)*w; }
+    VA[0]=u; VA[1]=v; return VA;
   }
+  /* skalarfeltet (Cp eller V/V∞) i et punkt i profilrammen, fra Q-gridene */
+  function qAt(x,y,free){ const w=fineW(x,y);
+    if(w>=1) return sampleG(GF2,GF2.Q,x,y);
+    const a=sampleG(GF,GF.Q,x,y); if(a==null) return free;
+    return w>0? a+(sampleG(GF2,GF2.Q,x,y)-a)*w : a; }
   function inBody(x,y){ const F=GF; return x>F.bx0-0.005&&x<F.bx1+0.005&&y>F.by0-0.005&&y<F.by1+0.005&&inside(x,y); }
   function pushOut(x,y){ // nærmeste panel, flytt litt ut langs normalen
     let best=1e9,bi=0; for(let i=0;i<g.N;i++){ const d=(g.xc[i]-x)**2+(g.yc[i]-y)**2; if(d<best){best=d;bi=i;} }
@@ -3452,53 +3494,65 @@ const SEC=window.SEC=(function(){
     }
   }
   // fast skala for fargefeltet: Cp −3…+1 (Cp = 1 − (V/V∞)², så samme spenn som V/V∞ 0…2)
-  let DW=null;   // vekt for død luft per node (fra cpGrid)
   const FR2=()=> ps.fm==='v'? [0,2] : [-3,1];
   // fargeposisjon: fri strøm (Cp = 0 / V = V∞) midt på skalaen (grønt i Turbo, nøytralt i kjølig–varm); Cp delt om 0
   const fieldT=(v,R)=>{ if(ps.fm==='v') return Math.max(0,Math.min(1,v/2)); const m=CFD.cpMid(cmFor(ps.fm==='v'?'lines':'surf')); return Math.max(0,Math.min(1, v<0? m+m*v/3 : m+(1-m)*v)); };
-  function cpGrid(){ // Cp per node (profilramme); i separert område: trykkplatå
-    const F=GF, n=F.U.length, cp=new Float32Array(n); let plateau=-0.5; if(!DW||DW.length!==n) DW=new Float32Array(n); DW.fill(0);
+  /* skalarfelt per node i begge gridene: Cp eller |V|/V∞; i separert område trykkplatå og lav fart */
+  let PLAT=-0.5;
+  function fillQ(){
+    const vm=ps.fm==='v'; PLAT=-0.5;
     if(DZ2){ const si=sepInfo(); let best=1e9,bi=0; const half=g.N/2; for(let i=0;i<g.N;i++){ if((i>=half)!==si.up) continue; const d=Math.abs(g.xc[i]-si.x0); if(d<best){best=d;bi=i;} }
-      plateau=Math.max(-1.2,Math.min(-0.2,inv.Cp[bi]*0.8)); }
-    for(let j=0;j<F.ny;j++) for(let i=0;i<F.nx;i++){ const k=j*F.nx+i; if(F.M[k]===1){ cp[k]=NaN; continue; }
-      let c=1-(F.U[k]*F.U[k]+F.V[k]*F.V[k]);
-      if(DZ2){ const [dx,dy]=rotD(AX0+i*GD,AY0+j*GD), r=dzAt(dx);
-        if(r&&r.ff<1){ const d=Math.min((dy-r.surf)*DZ2.sgn,(r.edge-dy)*DZ2.sgn), w=Math.max(0,Math.min(1,0.5+d/0.05))*(1-r.ff*r.ff); c=c+(plateau-c)*w; DW[k]=w; } }
-      cp[k]=c; }
-    return cp;
+      PLAT=Math.max(-1.2,Math.min(-0.2,inv.Cp[bi]*0.8)); }
+    for(const F of [GF,GF2]){ const Q=F.Q; for(let k=0;k<Q.length;k++){ const u=F.U[k], v=F.V[k], sp=Math.sqrt(u*u+v*v); Q[k]= vm? sp : 1-sp*sp; } }
   }
+  /* død luft i separert område, regnet i skjermrommet per kolonne (glatt kant): trykkplatå / lav fart */
+  function dzCols(n,x0,dxk){ if(!DZ2) return null; const E=new Float32Array(n), S=new Float32Array(n), Fq=new Float32Array(n);
+    for(let i=0;i<n;i++){ const r=dzAt(x0+i*dxk); if(!r||r.ff>=1){ Fq[i]=1; continue; } E[i]=r.edge; S[i]=r.surf; Fq[i]=r.ff; } return {E,S,Fq}; }
+  function dzMix(qv,cols,i,dy,vm){ if(!cols||cols.Fq[i]>=1) return qv; const sg=DZ2.sgn, d=Math.min((dy-cols.S[i])*sg,(cols.E[i]-dy)*sg), ff=cols.Fq[i];
+    const w=Math.max(0,Math.min(1,0.5+d/0.05))*(1-ff*ff); if(w<=0) return qv; return qv+((vm?0.15:PLAT)-qv)*w; }
+  let LUT=null, LUTk='';
+  function lut(){ const id=cmFor(ps.fm==='v'?'lines':'surf'), key=id+'|'+ps.fm; if(key===LUTk) return LUT; LUTk=key; LUT=new Uint8ClampedArray(1024);
+    for(let i=0;i<256;i++){ const t=i/255, c=cmapJS(t); LUT[i*4]=c[0]*255; LUT[i*4+1]=c[1]*255; LUT[i*4+2]=c[2]*255; LUT[i*4+3]= id!==0? 255 : 255*Math.min(0.68,0.08+0.8*Math.abs(2*t-1)); }
+    return LUT; }
+  const fieldC=document.createElement('canvas'), fctx=fieldC.getContext('2d');
   function withFoilT(c,fn){ c.save(); c.translate(sx(0.25),sy(0)); c.scale(W/(XR[1]-XR[0]),-H/(YR[1]-YR[0])); c.rotate(-ps.alpha*DEG); c.translate(-0.25,0); fn(); c.restore(); }
   function buildBase(){
     baseC.width=W*dpr; baseC.height=H*dpr; const c=bctx; c.setTransform(dpr,0,0,dpr,0,0);
     const bg=c.createRadialGradient(W*0.42,H*0.45,10,W*0.5,H*0.5,W*0.75); bg.addColorStop(0,'#121a22'); bg.addColorStop(0.6,'#0b1117'); bg.addColorStop(1,'#05080b');
     c.fillStyle=bg; c.fillRect(0,0,W,H);
     if(ps.field){
-      /* fargefelt som i CFD-etterbehandling: Cp (−3…+1, rødt = stagnasjon Cp = 1, blått = sug) eller lokal fart |V|/V∞ (0…2),
-         fylt jevnt gjennom fargekartet, med isolinjer. Samme potensialfelt som røyklinjene; i separert område trykkplatå og lav fart. */
-      const F=GF, cp=cpGrid(), vm=ps.fm==='v', R2=FR2(), img=new ImageData(F.nx,F.ny), q=new Float32Array(cp.length);
-      for(let k=0;k<cp.length;k++){ if(!Number.isFinite(cp[k])){ q[k]=NaN; continue; }
-        if(!vm){ q[k]=cp[k]; continue; }
-        // fart: |V| fra feltet; i død luft (der cpGrid la på platået) dempes farten mot ~0,15 V∞
-        const u=Math.hypot(F.U[k],F.V[k]); q[k]=u+(0.15-u)*DW[k]; }
-      for(let k=0;k<q.length;k++){ const o=k*4; if(!Number.isFinite(q[k])){ img.data[o+3]=0; continue; }
-        const t=fieldT(q[k],R2), col=cmapJS(t);
-        // Turbo: heldekkende felt; kjølig–varm: som før, gjennomsiktig nær fri strøm så bare avvikene farges
-        img.data[o]=col[0]*255; img.data[o+1]=col[1]*255; img.data[o+2]=col[2]*255; img.data[o+3]= cmFor(ps.fm==='v'?'lines':'surf')!==0? 255 : 255*Math.min(0.68,0.08+0.8*Math.abs(2*t-1)); }
-      const tmp=document.createElement('canvas'); tmp.width=F.nx; tmp.height=F.ny; tmp.getContext('2d').putImageData(img,0,0);
-      withFoilT(c,()=>{ c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.globalAlpha=0.95; c.drawImage(tmp,AX0-GD/2,AY0-GD/2,F.nx*GD,F.ny*GD); c.globalAlpha=1;
-        // isolinjer (marsjerende kvadrater): tynne mørke streker hver 0,25 (Cp) / 0,1 (V/V∞), tydeligere på hele tall / 0,5
-        const nx=F.nx, step=vm?0.1:0.25, lv=[]; for(let v=R2[0];v<=R2[1]+1e-6;v+=step){ const qq=+v.toFixed(2); if(!vm&&Math.abs(qq)<1e-6) continue; if(vm&&Math.abs(qq-1)<1e-6) continue; lv.push(qq); }
-        for(const major of [false,true]){
-          c.lineWidth=major?0.0034:0.0019; c.strokeStyle=major?'rgba(8,12,16,0.5)':'rgba(8,12,16,0.26)'; c.beginPath();
-          for(let j=0;j<F.ny-1;j++) for(let i=0;i<nx-1;i++){
-            const k=j*nx+i, a=q[k], b=q[k+1], d=q[k+nx], e=q[k+nx+1]; if(!(Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(d)&&Number.isFinite(e))) continue;
-            const mn=Math.min(a,b,d,e), mx=Math.max(a,b,d,e); if(mx-mn<1e-4) continue;
-            const x0=AX0+i*GD, y0=AY0+j*GD;
-            for(const L of lv){ if(L<mn||L>mx) continue; const isM=Math.abs(L/(vm?0.5:1)-Math.round(L/(vm?0.5:1)))<1e-6; if(isM!==major) continue; const p=[];
-              const ed=(v1,v2,X1,Y1,X2,Y2)=>{ if((v1-L)*(v2-L)<0){ const t=(L-v1)/(v2-v1); p.push([X1+(X2-X1)*t,Y1+(Y2-Y1)*t]); } };
-              ed(a,b,x0,y0,x0+GD,y0); ed(b,e,x0+GD,y0,x0+GD,y0+GD); ed(e,d,x0+GD,y0+GD,x0,y0+GD); ed(d,a,x0,y0+GD,x0,y0);
-              if(p.length>=2){ c.moveTo(p[0][0],p[0][1]); c.lineTo(p[1][0],p[1][1]); } if(p.length===4){ c.moveTo(p[2][0],p[2][1]); c.lineTo(p[3][0],p[3][1]); } } }
-          c.stroke(); } });
+      /* fargefelt som i CFD-etterbehandling: Cp (−3…+1) eller lokal fart |V|/V∞ (0…2). Regnet per skjermpiksel fra et fint
+         nærfelt rundt profilet (≈0,4 % korde) og et grovere ytre felt, med glatte isolinjer fra et tett prøvenett i skjermrommet. */
+      fillQ();
+      const vm=ps.fm==='v', R2=FR2(), free=vm?1:0, L=lut();
+      const rs=Math.min(dpr,LOW2D?1:1.25), RW=Math.max(1,Math.round(W*rs)), RH=Math.max(1,Math.round(H*rs));
+      fieldC.width=RW; fieldC.height=RH; const img=fctx.createImageData(RW,RH), D=img.data;
+      const kx=(XR[1]-XR[0])/RW, ky=(YR[1]-YR[0])/RH, a=ps.alpha*DEG, ca=Math.cos(a), sa=Math.sin(a);
+      const colsP=dzCols(RW,XR[0]+0.5*kx,kx);
+      for(let py=0;py<RH;py++){ const dy=YR[1]-(py+0.5)*ky;
+        for(let px=0;px<RW;px++){ const dx=XR[0]+(px+0.5)*kx, ex=dx-0.25, x=0.25+ex*ca-dy*sa, y=ex*sa+dy*ca;
+          const qv=dzMix(qAt(x,y,free),colsP,px,dy,vm), t=fieldT(qv,R2), li=((t*255+0.5)|0)*4, o=(py*RW+px)*4;
+          D[o]=L[li]; D[o+1]=L[li+1]; D[o+2]=L[li+2]; D[o+3]=L[li+3]; } }
+      fctx.putImageData(img,0,0);
+      c.save(); c.globalAlpha=0.95; c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.drawImage(fieldC,0,0,W,H); c.restore();
+      // isolinjer: marsjerende kvadrater på et prøvenett med ~2,5 px maskevidde i skjermrommet, tegnet i skjermkoordinater
+      const sp=LOW2D?3.5:2.5, cw=Math.ceil(W/sp)+1, ch=Math.ceil(H/sp)+1, G=new Float32Array(cw*ch), sxk=(XR[1]-XR[0])/W, syk=(YR[1]-YR[0])/H;
+      const colsC=dzCols(cw,XR[0],sp*sxk);
+      for(let j=0;j<ch;j++){ const dy=YR[1]-j*sp*syk; for(let i=0;i<cw;i++){ const dx=XR[0]+i*sp*sxk, ex=dx-0.25, x=0.25+ex*ca-dy*sa, y=ex*sa+dy*ca;
+        G[j*cw+i]= inBody(x,y)? NaN : dzMix(qAt(x,y,free),colsC,i,dy,vm); } }
+      const step=vm?0.1:0.25, lv=[]; for(let v=R2[0];v<=R2[1]+1e-6;v+=step){ const qq=+v.toFixed(2); if(!vm&&Math.abs(qq)<1e-6) continue; if(vm&&Math.abs(qq-1)<1e-6) continue; lv.push(qq); }
+      c.lineCap='round'; c.lineJoin='round';
+      for(const major of [false,true]){
+        c.lineWidth=major?1.05:0.6; c.strokeStyle=major?'rgba(8,12,16,0.42)':'rgba(8,12,16,0.2)'; c.beginPath();
+        for(let j=0;j<ch-1;j++) for(let i=0;i<cw-1;i++){
+          const k=j*cw+i, A=G[k], B=G[k+1], Dd=G[k+cw], E=G[k+cw+1]; if(!(A===A&&B===B&&Dd===Dd&&E===E)) continue;
+          const mn=Math.min(A,B,Dd,E), mx=Math.max(A,B,Dd,E); if(mx-mn<1e-5) continue;
+          const x0=i*sp, y0=j*sp;
+          for(const Lv of lv){ if(Lv<mn||Lv>mx) continue; const isM=Math.abs(Lv/(vm?0.5:1)-Math.round(Lv/(vm?0.5:1)))<1e-6; if(isM!==major) continue; const p=[];
+            const ed=(v1,v2,X1,Y1,X2,Y2)=>{ if((v1-Lv)*(v2-Lv)<0){ const t=(Lv-v1)/(v2-v1); p.push(X1+(X2-X1)*t,Y1+(Y2-Y1)*t); } };
+            ed(A,B,x0,y0,x0+sp,y0); ed(B,E,x0+sp,y0,x0+sp,y0+sp); ed(E,Dd,x0+sp,y0+sp,x0,y0+sp); ed(Dd,A,x0,y0+sp,x0,y0);
+            if(p.length>=4){ c.moveTo(p[0],p[1]); c.lineTo(p[2],p[3]); } if(p.length===8){ c.moveTo(p[4],p[5]); c.lineTo(p[6],p[7]); } } }
+        c.stroke(); }
       // lett vignett i kantene så feltet glir over i bakgrunnen
       const vg=c.createRadialGradient(W*0.45,H*0.5,Math.min(W,H)*0.35,W*0.45,H*0.5,Math.max(W,H)*0.75); vg.addColorStop(0,'rgba(5,8,11,0)'); vg.addColorStop(1,'rgba(5,8,11,0.45)'); c.fillStyle=vg; c.fillRect(0,0,W,H);
     }
@@ -3542,19 +3596,31 @@ const SEC=window.SEC=(function(){
       const ax=L0[0]-R*0.8*Math.cos(a/2), ay=L0[1]-R*0.8*Math.sin(a/2); FP.alpha[0]=ax; FP.alpha[1]=ay;
       label('α '+nf(ps.alpha,1)+'°',ax-8,ay+(ps.alpha>=0?4:-4),C.smoke,'right');
     }
-    // grensesjikt (5× tykkere): glatt blått laminært, prikkete gult turbulent, rødt separert
-    const BL=5;
+    // grensesjikt (3× tykkere): glatt bånd langs flaten, farget etter tilstand (blått laminært, gult turbulent, rødt separert)
+    const BL=3;
     for(const side of [vis.up,vis.lo]){
       const q=side.pts; if(q.length<2) continue;
-      for(let k=1;k<q.length;k++){
-        const a=q[k-1], b=q[k];
-        const a0=TP(a.x,a.y), b0=TP(b.x,b.y), a1=TP(a.x+a.nx*a.d*BL,a.y+a.ny*a.d*BL), b1=TP(b.x+b.nx*b.d*BL,b.y+b.ny*b.d*BL);
-        const lg=ctx.createLinearGradient(a0[0],a0[1],a1[0],a1[1]);
-        const col=b.r==='L'?[127,203,232]:b.r==='T'?[240,180,64]:[236,90,71];
-        lg.addColorStop(0,`rgba(${col},.7)`); lg.addColorStop(1,`rgba(${col},.06)`);
-        ctx.fillStyle=lg; ctx.beginPath(); ctx.moveTo(a0[0],a0[1]); ctx.lineTo(b0[0],b0[1]); ctx.lineTo(b1[0],b1[1]); ctx.lineTo(a1[0],a1[1]); ctx.closePath(); ctx.fill();
-        if(b.r==='T' && k%2===0){ const m=TP(b.x+b.nx*b.d*BL*0.5,b.y+b.ny*b.d*BL*0.5); ctx.fillStyle='rgba(255,236,190,.55)'; ctx.fillRect(m[0]-0.8,m[1]-0.8,1.6,1.6); }
-      }
+      // glatt ytterkant (glidende snitt av tykkelsen), så båndet ikke hakker mellom panelene
+      const n=q.length, d0=new Float64Array(n), dd=new Float64Array(n);
+      // tykkelsen eser ut i bakkantsingulariteten i integralmetoden: begrens veksten per buelengde (ikke i separert område)
+      for(let k=0;k<n;k++){ d0[k]=q[k].d; if(k){ const ds=Math.hypot(q[k].x-q[k-1].x,q[k].y-q[k-1].y); d0[k]=Math.min(d0[k],d0[k-1]+0.1*ds); } }
+      for(let k=0;k<n;k++){ let s=0,c=0; for(let m=-2;m<=2;m++){ const r=k+m; if(r<0||r>=n) continue; s+=d0[r]; c++; } dd[k]=s/c; }
+      const S=[], O=[]; for(let k=0;k<n;k++){ const a=q[k]; S.push(TP(a.x,a.y)); O.push(TP(a.x+a.nx*dd[k]*BL,a.y+a.ny*dd[k]*BL)); }
+      let k0=1;
+      while(k0<n){ const r=q[k0].r; let k1=k0; while(k1+1<n&&q[k1+1].r===r) k1++;
+        const col=r==='L'?'127,203,232':r==='T'?'240,180,64':'236,90,71', i0=k0-1;
+        const m0=S[i0], m1=O[i0], f0=S[Math.min(k1,n-1)], f1=O[Math.min(k1,n-1)];
+        const lg=ctx.createLinearGradient((m0[0]+f0[0])/2,(m0[1]+f0[1])/2,(m1[0]+f1[0])/2,(m1[1]+f1[1])/2);
+        lg.addColorStop(0,`rgba(${col},.42)`); lg.addColorStop(1,`rgba(${col},.1)`);
+        ctx.beginPath(); ctx.moveTo(S[i0][0],S[i0][1]); for(let k=i0+1;k<=k1;k++) ctx.lineTo(S[k][0],S[k][1]);
+        for(let k=k1;k>=i0;k--) ctx.lineTo(O[k][0],O[k][1]); ctx.closePath();
+        // separert del: bare rød flatelinje (den døde luften vises i feltet og kjølvannet)
+        if(r!=='S'){ ctx.fillStyle=lg; ctx.fill();
+        ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(O[i0][0],O[i0][1]); for(let k=i0+1;k<=k1;k++) ctx.lineTo(O[k][0],O[k][1]);
+        ctx.strokeStyle=`rgba(${col},.5)`; ctx.lineWidth=0.8; ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(S[i0][0],S[i0][1]); for(let k=i0+1;k<=k1;k++) ctx.lineTo(S[k][0],S[k][1]);
+        ctx.strokeStyle=`rgba(${col},.95)`; ctx.lineWidth=2; ctx.stroke();
+        k0=k1+1; }
     }
     // laminær separasjonsboble (kort boble: gjenfester etter Re_l ≈ 4·10⁴)
     for(const [side,b] of [['up',vis.up],['lo',vis.lo]]){
