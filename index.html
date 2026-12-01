@@ -273,10 +273,12 @@
 .fp-hero .fp-facts b{color:#fff}
 .fp-hero .fp-btn:focus-visible,.fp-hero .fp-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
 
-/* hero picture: the real wind tunnel lab on a laptop in 3/4 view; edges fade into the navy hero */
-.fp-devs.fp-shot{padding:0;margin:-6% -8% -6% -4%}
-.fp-shot img{display:block;width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
-@media (max-width:1100px){.fp-devs.fp-shot{margin:0 -6%;max-width:none}}
+/* tool switcher: the real NORDAP screens on a laptop in 3/4 view (photo, not the CSS frame) */
+.dv-lap.dv-34{padding:0;margin:-4% -6% 0 -2%}
+.dv-34 .scr{padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.dv-34 .scr::before{display:none}
+.dv-34 img{aspect-ratio:auto!important;object-fit:contain!important;background:none!important;border-radius:0!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);mask-composite:intersect}
+@media (max-width:1100px){.dv-lap.dv-34{margin:0 -5%}}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nordap.eu/#org","name":"NORDAP","alternateName":"Nordic Aviation Platform","url":"https://nordap.eu/","logo":"https://nordap.eu/apple-touch-icon.png","founder":{"@type":"Person","name":"Daniel Nilsson","jobTitle":"Commercial pilot"}},{"@type":"WebSite","@id":"https://nordap.eu/#site","name":"NORDAP","alternateName":"Nordic Aviation Platform","url":"https://nordap.eu/","inLanguage":["en","nb"],"publisher":{"@id":"https://nordap.eu/#org"}}]}</script>
@@ -298,8 +300,13 @@
           <li><b>EASA</b><span data-tx="f3">the only source for rules</span></li>
         </ul>
       </div>
-      <figure class="fp-devs fp-shot">
-        <img src="img/front/hero-tunnel-1400.webp" srcset="img/front/hero-tunnel-900.webp 900w, img/front/hero-tunnel-1400.webp 1400w, img/front/hero-tunnel-2240.webp 2240w" sizes="(max-width:1100px) 96vw, 820px" width="2240" height="1534" decoding="async" fetchpriority="high" alt="NORDAP's wind tunnel lab on a laptop: an A320 in the 3D tunnel with streamlines and surface pressure." data-alt-no="NORDAPs vindtunnel-lab på en laptop: en A320 i 3D-tunnelen med strømlinjer og overflatetrykk.">
+      <figure class="fp-devs">
+        <div class="dv-lap"><div class="scr"><img class="" src="img/front/a320-day-1600.webp" srcset="img/front/a320-day-1000.webp 1000w, img/front/a320-day-1600.webp 1600w, img/front/a320-day-1800.webp 1800w" sizes="(max-width:1100px) 92vw, 760px" width="1600" height="1000" decoding="async" fetchpriority="high" alt="The A320 flight deck in daylight, rendered from the 3D model behind NORDAP's cockpit trainer: FCU, both PFD and ND pairs, ECAM and the standby instruments." data-alt-no="A320-cockpiten i dagslys, rendret fra 3D-modellen bak NORDAPs cockpittrener: FCU, begge PFD- og ND-parene, ECAM og standby-instrumentene."></div><div class="base"></div></div>
+        <div class="dv-tab"><div class="glass"><span class="cam"></span><div class="ft" id="ftDemo" aria-label="The flow trainer playing the A320 before-takeoff flow, step by step." data-aria-no="Flow-treneren spiller av flowen før avgang for A320, steg for steg." role="img">
+          <div class="ft-sb" aria-hidden="true"><span>09:41</span><i><svg viewBox="0 0 16 12"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 4.6a9.2 9.2 0 0 1 13 0"/><path d="M4 7.2a5.6 5.6 0 0 1 8 0"/></g><circle cx="8" cy="10.2" r="1.5"/></svg><svg viewBox="0 0 26 12"><rect x=".6" y=".6" width="21.8" height="10.8" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6"/><path d="M24 4v4a2 2 0 0 0 0-4z" fill-opacity=".5"/></svg></i></div><div class="ft-top"><b>Flow trainer</b><span>A320 · Before takeoff</span></div>
+          <svg class="ft-svg" viewBox="300 1150 400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="img/cockpits/a320-deck-1500.webp" x="0" y="0" width="1000" height="1678"/><g class="ft-lines"></g><g class="ft-dots"></g></svg>
+          <div class="ft-cap" aria-hidden="true"><i>1</i><span>ENG MASTER 1 and 2 – OFF</span></div>
+        </div></div></div>
       </figure>
     </div>
   </section>
@@ -317,12 +324,12 @@
           <div class="fp-tab" role="tab" tabindex="-1" aria-selected="false" aria-controls="sw-scr" id="tab-pf" data-i="3"><b data-tx="tPf">Preflight</b><span><span data-tx="sPf">A briefing pack for every flight, the weather with METAR, TAF and SIGMET, the AIP by ICAO code, and Route Explorer when you want to see the route first.</span><br><a href="preflight.html"><span data-tx="gPf">Open Preflight</span><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></span></div>
         </div>
       </div>
-      <div class="dv-lap" id="sw-scr" role="tabpanel" aria-live="polite"><div class="scr">
-        <img class="on" src="img/front/dv2-tunnel-1600.webp" srcset="img/front/dv2-tunnel-1000.webp 1000w, img/front/dv2-tunnel-1600.webp 1600w" sizes="(max-width:1100px) 92vw, 760px" width="1600" height="1000" decoding="async" alt="The wind tunnel lab: an A320 at 4.8° angle of attack with surface pressure and streamlines." data-alt-no="Vindtunnel-labben: A320 med 4,8° angrepsvinkel, med overflatetrykk og strømlinjer.">
-        <img class="" src="img/front/dv2-flows-1600.webp" srcset="img/front/dv2-flows-1000.webp 1000w, img/front/dv2-flows-1600.webp 1600w" sizes="(max-width:1100px) 92vw, 760px" width="1600" height="1000" decoding="async" loading="lazy" alt="The flow trainer: the A320 cockpit preparation flow on the overhead panel, step by step, with the steps listed beside it." data-alt-no="Flow-treneren: klargjøringsflowen for A320 på takpanelet, steg for steg, med stegene listet ved siden av.">
-        <img class="" src="img/front/dv2-hub-1600.webp" srcset="img/front/dv2-hub-1000.webp 1000w, img/front/dv2-hub-1600.webp 1600w" sizes="(max-width:1100px) 92vw, 760px" width="1600" height="1000" decoding="async" loading="lazy" alt="The A320 3D cockpit trainer in the air, with the approach checklist beside the panel." data-alt-no="A320-cockpittreneren i 3D i luften, med innflygingssjekklisten ved siden av panelet.">
-        <img class="" src="img/front/dv2-preflight-1600.webp" srcset="img/front/dv2-preflight-1000.webp 1000w, img/front/dv2-preflight-1600.webp 1600w" sizes="(max-width:1100px) 92vw, 760px" width="1600" height="1000" decoding="async" loading="lazy" alt="Preflight: the briefing pack, Route Explorer, the weather and the AIP in one place." data-alt-no="Preflight: briefingpakken, Route Explorer, været og AIP-en på ett sted.">
-      </div><div class="base"></div></div>
+      <div class="dv-lap dv-34" id="sw-scr" role="tabpanel" aria-live="polite"><div class="scr">
+        <img class="on" src="img/front/dv3-tunnel-1500.webp" srcset="img/front/dv3-tunnel-900.webp 900w, img/front/dv3-tunnel-1500.webp 1500w" sizes="(max-width:1100px) 100vw, 820px" width="1500" height="969" decoding="async" alt="The wind tunnel lab: an A320 at 4.8° angle of attack with surface pressure and streamlines." data-alt-no="Vindtunnel-labben: A320 med 4,8° angrepsvinkel, med overflatetrykk og strømlinjer.">
+        <img class="" src="img/front/dv3-flows-1500.webp" srcset="img/front/dv3-flows-900.webp 900w, img/front/dv3-flows-1500.webp 1500w" sizes="(max-width:1100px) 100vw, 820px" width="1500" height="969" decoding="async" loading="lazy" alt="The flow trainer: the A320 cockpit preparation flow on the overhead panel, step by step, with the steps listed beside it." data-alt-no="Flow-treneren: klargjøringsflowen for A320 på takpanelet, steg for steg, med stegene listet ved siden av.">
+        <img class="" src="img/front/dv3-hub-1500.webp" srcset="img/front/dv3-hub-900.webp 900w, img/front/dv3-hub-1500.webp 1500w" sizes="(max-width:1100px) 100vw, 820px" width="1500" height="969" decoding="async" loading="lazy" alt="The A320 3D cockpit trainer in the air, with the approach checklist beside the panel." data-alt-no="A320-cockpittreneren i 3D i luften, med innflygingssjekklisten ved siden av panelet.">
+        <img class="" src="img/front/dv3-preflight-1500.webp" srcset="img/front/dv3-preflight-900.webp 900w, img/front/dv3-preflight-1500.webp 1500w" sizes="(max-width:1100px) 100vw, 820px" width="1500" height="969" decoding="async" loading="lazy" alt="Preflight: the briefing pack, Route Explorer, the weather and the AIP in one place." data-alt-no="Preflight: briefingpakken, Route Explorer, været og AIP-en på ett sted.">
+      </div></div>
     </div>
   </section>
 
