@@ -66,8 +66,10 @@ function pfd(g,cv,D){
   fma(g,D);
   // ---- LS deviation scales ----
   if(D.ls){ // LOC (horizontal, below the attitude) and G/S (vertical, right of it)
-    for(const k of [-2,-1,1,2]){ g.beginPath(); g.arc(cx+k*55,760,7,0,7); g.strokeStyle=C.w; g.lineWidth=3; g.stroke(); g.beginPath(); g.arc(680,cy+k*55,7,0,7); g.stroke(); }
-    L(g,cx,748,cx,772,C.y,4); L(g,668,cy,692,cy,C.y,4);
+    /* a lost signal (ground transmitter failure): the scale goes and a red LOC or G/S flag takes its place */
+    g.strokeStyle=C.w; g.lineWidth=3;
+    if(D.loc.valid){ for(const k of [-2,-1,1,2]){ g.beginPath(); g.arc(cx+k*55,760,7,0,7); g.stroke(); } L(g,cx,748,cx,772,C.y,4); } else T(g,'LOC',cx,772,C.r,34,'center',700);
+    if(D.gs.valid){ g.strokeStyle=C.w; g.lineWidth=3; for(const k of [-2,-1,1,2]){ g.beginPath(); g.arc(680,cy+k*55,7,0,7); g.stroke(); } L(g,668,cy,692,cy,C.y,4); } else T(g,'G/S',680,cy+12,C.r,30,'center',700);
     if(D.loc.valid){ const x=cx+clamp(D.loc.dev,-2.2,2.2)*55; g.beginPath(); g.moveTo(x-16,760); g.lineTo(x,748); g.lineTo(x+16,760); g.lineTo(x,772); g.closePath(); g.fillStyle=C.m; g.fill(); }
     if(D.gs.valid){ const y=cy-clamp(D.gs.dev,-2.2,2.2)*55; g.beginPath(); g.moveTo(668,y); g.lineTo(680,y-16); g.lineTo(692,y); g.lineTo(680,y+16); g.closePath(); g.fillStyle=C.m; g.fill(); }
     T(g,D.lsId||'IASN',30,850,C.m,28); T(g,D.lsFreq||'110.30',30,885,C.m,28); if(D.dme!=null) T(g,D.dme.toFixed(1)+'NM',30,920,C.m,28);
@@ -328,8 +330,10 @@ const PAGES={
     for(let i=0;i<2;i++){ const e=D.eng[i], x=i?720:280;
       T(g,String(Math.round(D.fused[i]/10)*10),x,150,C.g,34,'center',700);
       T(g,e.oilQ.toFixed(1),x,280,C.g,36,'center',700);
-      T(g,String(Math.round(e.oilP)),x,430,e.run&&e.oilP<13?C.r:C.g,34,'center',700); T(g,String(Math.round(e.oilT)),x,510,C.g,34,'center',700);
-      T(g,(e.run?0.8:0).toFixed(1),x,610,C.g,30,'center'); T(g,(e.run?0.9:0).toFixed(1),x,670,C.g,30,'center');
+      T(g,String(Math.round(e.oilP)),x,430,e.run&&e.oilP<13?C.r:C.g,34,'center',700); const pulse=Math.floor(performance.now()/500)%2===0; // advisory: the value pulses green
+      const oc=e.oilT>140?C.a:C.g; T(g,String(Math.round(e.oilT)),x,510,oc,34,'center',700);
+      const v1=e.run?(e.v1||0.8):0, v2=e.run?(e.v2||0.9):0, a1=v1>6, a2=v2>4.3;
+      if(!a1||pulse) T(g,v1.toFixed(1),x,610,C.g,30,'center',a1?800:600); if(!a2||pulse) T(g,v2.toFixed(1),x,670,C.g,30,'center',a2?800:600);
       if(D.showStart){ valveC(g,x,760,e.startV,e.startV?C.g:C.g,false); T(g,String(Math.round(D.duct[i])),x,830,C.g,30,'center'); T(g,(e.ignA?'A':'')+(e.ignB?'B':''),x+(i?80:-80),770,C.g,32,'center'); }
     }
     if(D.showStart){ T(g,'IGN',500,770,C.w,28,'center'); T(g,'PSI',500,830,C.c,22,'center'); }

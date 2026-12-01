@@ -11,12 +11,15 @@
    - TCAS (scenario): an intruder head-on at about the same level. With TCAS in TA or TA/RA: traffic on the ND (open diamond,
      filled when proximate, amber circle for a TA, red square for an RA, relative altitude and arrow), TRAFFIC TRAFFIC, and in
      TA/RA the resolution advisory: CLIMB or DESCEND with red and green sectors on the V/S scale, CLEAR OF CONFLICT.
+   - Terrain ahead (scenario, for the EGPWS escape): a ridge across the track about 6 NM ahead, its top a few hundred feet
+     above the aircraft. The look-ahead compares the flight path with the ridge: TERRAIN AHEAD (caution, about 60 s) and
+     TERRAIN AHEAD, PULL UP (warning, about 30 s), red PULL UP on the PFD until the path clears it.
    These are training approximations, not certified envelopes. */
 (function(G){
 'use strict';
 const F=G.A320FM, FT=F.FT, FPM=F.FPM, KT=F.KT, NM=F.NM, D2R=F.D2R, R2D=F.R2D, clamp=F.clamp, w180=F.w180;
 function create(X,o){
-  const S={gp:'',gpT:0,pull:false,gpLt:'',said:{},lastSay:0,ws:false,wsT:0,wsSaid:0,mb:null,mbT:0,toMinH:null,tcas:null,ra:null,ta:false,clr:0,raPrev:null,raT:0};
+  const S={gp:'',gpT:0,pull:false,gpLt:'',said:{},lastSay:0,ws:false,wsT:0,wsSaid:0,mb:null,mbT:0,toMinH:null,tcas:null,ra:null,ta:false,clr:0,raPrev:null,raT:0,ridge:null,terr:'',terrSaid:0};
   const A=()=>X.A, M=()=>X.M;
   function say(t,k,gap){ const now=performance.now()/1000; if(S.said[k]&&now-S.said[k]<(gap||2.5)) return; S.said[k]=now; o.say(t); }
   /* ---------- GPWS ---------- */
@@ -62,6 +65,19 @@ function create(X,o){
     if(a.dc&&(toWin||apWin)&&S.ff>0.105){ if(!S.ws){ S.ws=true; S.wsT=0; S.wsSaid=0; } }
     if(S.ws){ S.wsT+=dt; if(S.wsSaid<3&&S.wsT>S.wsSaid*1.3){ S.wsSaid++; o.say('windshear'); } if(S.wsT>15&&S.ff<0.04) S.ws=false; }
   }
+  /* ---------- terrain ahead (EGPWS look-ahead, scenario) ---------- */
+  function terrain(dt){
+    const a=A(), m=M(), h=m.h/FT; S.terr='';
+    if(a.fail.terr&&!S.ridge&&!m.gnd){ const tk=m.chi; S.ridge={N:m.N+Math.cos(tk)*6*NM,E:m.E+Math.sin(tk)*6*NM,trk:tk,top:Math.round((h+500)/100)*100}; S.terrSaid=0; }
+    const r=S.ridge; if(!r) return;
+    // distance to the ridge line along its original track (negative once past it)
+    const d=(r.N-m.N)*Math.cos(r.trk)+(r.E-m.E)*Math.sin(r.trk);
+    if(d<-0.5*NM){ S.ridge=null; a.fail.terr=false; return; }
+    if(a.sw.gpwsT===0||!a.dc) return; // GPWS TERR pushbutton OFF
+    const gs=Math.max(60*KT,m.gs), t=Math.max(0,d)/gs, hAt=h+(m.vs/FPM)*t/60, clear=hAt-r.top;
+    if(d>0&&t<30&&clear<300){ S.terr='pull'; S.pull=true; S.gpLt='pull'; S.terrSaid=2; say('terrain ahead, pull up','terr',2.4); }
+    else if(d>0&&t<60&&clear<500){ S.terr='caut'; if(!S.gpLt) S.gpLt='gpws'; if(S.terrSaid<1){ S.terrSaid=1; say('terrain ahead','terr',6); } }
+  }
   /* ---------- TCAS ---------- */
   function tcas(dt){
     const a=A(), m=M(), sw=a.sw, h=m.h/FT;
@@ -79,13 +95,13 @@ function create(X,o){
     if(!mode){ S.ra=null; }
   }
   return {
-    tick(dt){ if(!X.A||!X.M) return; gpws(dt); windshear(dt); tcas(dt); },
+    tick(dt){ if(!X.A||!X.M) return; gpws(dt); terrain(dt); windshear(dt); tcas(dt); },
     pfdMsg(){ if(S.ws) return ['WINDSHEAR','r']; if(S.pull) return ['PULL UP','r']; return null; },
     light(){ return S.gpLt; },
     gsCancel(){ S.gsInh=true; },
     traffic(){ const I=S.tcas, a=A(); if(!I||!a.dc||!a.sw.tcas) return null; return [{N:I.N,E:I.E,rel:I.rel,vs:I.vs,type:I.type}]; },
     ra(){ return S.ra; },
-    reset(){ S.mb=null; S.tcas=null; S.ra=null; S.ws=false; S.ta=false; S.clr=0; }
+    reset(){ S.ridge=null; S.terr=''; S.mb=null; S.tcas=null; S.ra=null; S.ws=false; S.ta=false; S.clr=0; }
   };
 }
 G.A320GPWS={create};

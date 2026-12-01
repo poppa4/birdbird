@@ -203,3 +203,9 @@
 
 /* beta tag beside NORDAP (simshell.js beta()) */
 .ckp .ctop .cbhome .simbeta{font:700 8.5px/1 var(--f-mono,monospace);letter-spacing:.1em;text-transform:uppercase;background:#ffcf3a;color:#0d1319;border-radius:3px;padding:2px 4px;margin-left:6px;align-self:center}
+/* failures armed for a moment in the flight */
+.ckp .drawer .fwhen{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font:600 12px/1.3 var(--f-body);color:#dfe5ea}
+.ckp .drawer .fwhen select{flex:1;min-width:0;font:600 12px var(--f-body);padding:6px;border-radius:7px;border:1px solid #333a42;background:#1b2026;color:#dfe5ea}
+.ckp .drawer .farm{margin:0 0 6px;font:500 11.5px/1.5 var(--f-body);color:#ffd59a}
+.ckp .drawer .farm:empty{display:none}
+.ckp .drawer .farmx{font:600 11px var(--f-body);margin:2px 2px 0 0;padding:3px 7px;border-radius:6px;border:1px solid #6b5520;background:#2a2412;color:#ffd59a;cursor:pointer}

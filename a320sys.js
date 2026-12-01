@@ -72,7 +72,7 @@ function engRun(e){ Object.assign(e,{n1:19.6,n2:58.8,egt:395,ff:290,oilP:42,oilT
 function adrValid(A,i){ return A.sw['adr'+(i+1)]!==0&&!A.fail['adr'+(i+1)]&&A.irs[i].st!==0; }
 function irValid(A,i,att){ const r=A.irs[i]; return A.sw['ir'+(i+1)]!==0&&(r.st===2||(!!att&&r.st===3)); }
 const FAILS=['fmgc1','fmgc2','eng1','eng2','fire1','fire2','fire1x','fire2x','fireApu','gen1','gen2','idg1','apuGen','acBus1','hydG','hydB','hydY','yOvht','edp1','edp2','fuelL1','fuelL2','bleed1','bleed2','pack1','pack2','elac1','sec1','ir1','ir2','decomp','cabLeak','bothGen',
-  'bscu','nws','ap1f','ap2f','smokeFwd','smokeAft','locTx','gsTx','adr1','adr2','adr3','gOvht','bOvht','gearUpl','gearDnl'];
+  'bscu','nws','ap1f','ap2f','smokeFwd','smokeAft','locTx','gsTx','adr1','adr2','adr3','gOvht','bOvht','gearUpl','gearDnl','oilT1','oilT2','vib1','vib2'];
 /* the brakes and steering the BSCU gives (read by the flight model): normal braking with anti-skid and autobrake, nose wheel
    steering. Both BSCU channels lost, or the A/SKID & N/W STRG switch OFF: alternate braking on yellow without anti-skid (the
    ABCU limits the pressure to about 1,000 psi), no autobrake, no nose wheel steering. */
@@ -234,7 +234,11 @@ function engines(A,dt,air,fm){
       egtT=IDLE.egt+(e.n1-IDLE.n1)*7.2+(A.env.t-15)*0.9-(air.alt/1e4)*12;
       const thrF=Math.max(0,(e.n1-IDLE.n1)/(100-IDLE.n1));
       ffT=IDLE.ff+Math.pow(thrF,1.4)*3600*Math.max(0.35,air.sig||1); // fuel flow about in step with thrust (LEAP-1A: ~1,050 kg/h a side at 250 kt low level, ~3,900 at TOGA)
-      e.oilP=lag(e.oilP,40+thrF*55,2,dt); e.oilT=lag(e.oilT,80+thrF*45,40,dt);
+      /* OIL HI TEMP failure: the oil runs hotter in step with thrust, so pulling the lever back cools it (the
+         point of the exercise is to keep the engine running); high vibration likewise follows N1 */
+      const hot=A.fail['oilT'+n]?48+thrF*40:0, vib=!!A.fail['vib'+n];
+      e.oilP=lag(e.oilP,40+thrF*55,2,dt); e.oilT=lag(e.oilT,80+thrF*45+hot,hot?25:40,dt);
+      e.v1=lag(e.v1||0,vib?1.6+thrF*7.5:0.4+thrF*0.6,3,dt); e.v2=lag(e.v2||0,vib?1.2+thrF*4.2:0.5+thrF*0.5,3,dt);
       e.ignA=e.ignB=false;
       if(ign&&(!air.gnd||A.phase===2||A.phase===3)){ e.ignA=e.ignB=true; }
       if(S['eai'+n]){ e.ignA=e.ignB=true; } // ENG anti-ice ON selects continuous ignition (A320neo)
@@ -242,6 +246,7 @@ function engines(A,dt,air,fm){
     } else if(e.st===0){
       n2t=crank&&S['manSt'+n]&&bleedP>20?22:(air.gnd?0:Math.min(30,air.ias*0.12)); // windmilling in flight
       if(crank&&S['manSt'+n]) e.startV=bleedP>20;
+      e.v1=lag(e.v1||0,0,4,dt); e.v2=lag(e.v2||0,0,4,dt);
       egtT=A.env.t+(e.egt>A.env.t?0:0); ffT=0; e.oilP=lag(e.oilP,e.n2*0.4,2,dt); e.oilT=lag(e.oilT,A.env.t,180,dt); e.lit=false; e.avail=e.n2>50&&false;
       e.n1=lag(e.n1,e.n2*0.18+(air.gnd?0:air.ias*0.06),3,dt);
     }
@@ -510,6 +515,7 @@ function alerts(A,air,fm){
   /* ---- ENGINES ---- */
   for(let i=0;i<2;i++){ const n=i+1, x=e[i];
     if(x.fail&&!A.fire.e[i]) add('eng'+n+'fail',2,'ENG '+n,'FAIL',[['-ENG MODE SEL.......IGN',()=>S.engMode===2],['-THR LEVER '+n+'.......IDLE',()=>idle(i)],['.IF NO RELIGHT AFTER 30S:',()=>!S['mst'+n]],['-ENG MASTER '+n+'.......OFF',()=>!S['mst'+n]]],{page:'eng',inh:[4,5,8]});
+    if(x.run&&x.oilT>140) add('eng'+n+'oilt',2,'ENG '+n,'OIL HI TEMP',[['-THR LEVER '+n+'.....REDUCE',()=>tl(i)<26],['.IF OIL TEMP STAYS',null],[' ABOVE 140°C FOR 15 MIN',null],[' OR ABOVE 155°C:',null],['-THR LEVER '+n+'.......IDLE',()=>idle(i)],['-ENG MASTER '+n+'.......OFF',()=>!S['mst'+n]]],{page:'eng'});
     if(x.startFault) add('eng'+n+'sf',2,'ENG '+n,'START FAULT',[['-ENG MASTER '+n+'.......OFF',()=>!S['mst'+n]]],{page:'eng'});
     if(!gnd&&!x.run&&!x.fail&&!S['mst'+n]&&(e[1-i].run)) add('eng'+n+'sd',2,'ENG '+n,'SHUT DOWN',[],{page:'eng',inh:[4,5]}); }
   const rawT=i=>fm&&fm.tlaRaw?fm.tlaRaw[i]:tl(i);
@@ -740,6 +746,7 @@ function autoPage(A,air,fm){
   if(E.list.some(a=>!E.clr[a.id])) return 'eng';
   const sc=(E.secList||[]).find(x=>!x.clr); if(sc) return sc.p;
   if(E.stsAlert&&!E.stsDone) return 'sts';
+  if(A.eng.some(e=>e.run&&((e.v1||0)>6||(e.v2||0)>4.3))) return 'eng'; // vibration advisory
   if(A.eng.some(e=>e.st>0&&e.st<4)||S.engMode===2&&!(A.eng[0].run&&A.eng[1].run)) return 'eng';
   if(A.apu.st===1||A.apu.st===2||(A.apu.avail&&A.apu.availT<10)) return 'apu';
   const ph=A.phase;

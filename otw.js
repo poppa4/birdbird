@@ -411,8 +411,10 @@ const TOD={day:{top:[0.20,0.42,0.78],hor:[0.76,0.84,0.92],gnd:[0.55,0.62,0.66],f
   night:{top:[0.008,0.012,0.035],hor:[0.035,0.05,0.10],gnd:[0.012,0.016,0.03],fog:[0.025,0.035,0.07],hemi:0.10,hs:0x7088c0,hg:0x0a0c12,sun:0.05,sc:0x9fb4e0,sp:[0.3,1,0.2],cl:[0.10,0.12,0.18],star:1,ls:2.6,lo:1,ps:3.8}};
 let todK='day', WXC=0, WXL=true;
 /* weather for the outside view: how many of the clouds show and how grey they are ('clear'|'few'|'scattered'|'overcast') */
-const WXO={clear:[0,1,0],few:[40,1,0],scattered:[110,0.95,0],broken:[230,0.9,0],overcast:[230,0.6,1]}; let wxK=null;   // [high streaks, grey, low layer]   // null: the 70 clouds every page always had
-function wx(k){ if(k===undefined) return wxK; const w=WXO[k]; if(!w) return wxK; wxK=k; WXC=w[0]; WXL=!!w[2]; if(cloudMesh){ cloudMesh.visible=true;   /* a page that sets the weather shows the clouds, also over the detailed world */ const t=TOD[todK].cl; cloudMesh.material.uniforms.tint.value.setRGB(t[0]*w[1],t[1]*w[1],t[2]*w[1]); sortClouds(); } if(G.OTW.onWx) G.OTW.onWx(k); return wxK; }
+const WXO={clear:[0,1,0],few:[40,1,0],scattered:[110,0.95,0],broken:[230,0.9,0],overcast:[230,0.6,1],cat1:[230,0.55,1],lowvis:[230,0.5,1]}; let wxK=null;
+/* low visibility for approaches to minima: fog distances in metres (CAT I about RVR 800 m, CAT II/III about RVR 300 m) */
+const FOGV={cat1:[60,1300],lowvis:[15,480]};   // [high streaks, grey, low layer]   // null: the 70 clouds every page always had
+function wx(k){ if(k===undefined) return wxK; const w=WXO[k]; if(!w) return wxK; wxK=k; WXC=w[0]; WXL=!!w[2]; if(scene&&scene.fog){ const fv=FOGV[k]; scene.fog.near=fv?fv[0]:6000; scene.fog.far=fv?fv[1]:62000; } if(cloudMesh){ cloudMesh.visible=true;   /* a page that sets the weather shows the clouds, also over the detailed world */ const t=TOD[todK].cl; cloudMesh.material.uniforms.tint.value.setRGB(t[0]*w[1],t[1]*w[1],t[2]*w[1]); sortClouds(); } if(G.OTW.onWx) G.OTW.onWx(k); return wxK; }
 function tod(k){ if(k===undefined) return todK; const t=TOD[k]; if(!t||!scene) return todK; todK=k; const L=scene.userData.lit, u=L.skyMat.uniforms;
   u.top.value.setRGB(...t.top); u.hor.value.setRGB(...t.hor); u.gnd.value.setRGB(...t.gnd); u.star.value=t.star; if(scene.fog) scene.fog.color.setRGB(...t.fog);
   L.hemi.intensity=t.hemi; L.hemi.color.setHex(t.hs); L.hemi.groundColor.setHex(t.hg); L.sun.intensity=t.sun; L.sun.color.setHex(t.sc); L.sun.position.set(...t.sp);

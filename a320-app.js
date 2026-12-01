@@ -125,6 +125,10 @@ function simTick(dt){
   if(acc>h*6) acc=0;
   UI.t+=dt;
   if(UI.v1cut&&M.gnd&&M.toPower&&K.d.v1&&M.ias>=K.d.v1){ UI.v1cut=false; A.fail.v1cut=false; A.fail.eng1=true; }
+  /* failures armed by the instructor for a moment in the flight (Failures tab: When) */
+  if(UI.armed&&UI.armed.length){ const ra=M.ra/FT, vs=M.vs/FPM;
+    const hit=w=>w==='v1'?(M.gnd&&M.toPower&&K.d.v1&&M.ias>=K.d.v1):w==='to400'?(!M.gnd&&ra>400&&ra<1500&&vs>300):w==='app1000'?(!M.gnd&&M.gearDown&&ra<1000&&vs<-200):w==='fin600'?(!M.gnd&&M.gearDown&&ra<600&&vs<-200):w==='t60'?(UI.t>=(UI.armT||0)):false;
+    UI.armed=UI.armed.filter(x=>{ if(!hit(x.w)) return true; applyFail(x.k); return false; }); if(UI.flPaint) UI.flPaint(); }
   events();
   if(M.crash&&!UI.crashed){ UI.crashed=true; say(T('Crashed')+': '+M.crash,'bad',8000); setStat(); }
 }
@@ -1102,12 +1106,20 @@ function setStat(){ const s=$('stat'); if(!s) return; const t=UI.crashed?T('Cras
 function pause(){ UI.paused=!UI.paused; setStat(); if(CH) CH.sync(); }
 let CH=null;
 if(SH){ SH.init(); CH=SH.chrome({paused:()=>UI.paused,pause,restart:()=>reset(UI.start),sound:()=>UI.sound,setSound:v=>{ UI.sound=v; },refit:()=>layout(true)});
-  SH.pane('fl',el=>{ const L_=[['v1cut','Engine 1 failure at V1 (next take-off)'],['hydGY','Green + yellow hydraulics (G+Y SYS LO PR)'],['eng1','Engine 1 failure'],['fire1','Engine 1 fire'],['fire2','Engine 2 fire'],['fire1x','Engine 1 fire that does not go out'],['fire2x','Engine 2 fire that does not go out'],['fireApu','APU fire'],['smokeFwd','Forward cargo smoke'],['smokeAft','Aft cargo smoke'],['gen1','Generator 1'],['idg1','IDG 1 oil pressure'],['acBus1','AC BUS 1'],['bothGen','Both generators'],['hydG','Green hydraulics'],['hydY','Yellow hydraulics'],['gOvht','Green reservoir overheat'],['yOvht','Yellow reservoir overheat'],['bOvht','Blue reservoir overheat'],['gearUpl','Landing gear does not uplock'],['gearDnl','Landing gear does not downlock'],['edp1','Engine 1 pump (green)'],['bscu','Brakes: both BSCU channels (anti-skid and steering)'],['nws','Nose wheel steering'],['fmgc1','FMGC 1'],['fmgc2','FMGC 2'],['ap1f','AP 1'],['ap2f','AP 2'],['locTx','ILS localizer transmitter (ground)'],['gsTx','ILS glideslope transmitter (ground)'],['fuelL1','Left tank pump 1'],['bleed1','Engine 1 bleed'],['pack1','Pack 1'],['elac1','ELAC 1'],['sec1','SEC 1'],['ir1','IR 1'],['ir2','IR 2'],['adr1','ADR 1'],['adr2','ADR 2'],['adr3','ADR 3'],['decomp','Decompression'],['cabLeak','Slow cabin leak'],['ws','Windshear (next approach or take-off, below 1,000 ft)'],['tcas','TCAS intruder (head-on, about your level)']];
-    el.innerHTML='<div class="sgrp">'+T('Failures')+'</div><div class="fbtns">'+L_.map(([k,t])=>`<button type="button" data-f="${k}" class="${A.fail[k]?'on':''}">${t}</button>`).join('')+'<button type="button" class="rs" data-f="__clr">Clear all failures</button></div>';
-    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const k=b.dataset.f;
+  SH.pane('fl',el=>{ const L_=[['v1cut','Engine 1 failure at V1 (next take-off)'],['hydGY','Green + yellow hydraulics (G+Y SYS LO PR)'],['eng1','Engine 1 failure'],['fire1','Engine 1 fire'],['fire2','Engine 2 fire'],['fire1x','Engine 1 fire that does not go out'],['fire2x','Engine 2 fire that does not go out'],['fireApu','APU fire'],['smokeFwd','Forward cargo smoke'],['smokeAft','Aft cargo smoke'],['gen1','Generator 1'],['idg1','IDG 1 oil pressure'],['acBus1','AC BUS 1'],['bothGen','Both generators'],['hydG','Green hydraulics'],['hydY','Yellow hydraulics'],['gOvht','Green reservoir overheat'],['yOvht','Yellow reservoir overheat'],['bOvht','Blue reservoir overheat'],['gearUpl','Landing gear does not uplock'],['gearDnl','Landing gear does not downlock'],['edp1','Engine 1 pump (green)'],['bscu','Brakes: both BSCU channels (anti-skid and steering)'],['nws','Nose wheel steering'],['fmgc1','FMGC 1'],['fmgc2','FMGC 2'],['ap1f','AP 1'],['ap2f','AP 2'],['locTx','ILS localizer transmitter (ground)'],['gsTx','ILS glideslope transmitter (ground)'],['fuelL1','Left tank pump 1'],['bleed1','Engine 1 bleed'],['pack1','Pack 1'],['elac1','ELAC 1'],['sec1','SEC 1'],['ir1','IR 1'],['ir2','IR 2'],['adr1','ADR 1'],['adr2','ADR 2'],['adr3','ADR 3'],['decomp','Decompression'],['cabLeak','Slow cabin leak'],['oilT2','Engine 2 oil high temperature (reduce thrust, keep it running)'],['vib2','Engine 2 high vibration (reduce thrust, keep it running)'],['ws','Windshear (next approach or take-off, below 1,000 ft)'],['tcas','TCAS intruder (head-on, about your level)'],['terr','Terrain ahead (EGPWS escape, ridge 6 NM ahead)'],['upNH','Upset: nose high, low speed'],['upNL','Upset: nose low, steep bank']];
+    const WH=[['now','Now'],['v1','At V1'],['to400','400 ft after take-off'],['app1000','1,000 ft on the approach'],['fin600','600 ft on final'],['t60','In 60 seconds']];
+    UI.armed=UI.armed||[]; UI.when=UI.when||'now';
+    el.innerHTML='<div class="sgrp">'+T('Failures')+'</div><label class="fwhen">'+T('When')+' <select id="flWhen">'+WH.map(([k,t])=>`<option value="${k}"${UI.when===k?' selected':''}>${T(t)}</option>`).join('')+'</select></label><p class="farm" id="flArm"></p><div class="fbtns">'+L_.map(([k,t])=>`<button type="button" data-f="${k}" class="${A.fail[k]?'on':''}">${t}</button>`).join('')+'<button type="button" class="rs" data-f="__clr">Clear all failures</button></div>';
+    const lab=k=>(L_.find(x=>x[0]===k)||[k,k])[1], whenT=w=>(WH.find(x=>x[0]===w)||['',''])[1];
+    UI.flPaint=()=>{ const a=el.querySelector('#flArm'); if(!a) return; a.innerHTML=UI.armed.length?T('Armed')+': '+UI.armed.map((x,i)=>`<button type="button" class="farmx" data-i="${i}" title="${T('Cancel')}">${T(lab(x.k))} · ${T(whenT(x.w))} ✕</button>`).join(' '):'';
+      a.querySelectorAll('.farmx').forEach(b=>b.onclick=()=>{ UI.armed.splice(+b.dataset.i,1); UI.flPaint(); }); el.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',!!A.fail[x.dataset.f])); };
+    el.querySelector('#flWhen').onchange=e=>{ UI.when=e.target.value; };
+    UI.flPaint();
+    el.querySelectorAll('button[data-f]').forEach(b=>b.onclick=()=>{ const k=b.dataset.f;
+      if(k!=='__clr'&&k!=='v1cut'&&UI.when!=='now'&&!A.fail[k]){ UI.armed.push({k,w:UI.when}); if(UI.when==='t60') UI.armT=UI.t+60; say(T(lab(k))+' · '+T(whenT(UI.when))); UI.flPaint(); return; }
       if(k==='v1cut'){ UI.v1cut=!UI.v1cut; A.fail.v1cut=UI.v1cut; say(UI.v1cut?'Engine 1 will fail at V1 on the next take-off':'V1 cut cancelled'); el.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',!!A.fail[x.dataset.f])); return; }
       if(k==='hydGY'){ const on=!A.fail.hydGY; A.fail.hydGY=on; A.fail.hydG=on; A.fail.hydY=on; el.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',!!A.fail[x.dataset.f])); return; }
-      if(k==='__clr'){ UI.v1cut=false; A.fail={}; if(GPW) GPW.reset(); A.idgOK=[true,true]; A.eng.forEach(e=>{ e.fail=false; e.fire=false; }); A.apu.fire=false; A.irs.forEach(r=>{ if(r.st===4) r.st=0; }); } else { A.fail[k]=!A.fail[k]; if(k==='decomp'&&A.fail[k]) say('Decompression'); }
+      if(k==='__clr'){ UI.v1cut=false; UI.armed=[]; if(UI.flPaint) setTimeout(UI.flPaint); A.fail={}; if(GPW) GPW.reset(); A.idgOK=[true,true]; A.eng.forEach(e=>{ e.fail=false; e.fire=false; }); A.apu.fire=false; A.irs.forEach(r=>{ if(r.st===4) r.st=0; }); } else if(k==='upNH'||k==='upNL'){ applyFail(k); } else { A.fail[k]=!A.fail[k]; if(k==='decomp'&&A.fail[k]) say('Decompression'); }
       el.querySelectorAll('button[data-f]').forEach(x=>x.classList.toggle('on',!!A.fail[x.dataset.f])); }); });
   SH.pane('sp',el=>{ if(CF&&CF.speedsPane){ CF.speedsPane(el,X); return; } const s=M.spds||{}; const r=(t,v)=>`<div class="row"><span>${t}</span><b>${v==null?'—':Math.round(v)+' kt'}</b></div>`;
     el.innerHTML='<div class="sgrp">Speeds at '+(A.gw/1000).toFixed(1)+' t</div>'+r('V1',K.d.v1)+r('VR',K.d.vr)+r('V2',K.d.v2)+r('VS1G (this config)',s.vs1g)+r('VLS',s.vls)+r('F',s.F)+r('S',s.S)+r('Green dot',s.gd)+r('VFE (this config)',s.vfe)+r('VMO','350')+'<p class="pdisc">MMO 0.82. VLE 280 kt, VLO 250 kt (retraction 220 kt). VFE: 1 230, 1+F 215, 2 200, 3 185, FULL 177 kt.</p>'; });
@@ -1119,6 +1131,12 @@ if(!CF&&window.A320CK&&$('tabCk')){ try{ ACK=A320CK.mount({box:$('tabCk'),L:x=>L
     { const DK='nordap.a320drawer'; let pr=null; try{ pr=localStorage.getItem(DK); }catch(e){}
       if(CH&&CH.setDrawer&&(pr==='1'||(pr==null&&innerWidth>=1100&&innerHeight>=560))) CH.setDrawer(true);
       const bD=$('bDrawer'); if(bD) bD.addEventListener('click',()=>setTimeout(()=>{ try{ localStorage.setItem(DK,$('drawer').classList.contains('open')?'1':'0'); }catch(e){} },0)); } }catch(e){ console.warn('A320 checklist',e); ACK=null; } }
+function applyFail(k){
+  /* upsets for recovery practice: the autopilot is lost and the aircraft is put in the attitude; laws and protections act as they would */
+  if(k==='upNH'||k==='upNL'){ if(M.gnd) return; const ap=M.ap; ap.ap1=ap.ap2=false; UI.apOffT=3;
+    if(k==='upNH'){ M.gam=20*D2R; M.phi=20*D2R; M.ias=Math.max(150,Math.min(M.ias,210)); } else { M.gam=-10*D2R; M.phi=70*D2R; }
+    M.th=M.gam+M.alpha*Math.cos(M.phi); M.fbw.thHold=M.th; M.fbw.phiHold=M.phi; say(k==='upNH'?'Upset: nose high':'Upset: nose low'); return; }
+  if(k==='hydGY'){ A.fail.hydGY=A.fail.hydG=A.fail.hydY=true; return; } A.fail[k]=true; if(k==='decomp') say('Decompression'); }
 /* GPWS, reactive windshear and TCAS (a320gpws.js) */
 var GPW=null; if(!CF&&window.A320GPWS){ GPW=A320GPWS.create(X,{say:t=>{ if(UI.sound) say2(t); }}); }
 /* auto-fly (a320auto.js): a second pilot flies by hand while the student works the checklists; the AP stays the student's */
@@ -1364,5 +1382,5 @@ if(CF&&CF.init) CF.init(X);
 reset(UI.start);
 defs(); buildOverlay(); layout(true);
 requestAnimationFrame(frame);
-window.__a320={get CK(){ return CK; },get A(){ return A; },get M(){ return M; },get K(){ return K; },reset,view,UI,GOV,X,DISP,effD,dispData,fast(sec){ for(let i=0;i<sec*20;i++) simTick(0.05); }};
+window.__a320={get CK(){ return CK; },get GPW(){ return typeof GPW!=="undefined"?GPW:null; },applyFail:k=>applyFail(k),get A(){ return A; },get M(){ return M; },get K(){ return K; },reset,view,UI,GOV,X,DISP,effD,dispData,fast(sec){ for(let i=0;i<sec*20;i++) simTick(0.05); }};
 })();

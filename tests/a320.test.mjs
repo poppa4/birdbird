@@ -296,4 +296,19 @@ function run(R,sec,each){ const {A,M}=R; for(let i=0;i<sec*50;i++){ const C=M.ct
     ok('DECEL with NAV: approach phase on by itself about 12 NM from the runway',at!=null&&Math.abs(at-12)<0.6,at&&at.toFixed(1));
     ok('after DECEL: managed speed down to green dot, flight phase APPR',M.ap.tgtSpd<235&&MC.phase(K,M)==='APPR',Math.round(M.ap.tgtSpd)); } }
 
+/* ---------- engine: oil high temperature and high vibration, cured by reducing thrust (keep the engine running) ---------- */
+{ const R=rig({sys:{cold:false},fm:{air:true,h:5000*FT,ias:250,hdg:360}}); const A=R.A, M=R.M; A.phase=6; M.ap.athr=false; M.ctl.tla=[25,25];
+  A.fail.oilT2=true; run(R,150);
+  ok('OIL HI TEMP: engine 2 oil above 140 °C at climb thrust',A.eng[1].oilT>140,Math.round(A.eng[1].oilT));
+  ok('OIL HI TEMP: ENG 2 OIL HI TEMP caution',A.ecam.list.some(a=>a.text==='OIL HI TEMP'&&/ENG 2/.test(a.title||'')),A.ecam.list.map(a=>(a.title||'')+' '+a.text).join(','));
+  M.ctl.tla=[25,0]; run(R,240);
+  ok('OIL HI TEMP: back below 140 °C at idle, caution gone',A.eng[1].oilT<140&&!A.ecam.list.some(a=>a.text==='OIL HI TEMP'),Math.round(A.eng[1].oilT));
+  ok('OIL HI TEMP: the engine keeps running',A.eng[1].run); }
+{ const R=rig({sys:{cold:false},fm:{air:true,h:5000*FT,ias:250,hdg:360}}); const A=R.A, M=R.M; A.phase=6; M.ap.athr=false; M.ctl.tla=[25,25];
+  A.fail.vib2=true; run(R,30);
+  ok('HIGH VIBRATION: engine 2 N1 vibration above the advisory (6.0) at climb thrust',A.eng[1].v1>6,A.eng[1].v1&&A.eng[1].v1.toFixed(1));
+  ok('HIGH VIBRATION: the ENG page comes up',A.ecam.page==='eng'||A.ecam.auto==='eng',A.ecam.page+' '+A.ecam.auto);
+  ok('HIGH VIBRATION: engine 1 normal',A.eng[0].v1<2);
+  M.ctl.tla=[25,0]; run(R,30); ok('HIGH VIBRATION: below the advisory at idle',A.eng[1].v1<6&&A.eng[1].v2<4.3,A.eng[1].v1.toFixed(1)); }
+
 console.log(`a320: ${pass} passed, ${fail} failed`); if(fail){ console.log(fails.map(f=>'  FAIL '+f).join('\n')); process.exit(1); }
