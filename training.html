@@ -78,7 +78,7 @@
 .st.lang{color:var(--ink2);border-color:var(--rule1);background:transparent}
 
 /* ---------- 01 simulators: three cards, the panel on top ---------- */
-.sims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+.sims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
 .sy{display:flex;flex-direction:column;min-width:0;background:var(--sheet0);border:1px solid var(--rule2);border-radius:8px;overflow:hidden}
 .sy-ph{display:block;background:var(--frame);border-bottom:1px solid var(--frame);overflow:hidden}
 .sy-ph img{display:block;width:100%;height:auto;aspect-ratio:1824/1094;object-fit:cover;transition:transform .4s ease}
@@ -352,6 +352,10 @@
   .th-t b{font-size:19px}.th-t span{font-size:13px}
   .th-tx{padding:12px 14px}
   .th-ac{grid-template-columns:minmax(0,1fr)}
+  .th{display:flex;flex-direction:column}.th-grid{display:contents}
+  .th-head{margin-bottom:12px}.th .pf-flow{margin-bottom:10px}
+  .th-grid>*{margin-bottom:10px}
+  .th-ac{order:5;margin-top:0;margin-bottom:10px;gap:10px}.th-rail{order:6}
 }
 @media (prefers-reduced-motion:reduce){.th-t img{transition:none}.th-t:hover img{transform:none}}
 
@@ -473,6 +477,8 @@
 
 /* MCDU card: same size as the aircraft cards, the screen cropped to fit */
 .sy-mcdu .sy-ph{background:#2C3035}.sy-mcdu .sy-ph img{object-fit:contain;object-position:50% 50%;background:#2C3035}
+/* mobile: the four steps as one compact row */
+@media (max-width:600px){.th .pf-flow{grid-template-columns:repeat(4,minmax(0,1fr))}.th .pf-flow li+li{border-top:0;border-left:1px solid var(--rule-2,#DCE3E4)}.th .pf-flow a{flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;padding:10px 4px;text-align:center}.th .pf-flow a>span{display:block;width:100%}.th .pf-flow i{width:24px;height:24px;font-size:12px}.th .pf-flow b{font-size:12.5px}.th .pf-flow small{display:none}}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
@@ -505,8 +511,8 @@
           <div class="th-go"><a class="th-btn" href="flows.html" data-tx="ftGo">Open the trainer</a></div></div>
       </div>
       <a class="th-t th-s1" href="ifr.html"><img src="img/training/hub5-ifr-640.webp" srcset="img/training/hub5-ifr-640.webp 640w, img/training/hub5-ifr-1200.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 300px" alt="A primary flight display on the ILS, localizer and glide slope centred." data-alt-no="En PFD på ILS, med localizer og glidebane sentrert." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tIf">IFR trainer</b><span data-tx="tIfL">One procedure at a time.</span><small data-tx="tIfM">46 exercises</small></div></a>
-      <a class="th-t th-s2" href="radio-drills.html"><img src="img/training/hub5-radio-640.webp" srcset="img/training/hub5-radio-640.webp 640w, img/training/hub5-radio-1200.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 300px" alt="A COM radio on 118.300 with a headset beside it." data-alt-no="En COM-radio på 118.300 med et headset ved siden av." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tRa">Radio</b><span data-tx="tRaL">Out loud, gate to gate.</span><small data-tx="tRaM">Gate to gate · drills</small></div></a>
-      <a class="th-t th-s3" href="mcdu.html"><img src="img/training/hub5-avionics-640.webp" srcset="img/training/hub5-avionics-640.webp 640w, img/training/hub5-avionics-1200.webp 1200w" sizes="(max-width:1100px) 50vw, 300px" alt="The A320 MCDU with the flight plan page." data-alt-no="A320-MCDU-en med flight plan-siden." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tAv">Avionics trainers</b><span data-tx="tAvL">Starting with the A320 MCDU.</span><small data-tx="tAvM">A320 · 737 · GNS 530</small></div></a>
+      <a class="th-t th-s2" href="radio-drills.html"><img src="img/training/hub5-radio-640.webp" srcset="img/training/hub5-radio-640.webp 640w, img/training/hub5-radio-1200.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 300px" alt="A COM radio on 118.300 with a headset beside it." data-alt-no="En COM-radio på 118.300 med et headset ved siden av." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tRa">Radio trainer</b><span data-tx="tRaL">Out loud, gate to gate.</span><small data-tx="tRaM">Gate to gate · drills</small></div></a>
+      <a class="th-t th-s3" href="mcdu.html"><img src="img/training/hub5-avionics-640.webp" srcset="img/training/hub5-avionics-640.webp 640w, img/training/hub5-avionics-1200.webp 1200w" sizes="(max-width:1100px) 50vw, 300px" alt="The A320 MCDU with the flight plan page." data-alt-no="A320-MCDU-en med flight plan-siden." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tAv">MCDU trainer</b><span data-tx="tAvL">Set up the A320 FMS.</span><small data-tx="tAvM">A320 · 737 · GNS 530</small></div></a>
       <a class="th-t th-s4" href="briefing.html"><img src="img/training/hub5-brief-640.webp" srcset="img/training/hub5-brief-640.webp 640w, img/training/hub5-brief-1200.webp 1200w" sizes="(max-width:1100px) 50vw, 300px" alt="An approach chart on a tablet on the glareshield, with a briefing card." data-alt-no="Et innflygingskart på et nettbrett på glareshielden, med et briefingkort." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tBr">Briefing</b><span data-tx="tBrL">One sheet, two pilots or one.</span><small data-tx="tBrM">Departures and approaches</small></div></a>
       <aside class="th-rail" aria-label="Your hub" data-aria-no="Din hub">
         <section class="th-cont"><h2 data-tx="rC">Continue</h2><div id="thCont"><a href="ifr.html"><img src="img/training/hub5-ifr-640.webp" alt=""><div><b data-tx="rCn">IFR trainer</b><span data-tx="rCs">New here? Start with exercise 1.</span></div><em data-tx="rGo">Start →</em></a></div></section>
@@ -514,13 +520,13 @@
           <li><a href="a320-3d.html"><span class="tg t1">A320</span><b data-tx="q1">A320 approach checklist</b></a></li>
           <li><a href="ifr.html"><span class="tg t2">IFR</span><b data-tx="q2">Track to the station</b></a></li>
           <li><a href="mcdu.html"><span class="tg t3">MCDU</span><b data-tx="q3">Set up the MCDU</b></a></li>
-          <li><a href="radio.html"><span class="tg t4" data-tx="q4s">Radio</span><b data-tx="q4">IFR training flight</b></a></li>
+          <li><a href="radio.html"><span class="tg t4" data-tx="q4s">Radio</span><b data-tx="q4">Gate to gate, IFR</b></a></li>
           <li><a href="flows.html"><span class="tg t5">Flows</span><b data-tx="q5">Before takeoff flow</b></a></li>
         </ul></section>
         <section><h2>Flight Intelligence</h2><form class="th-ask" action="fi.html" method="get" role="search"><label class="vh" for="thAsk" data-tx="rA">Ask Flight Intelligence</label><input id="thAsk" name="q" type="text" maxlength="500" autocomplete="off" placeholder="Ask about a procedure or a rule" data-ph-no="Spør om en prosedyre eller en regel"><button type="submit" data-tx="rAgo">Ask</button></form></section>
       </aside>
     </div>
-    <nav class="th-ac th-ac3" aria-label="Cockpit trainers" data-aria-no="Cockpittrenere">
+    <nav class="th-ac th-ac3" aria-label="Simulators" data-aria-no="Simulatorer">
       <a href="da42-3d.html"><img src="img/training/ac-da42-c520.webp" srcset="img/training/ac-da42-c520.webp 520w, img/training/ac-da42-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="420" loading="lazy" decoding="async" alt="3D render of a Diamond DA42" data-alt-no="3D-bilde av en Diamond DA42"><div><b>DA42</b><span data-tx="a2">Twin piston, glass</span></div></a>
       <a href="a320-3d.html"><img src="img/training/ac-a320-c520.webp" srcset="img/training/ac-a320-c520.webp 520w, img/training/ac-a320-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="491" loading="lazy" decoding="async" alt="3D render of an Airbus A320" data-alt-no="3D-bilde av en Airbus A320"><div><b>Airbus A320</b><span data-tx="a4">Jet airliner</span></div></a>
     </nav>
@@ -530,7 +536,7 @@
   <section class="tv-sec" id="simulators" aria-labelledby="h-sim">
     <div class="tv-sh">
       <div><span class="n" aria-hidden="true">01</span><h2 id="h-sim" data-tx="simH">Simulators</h2></div>
-      <p data-tx="simP">Working 3D cockpits for the DA42 and the A320, and a trainer for the A320 MCDU.</p>
+      <p data-tx="simP">Working 3D cockpits for the DA42 and the A320, left or right seat.</p>
     </div>
     <div class="sims">
 
@@ -572,22 +578,7 @@
           <div class="sy-go"><a class="tv-btn sm" href="a320-3d.html"><span data-tx="o3">Open the A320</span></a></div>
         </div>
       </article>
-      <article class="sy sy-mcdu" aria-labelledby="s-mcdu">
-        <a class="sy-ph" href="mcdu.html" tabindex="-1" aria-hidden="true">
-          <img src="img/training/mcdu-full-800.webp" srcset="img/training/mcdu-full-400.webp 400w, img/training/mcdu-full-800.webp 800w, img/training/mcdu-full-1200.webp 1200w" sizes="(max-width:900px) 40vw, 340px" width="1200" height="1843" decoding="async" loading="lazy"
-            alt="The MCDU trainer showing the flight plan page: the ODRUP2W arrival and the ILS 25 with altitude constraints in magenta and the destination line at the bottom." data-alt-no="MCDU-treneren med flyplansiden: ODRUP2W-arrivalen og ILS 25 med høyderestriksjoner i magenta og destinasjonslinjen nederst.">
-        </a>
-        <div class="sy-b">
-          <h3 id="s-mcdu"><a href="mcdu.html">MCDU trainer · A320</a> <span class="st beta" data-tx="stN">New</span></h3>
-          <p class="sy-kind" data-tx="mK">FMGS from cockpit preparation to the approach, with an ND in plan mode</p>
-          <dl class="tv-wh"><dt data-tx="tr">Trains</dt><dd data-tx="mT">Cockpit preparation in the D-I-F-R-I-P order, the FMS data crosscheck as PM, runway change with the SEC F-PLN, direct to, centreline extension, arrival and approach, discontinuities, holding, diversion, navaids and the PERF APPR and GO AROUND pages. Step by step, or from the paperwork alone.</dd></dl>
-          <div class="sy-go"><a class="tv-btn sm" href="mcdu.html"><span data-tx="mGo">Open the trainer</span><span class="sr"> – MCDU</span></a></div>
-        </div>
-      </article>
     </div>
-    <ul class="tv-more-l" style="margin-top:14px">
-      <li><a href="flows.html"><span class="t"><b data-tx="flH">Flow trainer</b><span class="st beta" data-tx="stN">New</span></span><span class="d" data-tx="flD">Draw your flows on your own cockpit photo or PDF, on real A320, 737 and ATR 72 photos, or on one of NORDAP's fourteen cockpits with every control named, from the Cessna 172 to the A320 and 787, then practise them from memory, alone or with a partner as PF and PM.</span><span class="ar" aria-hidden="true">→</span></a></li>
-    </ul>
   </section>
 
   <!-- 02 IFR trainer -->
@@ -639,7 +630,7 @@
       <div><span class="n" aria-hidden="true">03</span><h2 id="h-rad" data-tx="radH">Radio trainer</h2></div>
       <p data-tx="radP">Two-way radio practice with EASA and ICAO phraseology, from single calls to a whole flight.</p>
     </div>
-    <div class="ifr">
+    <div class="ifr flip">
       <div class="ifr-top">
         <div>
           <p class="ifr-lede" data-tx="radL">Make the call, the controller answers, and every transmission is checked: what you read back, what you missed and what a good call sounds like. Hold the push-to-talk button and speak, or type.</p>
@@ -675,10 +666,39 @@
     </div>
   </section>
 
-  <!-- 04 briefing -->
+  <!-- 04 MCDU trainer -->
+  <section class="tv-sec" id="mcdu" aria-labelledby="h-mcdu">
+    <div class="tv-sh">
+      <div><span class="n" aria-hidden="true">04</span><h2 id="h-mcdu" data-tx="mcH">MCDU trainer</h2></div>
+      <p data-tx="mcP">The A320 FMGS from cockpit preparation to the approach, with an ND in plan mode beside it.</p>
+    </div>
+    <div class="ifr">
+      <div class="ifr-top">
+        <div>
+          <p class="ifr-lede" data-tx="mcL">Set up the flight management system the way a crew does on the line: from the paperwork, in the right order, and checked by the other pilot.</p>
+          <dl class="ifr-f">
+            <div><dt data-tx="mc1">Cockpit preparation</dt><dd data-tx="mc1d">Data, init, flight plan, radio navigation, init B and performance, in the D-I-F-R-I-P order.</dd></div>
+            <div><dt data-tx="mc2">The crosscheck as PM</dt><dd data-tx="mc2d">Find the errors in a flight plan someone else entered, before engine start.</dd></div>
+            <div><dt data-tx="mc3">Changes in flight</dt><dd data-tx="mc3d">Runway change with the SEC F-PLN, direct to, discontinuities, holding and diversion.</dd></div>
+            <div><dt data-tx="mc4">The approach</dt><dd data-tx="mc4d">Arrival and approach, the PERF APPR page and the go-around, step by step or from the paperwork alone.</dd></div>
+          </dl>
+          <div class="ifr-cta"><a class="tv-btn" href="mcdu.html" data-tx="mGo">Open the trainer</a></div>
+        </div>
+        <figure class="ifr-fig">
+          <a class="ifr-ph" href="mcdu.html" tabindex="-1" aria-hidden="true">
+            <img src="img/training/sec-mcdu-1200.webp" srcset="img/training/sec-mcdu-640.webp 640w, img/training/sec-mcdu-1200.webp 1200w" sizes="(max-width:640px) calc(100vw - 72px), (max-width:1180px) calc(100vw - 160px), 640px" width="1200" height="750" loading="lazy" decoding="async"
+              alt="The A320 MCDU showing the flight plan page, with the function keys below the screen." data-alt-no="A320-MCDU-en med flyplansiden, og funksjonstastene under skjermen.">
+          </a>
+          <figcaption data-tx="mcCap">The flight plan page. Every entry is checked against the paperwork, like a crosscheck on the line.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 briefing -->
   <section class="tv-sec" id="briefing" aria-labelledby="h-brf">
     <div class="tv-sh">
-      <div><span class="n" aria-hidden="true">04</span><h2 id="h-brf" data-tx="brfH">Briefing</h2></div>
+      <div><span class="n" aria-hidden="true">05</span><h2 id="h-brf" data-tx="brfH">Briefing</h2></div>
       <p data-tx="bxP">The NORDAP Briefing: one sheet per phase of flight, for two-pilot or single-pilot operations.</p>
     </div>
     <div class="ifr flip">
@@ -691,7 +711,7 @@
             <div><dt data-tx="bx3">Avoid, trap, mitigate</dt><dd data-tx="bx3d">Every threat gets a plan, built on threat and error management.</dd></div>
             <div><dt data-tx="bx4">Print it</dt><dd data-tx="bx4d">Each sheet fits one A4 page, for the simulator or the kneeboard.</dd></div>
           </dl>
-          <div class="ifr-cta"><a class="tv-btn" href="briefing.html#crew-departure" data-tx="bxGo">Two-pilot crew brief</a><a class="tv-btn ghost" href="briefing.html#single-approach" data-tx="bxGo2">Single-pilot TSADMM</a></div>
+          <div class="ifr-cta"><a class="tv-btn" href="briefing.html#crew-departure" data-tx="bxGo">Two-pilot crew brief</a><a class="tv-btn ghost" href="briefing.html#single-departure" data-tx="bxGo2">Single-pilot brief</a></div>
         </div>
         <figure class="ifr-fig">
           <a class="ifr-ph" href="briefing.html" tabindex="-1" aria-hidden="true">
@@ -720,15 +740,17 @@
 'use strict';
 LAB.add({},{'Training':'Trening'});
 LAB.tx({
+ mcH:'MCDU-trener', mcP:'FMGS i A320 fra cockpit preparation til innflygingen, med en ND i plan-modus ved siden av.', mcL:'Sett opp flight management-systemet slik en besetning gjør det på linja: fra papirene, i riktig rekkefølge, og sjekket av den andre piloten.',
+ mc1:'Cockpit preparation', mc1d:'Data, init, flyplan, radionavigasjon, init B og ytelse, i rekkefølgen D-I-F-R-I-P.', mc2:'Crosscheck som PM', mc2d:'Finn feilene i en flyplan noen andre har lagt inn, før motorstart.', mc3:'Endringer underveis', mc3d:'Rullebanebytte med SEC F-PLN, direct to, discontinuities, venting og diversion.', mc4:'Innflygingen', mc4d:'Arrival og innflyging, PERF APPR-siden og go-around, steg for steg eller kun fra papirene.', mcCap:'Flyplansiden. Hver inntasting sjekkes mot papirene, som en crosscheck på linja.',
  h1:'Treningshub', lede:'Cockpiter, flows, IFR, radio og briefing på ett sted. Alt kjører i nettleseren.',
  fK:'Cockpittrener', fH:'Fly A320', fP:'Systemene bak hver bryter, i 3D.', fGo:'Start', fAlt:'Andre fly',
  tFl:'Flow-trener', ftK:'Cockpit-flows · 13 flytyper', ftB1:'PF og PM, steg for steg', ftB2:'Eget cockpitbilde eller våre', ftB3:'Med en partner, via romkode', ftGo:'Åpne treneren', tFlL:'Hvert steg på panelet, i rekkefølge.', tFlM:'13 flytyper',
  tIf:'IFR-trener', tIfL:'Én prosedyre om gangen.', tIfM:'46 øvelser',
- tRa:'Radio', tRaL:'Høyt, fra gate til gate.', tRaM:'Gate to gate · driller',
- tAv:'Avionikktrenere', tAvL:'Først ut: A320-MCDU-en.', tAvM:'A320 · 737 · GNS 530',
+ tRa:'Radiotrener', tRaL:'Høyt, fra gate til gate.', tRaM:'Gate to gate · driller',
+ tAv:'MCDU-trener', tAvL:'Sett opp FMS-en i A320.', tAvM:'A320 · 737 · GNS 530',
  tBr:'Briefing', tBrL:'Ett ark, to piloter eller én.', tBrM:'Avganger og innflyginger',
  rC:'Fortsett', rCn:'IFR-trener', rCs:'Ny her? Start med øvelse 1.', rGo:'Start →', rQ:'Hurtigstart',
- q1:'A320 innflygingssjekkliste', q2:'Til stasjonen', q3:'Sett opp MCDU-en', q4:'IFR-treningsflyging', q4s:'Radio', q5:'Flow før avgang',
+ q1:'A320 innflygingssjekkliste', q2:'Til stasjonen', q3:'Sett opp MCDU-en', q4:'Gate to gate, IFR', q4s:'Radio', q5:'Flow før avgang',
  rA:'Spør Flight Intelligence', rAgo:'Spør', rT:'Typerating og sjekker',
  m1:'Typerating', m2:'A320 simulatortest', m3:'Kontrollforberedelse', m4:'Radiodriller', m5:'737 FMC',
  a1:'Enmotors stempel', a2:'Tomotors stempel, glass', a3:'Tomotors turboprop', a4:'Jetfly', aAll:'Alle moduler i detalj ↓',
@@ -736,7 +758,7 @@ LAB.tx({
    fA:'Flytyper', fPv:'I nettleseren, uten installasjon', fL:'Språk', fLv:'Engelsk og norsk; typerating på engelsk',
  x1:'Simulatorer', x1s:'6 flytyper, 2D og 3D', x2:'IFR-trener', x2s:'46 øvelser', x3:'Briefing', x3s:'Avganger og innflyginger, med poeng', x4:'Radio', x4s:'Radiodriller og gate to gate', x5:'MCDU-trener', x5s:'A320, 13 oppgaver', x6:'FMC-trener', x6s:'737, 17 oppgaver', fT:'Preflight fra IDENT til TAKEOFF REF, kryssjekken som PM, rullebanebytte og våt rullebane, direct to og intercept course, holding på et fix eller nåværende posisjon, ny marsjhøyde, navaid inhibit, FIX-ringer, nedstigningsprognoser og DES NOW, arrival og innflyging, diskontinuiteter, restriksjoner, diversjon og APPROACH REF. Med ND i MAP og PLAN. Steg for steg, eller bare fra papirene.',
  simH:'Simulatorer',
- simP:'Fungerende 3D-cockpiter for DA42 og A320, og en trener for A320-MCDU-en.',
+ simP:'Fungerende 3D-cockpiter for DA42 og A320, i venstre eller høyre sete.',
  gK:'GPS/NAV/COM-navigator, knott for knott, med en CDI og en enkel autopilot', gT:'Sider og cursor, COM og NAV med 8,33 kHz, flyplanen, direct to, holding med OBS, avganger, arrivals og innflyginger, vectors to final, ILS på VLOC, RNAV med LPV, nærmeste flyplass, SUSP og bomflyging.', x7:'GNS 530-trener', x7s:'GPS/NAV/COM, 14 oppgaver',
  stB:'Beta', tr:'Trener', st1:'Velg en trener', st1s:'Cockpit, flows, IFR, radio eller briefing', st2:'Sett den opp', st2s:'Ditt fly, fase og sjekkliste', st3:'Øv', st3s:'Alene, eller som PF og PM med en partner', st4:'Gå gjennom', st4s:'Se hva som gikk bra, når du vil', fB1:'Hele cockpiten, venstre eller høyre sete', fB2:'Sjekklisten din ved siden av panelet', fB3:'Start ved gaten eller på ILS', o2:'Åpne 2D', o3:'Åpne A320', o4:'Åpne DA42',
  cK:'Enmotors stempel, analogt panel',
@@ -764,7 +786,7 @@ LAB.tx({
  pathH:'Veien', pathS:'Åtte kjerneøvelser i den rekkefølgen de læres bort, fem til ti minutter hver',
  p1:'Følge kurs', p2:'Skjære inn', p4:'DME-bue', p5:'Inngang til holding', p6:'Holding', p7:'Prosedyresving',
  brfH:'Briefing',
- bxP:'NORDAP Briefing: ett ark per fase av flygingen, for to piloter eller én pilot.', bxL:'Én tydelig måte å brife på. Velg hvordan du flyr, og følg arket ovenfra: planen, truslene og hva dere gjør med dem.', bx1:'Flyselskapsoperasjoner', bx1d:'En crewbrief for to piloter for avgang og ankomst. PM legger fram planen, PF fullfører, så blir dere enige om truslene.', bx2:'Énpilotoperasjoner', bx2d:'TRADES for avgangen (Threats, Runway, Aircraft setup, Departure route, Emergencies, Safe altitude) og TSADMM for innflygingen (Threats, Setup, Arrival, Descent, Minimums, Missed). Én bokstav om gangen, høyt.', bx3:'Unngå, fang, begrens', bx3d:'Hver trussel får en plan, bygget på threat and error management.', bx4:'Skriv det ut', bx4d:'Hvert ark får plass på én A4-side, til simulatoren eller kneebrettet.', bxGo:'Crewbrief for to piloter', bxGo2:'TSADMM for én pilot', bxCap:'Brif før du trenger det. Skriv ut arkene fra briefingsiden.', brfP:'Brief en avgang eller en innflyging høyt, slik du gjør det i flyet, og få den vurdert.',
+ bxP:'NORDAP Briefing: ett ark per fase av flygingen, for to piloter eller én pilot.', bxL:'Én tydelig måte å brife på. Velg hvordan du flyr, og følg arket ovenfra: planen, truslene og hva dere gjør med dem.', bx1:'Flyselskapsoperasjoner', bx1d:'En crewbrief for to piloter for avgang og ankomst. PM legger fram planen, PF fullfører, så blir dere enige om truslene.', bx2:'Énpilotoperasjoner', bx2d:'TRADES for avgangen (Threats, Runway, Aircraft setup, Departure route, Emergencies, Safe altitude) og TSADMM for innflygingen (Threats, Setup, Arrival, Descent, Minimums, Missed). Én bokstav om gangen, høyt.', bx3:'Unngå, fang, begrens', bx3d:'Hver trussel får en plan, bygget på threat and error management.', bx4:'Skriv det ut', bx4d:'Hvert ark får plass på én A4-side, til simulatoren eller kneebrettet.', bxGo:'Crewbrief for to piloter', bxGo2:'Brief for én pilot', bxCap:'Brif før du trenger det. Skriv ut arkene fra briefingsiden.', brfP:'Brief en avgang eller en innflyging høyt, slik du gjør det i flyet, og få den vurdert.',
  brfL:'Hvert scenario gir deg dagens vær, et treningskart og flyets tall. Du brifer i fast rekkefølge, med tale eller tastatur, og instruktøren forteller hva du fikk med, hva du glemte og om tallene stemmer.',
  brfN:'briefinger: avgangen (TRADES), instrumentinnflygingen (TSADMM) og VFR-ankomsten, hver med en modellbriefing å sammenligne med.',
  bf1:'Nytt scenario hver gang', bf1d:'Nytt vær, ny ATIS, ny masse og nye farter, og innimellom en glidebane som er ute av drift, så du aldri brifer på rutine.',
