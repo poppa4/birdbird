@@ -21,7 +21,7 @@
   const TRN=[['training.html','Overview'],['da42-3d.html','DA42'],['b200.html','King Air B200'],['a320-3d.html','Airbus A320'],['ifr.html','IFR trainer'],['mcdu.html','MCDU trainer'],['briefing.html','Briefing'],['radio-drills.html','Radio'],['radio.html','Radio: gate to gate'],['typerating.html','Type rating'],['simcheck.html','A320 sim assessment'],['checkride.html','Check preparation']];
   /* temporarily hidden simulators (owner's decision, Nov 2026): out of the menus, the aircraft selectors and every link or card;
      opening their pages goes to the training overview (?show=1 still opens them). Empty this list to bring them back. */
-  const HIDDEN_SIMS=['b200.html','b200-3d.html'];
+  const HIDDEN_SIMS=['b200.html','b200-3d.html','typerating.html'];
   TRG0.forEach(g=>{ if(g&&g.items) g.items=g.items.filter(x=>!HIDDEN_SIMS.includes(x[0])); });
   for(let i=TRN.length-1;i>=0;i--) if(HIDDEN_SIMS.includes(TRN[i][0])) TRN.splice(i,1);
   if(HIDDEN_SIMS.includes(page)&&!/[?&]show=1/.test(location.search)) location.replace('training.html');
