@@ -147,7 +147,8 @@
 <script src="brief.js?v=11"></script>
 <script src="chart.js?v=7"></script>
 <script src="g2g-steps.js?v=5"></script>
-<script src="ai.js?v=8"></script>
+<script src="cloudvoice.js?v=1"></script>
+<script src="ai.js?v=9"></script>
 <script src="radiocore.js?v=12"></script>
 <script>
 (function(){
@@ -310,7 +311,7 @@ function rAtis(st,box){
     <div class="atis" id="atx" ${learn||!('speechSynthesis' in window)?'':'hidden'}>${esc(st.text)}</div></div>
     <div class="ask">${st.ask.map((q,j)=>`<div class="aq"><span>${esc(L(q.q))}</span><div class="resp" data-j="${j}">${shuffle(q.opts.slice()).map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div><div id="wy"></div>`+navBtns(false);
   wireNav();
-  el('play').onclick=async()=>{ el('rxi').classList.add('rx'); await NAI.speak(st.text,{rate:1.1}); el('rxi').classList.remove('rx'); };
+  el('play').onclick=async()=>{ el('rxi').classList.add('rx'); await NAI.speak(st.text,{rate:1.1,unit:'ATIS'}); el('rxi').classList.remove('rx'); };
   el('show').onclick=()=>{ el('atx').hidden=false; sub.peek=true; };
   box.querySelectorAll('.ask .resp').forEach(r=>r.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const j=+r.dataset.j, q=st.ask[j]; if(sub.a[j]!=null) return; sub.a[j]=b.dataset.o===q.a;
     r.querySelectorAll('button').forEach(x=>{ x.disabled=true; if(x.dataset.o===q.a) x.style.borderColor='var(--green)'; else if(x===b) x.style.borderColor='var(--red)'; });
@@ -350,7 +351,7 @@ function rRadio(st,box){
   wireNav();
   const log=el('log');
   const add=(cls,who,html)=>{ const d=document.createElement('div'); d.className='msg '+cls; d.innerHTML=(who?`<span class="who">${esc(who)}</span>`:'')+html; log.appendChild(d); log.scrollTop=log.scrollHeight; return d; };
-  const atc=async t=>{ add('atc',st.freq[1],esc(t)); if(el('voice').checked){ el('rxi').classList.add('rx'); await NAI.speak(t); el('rxi').classList.remove('rx'); } };
+  const atc=async t=>{ add('atc',st.freq[1],esc(t)); if(el('voice').checked){ el('rxi').classList.add('rx'); await NAI.speak(t,{unit:st.freq[1]}); el('rxi').classList.remove('rx'); } };
   if(learn) add('sys','',esc(L(st.task)));
   if(st.rb&&!st.atcFirst&&ctxAtc) add('atc',st.freq[1],esc(ctxAtc));
   if(st.atcFirst) atc(st.atcFirst);
@@ -385,8 +386,10 @@ function rRadio(st,box){
   };
   el('tx').onclick=send;
   ta.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
-  NAI.ptt(el('ptt'),ta,()=>send(),{lang:'en-GB'});
-  if(!NAI.sr) el('ptt').title=L({en:'Speech input needs Chrome or Edge. You can always type.',no:'Taleinndata krever Chrome eller Edge. Du kan alltid skrive.'});
+  /* what Whisper is told to expect: the station, the callsign spelled out, the controller's last words without numbers */
+  const hint=()=>[st.freq[1],'Lima November November Alfa Echo','Lima Alfa Echo',String(ctxAtc||st.atcFirst||'').replace(/[0-9]+([.,][0-9]+)?/g,' '),'runway, QNH, squawk, information, holding point, wilco, roger, affirm, negative, say again, decimal, niner, thousand, feet, flight level, heading, cleared, ready for departure'].filter(Boolean).join('. ');
+  NAI.ptt(el('ptt'),ta,()=>send(),{lang:'en-GB',prompt:hint});
+  if(!NAI.sr&&!(window.NCLOUD&&NCLOUD.canRecord)) el('ptt').title=L({en:'Speech input needs Chrome or Edge. You can always type.',no:'Taleinndata krever Chrome eller Edge. Du kan alltid skrive.'});
 }
 function radioPrompt(st,txt,ctx){
   const V=S.V;

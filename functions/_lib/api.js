@@ -45,7 +45,10 @@ const LIMITS = {
   mail: [5, 3600],                     // password-reset e-mails per IP, and per address, per hour
   write: [60, 60],                     // account changes per user per minute
   sync: [120, 60],                     // sync requests per user per minute
-  ai: [12, 60]                         // Flight Intelligence questions per user per minute (daily caps: functions/api/atc.js)
+  ai: [12, 60],                        // Flight Intelligence questions per user per minute (daily caps: functions/api/atc.js)
+  voice: [40, 60],                     // radio trainer voice (speech in or out) per IP per minute (functions/api/voice.js)
+  voiceday: [1500, 86400],             // the same per IP per day
+  voiceall: [40000, 86400]             // the whole site per day: after that the pages fall back to the browser's own voice
 };
 
 /* ---------- http ---------- */

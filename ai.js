@@ -75,24 +75,58 @@ let voice=null;
 function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); voice=vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null; }catch(e){} }
 try{ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }catch(e){}
 const DIG={'0':'zero','1':'one','2':'two','3':'tree','4':'four','5':'fife','6':'six','7':'seven','8':'eight','9':'niner'};
-function radioSpeak(t){ // tall leses siffer for siffer, slik ATC gjør
-  return String(t).replace(/\bFL\s?(\d{2,3})/g,(m,n)=>'flight level '+n.split('').map(d=>DIG[d]).join(' '))
+const PH={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
+const spell=w=>w.split('').map(c=>PH[c]||c).join(' ');
+function radioSpeak(t){ // tall leses siffer for siffer, slik ATC gjør; kallesignal og taksebaner med det fonetiske alfabetet
+  return String(t).replace(/\b([A-Z]{1,2})-([A-Z]{2,3})\b/g,(m,a,b)=>spell(a)+' '+spell(b)).replace(/\b([A-Z])(\d{1,2})\b/g,(m,a,n)=>PH[a]+' '+n).replace(/\bFL\s?(\d{2,3})/g,(m,n)=>'flight level '+n.split('').map(d=>DIG[d]).join(' '))
     .replace(/(\d+)\.(\d+)/g,(m,a,b)=>a.split('').map(d=>DIG[d]).join(' ')+' decimal '+b.split('').map(d=>DIG[d]).join(' '))
     .replace(/\b(\d{1,2})000\b/g,(m,a)=>a.split('').map(d=>DIG[d]).join(' ')+' thousand')
     .replace(/\b(\d)(\d)00\b/g,(m,a,b)=>DIG[a]+' thousand '+DIG[b]+' hundred')
     .replace(/\d/g,d=>' '+DIG[d]+' ').replace(/\s+/g,' ');
 }
-function speak(t,o){ o=o||{}; return new Promise(res=>{
+/* the natural voice from the server (cloudvoice.js, where the page loads it): English only, through a VHF filter
+   for the controller; the browser's voice when it is not there or fails */
+let AC=null, cur=null;
+function cloudOK(o){ return G.NCLOUD&&NCLOUD.ok&&o.lang!=='no'; }
+function speak(t,o){ o=o||{};
+  if(cloudOK(o)){ try{ const A=G.AudioContext||G.webkitAudioContext; if(!AC&&A) AC=new A(); if(AC&&AC.state==='suspended') AC.resume(); }catch(e){}
+    if(AC){ hush(); const text=o.radio===false?t:radioSpeak(t);
+      const h=NCLOUD.say(AC,text,{voice:o.voice||(o.radio===false?'arcas':NCLOUD.voiceFor(o.unit||t)),radio:o.radio!==false}); cur=h;
+      return h.done.then(()=>{ if(cur===h) cur=null; },()=>{ if(cur!==h) return; cur=null; return browserSpeak(t,o); }); } }
+  return browserSpeak(t,o); }
+function browserSpeak(t,o){ return new Promise(res=>{
   if(!('speechSynthesis' in G)){ res(); return; }
   try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(o.radio===false?t:radioSpeak(t));
     if(o.lang==='no'){ u.lang='nb-NO'; } else { if(voice) u.voice=voice; u.lang='en-GB'; }
     u.rate=o.rate||1.05; u.pitch=o.pitch||0.95; u.onend=u.onerror=()=>res(); speechSynthesis.speak(u); }catch(e){ res(); } }); }
-function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+function hush(){ try{ speechSynthesis.cancel(); }catch(e){} if(cur){ try{ cur.stop(); }catch(e){} cur=null; } }
 
 /* ---------- tale inn ---------- */
 const SR=G.SpeechRecognition||G.webkitSpeechRecognition;
 /* push-to-talk: hold knappen (eller mellomrom når feltet ikke har fokus). onFinal(text) kalles når du slipper. */
 function ptt(btn,ta,onFinal,o){ o=o||{};
+  /* the server's Whisper, told which words to expect (o.prompt), where the page loads cloudvoice.js and English is spoken */
+  if(G.NCLOUD&&NCLOUD.canRecord&&!/^nb|^no/i.test(o.lang||'')){
+    let on=false, busy=false;
+    const go=async()=>{ if(on||busy) return; if(!NCLOUD.ok){ return; } hush(); on=true; btn.classList.add('on');
+      try{ await NCLOUD.recStart(); }catch(e){ on=false; btn.classList.remove('on'); o.onError&&o.onError('not-allowed'); } };
+    const end=async()=>{ if(!on) return; on=false; btn.classList.remove('on'); busy=true; const base=o.append&&ta.value?ta.value.trim()+' ':'';
+      const ph=ta.placeholder; ta.placeholder=lang()==='no'?'Hører på det du sa …':'Listening to what you said…';
+      try{ const pcm=await NCLOUD.recStop(); const t=pcm?await NCLOUD.stt(pcm,typeof o.prompt==='function'?o.prompt():o.prompt):'';
+        if(t){ ta.value=(base+t).trim(); if(o.auto!==false&&!o.toggle) onFinal&&onFinal(ta.value); } }
+      catch(e){ o.onError&&o.onError('network'); }
+      finally{ busy=false; ta.placeholder=ph; } };
+    NCLOUD.check().then(okc=>{ if(!okc&&!SR){ btn.disabled=true; } });
+    if(o.toggle) btn.addEventListener('click',()=>{ if(!NCLOUD.ok) return; on?end():go(); });
+    else { btn.addEventListener('pointerdown',e=>{ if(!NCLOUD.ok) return; e.preventDefault(); go(); }); btn.addEventListener('pointerup',end); btn.addEventListener('pointerleave',end); btn.addEventListener('pointercancel',end);
+      if(o.space!==false){ G.addEventListener('keydown',e=>{ if(NCLOUD.ok&&e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&btn.offsetParent){ e.preventDefault(); go(); } });
+        G.addEventListener('keyup',e=>{ if(e.code==='Space'&&on){ e.preventDefault(); end(); } }); } }
+    if(SR) legacyPtt(btn,ta,onFinal,o,()=>NCLOUD.ok);
+    return {supported:true,stop:end};
+  }
+  return legacyPtt(btn,ta,onFinal,o,()=>false);
+}
+function legacyPtt(btn,ta,onFinal,o,skip){
   if(!SR){ btn.disabled=true; btn.title=lang()==='no'?'Taleinndata krever Chrome eller Edge':'Speech input needs Chrome or Edge'; return {supported:false}; }
   let rec=null, active=false, base='', fin='';
   const start=()=>{ if(active) return; hush(); active=true; btn.classList.add('on'); base=o.append?(ta.value?ta.value.trim()+' ':''):''; fin='';
@@ -102,10 +136,10 @@ function ptt(btn,ta,onFinal,o){ o=o||{};
     rec.onend=()=>{ const was=active; active=false; btn.classList.remove('on'); if(was!==null&&o.auto!==false&&ta.value.trim()&&!o.toggle) onFinal&&onFinal(ta.value.trim()); };
     try{ rec.start(); }catch(e){ active=false; btn.classList.remove('on'); } };
   const stop=()=>{ if(!active||!rec) return; try{ rec.stop(); }catch(e){} };
-  if(o.toggle){ btn.addEventListener('click',()=>{ if(active){ active=false; try{ rec.stop(); }catch(e){} btn.classList.remove('on'); } else start(); }); }
+  if(o.toggle){ btn.addEventListener('click',()=>{ if(skip()) return; if(active){ active=false; try{ rec.stop(); }catch(e){} btn.classList.remove('on'); } else start(); }); }
   else {
-    btn.addEventListener('pointerdown',e=>{ e.preventDefault(); start(); }); btn.addEventListener('pointerup',stop); btn.addEventListener('pointerleave',stop); btn.addEventListener('pointercancel',stop);
-    if(o.space!==false) G.addEventListener('keydown',e=>{ if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&btn.offsetParent){ e.preventDefault(); start(); } });
+    btn.addEventListener('pointerdown',e=>{ if(skip()) return; e.preventDefault(); start(); }); btn.addEventListener('pointerup',stop); btn.addEventListener('pointerleave',stop); btn.addEventListener('pointercancel',stop);
+    if(o.space!==false) G.addEventListener('keydown',e=>{ if(skip()) return; if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)&&btn.offsetParent){ e.preventDefault(); start(); } });
     if(o.space!==false) G.addEventListener('keyup',e=>{ if(e.code==='Space'&&active){ e.preventDefault(); stop(); } });
   }
   return {supported:true,stop};

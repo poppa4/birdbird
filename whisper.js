@@ -56,6 +56,16 @@ async function toPcm16k(blob){
 /* prompt: words the pilot is likely to use here (callsign spelled out, station names, standard words). Whisper
    takes it as the text that came before, which steers it to "Lima Alfa Echo" instead of "lia malcom". No numbers go
    in the prompt, so a wrong number in a readback is still heard as said. */
+/* record only: the audio as 16 kHz mono, for recognition elsewhere (cloudvoice.js) */
+async function stopPcm(){
+  if(!rec) return null;
+  const r=rec, held=Date.now()-startedAt;
+  await new Promise(res=>setTimeout(res,250));
+  const done=new Promise(res=>{ r.onstop=res; });
+  try{ r.stop(); }catch(e){} await done; const type=r.mimeType; release();
+  if(held<300||!chunks.length){ chunks=[]; return null; }
+  const pcm=await toPcm16k(new Blob(chunks,{type})); chunks=[]; return pcm;
+}
 async function stop(prompt){
   if(!rec) return '';
   const r=rec, held=Date.now()-startedAt;
@@ -90,5 +100,5 @@ function clean(t){ t=String(t).replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+
   /* what Whisper says for silence or a click of the button */
   return /^(you|thank you|thanks for watching|bye)[.!]?$/i.test(t)? '' : t; }
 
-G.NWHISPER={supported, get ready(){ return !!asr; }, load, start, stop, cancel, close, clean, toPcm16k, transcribe, MODEL};
+G.NWHISPER={supported, get ready(){ return !!asr; }, load, start, stop, stopPcm, cancel, close, clean, toPcm16k, transcribe, MODEL};
 })(typeof window!=='undefined'?window:globalThis);

@@ -1,6 +1,8 @@
 /* NORDAP – radio trainer UI (radio-drills.html). Engine: radiocore.js + radioscen.js (works without AI).
-   Voice out: speechSynthesis with ICAO pronunciation, squelch and band-limited static from WebAudio (optional).
-   Voice in: SpeechRecognition (Chrome, Edge, Safari) with hold-to-talk (button or space bar); typing is fully equivalent.
+   Voice out: a natural controller voice from the server (cloudvoice.js), else on the device (neural.js), else the
+   browser's speechSynthesis; ICAO pronunciation, squelch, VHF filter and static from WebAudio.
+   Voice in: hold-to-talk (button or space bar), recognised by Whisper on the server with the call's own words as a
+   hint (cloudvoice.js), else Whisper on the device, else the browser's recogniser; typing is fully equivalent.
    Progress: naeroson-radio-* keys (synced by account.js as "progress"). */
 (function(){
 'use strict';
@@ -56,7 +58,10 @@ function pickVoice(){ if(!TTS) return; const vs=speechSynthesis.getVoices(); if(
 if(TTS){ pickVoice(); try{ speechSynthesis.addEventListener('voiceschanged',pickVoice); }catch(e){} }
 let speakId=0, NVcur=null;
 const NV=window.NVOICE||{supported:false};
-const natural=()=>NV.supported&&P.tts!=='browser';
+const NC=window.NCLOUD||{ok:false,check:()=>Promise.resolve(false)};
+/* the server voice is the default; the on-device one only when chosen, or when the server voice is not there */
+const cloudTts=()=>NC.ok&&P.tts!=='browser'&&P.tts!=='natural';
+const natural=()=>NV.supported&&(P.tts==='natural'||(!NC.ok&&P.tts!=='browser'&&P.tts!=='cloud'));
 function hush(){ speakId++; if(TTS) try{ speechSynthesis.cancel(); }catch(e){} if(NVcur){ NVcur.stop(); NVcur=null; } AU.off(); rx(false); }
 /* natural voice: downloaded once (about 90 MB), the browser voice speaks until it is ready */
 let nvP=null;
@@ -79,6 +84,14 @@ function speak(text,o){ o=o||{}; const id=++speakId;
     const noise=o.atis?0.05:({beginner:0.014,intermediate:0.026,check:0.045})[ses&&ses.level||P.level]||0.02;
     rx(true); if(!o.crew) AU.on(noise);
     const done=()=>{ if(id!==speakId){ res(false); return; } AU.off(); rx(false); res(true); };
+    const sp0=Math.max(0.7,Math.min(1.5,P.rate*lvl.rate*(o.atis?1.05:1)));
+    if(cloudTts()&&AU.init()){
+      const unitName=(o.unit&&o.unit.n)||(ses&&ses.unit&&ses.unit.n)||'';
+      const h=NC.say(AU.ctx,parts.join(' '),{voice:o.crew?(o.voice==='am_puck'?'apollo':'arcas'):NC.voiceFor(unitName,o.atis),radio:P.fx&&!o.crew,speed:sp0}); NVcur=h;
+      h.done.then(()=>{ if(NVcur===h) NVcur=null; done(); },()=>{ if(NVcur===h) NVcur=null; if(id!==speakId){ res(false); return; } local(); });
+      return; }
+    local();
+    function local(){
     if(natural()&&NV.ready&&AU.init()){
       const sp=Math.max(0.7,Math.min(1.5,P.rate*lvl.rate*(o.atis?1.05:1)));
       const h=NV.say(AU.ctx,parts,{atis:o.atis,speed:sp,radio:P.fx&&!o.crew,voice:o.voice||(o.unit&&!o.atis?NV.voiceFor(o.unit.n):undefined)}); NVcur=h;
@@ -92,6 +105,7 @@ function speak(text,o){ o=o||{}; const id=++speakId;
     // safety net: some browsers (and headless ones) never fire onend
     const words=String(text).split(/\s+/).length; setTimeout(()=>{ if(id===speakId){ try{ speechSynthesis.cancel(); }catch(e){} done(); } },2500+words*700/Math.max(0.6,P.rate*lvl.rate));
     setTimeout(next,P.fx?120:0);
+    }
   }); }
 function rx(on){ const r=$('#rxi'); if(r) r.classList.toggle('rx',!!on); }
 
@@ -101,7 +115,9 @@ const MIC={rec:null,active:false,base:'',alts:[],heard:null};
 const WH=window.NWHISPER||{supported:false};
 /* which recogniser: the browser's own, or Whisper on the device (more accurate, audio stays on the device) */
 const DESK=!!(window.matchMedia&&matchMedia('(pointer:fine)').matches);
-const wantWhisper=()=>WH.supported&&(P.engine==='whisper'||(P.engine!=='browser'&&(!SR||DESK)));
+/* the server's Whisper is the default wherever the microphone can be recorded; then Whisper on the device, then the browser */
+const useCloud=()=>NC.ok&&WH.supported&&P.engine!=='browser'&&P.engine!=='whisper';
+const wantWhisper=()=>WH.supported&&(P.engine==='whisper'||(!NC.ok&&P.engine!=='browser'&&P.engine!=='cloud'&&(!SR||DESK)));
 const useWhisper=()=>wantWhisper()&&(WH.ready||!SR);
 /* what Whisper is told came before: the callsign spelled out, the station, the controller's last words without
    numbers, and the standard words. It steers the recogniser to ICAO words without putting numbers in its mouth. */
@@ -124,7 +140,7 @@ function finishVoice(cands){
 }
 function micStart(){
   if(MIC.active||!ses||ses.done) return;
-  MIC.wh=useWhisper(); if(MIC.wh) return whStart();
+  MIC.cl=useCloud(); MIC.wh=!MIC.cl&&useWhisper(); if(MIC.cl||MIC.wh) return whStart();
   if(!SR) return; hush(); AU.click();
   const ta=el('say'); MIC.active=true; MIC.alts=[]; MIC.base=''; MIC.heard=null; ta.value='';
   const rec=new SR(); MIC.rec=rec; rec.lang=P.mic||'en-GB'; rec.interimResults=true; rec.continuous=true; rec.maxAlternatives=3;
@@ -145,14 +161,19 @@ let whBusy=false;
 async function whStart(){
   if(whBusy) return; hush(); AU.click(); const ta=el('say'); MIC.heard=null; ta.value='';
   MIC.active=true; setTx(true);
-  if(!WH.ready) whPreload();
+  if(!MIC.cl&&!WH.ready) whPreload();
   try{ await WH.start(); if(!MIC.active) whStop(); }
   catch(e){ MIC.active=false; setTx(false); note(tr('The microphone is blocked. Allow it in the browser settings, or type your call.','Mikrofonen er blokkert. Tillat den i nettleserinnstillingene, eller skriv oppkallet.')); }
 }
 async function whStop(){
   if(!MIC.active) return; MIC.active=false; setTx(false); whBusy=true; const ta=el('say');
   ta.placeholder=L({en:'Listening to what you said…',no:'Hører på det du sa …'});
-  try{ const t=await WH.stop(vocabPrompt()); finishVoice([t]); }
+  try{
+    if(MIC.cl){ const pcm=await WH.stopPcm(); if(!pcm){ ta.value=''; return; }
+      let t=null; try{ t=await NC.stt(pcm,vocabPrompt()); }
+      catch(e){ if(WH.ready) t=await WH.transcribe(pcm,vocabPrompt()); else { note(tr('Speech recognition did not answer. Try again, or type your call.','Talegjenkjenningen svarte ikke. Prøv igjen, eller skriv oppkallet.')); return; } }
+      finishVoice([t]); }
+    else { const t=await WH.stop(vocabPrompt()); finishVoice([t]); } }
   catch(e){ note(tr('On-device speech recognition could not start here. Type your call, or switch to the browser recogniser in the settings.','Talegjenkjenning på enheten kunne ikke starte her. Skriv oppkallet, eller bytt til nettleserens gjenkjenning i innstillingene.')); }
   finally{ whBusy=false; ta.placeholder=PH(); }
 }
@@ -163,7 +184,7 @@ function whPreload(){
     .then(()=>{ if(n) n.textContent=L({en:'More accurate, and your voice never leaves this device. Ready.',no:'Mer nøyaktig, og stemmen din forlater aldri denne enheten. Klar.'}); })
     .catch(()=>{ if(n) n.textContent=L({en:'The speech model could not be downloaded. Check the connection, or use the browser recogniser.',no:'Talemodellen kunne ikke lastes ned. Sjekk forbindelsen, eller bruk nettleserens gjenkjenning.'}); });
 }
-function micStop(){ if(MIC.wh){ whStop(); return; } const r=MIC.rec; if(r&&MIC.active){ setTimeout(()=>{ try{ r.stop(); }catch(e){} },350); } }
+function micStop(){ if(MIC.wh||MIC.cl){ whStop(); return; } const r=MIC.rec; if(r&&MIC.active){ setTimeout(()=>{ try{ r.stop(); }catch(e){} },350); } }
 function setTx(on){ const t=$('#txi'), b=el('ptt'); if(t) t.classList.toggle('on',on); if(b){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); const s=b.querySelector('.pl'); if(s) s.textContent=on?L({en:'Release to send',no:'Slipp for å sende'}):L({en:'Hold to talk',no:'Hold for å snakke'}); } }
 
 /* ---------------- views ---------------- */
@@ -630,13 +651,15 @@ function init(){
   el('setRate').value=P.rate; const rt=()=>el('setRateV').textContent=(+P.rate).toFixed(2)+'×'; rt(); el('setRate').oninput=()=>{ P.rate=+el('setRate').value; saveP(); rt(); };
   el('setMic').value=P.mic; el('setMic').onchange=()=>{ P.mic=el('setMic').value; saveP(); };
   const eng=el('setEng'); if(eng){
-    if(!WH.supported) eng.querySelector('[value=whisper]').disabled=true; if(!SR) eng.querySelector('[value=browser]').disabled=true;
-    eng.value=wantWhisper()?'whisper':'browser';
-    const sync=()=>{ el('setMic').closest('label').hidden=eng.value==='whisper'&&!!WH.ready; if(eng.value==='whisper'){ if(P.engine==='whisper'||WH.ready) whPreload(); else el('engNote').textContent=L({en:'More accurate, and your voice never leaves this device. Downloads about 80 MB the first time you talk.',no:'Mer nøyaktig, og stemmen din forlater aldri denne enheten. Laster ned omtrent 80 MB første gang du snakker.'}); } else el('engNote').textContent=L({en:'Uses the browser’s own recogniser (Chrome and Edge send the audio to Google, Safari to Apple).',no:'Bruker nettleserens egen gjenkjenning (Chrome og Edge sender lyden til Google, Safari til Apple).'}); };
+    if(!WH.supported){ eng.querySelector('[value=whisper]').disabled=true; eng.querySelector('[value=cloud]').disabled=true; } if(!SR) eng.querySelector('[value=browser]').disabled=true;
+    eng.value=useCloud()?'cloud':wantWhisper()?'whisper':'browser';
+    const sync=()=>{ el('setMic').closest('label').hidden=eng.value==='whisper'&&!!WH.ready; if(eng.value==='cloud'){ el('engNote').textContent=NC.ok?L({en:'Most accurate: Whisper on NORDAP’s server, told which words to expect in each call. The audio is used for this call only and not stored.',no:'Mest nøyaktig: Whisper på NORDAPs server, som får vite hvilke ord som er ventet i hvert oppkall. Lyden brukes bare til dette oppkallet og lagres ikke.'}):L({en:'Not available right now: the browser’s recogniser is used.',no:'Ikke tilgjengelig akkurat nå: nettleserens gjenkjenning brukes.'}); }
+      else if(eng.value==='whisper'){ if(P.engine==='whisper'||WH.ready) whPreload(); else el('engNote').textContent=L({en:'More accurate, and your voice never leaves this device. Downloads about 80 MB the first time you talk.',no:'Mer nøyaktig, og stemmen din forlater aldri denne enheten. Laster ned omtrent 80 MB første gang du snakker.'}); } else el('engNote').textContent=L({en:'Uses the browser’s own recogniser (Chrome and Edge send the audio to Google, Safari to Apple).',no:'Bruker nettleserens egen gjenkjenning (Chrome og Edge sender lyden til Google, Safari til Apple).'}); };
     eng.onchange=()=>{ P.engine=eng.value; saveP(); sync(); }; sync(); }
   el('setTest').onclick=()=>{ AU.init(); speak(`${R.parseCallsign(P.callsign).full}, NORDAP Tower, wind 340 degrees 8 knots, runway 36, cleared to land.`); };
-  const te=el('setTts'); if(te){ if(!NV.supported){ te.value='browser'; te.disabled=true; } else te.value=natural()?'natural':'browser';
-    const sync=()=>{ if(te.value==='natural'){ if(NV.ready||P.tts==='natural') nvPreload(); else el('ttsEngNote').textContent=L({en:'Sounds like a person, generated on this device. Downloads about 90 MB the first time.',no:'Høres ut som et menneske, laget på denne enheten. Laster ned omtrent 90 MB første gang.'}); }
+  const te=el('setTts'); if(te){ if(!NV.supported) te.querySelector('[value=natural]').disabled=true; te.value=cloudTts()?'cloud':natural()?'natural':'browser';
+    const sync=()=>{ if(te.value==='cloud'){ el('ttsEngNote').textContent=NC.ok?L({en:'Sounds like a person, through a VHF radio. Ground, Tower and Approach each have their own voice. Nothing to download.',no:'Høres ut som et menneske, gjennom en VHF-radio. Ground, Tower og Approach har hver sin stemme. Ingenting å laste ned.'}):L({en:'Not available right now: the browser voice is used.',no:'Ikke tilgjengelig akkurat nå: nettleserstemmen brukes.'}); }
+      else if(te.value==='natural'){ if(NV.ready||P.tts==='natural') nvPreload(); else el('ttsEngNote').textContent=L({en:'Sounds like a person, generated on this device. Downloads about 90 MB the first time.',no:'Høres ut som et menneske, laget på denne enheten. Laster ned omtrent 90 MB første gang.'}); }
       else el('ttsEngNote').textContent=L({en:'The browser’s built-in voice: starts at once, sounds synthetic.',no:'Nettleserens innebygde stemme: starter med en gang, høres syntetisk ut.'}); };
     te.onchange=()=>{ P.tts=te.value; saveP(); hush(); sync(); }; sync(); }
   if(!TTS&&!NV.supported){ el('setVoice').disabled=true; el('ttsNote').textContent=L({en:'This browser has no speech synthesis: the controller is shown as text.',no:'Denne nettleseren har ikke talesyntese: flygelederen vises som tekst.'}); }
@@ -649,4 +672,8 @@ function init(){
   window.__radio={get ses(){ return ses; },vocab:()=>vocabPrompt(),voice:c=>finishVoice(c),micStart,micStop,say(t){ el('say').value=t; return transmit(false); },model(){ return ses&&ses.step?ses.step.model:''; },start:k=>startScenario(k==='quick'?'quick':S.byKey(k)),idle:()=>queue};
 }
 init();
+/* once the server voice answers, the settings show it (unless the pilot picked another one) */
+NC.check().then(ok=>{ if(!ok) return;
+  const e=el('setEng'); if(e&&WH.supported&&P.engine!=='browser'&&P.engine!=='whisper'&&e.value!=='cloud'){ e.value='cloud'; e.dispatchEvent(new Event('change')); }
+  const t=el('setTts'); if(t&&P.tts!=='browser'&&P.tts!=='natural'&&t.value!=='cloud'){ t.value='cloud'; t.dispatchEvent(new Event('change')); } });
 })();
