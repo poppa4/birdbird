@@ -707,21 +707,19 @@ LAB.add({},Object.assign({},NOI,{'Type rating':'Typerating','Type rating trainer
 
 /* ---------- oppstart ---------- */
 function drawOffline(){ const o=el('offline'); if(o.hidden) return; const q=el('tA').value.trim();
-  o.innerHTML=`<h3>${L({en:'The live instructor is not connected on this copy of NORDAP',no:'Den levende instruktøren er ikke koblet til på denne kopien av NORDAP'})}</h3>
-  <p>${L({en:'The instructor runs on an AI service. It is switched on when NORDAP is opened in Claude or on a site where the service is set up. Your documents and progress stay in this browser, and everything below works fully without it.',no:'Instruktøren bruker en AI-tjeneste. Den er slått på når NORDAP åpnes i Claude eller på et nettsted der tjenesten er satt opp. Dokumentene og progresjonen din blir i denne nettleseren, og alt nedenfor virker fullt ut uten den.'})}</p>
-  ${q?`<p class="asked">${L({en:'Your question',no:'Spørsmålet ditt'})}: “${esc(q)}”. ${L({en:'The labs and the type rating trainer cover most theory questions.',no:'Labene og typeratingtreneren dekker de fleste teorispørsmål.'})}</p>`:''}
+  o.innerHTML=`<h3>${L({en:'The live instructor opens soon',no:'Den levende instruktøren kommer snart'})}</h3>
+  <p>${L({en:'Until then, add your aircraft and documents so they are ready when it opens. Everything below works already, and your documents stay in this browser.',no:'Frem til da kan du legge inn flyet og dokumentene dine, så er de klare når den åpner. Alt nedenfor virker allerede, og dokumentene dine blir i denne nettleseren.'})}</p>
+  ${q?`<p class="asked">${L({en:'Your question',no:'Spørsmålet ditt'})}: “${esc(q)}”. ${L({en:'Virtual Labs and the EASA rules library cover most theory questions.',no:'Virtual Labs og EASA-regelbiblioteket dekker de fleste teorispørsmål.'})}</p>`:''}
   ${(()=>{ const m=q&&EASA.isRules(q)? EASA.search(q,4) : []; return m.length? `<div class="ematch" id="eMatch"><span>${L({en:'Matching rules in the EASA rules library:',no:'Regler som passer i EASA-regelbiblioteket:'})}</span><div>${m.map((x,i)=>EASA.chip(x,i+1)).join('')}</div></div>` : ''; })()}
   <ul>
    <li><button type="button" data-go="easa">${L({en:'EASA rules library',no:'EASA-regelbibliotek'})}</button>${L({en:'Alternates, planning minima, fuel, approach and VMC rules, each linked to the official text. Works without the AI.',no:'Alternativer, planleggingsminima, drivstoff, innflyging og VMC-regler, hver lenket til den offisielle teksten. Virker uten AI.'})}</li>
    <li><button type="button" data-go="docs">${L({en:'My aircraft and documents',no:'Mine fly og dokumenter'})}</button>${L({en:'Add and organise your AFM, QRH and SOP now, ready for the instructor.',no:'Legg inn og ordne AFM, QRH og SOP nå, klare for instruktøren.'})}</li>
-   <li><a href="typerating.html">${L({en:'Type rating trainer: King Air B200',no:'Typeratingtrener: King Air B200'})}</a>${L({en:'Study plan, cockpit simulators, flashcards and the question trainer.',no:'Studieplan, cockpitsimulatorer, flashcards og spørsmålstreneren.'})}</li>
-   <li><a href="checkride.html">${L({en:'Check preparation',no:'Kontrollforberedelse'})}</a>${L({en:'What to have ready for a proficiency check or skill test.',no:'Hva du skal ha klart til en ferdighetskontroll eller praktisk prøve.'})}</li>
-   <li><a href="briefing.html">${L({en:'Briefings',no:'Briefinger'})}</a>${L({en:'Brief out loud and get a built-in check of the structure and numbers.',no:'Brief høyt og få en innebygd sjekk av struktur og tall.'})}</li>
+   <li><a href="briefing.html">${L({en:'Briefings',no:'Briefinger'})}</a>${L({en:'One sheet for the departure and one for the arrival, for two pilots or one.',no:'Ett ark for avgangen og ett for ankomsten, for to piloter eller én.'})}</li>
    <li><a href="lab.html">${L({en:'Virtual Labs',no:'Virtual Labs'})}</a>${L({en:'Interactive theory, from aerodynamics to jet systems.',no:'Interaktiv teori, fra aerodynamikk til jetsystemer.'})}</li>
   </ul>`; }
 el('offline').addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ show(b.dataset.go); el(b.dataset.go==='easa'?'vEasa':'vDocs').scrollIntoView({behavior:'smooth',block:'start'}); } });
 el('tA').addEventListener('input',()=>{ if(!NAI.mode&&!el('offline').hidden){ clearTimeout(window.__offT); window.__offT=setTimeout(drawOffline,300); } });
-NAI.onMode(m=>{ const a=el('aist'); a.classList.toggle('on',!!m); a.textContent= m? L({en:'Instructor on',no:'Instruktør på'}) : ''; el('vTrain').classList.toggle('noai',!m); el('offline').hidden=!!m; if(!m) drawOffline(); });
+NAI.onMode(m=>{ const a=el('aist'); a.classList.toggle('on',!!m); a.textContent= m? L({en:'Instructor on',no:'Instruktør på'}) : ''; el('vTrain').classList.toggle('noai',!m); el('offline').hidden=!!m; document.querySelectorAll('.fipv').forEach(p=>p.hidden=!m); if(!m) drawOffline(); });
 el('ans').hidden=false;
 (function(){ const ans=el('ans'), log=el('log'), set=el('vTrain').querySelector('.setrow'), fipv=el('vTrain').querySelector('.fipv');
   const place=()=>{ const live=log.children.length>0;
