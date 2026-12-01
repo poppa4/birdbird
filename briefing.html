@@ -117,6 +117,10 @@
 .lt>i{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--nv);color:#fff;font:700 20px/1 var(--f-mono);font-style:normal}
 .lt h3{margin:0;font-size:17px;color:var(--nv)}
 .lt .lst{margin-top:6px}
+.sp-intro{margin:0;padding:12px 26px;border-bottom:1px solid var(--ln);background:#F7F9FB;font-size:14.5px;line-height:1.5;color:var(--i2)}
+.lt .why{margin:4px 0 8px;font-size:14px;line-height:1.45;color:var(--i2)}
+.lt .say span{display:block;margin-bottom:3px;font:600 11px/1 var(--f-mono);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--bl)}
+@media (max-width:820px){.sp-intro{padding:12px 16px}}
 .lt .say{margin-top:8px;padding:8px 12px;border-left:3px solid var(--bl);background:var(--bl2);font-size:14px;font-style:italic;color:#24405E;border-radius:0 6px 6px 0}
 @media (max-width:820px){.ch{grid-template-columns:minmax(0,1fr)}.lt{grid-template-columns:44px minmax(0,1fr);gap:12px}.lt>i{width:36px;height:36px;font-size:17px}}
 @media print{.ch,.bf-bar{display:none!important}.lt{padding:6px 0}.lt .say{font-size:11px;padding:4px 8px}}
@@ -211,27 +215,51 @@ const S={
    {h:t('Debrief','Debrief'),w:t('After every flight, before the end of the duty','Etter hver flyging, før slutten av tjenesten'),l:[t('What went well?','Hva gikk bra?'),t('What would we do differently?','Hva ville vi gjort annerledes?'),t('Reports and entries to complete','Rapporter og føringer som må gjøres')]}]}};
 
 
-/* single-pilot: T-RIBETS for the departure, TSADMM for the approach; brief yourself out loud */
+/* single-pilot: TRADES for the departure, TSADMM for the approach; brief yourself out loud */
 const SP={
- dep:{t:t('Departure','Avgang'),code:'T-RIBETS',rows:[
-  ['T',t('Threats','Trusler'),[t('Weather, terrain, icing, traffic, birds','Vær, terreng, ising, trafikk, fugl'),t('Mass, temperature and single-engine performance','Masse, temperatur og ytelse på én motor'),t('How you handle each one','Hvordan du håndterer hver av dem')],t('“Threats: low cloud and terrain to the north-west. If an engine fails, I fly runway track to the MSA.”','«Trusler: lave skyer og terreng i nordvest. Får jeg motorstans, flyr jeg banekurs til MSA.»')],
-  ['R',t('Runway','Rullebane'),[t('Runway and intersection, length available','Rullebane og intersection, tilgjengelig lengde'),t('Wind and crosswind, surface and conditions','Vind og sidevind, dekke og forhold')]],
-  ['I',t('Instruments and initial route','Instrumenter og første rute'),[t('Clearance, SID or VFR route, first turn and altitude','Klarering, SID eller VFR-rute, første sving og høyde'),t('Squawk and frequencies','Squawk og frekvenser'),t('Navigation set up and checked against the chart','Navigasjon satt opp og sjekket mot kartet')]],
-  ['B',t('Bugs','Bugs'),[t('Take-off speeds: rotation, climb, best single-engine climb','Avgangsfarter: rotasjon, stigning, beste stigning på én motor'),t('Power setting and flaps','Effekt og klaffer')]],
-  ['E',t('Emergencies','Nødsituasjoner'),[t('Before rotation: what makes you stop, and how','Før rotasjon: hva får deg til å avbryte, og hvordan'),t('After rotation: identify, verify, feather; fly the engine-out route','Etter rotasjon: identifiser, verifiser, feather; fly motorbortfallsruten'),t('Where you would land','Hvor du ville landet')]],
-  ['T',t('Transition altitude','Transition altitude'),[t('Transition altitude, and when you set standard','Transition altitude, og når du setter standard')]],
-  ['S',t('Safe altitude','Sikker høyde'),[t('MSA for the departure sector and the terrain it protects you from','MSA for avgangssektoren og terrenget den beskytter mot')]]]},
- arr:{t:t('Approach','Innflyging'),code:'TSADMM',rows:[
-  ['T',t('Threats','Trusler'),[t('Weather, terrain, icing, traffic','Vær, terreng, ising, trafikk'),t('Fatigue, workload and anything unusual on the chart','Tretthet, arbeidsbelastning og alt uvanlig på kartet'),t('How you handle each one','Hvordan du håndterer hver av dem')],t('“Threats: gusts on short final and a long taxi in. I keep 5 kt extra and take it slow on the ground.”','«Trusler: kast på kort finale og lang taxe inn. Jeg holder 5 kt ekstra og tar det rolig på bakken.»')],
-  ['S',t('Setup','Oppsett'),[t('Approach loaded and checked against the chart','Innflygingen lagt inn og sjekket mot kartet'),t('Frequencies, course and navigation source','Frekvenser, kurs og navigasjonskilde'),t('Minimums set, missed approach altitude ready','Minima satt, missed approach-høyde klar')]],
-  ['A',t('Arrival','Ankomst'),[t('Route or STAR to the approach, expected vectors','Rute eller STAR til innflygingen, forventede vektorer'),t('MSA on the way in, transition level','MSA på vei inn, transition level')]],
-  ['D',t('Descent','Nedstigning'),[t('When to start down and the profile to the final approach fix','Når du starter ned og profilen til final approach fix'),t('Speeds and configuration, icing and de-ice','Farter og konfigurasjon, ising og avising')]],
-  ['M',t('Minimums','Minima'),[t('DA or MDA, and the visibility or RVR you need','DA eller MDA, og sikten eller RVR-en du trenger'),t('What you must see to continue, and the landing elevation','Hva du må se for å fortsette, og landingshøyden')]],
-  ['M',t('Missed approach','Missed approach'),[t('Go-around actions: power, pitch, flaps, gear','Go-around-handlinger: effekt, pitch, klaffer, understell'),t('The missed approach route, altitude and hold','Missed approach-ruten, høyden og ventemønsteret'),t('Then: try again, or divert','Så: prøve igjen, eller gå til alternativ')]]]}};
+ dep:{t:t('Departure','Avgang'),code:'TRADES',intro:t('Before take-off, out loud, in this order. Each letter answers one question: what can go wrong, where do I go, and what do I do if it does.','Før avgang, høyt, i denne rekkefølgen. Hver bokstav svarer på ett spørsmål: hva kan gå galt, hvor skal jeg, og hva gjør jeg hvis det skjer.'),rows:[
+  ['T',t('Threats','Trusler'),t('What could make this departure go wrong today, and how you handle each one. Start here, because it shapes everything after.','Hva kan få denne avgangen til å gå galt i dag, og hvordan du håndterer hver av dem. Start her, for det påvirker alt etterpå.'),
+   [t('Weather: cloud, visibility, wind, icing','Vær: skyer, sikt, vind, ising'),t('Terrain and obstacles on the climb-out','Terreng og hindringer i utflygingen'),t('Traffic, birds, a busy or unfamiliar airport','Trafikk, fugl, en travel eller ukjent flyplass'),t('Mass, temperature and single-engine performance','Masse, temperatur og ytelse på én motor')],
+   t('“Threats: low cloud at 800 feet and terrain north-west. I stay on the SID and climb straight to the MSA if I lose sight of the ground.”','«Trusler: lave skyer på 800 fot og terreng i nordvest. Jeg holder meg på SID-en og stiger rett til MSA hvis jeg mister bakken av syne.»')],
+  ['R',t('Runway','Rullebane'),t('Where you start the take-off roll and what the runway gives you.','Hvor du starter avgangen og hva rullebanen gir deg.'),
+   [t('Runway and intersection, length available','Rullebane og intersection, tilgjengelig lengde'),t('Wind and crosswind','Vind og sidevind'),t('Surface: dry, wet or contaminated','Underlag: tørt, vått eller forurenset')],
+   t('“Runway 36 from A1, full length 2500 metres, wind 350 at 8, dry.”','«Bane 36 fra A1, full lengde 2500 meter, vind 350 8 knop, tørr.»')],
+  ['A',t('Aircraft setup','Flyets oppsett'),t('The numbers and settings you will fly with, so you can check them before you need them.','Tallene og innstillingene du skal fly med, så du kan sjekke dem før du trenger dem.'),
+   [t('Take-off speeds: rotation, climb, best single-engine climb','Avgangsfarter: rotasjon, stigning, beste stigning på én motor'),t('Power setting and flaps','Effekt og klaffer'),t('Avionics: frequencies, course and navigation set and checked against the chart','Avionikk: frekvenser, kurs og navigasjon satt og sjekket mot kartet')],
+   t('“Flaps up, rotate at 70, climb at 85, blue line 82. Nav set for the SID, checked.”','«Klaffer oppe, rotasjon på 70, stigning på 85, blue line 82. Nav satt for SID-en, sjekket.»')],
+  ['D',t('Departure route','Avgangsrute'),t('Exactly where you go after lift-off, up to the first cleared altitude.','Nøyaktig hvor du flyr etter avgang, opp til første klarerte høyde.'),
+   [t('Clearance: SID or VFR route','Klarering: SID eller VFR-rute'),t('First turn and the altitude to climb to','Første sving og høyden du stiger til'),t('Squawk and the departure frequency','Squawk og avgangsfrekvensen'),t('Transition altitude, and when you set standard','Transition altitude, og når du setter standard')],
+   t('“Runway track to 1500, then left direct OSVIK, climb 3000. Squawk 4721, departure on 119.25. Transition 7000.”','«Banekurs til 1500, så venstre direkte OSVIK, stig til 3000. Squawk 4721, departure på 119,25. Transition 7000.»')],
+  ['E',t('Emergencies','Nødsituasjoner'),t('Decide now what you will do, so you do not have to think it up when it happens.','Bestem nå hva du gjør, så du ikke må finne det på når det skjer.'),
+   [t('Before rotation: what makes you stop, and how','Før rotasjon: hva får deg til å avbryte, og hvordan'),t('After rotation: engine failure actions, and the route you fly','Etter rotasjon: handlinger ved motorstans, og ruten du flyr'),t('Where you would land: back here or the alternate','Hvor du ville landet: her igjen eller alternativ')],
+   t('“Any problem before 70, I stop. Engine failure after: identify, verify, feather, runway track to 3000 and back for the ILS.”','«Ethvert problem før 70, avbryter jeg. Motorstans etterpå: identifiser, verifiser, feather, banekurs til 3000 og tilbake for ILS.»')],
+  ['S',t('Safe altitude','Sikker høyde'),t('The lowest altitude that keeps you clear of terrain if you are lost or off the route.','Den laveste høyden som holder deg klar av terreng hvis du er usikker på posisjonen eller utenfor ruten.'),
+   [t('MSA for the departure sector','MSA for avgangssektoren'),t('The terrain it protects you from','Terrenget den beskytter deg mot')],
+   t('“MSA 3200 in this sector, because of the ridge to the north-west.”','«MSA 3200 i denne sektoren, på grunn av åsen i nordvest.»')]]},
+ arr:{t:t('Approach','Innflyging'),code:'TSADMM',intro:t('Before top of descent, out loud, in this order. From the threats down to the missed approach, so the last thing you said is what to do if you do not land.','Før toppen av nedstigningen, høyt, i denne rekkefølgen. Fra truslene ned til missed approach, så det siste du sa er hva du gjør hvis du ikke lander.'),rows:[
+  ['T',t('Threats','Trusler'),t('What could make this approach go wrong today, and how you handle each one.','Hva kan få denne innflygingen til å gå galt i dag, og hvordan du håndterer hver av dem.'),
+   [t('Weather: cloud, visibility, gusts, icing','Vær: skyer, sikt, kast, ising'),t('Terrain, traffic, a long or complex taxi in','Terreng, trafikk, lang eller komplisert taxe inn'),t('Fatigue, workload, anything unusual on the chart','Tretthet, arbeidsbelastning, alt uvanlig på kartet')],
+   t('“Threats: gusts on short final and a long taxi in. I keep 5 knots extra and take it slow on the ground.”','«Trusler: kast på kort finale og lang taxe inn. Jeg holder 5 knop ekstra og tar det rolig på bakken.»')],
+  ['S',t('Setup','Oppsett'),t('The approach is in the box and matches the chart before you start down.','Innflygingen er lagt inn og stemmer med kartet før du begynner nedstigningen.'),
+   [t('Approach loaded and checked against the chart','Innflygingen lagt inn og sjekket mot kartet'),t('Frequencies, course and navigation source','Frekvenser, kurs og navigasjonskilde'),t('Minimums set, missed approach altitude ready','Minima satt, missed approach-høyde klar')],
+   t('“ILS 36 loaded, 110.30 identified, course 360, minimums 400 set, missed approach altitude 3000 ready.”','«ILS 36 lagt inn, 110,30 identifisert, kurs 360, minima 400 satt, missed approach-høyde 3000 klar.»')],
+  ['A',t('Arrival','Ankomst'),t('How you get from the en-route to the start of the approach.','Hvordan du kommer fra ruten til starten av innflygingen.'),
+   [t('Route or STAR to the approach, expected vectors','Rute eller STAR til innflygingen, forventede vektorer'),t('MSA on the way in, transition level','MSA på vei inn, transition level')],
+   t('“Expect vectors from TOLKA. MSA 3200. Transition level 70.”','«Forventer vektorer fra TOLKA. MSA 3200. Transition level 70.»')],
+  ['D',t('Descent','Nedstigning'),t('When you start down and how you arrive at the final approach fix at the right height and speed.','Når du starter ned og hvordan du kommer til final approach fix i riktig høyde og fart.'),
+   [t('When to start down, and the profile to the final approach fix','Når du starter ned, og profilen til final approach fix'),t('Speeds and configuration','Farter og konfigurasjon'),t('Icing and de-ice','Ising og avising')],
+   t('“Start down 30 miles out at 500 feet a minute. Gear down at the fix, flaps approach before.”','«Starter ned 30 nautiske mil ute med 500 fot i minuttet. Understell ute ved fixen, klaffer approach før.»')],
+  ['M',t('Minimums','Minima'),t('The lowest you go, and what you must see there to continue.','Det laveste du går, og hva du må se der for å fortsette.'),
+   [t('DA or MDA','DA eller MDA'),t('The visibility or RVR you need','Sikten eller RVR-en du trenger'),t('What you must see to continue, and the landing elevation','Hva du må se for å fortsette, og landingshøyden')],
+   t('“Decision altitude 400, RVR 550. If I see the approach lights, I continue to 100 feet above the runway.”','«Beslutningshøyde 400, RVR 550. Ser jeg innflygingslysene, fortsetter jeg til 100 fot over banen.»')],
+  ['M',t('Missed approach','Missed approach'),t('What you do if you do not land. You say it last, so it is the freshest in your head.','Hva du gjør hvis du ikke lander. Du sier det sist, så det er ferskest i hodet.'),
+   [t('Go-around actions: power, pitch, flaps, gear','Go-around-handlinger: effekt, pitch, klaffer, understell'),t('The missed approach route, altitude and hold','Missed approach-ruten, høyden og ventemønsteret'),t('Then: try again, or divert','Så: prøve igjen, eller gå til alternativ')],
+   t('“Go-around: power, pitch, positive climb, gear up. Straight ahead to 3000, then left to the hold at OSVIK.”','«Go-around: effekt, pitch, positiv stigning, understell opp. Rett frem til 3000, så venstre til ventemønsteret ved OSVIK.»')]]}};
 function spSheet(k){ const d=SP[k];
   return `<article class="sh" data-k="${k}"${k===cur?'':' hidden'} aria-label="${E('NORDAP Briefing: '+L(d.t))}">
   <div class="sh-top"><h2><small>NORDAP BRIEFING · ${E(L(t('SINGLE PILOT','ÉN PILOT')))}</small>${E(L(d.t).toUpperCase())} · ${d.code}</h2><div class="sh-pr">${PRIN.map(p=>`<span>${E(L(p))}</span>`).join('')}</div></div>
-  <div class="sh-body">${d.rows.map(([l,h,items,say])=>`<section class="lt"><i>${l}</i><div><h3>${E(L(h))}</h3>${ul(items)}${say?`<p class="say">${E(L(say))}</p>`:''}</div></section>`).join('')}</div>
+  <p class="sp-intro">${E(L(d.intro))}</p>
+  <div class="sh-body">${d.rows.map(([l,h,why,items,say])=>`<section class="lt"><i>${l}</i><div><h3>${E(L(h))}</h3><p class="why">${E(L(why))}</p>${ul(items)}${say?`<p class="say"><span>${E(L(t('Say it like this','Si det slik')))}</span>${E(L(say))}</p>`:''}</div></section>`).join('')}</div>
   <div class="sh-foot"><span><b>${E(L(t('Out loud','Høyt')))}:</b> ${E(L(t('brief yourself as if someone were listening, in this order.','brief deg selv som om noen hørte på, i denne rekkefølgen.')))}</span><span>${E(L(t('NORDAP training material · your SOPs come first','NORDAP opplæringsmateriell · SOP-ene deres går foran')))}</span></div>
  </article>`; }
 let cur=/arr|app/.test(location.hash)?'arr':'dep', mode=/single|sp/.test(location.hash)?'sp':'crew';
@@ -258,7 +286,7 @@ const setHash=()=>history.replaceState(null,'','#'+(mode==='sp'?'single-':'crew-
 function draw(){
   el('bfCh').setAttribute('aria-label',L(t('Type of operation','Type operasjon')));
   el('bfCh').innerHTML=[['crew',t('Airline operations','Flyselskapsoperasjoner'),t('Two-pilot crew brief','Crewbrief for to piloter'),t('PM sets out the plan, PF completes it, then you agree on the threats. Departure and arrival.','PM legger fram planen, PF fullfører, så blir dere enige om truslene. Avgang og ankomst.'),'PM · PF'],
-    ['sp',t('Single-pilot operations','Énpilotoperasjoner'),t('T-RIBETS and TSADMM','T-RIBETS og TSADMM'),t('One letter at a time, out loud: Threats, Setup, Arrival, Descent, Minimums, Missed. Departure and approach.','Én bokstav om gangen, høyt: Threats, Setup, Arrival, Descent, Minimums, Missed. Avgang og innflyging.'),'SPIFR']]
+    ['sp',t('Single-pilot operations','Énpilotoperasjoner'),t('TRADES and TSADMM','TRADES og TSADMM'),t('One letter at a time, out loud. TRADES for the departure, TSADMM for the approach.','Én bokstav om gangen, høyt. TRADES for avgangen, TSADMM for innflygingen.'),'SPIFR']]
     .map(([k,eb,h,d,tag])=>`<button type="button" data-m="${k}" aria-pressed="${k===mode}"><small>${E(L(eb))}</small><b>${E(L(h))}</b><span>${E(L(d))}</span><em class="tag">${tag}</em></button>`).join('');
   el('bfCh').querySelectorAll('button').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; setHash(); draw(); });
   el('bfEb').textContent=L(t('NORDAP · Training hub','NORDAP · Treningshub'));

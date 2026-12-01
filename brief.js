@@ -18,7 +18,7 @@ const num=n=>new RegExp('(^|[^0-9])'+String(n).replace('.','\\.')+'([^0-9]|$)');
 // hvert punkt: k (bokstav), t (tittel), d (hva som forventes), chk(V,n) -> antall treff og maks for lokal vurdering
 function R(k,t,d,chk){ return {k,t,d,chk}; }
 const RUB={
-  dep:{name:{en:'Departure briefing (T-RIBETS)',no:'Avgangsbriefing (T-RIBETS)'},letters:'TRIBETS',items:[
+  dep:{name:{en:'Departure briefing',no:'Avgangsbriefing'},letters:'TRIBETS',items:[
     R('T',{en:'Threats',no:'Trusler'},{en:'The threats that matter for this departure today (terrain, weather, icing, traffic, birds, mass and temperature, OEI performance) and how you handle each one.',no:'Truslene som betyr noe for denne avgangen i dag (terreng, vær, ising, trafikk, fugl, masse og temperatur, OEI-ytelse) og hvordan du håndterer hver av dem.'},
       (V,n)=>[has(n,/threat|terrain|weather|cloud|icing|ice|traffic|bird|gradient|performance/), has(n,/(we|i) will|plan|if .* then|handle|so we|so i/)]),
     R('R',{en:'Runway',no:'Rullebane'},{en:'Runway and intersection, length available, wind and crosswind, surface and conditions.',no:'Rullebane og intersection, tilgjengelig lengde, vind og sidevind, underlag og forhold.'},
