@@ -202,7 +202,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <link rel="icon" href="favicon.ico?v=6" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=6"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 </head>
 <body data-title="DA42 3D">
-<script src="site.js?v=148"></script>
+<script src="site.js?v=149"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
@@ -218,7 +218,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
     <div class="ctop" role="toolbar" aria-label="Cockpit tools">
       <a class="cbhome" href="training.html" aria-label="NORDAP: training overview"><span aria-hidden="true">‹</span><b>NORDAP</b></a>
       <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html" selected>DA42</option><option value="b200-3d.html">King Air B200</option><option value="a320-3d.html">Airbus A320</option></select>
-      <span class="dseg" role="group" aria-label="View"><a href="cockpit.html">2D</a><a href="da42-3d.html" class=on aria-current=page>3D</a></span>
+      
       <select class="cb afsel" id="apSel" aria-label="Start"></select>
       <button class="cb afb" id="bAuto" type="button" aria-pressed="false">Auto-fly</button>
       <button class="cb" id="bDrawer" type="button" aria-pressed="false">Procedures</button>
@@ -335,7 +335,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
   <p class="note flowlink"><a data-flowlink="da42" href="flows.html#ac=da42">Flow trainer</a></p>
   <p class="note simnote">Training aid, not a certified simulator or a substitute for the aircraft's approved documents. No procedures are included: use your school's checklist.</p>
   <p class="note">Not affiliated with any aircraft, engine or avionics manufacturer or any operator. Speeds are DA42 NG values from published limitations (KIAS); engine gauge ranges are approximate. Always use the aircraft flight manual, the AIP and your instructor.</p>
-  <p class="note">Prefer the flat panel? Use the <a href="cockpit.html">classic 2D DA42 trainer</a>. Training for a turboprop type? Try the <a href="b200.html">King Air B200 cockpit procedure trainer</a>.</p>
+  <p class="note">Training for a turboprop type? Try the <a href="b200.html">King Air B200 cockpit procedure trainer</a>.</p>
 </div>
 
 <script src="three.min.js?v=128"></script>
@@ -358,8 +358,8 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <script src="panelzoom.js?v=7"></script>
 <script src="cockpit3d.js?v=17"></script>
 <script src="da42-3d.js?v=18"></script>
-<script src="lab.js?v=62"></script>
-<script src="simshell.js?v=16"></script>
+<script src="lab.js?v=63"></script>
+<script src="simshell.js?v=17"></script>
 <script src="simrate.js?v=1"></script>
 <script>
 (function(){
@@ -768,7 +768,7 @@ let otwOn=true, otwView=''; let otwReady=false;
 // bygg 3D-scenen etter første bilde, så siden blir klar raskere
 PST.classList.add('d3wait');
 function d3Toast(){ if(PST.querySelector('.d3t')) return; const t=document.createElement('div'); t.className='d3t'; t.setAttribute('role','status');
-  t.innerHTML=`<span>${T('3D is running slowly on this device.')} <a href="cockpit.html">${T('Try the classic 2D panel')}</a></span><button aria-label="Close">×</button>`; t.querySelector('button').onclick=()=>t.remove(); PST.appendChild(t); setTimeout(()=>t.remove(),12000); }
+  t.innerHTML=`<span>${T('3D is running slowly on this device.')}</span><button aria-label="Close">×</button>`; t.querySelector('button').onclick=()=>t.remove(); PST.appendChild(t); setTimeout(()=>t.remove(),12000); }
 setTimeout(()=>{
   if(D3&&D3.supported()){ try{ otwReady=OTW.init(el('otw')); }catch(e){ otwReady=false; } }
   if(otwReady){ try{ D3on=D3.init({io:IO,stage:PST,world:P.world,svg:P.svg,T,onTap:()=>{ Z.reg='overview'; },canWheel:e=>!e.target.closest('.hit.hitw,g.ctl.t-rot,g.ctl.t-rotsel,g.ctl.t-vwheel,g.ctl.t-hwheel,g.ctl.t-power,g.ctl.t-flap,g.ctl.t-slide,g.ctl.t-fsel,.gdu .kn,#mfd,.more,.d3t,.d3v,.ctop,.pill,.tip,.drawer'),canLook:e=>emptyAt(e)&&!e.target.closest('.more,.d3t,.d3v')&&!SH.touchOwns(e),onStick:v=>{ inp.stick=v; },onScale:s=>{ Z.s=s; sizeScreens(); },onSlow:d3Toast,onAhead:()=>{ Z.reg='overview'; PST.classList.remove('zoomed'); syncAreaUI(); }}); }catch(e){ console.warn('3D cockpit',e); D3on=false; } }

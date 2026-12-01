@@ -17,8 +17,8 @@
   let page=(location.pathname.split('/').pop()||'index.html').replace(/\?.*/,''); if(!/\.html$/.test(page)) page=page+'.html';
   const lab=['lab.html','forces.html','engines.html','tunnel.html','propeller.html','stability.html','airdata.html','orientation.html','holding.html','pressure.html','fronts.html','clouds.html','storms.html','hazards.html','wxreports.html','approach.html','radionav.html','gnss.html','performance.html','highspeed.html','massbalance.html','autoflight.html','gyros.html','jetsystems.html','pressurisation.html','gennav.html','flightplanning.html','humanperf.html','airspace.html'].includes(page);
   /* Training hub: one sub-nav, same order everywhere */
-  const TRG0=[['training.html','Overview'],{g:'Simulators',items:[['cockpit.html','DA42','da42-3d.html'],['b200.html','King Air B200','b200-3d.html'],['a320-3d.html','Airbus A320']]},['ifr.html','IFR trainer'],['mcdu.html','MCDU trainer'],['briefing.html','Briefing'],['radio-drills.html','Radio'],{g:'Type rating and checks',items:[['typerating.html','Type rating'],['simcheck.html','A320 sim assessment'],['checkride.html','Check preparation']]}];
-  const TRN=[['training.html','Overview'],['cockpit.html','DA42'],['b200.html','King Air B200'],['a320-3d.html','Airbus A320'],['ifr.html','IFR trainer'],['mcdu.html','MCDU trainer'],['briefing.html','Briefing'],['radio-drills.html','Radio'],['radio.html','Radio: gate to gate'],['typerating.html','Type rating'],['simcheck.html','A320 sim assessment'],['checkride.html','Check preparation']];
+  const TRG0=[['training.html','Overview'],{g:'Simulators',items:[['da42-3d.html','DA42'],['b200.html','King Air B200','b200-3d.html'],['a320-3d.html','Airbus A320']]},['ifr.html','IFR trainer'],['mcdu.html','MCDU trainer'],['briefing.html','Briefing'],['radio-drills.html','Radio'],{g:'Type rating and checks',items:[['typerating.html','Type rating'],['simcheck.html','A320 sim assessment'],['checkride.html','Check preparation']]}];
+  const TRN=[['training.html','Overview'],['da42-3d.html','DA42'],['b200.html','King Air B200'],['a320-3d.html','Airbus A320'],['ifr.html','IFR trainer'],['mcdu.html','MCDU trainer'],['briefing.html','Briefing'],['radio-drills.html','Radio'],['radio.html','Radio: gate to gate'],['typerating.html','Type rating'],['simcheck.html','A320 sim assessment'],['checkride.html','Check preparation']];
   /* temporarily hidden simulators (owner's decision, Nov 2026): out of the menus, the aircraft selectors and every link or card;
      opening their pages goes to the training overview (?show=1 still opens them). Empty this list to bring them back. */
   const HIDDEN_SIMS=['b200.html','b200-3d.html'];
@@ -108,13 +108,13 @@
     ['radio','b200:exam',400,'typerating.html#quiz',{en:'King Air B200 type rating exam',no:'King Air B200 typerating-eksamen'}],
     ['lab','tunnel:stall',100,'tunnel.html',{en:'Fly the wind tunnel into a stall',no:'Fly vindtunnelen inn i stall'}],
     ['lab','tunnel:lessons',150,'tunnel.html#try',{en:'Try five wind tunnel lessons',no:'Prøv fem vindtunnel-leksjoner'}],
-    ['sim','sim:free',200,'cockpit.html',{en:'Simulator: autopilot basics',no:'Simulator: autopilot-grunnlag'}],
-    ['sim','sim:takeoff',200,'cockpit.html',{en:'Simulator: take-off',no:'Simulator: avgang'}],
-    ['sim','sim:ils',300,'cockpit.html',{en:'Simulator: ILS 36 to landing',no:'Simulator: ILS 36 til landing'}],
-    ['sim','sim:efato',300,'cockpit.html',{en:'Simulator: engine failure',no:'Simulator: motorstans'}],
-    ['sim','sim:steep',200,'cockpit.html',{en:'Simulator: steep turns',no:'Simulator: bratte svinger'}],
-    ['sim','sim:stall',200,'cockpit.html',{en:'Simulator: stall recovery',no:'Simulator: stall og gjenvinning'}],
-    ['sim','quiz:cockpit',150,'cockpit.html#quiz',{en:'Glass cockpit test',no:'Test: glass cockpit'}],
+    ['sim','sim:free',200,'da42-3d.html',{en:'Simulator: autopilot basics',no:'Simulator: autopilot-grunnlag'}],
+    ['sim','sim:takeoff',200,'da42-3d.html',{en:'Simulator: take-off',no:'Simulator: avgang'}],
+    ['sim','sim:ils',300,'da42-3d.html',{en:'Simulator: ILS 36 to landing',no:'Simulator: ILS 36 til landing'}],
+    ['sim','sim:efato',300,'da42-3d.html',{en:'Simulator: engine failure',no:'Simulator: motorstans'}],
+    ['sim','sim:steep',200,'da42-3d.html',{en:'Simulator: steep turns',no:'Simulator: bratte svinger'}],
+    ['sim','sim:stall',200,'da42-3d.html',{en:'Simulator: stall recovery',no:'Simulator: stall og gjenvinning'}],
+    ['sim','quiz:cockpit',150,'da42-3d.html#quiz',{en:'Glass cockpit test',no:'Test: glass cockpit'}],
     ['plan','quiz:weather',150,'weather.html#quiz',{en:'METAR and TAF test',no:'Test: METAR og TAF'}],
     ['plan','fpl:clean',150,'planning.html#fpl',{en:'Fill in an error-free flight plan yourself',no:'Fyll ut en feilfri flyplan selv'}],
     ['plan','quiz:planning',150,'planning.html#quiz',{en:'Flight planning test',no:'Test: flyplanlegging'}],
@@ -234,7 +234,7 @@
     'airdata.html':{en:'High to low, look out below. Set a cold day with low pressure and see how much lower you really are over the hill.',no:'Fra høyt til lavt, se deg for. Still inn en kald dag med lavt trykk, og se hvor mye lavere du egentlig er over åsen.'},
     'orientation.html':{en:'In cloud the leans feel completely real. Trust the attitude indicator, even when every part of you disagrees.',no:'I skyene føles «the leans» helt ekte. Stol på kunstig horisont, selv når hele kroppen er uenig.'},
     'holding.html':{en:'Don\u2019t calculate in the air. Picture your heading on the fix and use the 70\u00b0 line. Run the drill until the answer comes before you think.',no:'Ikke regn i lufta. Se for deg kursen din på fiksen og bruk 70\u00b0-linjen. Kjør drillen til svaret kommer før du rekker å tenke.'},
-    'cockpit.html':{en:'Start with the ILS mission and let the autopilot fly it. Watch the modes change on the top bar. Then fly it again by hand.',no:'Start med ILS-oppdraget og la autopiloten fly. Følg med på modene som skifter på toppen. Fly den så igjen for hånd.'},
+    'da42-3d.html':{en:'Start with the ILS mission and let the autopilot fly it. Watch the modes change on the top bar. Then fly it again by hand.',no:'Start med ILS-oppdraget og la autopiloten fly. Følg med på modene som skifter på toppen. Fly den så igjen for hånd.'},
     'planning.html':{en:'Most rejected flight plans are small format errors. Fill in your own trip here first, then copy it into the real form.',no:'De fleste avviste flyplaner skyldes små formatfeil. Fyll inn din egen tur her først, og kopier den så inn i det ekte skjemaet.'},
     'weather.html':{en:'Read the METAR as a picture, not a code: where is the cloud base, which way is the windsock pointing, can I get back in if it gets worse? Then check the TAF for the time you land, not the time you leave.',no:'Les METAR-en som et bilde, ikke en kode: hvor er skybasen, hvilken vei peker vindposen, kommer jeg inn igjen hvis det blir verre? Sjekk så TAF-en for tiden du lander, ikke tiden du drar.'},
     'briefing.html':{en:'A briefing is a plan you say out loud, not a list you recite. Say the numbers you will actually use, and the one thing that is most likely to bite you today.',no:'En briefing er en plan du sier høyt, ikke en liste du ramser opp. Si tallene du faktisk skal bruke, og den ene tingen som mest sannsynlig kan bite deg i dag.'},
@@ -263,7 +263,7 @@
     const fl=()=>document.querySelectorAll('a[data-flowlink]').forEach(a=>{ a.href='flows.html#ac='+a.dataset.flowlink; a.innerHTML=lang()==='no'?'<b>Flow-trener</b> · tegn flowene for denne cockpiten, se dem spilt av og øv fra hukommelsen, alene eller med en partner →':'<b>Flow trainer</b> · draw the flows for this cockpit, watch them play and practise from memory, alone or with a partner →'; });
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fl); else fl(); new MutationObserver(fl).observe(HTML,{attributes:true,attributeFilter:['lang']});
     /* search.js wires the bar. It is not needed to draw the page, so it is fetched after the page's own scripts (it used to share the line with them) */
-    later(()=>{ if(!document.querySelector('script[src^="search.js"]')){ const sj=document.createElement('script'); sj.src='search.js?v=82'; sj.onload=()=>{ const i=document.querySelector('.nsearch input'); if(i&&i.value) i.dispatchEvent(new Event('input')); }; document.head.appendChild(sj); } });
+    later(()=>{ if(!document.querySelector('script[src^="search.js"]')){ const sj=document.createElement('script'); sj.src='search.js?v=83'; sj.onload=()=>{ const i=document.querySelector('.nsearch input'); if(i&&i.value) i.dispatchEvent(new Event('input')); }; document.head.appendChild(sj); } });
     const addFoot=()=>document.body.appendChild(foot); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addFoot); else addFoot();
     const tipNow=()=>tip(); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tipNow); else tipNow();
     later(trainNote);
