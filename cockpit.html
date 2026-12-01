@@ -188,7 +188,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <link rel="icon" href="favicon.ico?v=6" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=6"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 </head>
 <body data-title="DA42 glass cockpit trainer">
-<script src="site.js?v=147"></script>
+<script src="site.js?v=148"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
@@ -203,7 +203,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
   <section id="cockpit" class="ckp" aria-label="Cockpit">
     <div class="ctop" role="toolbar" aria-label="Cockpit tools">
       <a class="cbhome" href="training.html" aria-label="NORDAP: training overview"><span aria-hidden="true">‹</span><b>NORDAP</b></a>
-      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="cockpit.html" selected>DA42</option><option value="b200.html">King Air B200</option><option value="a320.html">Airbus A320</option></select>
+      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="cockpit.html" selected>DA42</option><option value="b200.html">King Air B200</option><option value="a320-3d.html">Airbus A320</option></select>
       <span class="dseg" role="group" aria-label="View"><a href="cockpit.html" class=on aria-current=page>2D</a><a href="da42-3d.html">3D</a></span>
       <select class="cb afsel" id="apSel" aria-label="Start"></select>
       <button class="cb afb" id="bAuto" type="button" aria-pressed="false">Auto-fly</button>
@@ -484,7 +484,7 @@ const windSpd=slider(el('windBox'),{label:'Speed',min:0,max:40,step:1,v:0,f:v=>v
 const turb=slider(el('windBox'),{label:'Turbulence',min:0,max:100,step:5,v:0,f:v=>v+' %',on:v=>S.env.turb=v/100});
 const isaDev=slider(el('atmBox'),{label:'Temperature vs ISA',min:-30,max:30,step:1,v:0,f:v=>(v>0?'+':'')+v+' °C',on:v=>S.env.isa=v,hint:'Hot air: less lift and thrust for the same speed over the ground.'});
 const qnhAct=slider(el('atmBox'),{label:'Actual QNH',min:960,max:1050,step:1,v:1013,f:v=>v+' hPa',on:v=>S.env.qnh=v,hint:'If the actual QNH differs from the setting on the PFD, the altimeter is wrong. Set it with the BARO knob.'});
-LAB.add({},{'3D (beta)':'3D (beta)','Look around in a 3D cockpit (beta)':'Se deg rundt i en 3D-cockpit (beta)','Rudder':'Sideror','From':'Fra','Speed':'Fart','Turbulence':'Turbulens','Temperature vs ISA':'Temperatur mot ISA','Actual QNH':'Faktisk QNH',
+LAB.add({},{'3D':'3D','Look around in a 3D cockpit':'Se deg rundt i en 3D-cockpit','Rudder':'Sideror','From':'Fra','Speed':'Fart','Turbulence':'Turbulens','Temperature vs ISA':'Temperatur mot ISA','Actual QNH':'Faktisk QNH',
  'Hot air: less lift and thrust for the same speed over the ground.':'Varm luft: mindre løft og skyv for samme fart over bakken.',
  'If the actual QNH differs from the setting on the PFD, the altimeter is wrong. Set it with the BARO knob.':'Hvis faktisk QNH er en annen enn innstillingen på PFD-en, viser høydemåleren feil. Still den med BARO-bryteren.'});
 

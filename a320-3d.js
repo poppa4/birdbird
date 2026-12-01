@@ -1,4 +1,4 @@
-/* NORDAP – A320 3D cockpit (beta), a320-3d.html.
+/* NORDAP – A320 3D cockpit, a320-3d.html.
    Fast by construction: the flight deck is the same rendered pictures as the 2D page, each panel (overhead, glareshield and main
    panel, pedestal, side consoles) put back on its own plane exactly where it sits in the 3D model it was rendered from
    (tools/render-a320: centre, normal and size of each orthographic view), plus a few flat-shaded shell pieces. That is about

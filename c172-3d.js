@@ -1,4 +1,4 @@
-/* NORDAP – Cessna 172 3D cockpit (beta): aircraft definition for the shared 3D cockpit engine (cockpit3d.js).
+/* NORDAP – Cessna 172 3D cockpit: aircraft definition for the shared 3D cockpit engine (cockpit3d.js).
    High-wing cabin: one-piece windshield with door posts, door and rear side windows, the wing root and strut outside,
    headliner, front and rear seats, rudder pedals, pedestal with the trim wheel and the fuel selector on the floor, and the
    two control wheels in front of the live panel. Generic training model drawn by NORDAP (no registration or marks).

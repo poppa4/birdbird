@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://nordap.eu/atr72-3d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
-<meta property="og:title" content="ATR 72 3D cockpit (beta)">
+<meta property="og:title" content="ATR 72 3D cockpit">
 <meta property="og:description" content="An ATR 72 cockpit procedure trainer in the browser: the real flight deck, the overhead with its dark-cockpit pushbuttons, PW127 turboprops on power and condition levers, hotel mode with the propeller brake, the AFCS and ADU, EADI and EHSI, the round engine gauges and the crew alerting panel.">
 <meta property="og:url" content="https://nordap.eu/atr72-3d">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
@@ -15,7 +15,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ATR 72 3D cockpit (beta)</title>
+<title>ATR 72 3D cockpit</title>
 
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=43">
@@ -25,12 +25,12 @@
 <link rel="icon" href="favicon.ico?v=6" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=6"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 </head>
 <body data-title="ATR 72 3D cockpit" data-d3="atr72.html">
-<script src="site.js?v=147"></script>
+<script src="site.js?v=148"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP · Simulators</div>
-      <h1>ATR 72 3D cockpit <small>beta</small></h1>
+      <h1>ATR 72 3D cockpit</h1>
       <p>The ATR 72 flight deck: the overhead with its dark-cockpit pushbuttons, the AFCS and ADU, EADI and EHSI, the round engine gauges and the pedestal with the power levers, condition levers and the propeller brake. Bring it from cold and dark through hotel mode to the runway and fly it by hand or on the autopilot, with the power set by you: the ATR has no autothrottle.</p>
     </div>
     <div class="hright"><div class="status ok" id="stat">On ground</div></div>
@@ -40,8 +40,8 @@
   <section id="cockpit" class="ckp a320 atr72 d3" aria-label="Cockpit">
     <div class="ctop" role="toolbar" aria-label="Cockpit tools">
       <a class="cbhome" href="training.html" aria-label="NORDAP: training overview"><span aria-hidden="true">‹</span><b>NORDAP</b></a>
-      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html">DA42</option><option value="b200.html">King Air B200</option><option value="c172.html">Cessna 172</option><option value="a320.html">Airbus A320</option><option value="b737.html">Boeing 737-800</option><option value="atr72.html" selected>ATR 72</option></select>
-      <span class="dseg" role="group" aria-label="View"><a href="atr72.html">2D</a><a href="atr72-3d.html" class=on aria-current=page>3D <small>beta</small></a></span>
+      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html">DA42</option><option value="b200.html">King Air B200</option><option value="c172.html">Cessna 172</option><option value="a320-3d.html">Airbus A320</option><option value="b737.html">Boeing 737-800</option><option value="atr72.html" selected>ATR 72</option></select>
+      <span class="dseg" role="group" aria-label="View"><a href="atr72.html">2D</a><a href="atr72-3d.html" class=on aria-current=page>3D</a></span>
       <select class="cb afsel" id="apSel" aria-label="Start"><option value="air">✈︎ In the air, 5,000 ft</option><option value="cold">✈︎ Cold and dark</option><option value="ready">✈︎ Ready for take-off</option><option value="appr">✈︎ ILS 36, 12 NM</option></select>
       <span class="vseg" role="group" aria-label="Look"><button class="cb" data-v="ovhd" type="button">Overhead</button><button class="cb on" data-v="main" type="button">Panel</button><button class="cb" data-v="ped" type="button">Pedestal</button></span>
       <button class="cb" id="bDrawer" type="button" aria-pressed="false">Procedures</button>
@@ -130,7 +130,7 @@
 <script src="a320mcdu.js?v=6"></script>
 <script src="atr72disp.js?v=3"></script>
 <script src="atr72.js?v=4"></script>
-<script src="a320-3d.js?v=99"></script>
+<script src="a320-3d.js?v=100"></script>
 <script src="a320-app.js?v=51"></script>
 </body>
 </html>

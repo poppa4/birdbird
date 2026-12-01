@@ -6,7 +6,7 @@
 <link rel="canonical" href="https://nordap.eu/a320-3d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
-<meta property="og:title" content="Airbus A320 3D cockpit (beta) · NORDAP">
+<meta property="og:title" content="Airbus A320 3D cockpit · NORDAP">
 <meta property="og:description" content="An Airbus A320 cockpit procedure trainer in the browser: the real flight deck layout, a working overhead panel, ECAM with warnings, procedures and system pages, PFD and ND with the FMA, FCU and autopilot, MCDU and fly-by-wire normal law.">
 <meta property="og:url" content="https://nordap.eu/a320-3d">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Airbus A320 3D cockpit (beta) · NORDAP</title>
+<title>Airbus A320 3D cockpit · NORDAP</title>
 
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=43">
@@ -24,12 +24,12 @@
 <link rel="icon" href="favicon.ico?v=6" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=6"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 </head>
 <body data-title="Airbus A320 3D cockpit" data-d3="a320.html">
-<script src="site.js?v=147"></script>
+<script src="site.js?v=148"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP · Simulators</div>
-      <h1>Airbus A320 3D cockpit <small>beta</small></h1>
+      <h1>Airbus A320 3D cockpit</h1>
       <p>The A320 flight deck as it is: overhead panel, glareshield, main instrument panel and pedestal, with the system logic behind every switch. Bring the aircraft from cold and dark to the runway, work the ECAM, set up the FCU and MCDU, and fly it in normal law with or without the autopilot.</p>
     </div>
     <div class="hright"><div class="status ok" id="stat">On ground</div></div>
@@ -39,8 +39,8 @@
   <section id="cockpit" class="ckp a320 d3" aria-label="Cockpit">
     <div class="ctop" role="toolbar" aria-label="Cockpit tools">
       <a class="cbhome" href="training.html" aria-label="NORDAP: training overview"><span aria-hidden="true">‹</span><b>NORDAP</b></a>
-      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html">DA42</option><option value="b200.html">King Air B200</option><option value="a320.html" selected>Airbus A320</option></select>
-      <span class="dseg" role="group" aria-label="View"><a href="a320.html">2D</a><a href="a320-3d.html" class=on aria-current=page>3D <small>beta</small></a></span>
+      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html">DA42</option><option value="b200.html">King Air B200</option><option value="a320-3d.html" selected>Airbus A320</option></select>
+      
       <select class="cb afsel" id="apSel" aria-label="Start"><option value="air">✈︎ In the air, 5,000 ft</option><option value="cold">✈︎ Cold and dark</option><option value="ready">✈︎ Ready for take-off</option><option value="appr">✈︎ ILS 36, 12 NM</option><option value="stand">✈︎ On the stand, engines running</option><option value="climb">✈︎ After take-off, 1,600 ft</option><option value="down">✈︎ Downwind, 3,000 ft</option></select>
       <button class="cb afb" id="bAuto" type="button" aria-pressed="false" hidden>Auto-fly</button>
       <span class="vseg sseg" role="group" aria-label="Seat" style="margin-right:6px"><button class="cb on" data-seat="L" type="button">Left seat</button><button class="cb" data-seat="R" type="button">Right seat</button></span>
@@ -54,7 +54,7 @@
     <div class="cbody">
       <div class="stage" id="stage">
         <div class="otwsky" id="otwSky" aria-hidden="true"></div><canvas id="otw" role="img" aria-label="View out of the window"></canvas>
-        <div class="otwmsg" id="otwMsg" hidden>3D needs WebGL, which this browser does not offer. <a href="a320.html">Open the 2D cockpit</a></div><div class="vp" id="vp"><div class="world" id="world"><img id="deck" src="img/cockpits/a320-deck-1500.webp?v=4" alt="" width="1000" height="1678" decoding="async" draggable="false"><div class="ovl" id="ovl"></div></div></div>
+        <div class="otwmsg" id="otwMsg" hidden>3D needs WebGL, which this browser does not offer.</div><div class="vp" id="vp"><div class="world" id="world"><img id="deck" src="img/cockpits/a320-deck-1500.webp?v=4" alt="" width="1000" height="1678" decoding="async" draggable="false"><div class="ovl" id="ovl"></div></div></div>
         <button class="zback" id="zBack" type="button">← Back</button>
         <div class="more" id="moreMenu" hidden role="group" aria-label="Settings"><button class="cb" id="bOtw" type="button" aria-pressed="true">Outside view</button><label>Time<select id="todSel" aria-label="Time of day"><option value="day">Day</option><option value="dawn">Dawn</option><option value="sunset">Sunset</option><option value="night">Night</option></select></label><label>Weather<select id="wxSel" aria-label="Weather"><option value="clear">Clear</option><option value="few">Few clouds</option><option value="scattered">Scattered</option><option value="broken">Broken</option><option value="overcast">Overcast</option></select></label><label>Panel area<select id="zoomSel" aria-label="Panel area"></select></label><hr><button class="cb" id="bSound" type="button" aria-pressed="true">Sound</button><button class="cb" id="bTouch" type="button" aria-pressed="false">Touch controls</button><button class="cb" id="bFull" type="button">Full screen</button><hr><button class="cb" id="bAlign" type="button" aria-pressed="false">Fast ADIRS alignment</button><button class="cb" id="bHelp" type="button">Controls</button><button class="cb" id="bPerf" type="button" aria-pressed="false">Performance meter</button></div>
         <div class="tip" id="tip" hidden></div>
@@ -132,7 +132,7 @@
 <script src="a320ck.js?v=6"></script>
 <script src="a320auto.js?v=3"></script>
 <script src="a320gpws.js?v=2"></script>
-<script src="a320-3d.js?v=99"></script>
+<script src="a320-3d.js?v=100"></script>
 <script src="a320-app.js?v=51"></script>
 </body>
 </html>

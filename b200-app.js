@@ -5,7 +5,7 @@
 const {T,L,el,slider,visible,quiz,shuffle}=LAB;
 const tr2=(en,no)=>({en,no});
 LAB.add({},{
- '3D (beta)':'3D (beta)','Look around in a 3D cockpit (beta)':'Se deg rundt i en 3D-cockpit (beta)',
+ '3D':'3D','Look around in a 3D cockpit':'Se deg rundt i en 3D-cockpit',
  'NORDAP · Simulators':'NORDAP · Simulatorer','King Air B200 cockpit procedure trainer':'King Air B200 prosedyretrener for cockpit',
  'A typical twin-turboprop panel: EFIS attitude and HSI displays for both pilots, a centre navigator and radar/multifunction display, round engine gauges, annunciators, subpanels and pedestal. Start the engines, test the autofeather and fly the engine-failure, fire and pressurisation drills.':'Tomotors turbopropp-panelet slik det er lagt opp i typeratingmaterialet: EFIS-attityde og -HSI for piloten, analoge instrumenter for andrepiloten, radar/flerfunksjonsskjerm i midten, runde motorinstrumenter, varsellys, underpaneler og pidestall. Start motorene, test autofeather og fly øvelsene for motorsvikt, brann og trykkfall.',
  'Cockpit':'Cockpit','Flight controls':'Flykontroller','Failures':'Feil','How it works':'Slik virker det','Test yourself':'Test deg selv','B200 type rating':'B200-typerating',
@@ -367,7 +367,7 @@ let otwTried=false;
 function hasWebGL(){ try{ const c=document.createElement('canvas'), g=c.getContext('webgl2')||c.getContext('webgl'); if(!g) return false; const x=g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); return true; }catch(e){ return false; } }
 if(!D3) (window.requestIdleCallback||setTimeout)(()=>{ try{ otwReady=!!(window.OTW&&window.THREE&&hasWebGL()&&OTW.init(el('otw'))); }catch(e){ otwReady=false; } otwTried=true; PST.classList.toggle('nogl',!otwReady); otwMsgSync(); if(!otwReady&&Z.reg==='overview') zoomTo('overview',true,true); },{timeout:400});
 function setOtw(on){ otwOn=on; PST.classList.toggle('nootw',!on); el('bOtw').setAttribute('aria-pressed',on); otwMsgSync(); try{ localStorage.setItem('bb-b200-otw',on?'1':'0'); }catch(e){}  if(Z.reg==='overview') zoomTo('overview',true,true); }
-/* 3D cockpit (beta): the outside world is the 3D scene's background; the panel is placed in it and looked around in */
+/* 3D cockpit: the outside world is the 3D scene's background; the panel is placed in it and looked around in */
 const otwS3={N:0,E:0,h:0,th:0,phi:0,psi:0};
 function otwState3(){ const w=otwState(); Object.assign(otwS3,w); otwS3.th=S.th; return otwS3; }
 function d3Toast(){ if(PST.querySelector('.d3t')) return; const t=document.createElement('div'); t.className='d3t'; t.setAttribute('role','status');

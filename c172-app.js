@@ -5,7 +5,7 @@
 const {T,L,el,slider,visible,quiz,shuffle}=LAB;
 const tr2=(en,no)=>({en,no});
 LAB.add({},{
- '3D (beta)':'3D (beta)','Look around in a 3D cockpit (beta)':'Se deg rundt i en 3D-cockpit (beta)',
+ '3D':'3D','Look around in a 3D cockpit':'Se deg rundt i en 3D-cockpit',
  'NORDAP · Simulators':'NORDAP · Simulatorer','Cessna 172 cockpit procedure trainer':'Cessna 172 prosedyretrener for cockpit',
  'A typical classic C172 with a carburetted 160 hp engine and an analog six-pack. Prime and start the engine, do the run-up and magneto check, fly a circuit, and practise carburettor ice, engine failure after take-off, vacuum and alternator failures and an ILS.':'En typisk klassisk C172 med 160 hk forgassermotor og analoge «six-pack»-instrumenter. Prim og start motoren, gjør run-up og magnetsjekk, fly en landingsrunde, og øv på forgasserising, motorstopp etter avgang, vakuum- og generatorsvikt og en ILS.',
  'Cockpit':'Cockpit','Flight controls':'Flykontroller','Failures':'Feil','How it works':'Slik virker det','Test yourself':'Test deg selv',
@@ -242,7 +242,7 @@ function otwMsgSync(){ el('otwMsg').hidden=otwReady||!otwOn||!otwTried; PST.clas
 function hasWebGL(){ try{ const c=document.createElement('canvas'), g=c.getContext('webgl2')||c.getContext('webgl'); if(!g) return false; const x=g.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); return true; }catch(e){ return false; } }
 if(!D3) (window.requestIdleCallback||setTimeout)(()=>{ try{ otwReady=!!(window.OTW&&window.THREE&&hasWebGL()&&OTW.init(el('otw'))); }catch(e){ otwReady=false; } otwTried=true; PST.classList.toggle('nogl',!otwReady); otwMsgSync(); if(!otwReady&&Z.reg==='overview') zoomTo('overview',true,true); },{timeout:400});
 function setOtw(on){ otwOn=on; PST.classList.toggle('nootw',!on); el('bOtw').setAttribute('aria-pressed',on); otwMsgSync(); try{ localStorage.setItem('bb-c172-otw',on?'1':'0'); }catch(e){} if(Z.reg==='overview') zoomTo('overview',true,true); }
-/* 3D cockpit (beta): the outside world is the 3D scene's background; the panel is placed in it and looked around in */
+/* 3D cockpit: the outside world is the 3D scene's background; the panel is placed in it and looked around in */
 const otwS3={N:0,E:0,h:0,th:0,phi:0,psi:0};
 function otwState3(){ const w=otwState(); Object.assign(otwS3,w); otwS3.th=S.th; return otwS3; }
 function d3Toast(){ if(PST.querySelector('.d3t')) return; const t=document.createElement('div'); t.className='d3t'; t.setAttribute('role','status');

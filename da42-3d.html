@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Beta: a 3D DA42-style cockpit you can look around in, with the live interactive panel, working glass displays and the outside world through the canopy.">
+<meta name="description" content="A 3D DA42-style cockpit you can look around in, with the live interactive panel, working glass displays and the outside world through the canopy.">
 <link rel="canonical" href="https://nordap.eu/da42-3d">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
-<meta property="og:title" content="DA42 3D (beta) · glass cockpit trainer · NORDAP">
-<meta property="og:description" content="Beta: a 3D DA42-style cockpit you can look around in, with the live interactive panel, working glass displays and the outside world through the canopy.">
+<meta property="og:title" content="DA42 3D · glass cockpit trainer · NORDAP">
+<meta property="og:description" content="A 3D DA42-style cockpit you can look around in, with the live interactive panel, working glass displays and the outside world through the canopy.">
 <meta property="og:url" content="https://nordap.eu/da42-3d">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DA42 3D (beta) · glass cockpit trainer · NORDAP</title>
+<title>DA42 3D · glass cockpit trainer · NORDAP</title>
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=43">
 <style>
@@ -158,7 +158,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .legend .box b.t{display:flex;gap:8px;align-items:center}
 .sw{display:inline-block;width:12px;height:12px;border-radius:2px;flex:0 0 12px}
-/* ---------- 3D cockpit (beta) ---------- */
+/* ---------- 3D cockpit ---------- */
 .ctop .beta{flex:0 0 auto;font:700 10.5px/1 var(--f-mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#0d1319;background:#ffcf3a;border-radius:4px;padding:6px 7px}
 .stage.d3wait .world{visibility:hidden}
 .stage.d3{background:#0b0d10;cursor:grab}
@@ -201,13 +201,13 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <link rel="stylesheet" href="simshell.css?v=14">
 <link rel="icon" href="favicon.ico?v=6" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=6"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=6"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 </head>
-<body data-title="DA42 3D (beta)">
-<script src="site.js?v=147"></script>
+<body data-title="DA42 3D">
+<script src="site.js?v=148"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
-      <div class="eyebrow">NORDAP · Simulators · Beta</div>
-      <h1>DA42 3D (beta)</h1>
+      <div class="eyebrow">NORDAP · Simulators</div>
+      <h1>DA42 3D</h1>
       <p>Sit in the left seat and look around: the canopy, the seats and the world outside, with the same live panel, glass displays, switches and levers as the classic trainer.</p>
     </div>
     <div class="hright"><div class="status ok" id="stat">Flying</div></div>
@@ -217,8 +217,8 @@ table.keys td:first-child{white-space:nowrap;width:1%}
   <section id="cockpit" class="ckp" aria-label="Cockpit">
     <div class="ctop" role="toolbar" aria-label="Cockpit tools">
       <a class="cbhome" href="training.html" aria-label="NORDAP: training overview"><span aria-hidden="true">‹</span><b>NORDAP</b></a>
-      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html" selected>DA42</option><option value="b200-3d.html">King Air B200</option><option value="a320.html">Airbus A320</option></select>
-      <span class="dseg" role="group" aria-label="View"><a href="cockpit.html">2D</a><a href="da42-3d.html" class=on aria-current=page>3D<small>beta</small></a></span>
+      <select class="cb" id="acSel" aria-label="Aircraft" onchange="location.href=this.value"><option value="da42-3d.html" selected>DA42</option><option value="b200-3d.html">King Air B200</option><option value="a320-3d.html">Airbus A320</option></select>
+      <span class="dseg" role="group" aria-label="View"><a href="cockpit.html">2D</a><a href="da42-3d.html" class=on aria-current=page>3D</a></span>
       <select class="cb afsel" id="apSel" aria-label="Start"></select>
       <button class="cb afb" id="bAuto" type="button" aria-pressed="false">Auto-fly</button>
       <button class="cb" id="bDrawer" type="button" aria-pressed="false">Procedures</button>
@@ -356,8 +356,8 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <script src="world.js?v=41"></script>
 <script src="simworld.js?v=11"></script>
 <script src="panelzoom.js?v=7"></script>
-<script src="cockpit3d.js?v=16"></script>
-<script src="da42-3d.js?v=17"></script>
+<script src="cockpit3d.js?v=17"></script>
+<script src="da42-3d.js?v=18"></script>
 <script src="lab.js?v=62"></script>
 <script src="simshell.js?v=16"></script>
 <script src="simrate.js?v=1"></script>
@@ -366,7 +366,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 'use strict';
 const {T,L,nf,el,slider,seg,fit,visible,quiz,shuffle}=LAB;
 LAB.add({},{"How to use the avionics":"Slik bruker du avionikken","Knobs":"Knotter","Scroll on a knob, or drag up and down. Dual knobs: the outer ring and the inner knob are separate. Click the inner knob to push it. Keyboard: focus a knob, arrows turn the inner knob, Shift + arrows the outer, Enter pushes.":"Rull på en knott, eller dra opp og ned. Doble knotter: ytre ring og indre knott er separate. Klikk på den indre knotten for å trykke den inn. Tastatur: velg en knott, piltastene dreier den indre, Shift + piltaster den ytre, Enter trykker.","Flight plan":"Flyplan","FPL opens the flight plan. Push FMS for the cursor, turn the outer FMS knob to move it, turn the inner knob to insert a waypoint, CLR removes one. MENU gives Activate Leg and Delete Flight Plan.":"FPL åpner flyplanen. Trykk FMS for markøren, drei den ytre FMS-knotten for å flytte den, drei den indre for å sette inn et veipunkt, CLR fjerner ett. MENU gir Activate Leg og Delete Flight Plan.","Direct-to and approaches":"Direct-to og innflyginger","D→, type the ident with the FMS knob (or the keyboard), ENT, ENT. PROC → SELECT APPROACH → approach → transition → LOAD or ACTIVATE. For an ILS the localizer frequency is tuned for you, and the CDI switches from GPS to LOC1 on final.":"D→, skriv identen med FMS-knotten (eller tastaturet), ENT, ENT. PROC → SELECT APPROACH → innflyging → transition → LOAD eller ACTIVATE. For en ILS stilles localizer-frekvensen inn automatisk, og CDI-en går fra GPS til LOC1 på finalen.","Radios and CDI":"Radioer og CDI","NAV and COM: the outer ring tunes MHz, the inner knob kHz, push the inner knob to pick NAV1/NAV2, ⇄ swaps standby and active. The CDI softkey cycles GPS → NAV1 → NAV2.":"NAV og COM: ytre ring stiller MHz, indre knott kHz, trykk den indre knotten for å velge NAV1/NAV2, ⇄ bytter standby og aktiv. CDI-softkey går GPS → NAV1 → NAV2.",
- 'NORDAP · Simulators · Beta':'NORDAP · Simulatorer · Beta','DA42 glass cockpit trainer':'DA42 glass cockpit-trener',
+ 'NORDAP · Simulators':'NORDAP · Simulatorer','DA42 glass cockpit trainer':'DA42 glass cockpit-trener',
  'A front-on twin-engine panel with working glass displays, switches, power levers and autopilot. Practise scans, ILS approaches and engine failures in the browser.':'Et tomotors instrumentpanel sett forfra, med fungerende glasskjermer, brytere, effekthendler og autopilot. Øv på instrumentskanning, ILS-innflyginger og motorstans rett i nettleseren.',
  'Cockpit':'Cockpit','Controls and mission':'Kontroller og oppdrag','Failures and weather':'Feil og vær','How to read it':'Slik leser du den','Test yourself':'Test deg selv',
  'Time speed 1× / 2× / 4× / 8× (in the air, above 500 ft)':'Tidsfart 1× / 2× / 4× / 8× (i lufta, over 500 ft)','Large G1000 PFD with autopilot keys':'Stor G1000-PFD med autopilotknapper','Touch controls':'Berøringskontroller','Hide outside view':'Skjul utsikten','Show outside view':'Vis utsikten','Front':'Forover','Left':'Venstre','Right':'Høyre','3D view is not available in this browser.':'3D-visning er ikke tilgjengelig i denne nettleseren.','Pause':'Pause','Restart':'Start på nytt','Resume':'Fortsett',
@@ -514,7 +514,7 @@ LAB.add({},{'Procedures':'Prosedyrer','Missions':'Oppdrag','Outside view':'Utsik
  'Everything you set in the cockpit lives on the panel above. Fly with the keyboard, a gamepad, touch controls or this yoke pad.':'Alt du stiller i cockpiten finner du på panelet over. Fly med tastaturet, en spillkontroll, berøringskontrollene eller denne rattflaten.',
  'How to use the panel':'Slik bruker du panelet','Zoom':'Zoom','Click or tap a part of the panel to zoom in. Esc or the back button zooms out. Keys 0–9 jump between areas.':'Klikk eller trykk på en del av panelet for å zoome inn. Esc eller tilbakeknappen zoomer ut. Tastene 0–9 hopper mellom områdene.',
  'Switches and levers':'Brytere og hendler','Click a switch to flip it. Drag the power levers (drag between them to move both), turn knobs and wheels with the mouse wheel or by dragging. Tab to any control and use the arrow keys, Space or Enter.':'Klikk på en bryter for å slå den om. Dra effekthendlene (dra mellom dem for å flytte begge), drei knotter og hjul med musehjulet eller ved å dra. Tab til en kontroll og bruk piltastene, mellomrom eller Enter.',
- 'Rudder and brakes':'Sideror og bremser','Systems':'Systemer','Trigger a system failure. Restore both engines clears these too.':'Utløs en systemfeil. Gjenopprett begge motorene fjerner også disse.','Look ahead':'Se fremover','Classic 2D panel':'Klassisk 2D-panel','Look around':'Se deg rundt','DA42 3D cockpit (beta)':'DA42 3D-cockpit (beta)','DA42 3D (beta)':'DA42 3D (beta)','Beta':'Beta',
+ 'Rudder and brakes':'Sideror og bremser','Systems':'Systemer','Trigger a system failure. Restore both engines clears these too.':'Utløs en systemfeil. Gjenopprett begge motorene fjerner også disse.','Look ahead':'Se fremover','Classic 2D panel':'Klassisk 2D-panel','Look around':'Se deg rundt','DA42 3D cockpit':'DA42 3D-cockpit','DA42 3D':'DA42 3D','Beta':'Beta',
  'Sit in the left seat and look around: the canopy, the seats and the world outside, with the same live panel, glass displays, switches and levers as the classic trainer.':'Sett deg i venstre sete og se deg rundt: kanopien, setene og verden utenfor, med det samme levende panelet, glasskjermene, bryterne og hendlene som i den klassiske treneren.',
  'Drag anywhere that is not a control to turn your head; scroll or pinch to zoom. Click a part of the panel to look at it, Look ahead (or C, Esc) to face forward. Keys 0–9 look at panel areas; U, O, I, M (or the numpad) look left, right, up and down.':'Dra hvor som helst utenom en bryter for å snu hodet; rull eller knip for å zoome. Klikk på en del av panelet for å se på den, Se fremover (eller C, Esc) for å se rett frem. Tastene 0–9 ser på panelområder; U, O, I, M (eller talltastaturet) ser til venstre, høyre, opp og ned.',
  'Look at a part of the panel · look ahead':'Se på en del av panelet · se fremover','Look left, right, up and down (also the numpad) · look ahead':'Se til venstre, høyre, opp og ned (også talltastaturet) · se fremover',
