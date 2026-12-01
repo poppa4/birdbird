@@ -489,7 +489,7 @@
       <li><a href="#simulators"><i>1</i><span><b data-tx="st1">Pick a trainer</b><small data-tx="st1s">Cockpit, flows, IFR, radio or briefing</small></span></a></li>
       <li><a href="flows.html"><i>2</i><span><b data-tx="st2">Set it up</b><small data-tx="st2s">Your aircraft, phase and checklist</small></span></a></li>
       <li><a href="a320-3d.html"><i>3</i><span><b data-tx="st3">Practise</b><small data-tx="st3s">Alone, or as PF and PM with a partner</small></span></a></li>
-      <li><a href="briefing.html"><i>4</i><span><b data-tx="st4">Review</b><small data-tx="st4s">See what went well, when you want</small></span></a></li>
+      <li><a href="briefing.html#crew-arrival"><i>4</i><span><b data-tx="st4">Review</b><small data-tx="st4s">See what went well, when you want</small></span></a></li>
     </ol>
     <div class="th-grid">
       <div class="th-t th-feat"><img src="img/front/a320-day-1600.webp" srcset="img/front/a320-day-1000.webp 1000w, img/front/a320-day-1600.webp 1600w, img/front/a320-day-1800.webp 1800w" sizes="(max-width:1100px) 100vw, 760px" alt="The A320 flight deck in daylight." data-alt-no="A320-cockpiten i dagslys." fetchpriority="high" decoding="async">
@@ -507,7 +507,7 @@
       <a class="th-t th-s1" href="ifr.html"><img src="img/training/hub5-ifr-640.webp" srcset="img/training/hub5-ifr-640.webp 640w, img/training/hub5-ifr-1200.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 300px" alt="A primary flight display on the ILS, localizer and glide slope centred." data-alt-no="En PFD på ILS, med localizer og glidebane sentrert." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tIf">IFR trainer</b><span data-tx="tIfL">One procedure at a time.</span><small data-tx="tIfM">46 exercises</small></div></a>
       <a class="th-t th-s2" href="radio-drills.html"><img src="img/training/hub5-radio-640.webp" srcset="img/training/hub5-radio-640.webp 640w, img/training/hub5-radio-1200.webp 1200w" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 300px" alt="A COM radio on 118.300 with a headset beside it." data-alt-no="En COM-radio på 118.300 med et headset ved siden av." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tRa">Radio</b><span data-tx="tRaL">Out loud, gate to gate.</span><small data-tx="tRaM">Gate to gate · drills</small></div></a>
       <a class="th-t th-s3" href="mcdu.html"><img src="img/training/hub5-avionics-640.webp" srcset="img/training/hub5-avionics-640.webp 640w, img/training/hub5-avionics-1200.webp 1200w" sizes="(max-width:1100px) 50vw, 300px" alt="The A320 MCDU with the flight plan page." data-alt-no="A320-MCDU-en med flight plan-siden." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tAv">Avionics trainers</b><span data-tx="tAvL">Starting with the A320 MCDU.</span><small data-tx="tAvM">A320 · 737 · GNS 530</small></div></a>
-      <a class="th-t th-s4" href="briefing.html"><img src="img/training/hub5-brief-640.webp" srcset="img/training/hub5-brief-640.webp 640w, img/training/hub5-brief-1200.webp 1200w" sizes="(max-width:1100px) 50vw, 300px" alt="An approach chart on a tablet on the glareshield, with a briefing card." data-alt-no="Et innflygingskart på et nettbrett på glareshielden, med et briefingkort." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tBr">Briefing</b><span data-tx="tBrL">Brief out loud, get it scored.</span><small data-tx="tBrM">Departures and approaches</small></div></a>
+      <a class="th-t th-s4" href="briefing.html"><img src="img/training/hub5-brief-640.webp" srcset="img/training/hub5-brief-640.webp 640w, img/training/hub5-brief-1200.webp 1200w" sizes="(max-width:1100px) 50vw, 300px" alt="An approach chart on a tablet on the glareshield, with a briefing card." data-alt-no="Et innflygingskart på et nettbrett på glareshielden, med et briefingkort." loading="lazy" decoding="async"><div class="th-tx"><b data-tx="tBr">Briefing</b><span data-tx="tBrL">One sheet, two pilots or one.</span><small data-tx="tBrM">Departures and approaches</small></div></a>
       <aside class="th-rail" aria-label="Your hub" data-aria-no="Din hub">
         <section class="th-cont"><h2 data-tx="rC">Continue</h2><div id="thCont"><a href="ifr.html"><img src="img/training/hub5-ifr-640.webp" alt=""><div><b data-tx="rCn">IFR trainer</b><span data-tx="rCs">New here? Start with exercise 1.</span></div><em data-tx="rGo">Start →</em></a></div></section>
         <section><h2 data-tx="rQ">Quick start</h2><ul class="th-qs">
@@ -680,37 +680,27 @@
   <section class="tv-sec" id="briefing" aria-labelledby="h-brf">
     <div class="tv-sh">
       <div><span class="n" aria-hidden="true">04</span><h2 id="h-brf" data-tx="brfH">Briefing</h2></div>
-      <p data-tx="brfP">Brief a departure or an approach out loud, the way you will in the aircraft, and get it scored.</p>
+      <p data-tx="bxP">The NORDAP Briefing: one sheet per phase of flight, for two-pilot or single-pilot operations.</p>
     </div>
     <div class="ifr flip">
       <div class="ifr-top">
         <div>
-          <p class="ifr-lede" data-tx="brfL">Every scenario gives you today’s weather, a training chart and the aircraft numbers. You brief in a fixed order, by voice or keyboard, and the instructor tells you what you covered, what you missed and whether the numbers are right.</p>
-          <p class="ifr-n"><b>3</b><span data-tx="brfN">briefings: the departure (T-RIBETS), the instrument approach (TSADMM) and the VFR arrival, each with a model briefing to compare with.</span></p>
+          <p class="ifr-lede" data-tx="bxL">One clear way to brief. Choose how you fly, then follow the sheet from the top: the plan, the threats, and what you will do about them.</p>
           <dl class="ifr-f">
-            <div><dt data-tx="bf1">A new scenario every time</dt><dd data-tx="bf1d">Fresh weather, ATIS, mass and speeds, and now and then a glide path out of service, so you never brief from memory.</dd></div>
-            <div><dt data-tx="bf2">Learn to read the plate</dt><dd data-tx="bf2d">Tap any number on the training chart to see what it means and where it goes in the briefing.</dd></div>
-            <div><dt data-tx="bf3">Scored as you finish</dt><dd data-tx="bf3d">A built-in check marks each element at once, and a model briefing shows how it can be said.</dd></div>
-            <div><dt data-tx="bf4">One minute, not five</dt><dd data-tx="bf4d">A short method for working through a plate from the top down, ending with the missed approach.</dd></div>
+            <div><dt data-tx="bx1">Airline operations</dt><dd data-tx="bx1d">A two-pilot crew brief for the departure and the arrival. The PM sets out the plan, the PF completes it, then you agree on the threats.</dd></div>
+            <div><dt data-tx="bx2">Single-pilot operations</dt><dd data-tx="bx2d">T-RIBETS for the departure and TSADMM for the approach: Threats, Setup, Arrival, Descent, Minimums, Missed. One letter at a time, out loud.</dd></div>
+            <div><dt data-tx="bx3">Avoid, trap, mitigate</dt><dd data-tx="bx3d">Every threat gets a plan, built on threat and error management.</dd></div>
+            <div><dt data-tx="bx4">Print it</dt><dd data-tx="bx4d">Each sheet fits one A4 page, for the simulator or the kneeboard.</dd></div>
           </dl>
-          <div class="ifr-cta"><a class="tv-btn" href="briefing.html#app" data-tx="brfGo">Brief an approach</a><a class="tv-btn ghost" href="briefing.html#dep" data-tx="brfDep">Brief a departure</a></div>
+          <div class="ifr-cta"><a class="tv-btn" href="briefing.html#crew-departure" data-tx="bxGo">Two-pilot crew brief</a><a class="tv-btn ghost" href="briefing.html#single-approach" data-tx="bxGo2">Single-pilot TSADMM</a></div>
         </div>
         <figure class="ifr-fig">
-          <a class="ifr-ph" href="briefing.html#sheet" tabindex="-1" aria-hidden="true">
-            <img src="img/training/crew-brief-1216.webp" srcset="img/training/crew-brief-608.webp 608w, img/training/crew-brief-1216.webp 1216w, img/training/crew-brief-1824.webp 1824w" sizes="(max-width:640px) calc(100vw - 72px), (max-width:1180px) calc(100vw - 160px), 640px" width="1824" height="1771" loading="lazy" decoding="async"
-              alt="The NORDAP departure brief sheet: set the scene, the plan split between PM in blue and PF in pink, threats in amber with space to write, and avoid, trap and mitigate." data-alt-no="NORDAPs ark for avgangsbrief: gjør klart, planen fordelt mellom PM i blått og PF i rosa, trusler i gult med plass til å skrive, og avoid, trap og mitigate.">
+          <a class="ifr-ph" href="briefing.html" tabindex="-1" aria-hidden="true">
+            <img src="img/training/brief-sheet-1216.webp" srcset="img/training/brief-sheet-608.webp 608w, img/training/brief-sheet-1216.webp 1216w, img/training/brief-sheet-1824.webp 1824w" sizes="(max-width:640px) calc(100vw - 72px), (max-width:1180px) calc(100vw - 160px), 640px" width="1824" height="1094" loading="lazy" decoding="async"
+              alt="The NORDAP Briefing departure sheet: set the scene, the plan split between PM and PF, threats, and avoid, trap and mitigate." data-alt-no="Avgangsarket i NORDAP Briefing: gjør klart, planen fordelt mellom PM og PF, trusler, og unngå, fang og begrens.">
           </a>
-          <figcaption data-tx="brfCap2">The NORDAP crew brief for two pilots: PM and PF each take their part of the plan, then agree what to do about the threats. Print it for the simulator.</figcaption>
+          <figcaption data-tx="bxCap">The two-pilot departure sheet. Print both sheets from the briefing page.</figcaption>
         </figure>
-      </div>
-      <div class="ifr-path ifr-in">
-        <h3 id="h-brin"><span data-tx="brinH">On the page</span></h3>
-        <ul aria-labelledby="h-brin">
-          <li><a href="briefing.html#trainer"><b data-tx="bi1">Trainer</b><small data-tx="bi1s">Brief and get scored</small></a></li>
-          <li><a href="briefing.html#reading"><b data-tx="bi2">Reading an approach chart</b><small data-tx="bi2s">Every number explained</small></a></li>
-          <li><a href="briefing.html#plate"><b data-tx="bi3">How to brief a plate</b><small data-tx="bi3s">The order, step by step</small></a></li>
-          <li><a href="briefing.html#speeds"><b data-tx="bi4">A320 speed card</b><small data-tx="bi4s">Typical speeds by mass</small></a></li>
-        </ul>
       </div>
     </div>
   </section>
@@ -750,7 +740,7 @@ LAB.tx({
  tIf:'IFR-trener', tIfL:'Én prosedyre om gangen.', tIfM:'46 øvelser',
  tRa:'Radio', tRaL:'Høyt, fra gate til gate.', tRaM:'Gate to gate · driller',
  tAv:'Avionikktrenere', tAvL:'Først ut: A320-MCDU-en.', tAvM:'A320 · 737 · GNS 530',
- tBr:'Briefing', tBrL:'Brief høyt og få det vurdert.', tBrM:'Avganger og innflyginger',
+ tBr:'Briefing', tBrL:'Ett ark, to piloter eller én.', tBrM:'Avganger og innflyginger',
  rC:'Fortsett', rCn:'IFR-trener', rCs:'Ny her? Start med øvelse 1.', rGo:'Start →', rQ:'Hurtigstart',
  q1:'A320 innflygingssjekkliste', q2:'Til stasjonen', q3:'Sett opp MCDU-en', q4:'IFR-treningsflyging', q4s:'Radio', q5:'Flow før avgang',
  rA:'Spør Flight Intelligence', rAgo:'Spør', rT:'Typerating og sjekker',
@@ -788,7 +778,7 @@ LAB.tx({
  pathH:'Veien', pathS:'Åtte kjerneøvelser i den rekkefølgen de læres bort, fem til ti minutter hver',
  p1:'Følge kurs', p2:'Skjære inn', p4:'DME-bue', p5:'Inngang til holding', p6:'Holding', p7:'Prosedyresving',
  brfH:'Briefing',
- brfP:'Brief en avgang eller en innflyging høyt, slik du gjør det i flyet, og få den vurdert.',
+ bxP:'NORDAP Briefing: ett ark per fase av flygingen, for to piloter eller én pilot.', bxL:'Én tydelig måte å brife på. Velg hvordan du flyr, og følg arket ovenfra: planen, truslene og hva dere gjør med dem.', bx1:'Flyselskapsoperasjoner', bx1d:'En crewbrief for to piloter for avgang og ankomst. PM legger fram planen, PF fullfører, så blir dere enige om truslene.', bx2:'Énpilotoperasjoner', bx2d:'T-RIBETS for avgangen og TSADMM for innflygingen: Threats, Setup, Arrival, Descent, Minimums, Missed. Én bokstav om gangen, høyt.', bx3:'Unngå, fang, begrens', bx3d:'Hver trussel får en plan, bygget på threat and error management.', bx4:'Skriv det ut', bx4d:'Hvert ark får plass på én A4-side, til simulatoren eller kneebrettet.', bxGo:'Crewbrief for to piloter', bxGo2:'TSADMM for én pilot', bxCap:'Avgangsarket for to piloter. Skriv ut begge arkene fra briefingsiden.', brfP:'Brief en avgang eller en innflyging høyt, slik du gjør det i flyet, og få den vurdert.',
  brfL:'Hvert scenario gir deg dagens vær, et treningskart og flyets tall. Du brifer i fast rekkefølge, med tale eller tastatur, og instruktøren forteller hva du fikk med, hva du glemte og om tallene stemmer.',
  brfN:'briefinger: avgangen (T-RIBETS), instrumentinnflygingen (TSADMM) og VFR-ankomsten, hver med en modellbriefing å sammenligne med.',
  bf1:'Nytt scenario hver gang', bf1d:'Nytt vær, ny ATIS, ny masse og nye farter, og innimellom en glidebane som er ute av drift, så du aldri brifer på rutine.',
