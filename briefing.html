@@ -97,6 +97,7 @@
   .st{grid-template-columns:minmax(0,1fr);gap:10px}
   .st-h{flex-direction:row;align-items:center;justify-content:space-between}
   .two,.atm,.lg,.lg.n2{grid-template-columns:minmax(0,1fr)}
+  .flow .ar{display:none}
 }
 
 /* choice: two-pilot or single-pilot */
@@ -119,6 +120,26 @@
 .lt .say{margin-top:8px;padding:8px 12px;border-left:3px solid var(--bl);background:var(--bl2);font-size:14px;font-style:italic;color:#24405E;border-radius:0 6px 6px 0}
 @media (max-width:820px){.ch{grid-template-columns:minmax(0,1fr)}.lt{grid-template-columns:44px minmax(0,1fr);gap:12px}.lt>i{width:36px;height:36px;font-size:17px}}
 @media print{.ch,.bf-bar{display:none!important}.lt{padding:6px 0}.lt .say{font-size:11px;padding:4px 8px}}
+
+/* who speaks: PM blue, PF navy, both split; spelled out on every step */
+.spk{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 10px 5px 6px;border-radius:5px;font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
+.spk i{font:700 11.5px/1 var(--f-mono);font-style:normal;padding:3px 6px;border-radius:3px}
+.spk.pm{background:var(--bl2);color:var(--bl)}.spk.pm i{background:var(--bl);color:#fff}
+.spk.pf{background:#E7EAF0;color:var(--nv)}.spk.pf i{background:var(--nv);color:#fff}
+.spk.both{background:#F1F4F7;color:var(--nv)}.spk.both i.a{background:var(--bl);color:#fff}.spk.both i.b{background:var(--nv);color:#fff}
+.col{padding:0;overflow:hidden}
+.col .ch-h{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13.5px;font-weight:700;color:#fff}
+.col.pm .ch-h{background:var(--bl)}.col.pf .ch-h{background:var(--nv)}
+.col .ch-h i{font:700 11.5px/1 var(--f-mono);font-style:normal;padding:3px 6px;border-radius:3px;background:rgba(255,255,255,.2)}
+.col .ch-h span{font-weight:500;opacity:.85}
+.col .lst{padding:10px 14px 12px}
+.col.pm{border:1px solid #BFD2E6;border-top:0}.col.pf{border:1px solid #C3CAD6;border-top:0}
+.bx.pm{border-left:4px solid var(--bl)}.bx.pf{border-left:4px solid var(--nv)}
+.bx .k{display:block;font:700 11.5px/1 var(--f-mono);letter-spacing:.06em;margin-bottom:6px}
+.bx.pm .k{color:var(--bl)}.bx.pf .k{color:var(--nv)}
+.sh-legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 26px;border-bottom:1px solid var(--ln);background:#F7F9FB;font-size:13px;color:var(--i2)}
+@media (max-width:820px){.sh-legend{padding:10px 16px}}
+@media print{.spk,.col .ch-h,.spk i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* print: both sheets, one A4 page each, nothing else */
 @page{size:A4 portrait;margin:10mm}
 @media print{
@@ -161,7 +182,7 @@ const L=o=>LAB.L(o), el=id=>document.getElementById(id);
 const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const t=(en,no)=>({en,no});
 const PM='<em class="pm">PM</em>', PF='<em class="pf">PF</em>';
-const who=w=>`<span class="who">${w==='pm'?PM:w==='pf'?PF:PM+PF}</span>`;
+const who=w=>w==='pm'?`<span class="spk pm"><i>PM</i>${E(L(t('PM speaks','PM sier')))}</span>`:w==='pf'?`<span class="spk pf"><i>PF</i>${E(L(t('PF speaks','PF sier')))}</span>`:`<span class="spk both"><i class="a">PM</i><i class="b">PF</i>${E(L(t('Together','Sammen')))}</span>`;
 const ul=a=>`<ul class="lst">${a.map(x=>`<li>${E(L(x))}</li>`).join('')}</ul>`;
 
 const PRIN=[t('Concise','Kort'),t('Relevant','Relevant'),t('Interactive','Samspill'),t('Scalable','Tilpasset')];
@@ -217,14 +238,15 @@ let cur=/arr|app/.test(location.hash)?'arr':'dep', mode=/single|sp/.test(locatio
 function sheet(k){ const d=S[k];
   return `<article class="sh" data-k="${k}"${k===cur?'':' hidden'} aria-label="${E(L(t('NORDAP Briefing','NORDAP Briefing'))+': '+L(d.t))}">
   <div class="sh-top"><h2><small>NORDAP BRIEFING</small>${E(L(d.t).toUpperCase())}</h2><div class="sh-pr">${PRIN.map(p=>`<span>${E(L(p))}</span>`).join('')}</div></div>
+  <div class="sh-legend"><span class="spk pm"><i>PM</i>${E(L(t('Pilot monitoring','Pilot monitoring')))}</span><span class="spk pf"><i>PF</i>${E(L(t('Pilot flying','Pilot flying')))}</span><span>${E(L(t('Order: 1 → 5. PM starts, PF completes.','Rekkefølge: 1 → 5. PM starter, PF fullfører.')))}</span></div>
   <div class="sh-body">
    <section class="st"><div class="st-h"><div class="st-n"><i>1</i><b>${E(L(t('Set the scene','Gjør klart')))}</b></div>${who('both')}</div><div class="st-c"><p>${E(L(d.set))}</p></div></section>
-   <section class="st"><div class="st-h"><div class="st-n"><i>2</i><b>${E(L(t('The plan','Planen')))}</b></div><span class="who">${PM}<span aria-hidden="true">→</span>${PF}</span></div>
-     <div class="st-c"><div class="two"><div class="col pm"><h3>${PM} ${E(L(t('sets out','legger fram')))}</h3>${ul(d.pm)}</div><div class="col pf"><h3>${PF} ${E(L(t('completes','fullfører')))}</h3>${ul(d.pf)}</div></div></div></section>
-   <section class="st"><div class="st-h"><div class="st-n"><i>3</i><b>${E(L(t('Threats','Trusler')))}</b></div>${who('both')}</div>
-     <div class="st-c"><div class="flow"><div class="bx"><b>${PM} ${E(L(t('names the threats','nevner truslene')))}</b><span>${E(L(t('From the plan, the weather, the aircraft and the crew.','Fra planen, været, flyet og besetningen.')))}</span></div><span class="ar" aria-hidden="true">→</span><div class="bx"><b>${PF} ${E(L(t('adds any that are missing','legger til det som mangler')))}</b><span>${E(L(t('Only if there are more.','Bare hvis det er flere.')))}</span></div></div></div></section>
+   <section class="st"><div class="st-h"><div class="st-n"><i>2</i><b>${E(L(t('The plan','Planen')))}</b></div><span class="spk both"><i class="a">PM</i>→<i class="b">PF</i></span></div>
+     <div class="st-c"><div class="two"><div class="col pm"><div class="ch-h"><i>2a</i>PM <span>${E(L(t('starts: says the plan','starter: sier planen')))}</span></div>${ul(d.pm)}</div><div class="col pf"><div class="ch-h"><i>2b</i>PF <span>${E(L(t('then: completes it','så: fullfører den')))}</span></div>${ul(d.pf)}</div></div></div></section>
+   <section class="st"><div class="st-h"><div class="st-n"><i>3</i><b>${E(L(t('Threats','Trusler')))}</b></div><span class="spk both"><i class="a">PM</i>→<i class="b">PF</i></span></div>
+     <div class="st-c"><div class="flow"><div class="bx pm"><span class="k">3a · PM</span><b>${E(L(t('Names the threats','Nevner truslene')))}</b><span>${E(L(t('From the plan, the weather, the aircraft and the crew.','Fra planen, været, flyet og besetningen.')))}</span></div><span class="ar" aria-hidden="true">→</span><div class="bx pf"><span class="k">3b · PF</span><b>${E(L(t('Adds any that are missing','Legger til det som mangler')))}</b><span>${E(L(t('Only if there are more.','Bare hvis det er flere.')))}</span></div></div></div></section>
    <section class="st"><div class="st-h"><div class="st-n"><i>4</i><b>${E(L(t('Agree what to do','Bli enige om tiltak')))}</b></div>${who('both')}</div>
-     <div class="st-c"><p>${E(L(t('Discuss each threat and agree how you deal with it.','Diskuter hver trussel og bli enige om hvordan dere håndterer den.')))}</p>
+     <div class="st-c"><p>${E(L(t('PM and PF discuss each threat and agree how you deal with it.','PM og PF diskuterer hver trussel og blir enige om hvordan dere håndterer den.')))}</p>
       <div class="atm">${ATM.map(([l,h,s])=>`<div><b><i>${l}</i>${E(L(h))}</b><span>${E(L(s))}</span></div>`).join('')}</div>
       <p class="sub atm-n">${E(L(t('Use as much as each threat needs. Not every threat needs all three.','Bruk så mye som hver trussel trenger. Ikke alle trusler trenger alle tre.')))}</p></div></section>
    <section class="st"><div class="st-h"><div class="st-n"><i>5</i><b>${E(L(t('Other items','Andre punkter')))}</b></div>${who('both')}</div><div class="st-c">${ul(d.misc)}</div></section>
@@ -241,7 +263,7 @@ function draw(){
   el('bfCh').querySelectorAll('button').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; setHash(); draw(); });
   el('bfEb').textContent=L(t('NORDAP · Training hub','NORDAP · Treningshub'));
   el('bfP').textContent=L(t('One sheet per phase of flight. Choose how you fly: a two-pilot crew brief, or a single-pilot brief you say out loud.','Ett ark per fase av flygingen. Velg hvordan du flyr: en crewbrief for to piloter, eller en énpilotbrief du sier høyt.'));
-  el('bfKey').innerHTML= mode==='crew'?`<span>${PM} ${E(L(t('Pilot monitoring','Pilot monitoring')))}</span><span>${PF} ${E(L(t('Pilot flying','Pilot flying')))}</span>`:'';
+  el('bfKey').innerHTML='';
   el('bfSeg').setAttribute('aria-label',L(t('Sheet','Ark')));
   el('bfSeg').innerHTML=['dep','arr'].map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${E(L((mode==='sp'?SP:S)[k].t))}</button>`).join('');
   el('bfPrT').textContent=L(t('Print both sheets','Skriv ut begge arkene'));
