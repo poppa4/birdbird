@@ -80,6 +80,7 @@
 .later{padding:16px 26px 22px;background:#F4F7FA;border-top:1px solid var(--ln)}
 .later h3{margin:0 0 10px;font:600 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--i3)}
 .lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lg.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lg div{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:12px 14px}
 .lg b{display:block;font-size:15px;color:var(--nv)}
 .lg .when{display:block;margin-top:2px;font-size:13px;color:var(--bl);font-weight:600}
@@ -95,7 +96,7 @@
   .sh-body{padding:4px 16px 16px}.sh-top,.later,.sh-foot{padding-left:16px;padding-right:16px}
   .st{grid-template-columns:minmax(0,1fr);gap:10px}
   .st-h{flex-direction:row;align-items:center;justify-content:space-between}
-  .two,.atm,.lg{grid-template-columns:minmax(0,1fr)}
+  .two,.atm,.lg,.lg.n2{grid-template-columns:minmax(0,1fr)}
 }
 
 /* choice: two-pilot or single-pilot */
@@ -228,7 +229,7 @@ function sheet(k){ const d=S[k];
       <p class="sub atm-n">${E(L(t('Use as much as each threat needs. Not every threat needs all three.','Bruk så mye som hver trussel trenger. Ikke alle trusler trenger alle tre.')))}</p></div></section>
    <section class="st"><div class="st-h"><div class="st-n"><i>5</i><b>${E(L(t('Other items','Andre punkter')))}</b></div>${who('both')}</div><div class="st-c">${ul(d.misc)}</div></section>
   </div>
-  <div class="later"><h3>${E(L(k==='dep'?t('Later in the flight','Senere i flygingen'):t('After the brief','Etter briefen')))}</h3><div class="lg" style="grid-template-columns:repeat(${d.later.length},minmax(0,1fr))">${d.later.map(x=>`<div><b>${E(L(x.h))}</b><span class="when">${E(L(x.w))}</span>${ul(x.l)}</div>`).join('')}</div></div>
+  <div class="later"><h3>${E(L(k==='dep'?t('Later in the flight','Senere i flygingen'):t('After the brief','Etter briefen')))}</h3><div class="lg n${d.later.length}">${d.later.map(x=>`<div><b>${E(L(x.h))}</b><span class="when">${E(L(x.w))}</span>${ul(x.l)}</div>`).join('')}</div></div>
   <div class="sh-foot"><span><b>${E(L(t('Workload','Arbeidsbelastning')))}:</b> ${E(L(t('plan it so both pilots can take part in the brief.','planlegg den så begge pilotene kan delta i briefen.')))}</span><span>${E(L(t('NORDAP training material · your SOPs come first','NORDAP opplæringsmateriell · SOP-ene deres går foran')))}</span></div>
  </article>`; }
 const setHash=()=>history.replaceState(null,'','#'+(mode==='sp'?'single-':'crew-')+(cur==='arr'?(mode==='sp'?'approach':'arrival'):'departure'));
