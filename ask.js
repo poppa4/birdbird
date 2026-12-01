@@ -33,7 +33,7 @@
   function chip(src, i) { const x = src[i - 1]; if (!x) return `<span class="ask-x" title="${esc(t('Not one of the passages: check it yourself', 'Ikke en av utdragene: sjekk det selv'))}">S${i}?</span>`; return `<button type="button" class="ask-src" data-doc="${esc(x.d.id)}" data-p="${x.c.p}" title="${esc(x.d.name + ' · ' + t('page ', 'side ') + x.label)}">${esc(shortName(x.d.name))} ${esc(t('p. ', 's. '))}${esc(x.label)}</button>`; }
   function md(s, src, easa) {
     s = esc(s);
-    const inl = x => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[S(\d{1,2})\]/g, (m, n) => chip(src, +n)).replace(/\[GK\]/g, `<span class="ask-gk" title="${esc(t('General knowledge, not from your documents', 'Generell kunnskap, ikke fra dokumentene dine'))}">GK</span>`);
+    const inl = x => x.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*(\S(?:[^*\n]*\S)?)\*(?=$|[\s.,;:!?)])/g, '$1<i>$2</i>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[S(\d{1,2})\]/g, (m, n) => chip(src, +n)).replace(/\[GK\]/g, `<span class="ask-gk" title="${esc(t('General knowledge, not from your documents', 'Generell kunnskap, ikke fra dokumentene dine'))}">GK</span>`);
     let h = '', list = null;
     s.split('\n').forEach(l => {
       const b = /^\s*[-*•]\s+(.*)$/.exec(l), n = /^\s*\d+[.)]\s+(.*)$/.exec(l);

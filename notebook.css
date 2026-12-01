@@ -121,6 +121,13 @@
 .ask-a p{margin:0 0 8px}
 .ask-a ul,.ask-a ol{margin:0 0 8px;padding-left:22px}
 .ask-a.err p{color:var(--ink-2)}
+/* EASA citations in an answer: the same chip as on the instructor page */
+.ask-a .ecite{display:inline-block;font-family:var(--f-mono);font-size:11.5px;font-weight:600;line-height:1.5;color:#14532D;background:var(--ok-wash);border:1px solid #B9D6C4;border-radius:3px;padding:0 5px;margin:1px 2px;text-decoration:none;vertical-align:1px;white-space:nowrap}
+.ask-a .ecite span{font-weight:400;color:#3F6B50}
+.ask-a .ecite:hover{border-color:#14532D;background:#DDEFE4}
+.ask-a .ecite::after{content:" \2197";font-weight:400}
+.ask-a .ecite.x{color:#8A5A00;background:#FBF1DE;border-color:#E9D3A8}.ask-a .ecite.x::after{content:""}
+
 .ask-wait{color:var(--ink-3);font-size:14px}
 .ask-src{display:inline-flex;align-items:center;gap:3px;margin:0 2px;padding:0 7px;height:22px;border:1px solid #C9DAEA;border-radius:var(--radius);background:var(--accent-wash);color:var(--accent);font-family:var(--f-mono);font-size:11.5px;font-weight:500;cursor:pointer;vertical-align:1px;white-space:nowrap}
 .ask-src:hover{border-color:var(--accent)}

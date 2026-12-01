@@ -170,7 +170,7 @@
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Flight Intelligence">
-<script src="site.js?v=155"></script>
+<script src="site.js?v=156"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
@@ -486,7 +486,7 @@ function regsIn(t){ const out=[], seen=new Set(); REGS.forEach(([re,url,doc])=>{
 
 /* ---------- markdown + sitater ---------- */
 function md(s,nsrc,easa,th){ s=esc(s); const lines=s.split('\n'); let h='',ul=false,ol=false;
-  const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[S(\d{1,2})\]/g,(m,n)=> +n>=1&&+n<=nsrc? `<span class="cite" data-s="${n}">S${n}</span>` : `<span class="cite x" title="${L({en:'No such source: treat this as unverified',no:'Finnes ikke: behandle dette som ubekreftet'})}">S${n}?</span>`).replace(/\[GK\]/g,`<span class="cite x" title="${L({en:'General knowledge, not from your documents',no:'Generell kunnskap, ikke fra dokumentene dine'})}">${L({en:'general',no:'generelt'})}</span>`).replace(/\[E\d{1,2}\]/g,m=>EASA.cite(m,easa||[])).replace(/\[T(\d{1,2})\]/g,(m,n)=> window.THEORY&&th&&th[+n-1]? THEORY.chip(th[+n-1],+n) : '');
+  const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*(\S(?:[^*\n]*\S)?)\*(?=$|[\s.,;:!?)])/g, '$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\[S(\d{1,2})\]/g,(m,n)=> +n>=1&&+n<=nsrc? `<span class="cite" data-s="${n}">S${n}</span>` : `<span class="cite x" title="${L({en:'No such source: treat this as unverified',no:'Finnes ikke: behandle dette som ubekreftet'})}">S${n}?</span>`).replace(/\[GK\]/g,`<span class="cite x" title="${L({en:'General knowledge, not from your documents',no:'Generell kunnskap, ikke fra dokumentene dine'})}">${L({en:'general',no:'generelt'})}</span>`).replace(/\[E\d{1,2}\]/g,m=>EASA.cite(m,easa||[])).replace(/\[T(\d{1,2})\]/g,(m,n)=> window.THEORY&&th&&th[+n-1]? THEORY.chip(th[+n-1],+n) : '');
   for(const l of lines){ const m=l.match(/^\s*[-*•]\s+(.*)/), n=l.match(/^\s*\d+[.)]\s+(.*)/);
     if(m){ if(!ul){ h+='<ul>'; ul=true; } h+='<li>'+inl(m[1])+'</li>'; continue; } if(ul){ h+='</ul>'; ul=false; }
     if(n){ if(!ol){ h+='<ol>'; ol=true; } h+='<li>'+inl(n[1])+'</li>'; continue; } if(ol){ h+='</ol>'; ol=false; }

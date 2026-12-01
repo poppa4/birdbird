@@ -18,6 +18,7 @@ ${easy ? 'PILOT NOW: (asks you to explain your last answer more simply)\n' + EAS
 function md(text, list, th, gk) {
     let h = esc(String(text || '').trim());
     h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+    h = h.replace(/(^|[\s(])\*(\S(?:[^*\n]*\S)?)\*(?=$|[\s.,;:!?)])/gm, '$1<i>$2</i>');
     const out = []; let ul = null;
     for (const line of h.split('\n')) {
       const m = line.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
