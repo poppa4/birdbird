@@ -335,7 +335,7 @@ test('calculator: markers are replaced in the paid engine too', async () => {
 });
 
 /* ---------- reference check, eval key, owner token cap ---------- */
-import { checkRefs } from '../functions/api/atc.js';
+import { checkRefs, normCites } from '../functions/api/atc.js';
 test('reference check: made-up rule IDs and U.S. rules are marked, given ones are not', () => {
   const given = 'Write in English.\n[E1] EASA: NCO.OP.140 …';
   assert.equal(checkRefs('See NCO.OP.140.', given).text, 'See NCO.OP.140.');
@@ -371,4 +371,11 @@ test('owners also skip the per-user token cap', async () => {
   const cookie = await w.user('u1', 1);
   const q = { messages: [{ role: 'user', content: 'q' }] };
   for (let i = 0; i < 3; i++) assert.equal((await w.call('POST', q, { cookie })).status, 200);
+});
+
+test('citation markers in CJK brackets from the free model become the [E1] form the pages read', () => {
+  assert.equal(normCites('RVR minimum + 800 m【E2】. Set out in AMC6【E2】.'), 'RVR minimum + 800 m[E2]. Set out in AMC6[E2].');
+  assert.equal(normCites('x 【E1†L1-L4】 y'), 'x [E1] y');
+  assert.equal(normCites('z 【E1, S3】 and ［GK］'), 'z [E1][S3] and [GK]');
+  assert.equal(normCites('plain [E1] and 【注】 stay'), 'plain [E1] and 【注】 stay');
 });

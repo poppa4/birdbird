@@ -243,6 +243,14 @@ function workersText(r) {
   if (Array.isArray(r.output)) return r.output.filter(o => o && o.type === 'message').flatMap(o => o.content || []).filter(x => x && typeof x.text === 'string').map(x => x.text).join('');
   return '';
 }
+/* The free model sometimes writes its citation markers in CJK brackets (【E2】, at times with a line suffix: 【E2†L1-L4】).
+   The pages only read [E2], so the marker would be shown as raw text and the EASA link would be lost. */
+export function normCites(t) {
+  return String(t).replace(/[\u3010\u3014\uFF3B]\s*([^\u3011\u3015\uFF3D\n]{1,40})[\u3011\u3015\uFF3D]/g, (m, inner) => {
+    const ids = inner.match(/\b(?:[EST]\d{1,2}|GK)\b/g);
+    return ids ? ids.map(x => '[' + x + ']').join('') : m;
+  });
+}
 async function callWorkers(c, messages, L, base) {
   const last = messages.length - 1;
   const msgs = [{ role: 'system', content: WORKERS_SYSTEM }, ...messages.map((m, i) => i === last ? { role: m.role, content: m.content + (base ? '' : RULES_REMINDER) + CALC_REMINDER } : m)];
@@ -253,7 +261,7 @@ async function callWorkers(c, messages, L, base) {
     try {
       const run = c.env.AI.run(model, { messages: msgs, max_tokens: L.MAX_OUTPUT_TOKENS, temperature: 0.1 });
       const r = await Promise.race([run, new Promise((_, no) => { timer = setTimeout(() => no(new Error('timeout')), L.TIMEOUT_MS); })]);
-      const text = workersText(r).trim();
+      const text = normCites(workersText(r).trim());
       const u = (r && r.usage) || {};
       const inT = Number(u.prompt_tokens || u.input_tokens) || Math.ceil(inChars / 4);
       const outT = Number(u.completion_tokens || u.output_tokens) || Math.ceil(text.length / 4);
