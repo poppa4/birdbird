@@ -1,6 +1,6 @@
-/* NORDAP – ops-course.js: the step-by-step models for Air law (EASA 010), Operational procedures (070) and Communications (090).
+/* NORDAP – ops-course.js: the step-by-step models for Air law (EASA 010) and Operational procedures (070).
    Chapters: rules (rules of the air), ats (air traffic services), ad (aerodromes), winter, req (alternates, fuel, approach ban),
-   special (wind shear, EDTO, dangerous goods, smoke and decompression) and radio (communications).
+   special (wind shear, EDTO, dangerous goods, smoke and decompression).
    Uses course.js (COURSE). Exports window.OPSDATA for atpllab.js. Own drawings; teaching values only, not for operational use. */
 (function(){
 'use strict';
@@ -399,56 +399,5 @@ const special={k:'special',t:t2('Special and emergency operations','Spesielle op
     sheet(g,W*.06,H*.14,W*.88,L1.map(([t,c])=>[L(t),c,false]),{lh:X.ph?30:40,size:X.ph?11:14}); }}
  ]};
 
-/* =====================================================================================
-   COMMUNICATIONS · RADIO
-   ===================================================================================== */
-const radio={k:'radio',t:t2('Radio communication','Radiokommunikasjon'),d:t2('Spelling and numbers, the first call, readback, distress and urgency, and radio failure.','Bokstavering og tall, første kall, tilbakelesing, nød og il, og radiosvikt.'),
- S:{ex:'fl',em:'may',rf:'ifr'},
- steps:[
- {k:'alpha',t:t2('Spelling and numbers','Bokstavering og tall'),
-  d:t2('Radio is noisy, so letters and numbers are spoken in a fixed way that cannot be confused. Letters use the <em>ICAO alphabet</em>: Alfa, Bravo, Charlie…. Some numbers are pronounced specially: <em>TREE</em> (3), <em>FOW-er</em> (4), <em>FIFE</em> (5), <em>NIN-er</em> (9). Most numbers are said digit by digit; altitudes use whole thousands and hundreds; headings always have three digits, and frequencies say <em>DAY-SEE-MAL</em>.','Radio har mye støy, så bokstaver og tall sies på en fast måte som ikke kan forveksles. Bokstavene bruker <em>ICAO-alfabetet</em>: Alfa, Bravo, Charlie …. Noen tall uttales spesielt: <em>TREE</em> (3), <em>FOW-er</em> (4), <em>FIFE</em> (5), <em>NIN-er</em> (9). De fleste tall sies siffer for siffer; høyder bruker hele tusen og hundre; kurser har alltid tre sifre, og frekvenser sier <em>DAY-SEE-MAL</em>.'),
-  fx:t2('3 TREE · 4 FOW-er · 5 FIFE · 9 NIN-er · 1000 TOU-SAND · . DAY-SEE-MAL · heading 050 = "zero fife zero"','3 TREE · 4 FOW-er · 5 FIFE · 9 NIN-er · 1000 TOU-SAND · . DAY-SEE-MAL · kurs 050 = «zero fife zero»'),
-  look:t2('How common items are written and how they are spoken on the radio. Pick an example.','Hvordan vanlige ting skrives og hvordan de sies på radio. Velg et eksempel.'),
-  seg:[{k:'ex',label:t2('Example','Eksempel'),items:[['fl','FL'],['alt',t2('Altitude','Høyde')],['hdg',t2('Heading','Kurs')],['frq',t2('Frequency','Frekvens')],['cs',t2('Callsign','Kallesignal')]]}],
-  draw(g,W,H,S,X){ bg(g,W,H); const E={fl:['FL 350','FLIGHT LEVEL TREE FIFE ZERO'],alt:['2 500 ft','TOO TOUSAND FIFE HUNDRED FEET'],hdg:['HDG 090','HEADING ZERO NIN-ER ZERO'],frq:['118.300','WUN WUN AIT DAY-SEE-MAL TREE'],cs:['LN-ABC','LIMA NOVEMBER ALFA BRAVO CHARLIE']}[S.ex];
-    U.txt(g,E[0],W*.5,H*.32,{al:'center',col:C.white,size:X.ph?26:40,mono:true,w:700}); U.arrow(g,W*.5,H*.4,W*.5,H*.52,C.dim,{lw:2});
-    U.wrap(g,E[1],W*.08,H*.62,W*.84,{col:C.amber,size:X.ph?14:20,mono:true,w:700,lh:X.ph?20:28});
-    if(!X.ph){ const A='ALFA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIETT KILO LIMA MIKE NOVEMBER OSCAR PAPA QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY X-RAY YANKEE ZULU'; U.wrap(g,A,W*.06,H*.1,W*.88,{col:C.dim2,size:10.5,mono:true,lh:15}); } }},
-
- {k:'call',t:t2('Callsigns and the first call','Kallesignaler og første kall'),
-  d:t2('Every call follows the same order: <em>who you are calling, who you are</em>, then the message. On first contact give your position and level and what you want. You may shorten a registration callsign, such as LN-ABC to LN-BC, <em>only after the ground station has done so</em>; airline callsigns are never shortened. Listen before you transmit, and keep it short.','Hvert kall følger samme rekkefølge: <em>hvem du kaller, hvem du er</em>, og så meldingen. Ved første kontakt gir du posisjon og høyde og hva du vil. Du kan forkorte et registreringskallesignal, som LN-ABC til LN-BC, <em>bare etter at bakkestasjonen har gjort det</em>; flyselskapenes kallesignaler forkortes aldri. Lytt før du sender, og fatt deg i korthet.'),
-  fx:t2('station called → own callsign → message (position, level, request) · abbreviate only after ATC does','stasjonen du kaller → eget kallesignal → melding (posisjon, høyde, ønske) · forkort bare etter at ATC har gjort det'),
-  look:t2('A first call broken into its parts.','Et første kall delt opp i delene.'),
-  draw(g,W,H,S,X){ bg(g,W,H); const P=[[t2('Who you call','Hvem du kaller'),'Farris Approach',C.blue],[t2('Who you are','Hvem du er'),'LN-ABC',C.green],[t2('Where','Hvor'),'Tønsberg',C.amber],[t2('Level','Høyde'),'2500 ft',C.amber],[t2('Request','Ønske'),'request crossing CTR',C.violet]];
-    const x0=W*.06, w=W*.88, h=(H*.8)/5; P.forEach(([t,v,c],i)=>{ const y=H*.1+i*h; U.panel(g,x0,y,w,h-8,{r:6,bg:'rgba(255,255,255,.04)',bd:c}); U.txt(g,L(t),x0+14,y+h*.38,{col:C.dim,size:11}); U.txt(g,v,x0+14,y+h*.38+20,{col:c,size:X.ph?13:16,mono:true,w:700}); }); }},
-
- {k:'read',t:t2('Readback','Tilbakelesing'),
-  d:t2('Some parts of a message must be <em>read back</em> word for word, because a misunderstanding could be dangerous: route clearances, anything about entering, landing on, taking off from, crossing or holding short of a <em>runway</em>, altimeter settings, squawk codes, frequencies, levels, headings and speeds, and the transition level. End the readback with your callsign. If the controller hears a mistake, they correct it; silence means it was right.','Noen deler av en melding skal <em>leses tilbake</em> ord for ord, fordi en misforståelse kan være farlig: ruteklareringer, alt om å kjøre inn på, lande på, ta av fra, krysse eller vente før en <em>rullebane</em>, høydemålerinnstillinger, squawk-koder, frekvenser, nivåer, kurser og farter, og overgangsnivået. Avslutt tilbakelesingen med kallesignalet ditt. Hører flygelederen en feil, retter de den; stillhet betyr at den var riktig.'),
-  fx:t2('read back: clearances · runway instructions · QNH · squawk · frequency · level · heading · speed · transition level','les tilbake: klareringer · rullebaneinstrukser · QNH · squawk · frekvens · nivå · kurs · fart · overgangsnivå'),
-  look:t2('An instruction from the tower and a correct readback.','En instruks fra tårnet og en riktig tilbakelesing.'),
-  draw(g,W,H,S,X){ bg(g,W,H); const sz=X.ph?12:15, x0=W*.06, w=W*.88;
-    U.panel(g,x0,H*.12,w,H*.3,{r:8,bg:'#05080b'}); U.txt(g,'TWR',x0+14,H*.12+22,{col:C.dim,size:11,mono:true}); U.wrap(g,'LN-BC, hold short runway 19, QNH 1012, after departing traffic line up runway 19',x0+14,H*.12+50,w-28,{col:C.white,size:sz,mono:true,lh:22});
-    U.panel(g,x0,H*.52,w,H*.3,{r:8,bg:'rgba(113,204,147,.08)',bd:'rgba(113,204,147,.5)'}); U.txt(g,L(t2('You','Du')),x0+14,H*.52+22,{col:C.green,size:11,mono:true}); U.wrap(g,'Holding short runway 19, QNH 1012, after the departing traffic line up runway 19, LN-BC',x0+14,H*.52+50,w-28,{col:C.green,size:sz,mono:true,lh:22}); }},
-
- {k:'mayday',t:t2('Distress and urgency','Nød og il'),
-  d:t2('Two levels of emergency call. <em>MAYDAY, MAYDAY, MAYDAY</em> is <em>distress</em>: grave and imminent danger, immediate help needed. <em>PAN PAN, PAN PAN, PAN PAN</em> is <em>urgency</em>: a serious condition, but no immediate danger. Say it on the frequency you are on, or on <em>121.5 MHz</em>, and squawk 7700 if needed. Then: station, callsign, the problem, your intentions, position, level and heading, and any other useful details.','To nivåer av nødmelding. <em>MAYDAY, MAYDAY, MAYDAY</em> er <em>nød</em>: alvorlig og overhengende fare, behov for hjelp straks. <em>PAN PAN, PAN PAN, PAN PAN</em> er <em>il</em>: en alvorlig situasjon, men ingen overhengende fare. Si det på frekvensen du er på, eller på <em>121,5 MHz</em>, og squawk 7700 om nødvendig. Så: stasjon, kallesignal, problemet, intensjonene dine, posisjon, høyde og kurs, og andre nyttige opplysninger.'),
-  fx:t2('MAYDAY ×3: distress · PAN PAN ×3: urgency · 121.5 MHz · 7700 · station, callsign, nature, intentions, position, level, heading','MAYDAY ×3: nød · PAN PAN ×3: il · 121,5 MHz · 7700 · stasjon, kallesignal, art, intensjoner, posisjon, høyde, kurs'),
-  look:t2('A distress or urgency message, part by part.','En nød- eller ilmelding, del for del.'),
-  seg:[{k:'em',label:t2('Level','Nivå'),items:[['may',t2('Distress','Nød')],['pan',t2('Urgency','Il')]]}],
-  draw(g,W,H,S,X){ bg(g,W,H); const m=S.em==='may', c=m?C.red:C.amber;
-    const lines=[[m?'MAYDAY MAYDAY MAYDAY':'PAN PAN, PAN PAN, PAN PAN',c],['Farris Approach',C.blue],['LN-ABC',C.green],[m?'engine failure, forced landing':'rough running engine',C.white],[m?'landing in a field':'request vectors to Torp',C.white],['10 NM south of Tønsberg',C.amber],['2000 ft, heading 270',C.amber],['2 persons on board',C.dim]];
-    sheet(g,W*.06,H*.08,W*.88,lines,{lh:X.ph?26:33,size:X.ph?11.5:14.5}); }},
-
- {k:'rcf',t:t2('Radio failure','Radiosvikt'),
-  d:t2('If you lose two-way contact, squawk <em>7600</em> and keep listening, including on 121.5. <em>VFR</em>, or IFR in visual conditions: stay in VMC, land at the nearest suitable aerodrome and report your arrival. <em>IFR in cloud</em>: keep the last assigned speed and level, or the minimum safe level if higher, for <em>7 minutes</em> (20 where there is no radar), then follow your flight plan to the destination’s navaid, hold, start the approach at or as close as possible to the expected approach time or ETA, and land within 30 minutes of it if you can.','Mister du toveiskontakt, squawk <em>7600</em> og fortsett å lytte, også på 121,5. <em>VFR</em>, eller IFR i visuelle forhold: hold deg i VMC, land på nærmeste egnede flyplass og meld ankomst. <em>IFR i skyer</em>: hold siste tildelte fart og nivå, eller minste sikre nivå hvis det er høyere, i <em>7 minutter</em> (20 der det ikke er radar), følg så flightplanen til destinasjonens navigasjonshjelpemiddel, vent, start innflygingen ved eller så nær som mulig forventet innflygingstid eller ETA, og land innen 30 minutter etter den hvis du kan.'),
-  fx:t2('7600 · VMC: land at nearest suitable · IMC: hold level 7 min (20 min without radar) → flight plan → hold → approach at EAT/ETA → land within 30 min','7600 · VMC: land på nærmeste egnede · IMC: hold nivå 7 min (20 min uten radar) → flightplan → vent → innflyging ved EAT/ETA → land innen 30 min'),
-  look:t2('The radio failure procedure as a timeline, for VFR and for IFR in cloud.','Prosedyren for radiosvikt som en tidslinje, for VFR og for IFR i skyer.'),
-  seg:[{k:'rf',label:t2('Flight','Flyging'),items:[['vfr',t2('VFR / VMC','VFR / VMC')],['ifr',t2('IFR in IMC','IFR i IMC')]]}],
-  draw(g,W,H,S,X){ bg(g,W,H); const st=S.rf==='vfr'?[['7600',C.red],[t2('stay in VMC','hold deg i VMC'),C.green],[t2('land at nearest suitable aerodrome','land på nærmeste egnede flyplass'),C.amber],[t2('report arrival','meld ankomst'),C.blue]]
-      :[['7600',C.red],[t2('last level and speed, 7 min','siste nivå og fart, 7 min'),C.amber],[t2('flight plan route and level','flightplanens rute og nivå'),C.amber],[t2('hold over the destination aid','vent over destinasjonens hjelpemiddel'),C.blue],[t2('approach at EAT / ETA','innflyging ved EAT / ETA'),C.blue],[t2('land within 30 min','land innen 30 min'),C.green]];
-    const n=st.length, x0=W*.06, x1=W*.94, y=H*.5; U.line(g,x0,y,x1,y,'rgba(255,255,255,.3)',2);
-    st.forEach(([t,c],i)=>{ const x=x0+(x1-x0)*i/(n-1); U.dot(g,x,y,8,c); const s=typeof t==='string'?t:L(t); if(X.ph) U.txt(g,(i+1)+'. '+s,W*.06,H*.12+i*22,{col:c,size:11.5,w:600}); else { const al=i===n-1?'right':i===0?'left':'center'; U.txt(g,s,x+(i===n-1?8:i===0?-8:0),y+(i%2?40:-26),{al,col:c,size:12,w:600}); } }); }}
- ]};
-
-window.OPSDATA={CHAPTERS:{rules,ats,ad,winter,req,special,radio},ILL:{},CARD:{},CARDKEY:{},U,t2};
+window.OPSDATA={CHAPTERS:{rules,ats,ad,winter,req,special},ILL:{},CARD:{},CARDKEY:{},U,t2};
 })();
