@@ -118,7 +118,7 @@ function init(){
   /* clipping: a quarter (y>0 and z>0) or the top half, switched by moving the planes */
   R.clip=[new THREE.Plane(V3(0,-1,0),0),new THREE.Plane(V3(0,0,-1),0)];
   R.capMat=new THREE.MeshBasicMaterial({color:new THREE.Color(CUTCOL).convertSRGBToLinear(),side:THREE.BackSide,clippingPlanes:R.clip,clipIntersection:true,toneMapped:false});
-  R.capU={hp:{value:7},ho:{value:0}}; R.capMat.onBeforeCompile=sh=>{ sh.uniforms.hp=R.capU.hp; sh.uniforms.ho=R.capU.ho; sh.fragmentShader='uniform float hp; uniform float ho;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{ float hb=fract((gl_FragCoord.x+gl_FragCoord.y+ho)/hp); gl_FragColor.rgb*=mix(0.72,1.06,smoothstep(0.38,0.5,hb)*(1.0-smoothstep(0.88,1.0,hb))); }\n#include <tonemapping_fragment>'); };
+  R.capU={hp:{value:7}}; R.capMat.onBeforeCompile=sh=>{ sh.uniforms.hp=R.capU.hp; sh.fragmentShader='uniform float hp;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{ float hb=fract((gl_FragCoord.x+gl_FragCoord.y)/hp); gl_FragColor.rgb*=mix(0.72,1.06,smoothstep(0.38,0.5,hb)*(1.0-smoothstep(0.88,1.0,hb))); }\n#include <tonemapping_fragment>'); };
   /* particles */
   R.flowPts=mkPoints(4200); sc.add(R.flowPts.obj);
   R.flowLn=mkLines(4200); sc.add(R.flowLn.obj);
@@ -467,46 +467,12 @@ function toolsUI(){ const st=R.o.state(), w=st.mode==='walk', E=R.cur;
   const B=(k,on,t,title)=>`<button type="button" data-k="${k}" class="${on?'on':''}" aria-pressed="${!!on}" title="${L(title||t)}">${L(t)}</button>`;
   R.tools.innerHTML=B('cut',R.cut,t2('Cutaway','Snitt'),t2('Cut a quarter away to see inside','Skjær bort en firedel for å se inn'))
     +(w?B('flow',R.flow,t2('Airflow','Luftstrøm'))+B('slow',R.slow,t2('Slow motion','Sakte film'))+B('lab',R.labels,t2('Labels','Merker')):'')
-    +B('home',false,t2('Reset view','Tilbakestill visning'))+B('shot',false,t2('4K image','4K-bilde'),t2('Save the view as a 3840-pixel image','Lagre visningen som et bilde på 3840 piksler'))+B('fs',!!document.fullscreenElement,t2('Full screen','Fullskjerm'));
+    +B('home',false,t2('Reset view','Tilbakestill visning'))+B('fs',!!document.fullscreenElement,t2('Full screen','Fullskjerm'));
   R.cv.setAttribute('aria-label',L(t2('3D model of the ','3D-modell av '))+L(E?E.def.title:t2('engine','motoren'))+'. '+L(t2('Drag to turn, pinch or scroll to zoom, double-click to reset.','Dra for å snu, klyp eller rull for å zoome, dobbeltklikk for å tilbakestille.'))); }
 function onTool(e){ const b=e.target.closest('button'); if(!b) return; const k=b.dataset.k;
   if(k==='cut') setCut(!R.cut); else if(k==='flow') R.flow=!R.flow; else if(k==='slow') R.slow=!R.slow; else if(k==='lab'){ R.labels=!R.labels; R.dirtyUI=true; }
-  else if(k==='home') camHome(); else if(k==='shot') snap(); else if(k==='fs'){ const t=R.o.fsEl||R.host; if(document.fullscreenElement) document.exitFullscreen(); else if(t.requestFullscreen) t.requestFullscreen().catch(()=>{}); setTimeout(()=>{ resize(); toolsUI(); },250); }
+  else if(k==='home') camHome(); else if(k==='fs'){ const t=R.o.fsEl||R.host; if(document.fullscreenElement) document.exitFullscreen(); else if(t.requestFullscreen) t.requestFullscreen().catch(()=>{}); setTimeout(()=>{ resize(); toolsUI(); },250); }
   toolsUI(); R.need=true; }
-/* the 4K image. The model is drawn as tiles no larger than the canvas already is and put together on a 2D canvas,
-   so the graphics memory in use never grows (one 3840-pixel WebGL surface is more than a phone will give a page) */
-function snap(){ const rd=R.rd, E=R.cur; if(!rd||!E||R.snapBusy) return; R.snapBusy=true; closeSave(); showHint(L(t2('Making the 4K image …','Lager 4K-bildet …')),30000);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const cam=R.cam, cv=R.cv, cw=cv.width, ch=cv.height; let W=3840, H=Math.round(W*ch/cw/2)*2; if(H>W){ H=3840; W=Math.round(H*cw/ch/2)*2; }
-    const k=H/Math.max(1,R.H), name='nordap-'+E.key+'-4k.png';
-    let out=null, ok=false;
-    try{ out=document.createElement('canvas'); out.width=W; out.height=H; const g=out.getContext('2d'); if(!g) throw new Error('2d');
-      R.flowPts.mat.uniforms.px.value=H; R.tracer.mat.uniforms.px.value=H; R.firePts.mat.uniforms.px.value=H; R.flowPts.mat.uniforms.mx.value=5.5*k; R.tracer.mat.uniforms.mx.value=20*k; R.firePts.mat.uniforms.mx.value=34*k; R.capU.hp.value=4.5*k;
-      rd.setClearColor(0x141d26,1); rd.shadowMap.needsUpdate=true;
-      for(let y=0;y<H;y+=ch) for(let x=0;x<W;x+=cw){ cam.setViewOffset(W,H,x,y,cw,ch); R.capU.ho.value=x+(H-y-ch); rd.render(R.sc,cam); g.drawImage(cv,x,y); }
-      ok=true; }catch(e){ ok=false; }
-    cam.clearViewOffset(); R.capU.ho.value=0; rd.setClearColor(0x000000,0); resize(); R.need=true;
-    const fail=()=>{ R.snapBusy=false; if(out){ out.width=out.height=0; } showHint(L(t2('Could not make the image on this device','Kunne ikke lage bildet på denne enheten')),4000); };
-    if(!ok) return fail();
-    try{ out.toBlob(b=>{ out.width=out.height=0; R.snapBusy=false; if(!b) return fail(); deliver(b,name,W,H); },'image/png'); }catch(e){ fail(); } })); }
-function closeSave(){ if(R.saveBox){ R.saveBox.remove(); R.saveBox=null; document.documentElement.style.overflow=R.saveOv||''; } if(R.saveUrl){ const u=R.saveUrl; R.saveUrl=null; setTimeout(()=>URL.revokeObjectURL(u),4000); } }
-/* the finished image opens in a viewer over the page: look at it, zoom in, then save, share or download it */
-function deliver(blob,name,W,H){ closeSave(); const url=URL.createObjectURL(blob); R.saveUrl=url; let file=null; try{ file=new File([blob],name,{type:'image/png'}); }catch(e){}
-  const touch=matchMedia('(pointer:coarse)').matches, share=!!(file&&navigator.canShare&&navigator.canShare({files:[file]})), ttl=L(t2('4K image','4K-bilde'));
-  R.hint.classList.remove('on');
-  const box=document.createElement('div'); box.className='e3view'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label',ttl);
-  box.innerHTML=`<div class="e3view-bar"><div class="e3view-t"><b>${ttl}</b><span>${W} × ${H}</span></div>
-      ${share?`<button type="button" class="btn sm pri" data-a="share">${L(t2('Save or share','Lagre eller del'))}</button>`:''}
-      <a class="btn sm${share?'':' pri'}" href="${url}" download="${name}">${L(t2('Download','Last ned'))}</a>
-      ${touch?'':`<a class="btn sm" href="${url}" target="_blank" rel="noopener">${L(t2('Open in new tab','Åpne i ny fane'))}</a>`}
-      <button type="button" class="btn sm" data-a="x">${L(t2('Close','Lukk'))}</button></div>
-    <div class="e3view-im" data-a="bg"><img src="${url}" alt="${L(t2('The 3D model of the engine as a still image','3D-modellen av motoren som stillbilde'))}" data-a="zoom"></div>
-    <p class="e3view-tip">${L(touch?t2('Tap the image for full size. Hold a finger on it to save it to Photos.','Trykk på bildet for full størrelse. Hold fingeren på det for å lagre det i Bilder.'):t2('Click the image to see it at full size.','Klikk på bildet for å se det i full størrelse.'))}</p>`;
-  box.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
-    if(a==='x') closeSave(); else if(a==='share') navigator.share({files:[file]}).catch(()=>{});
-    else if(a==='zoom'){ const im=box.querySelector('.e3view-im'), on=im.classList.toggle('z'); if(on){ const r=e.target.getBoundingClientRect(), fx=(e.clientX-r.left)/Math.max(1,r.width), fy=(e.clientY-r.top)/Math.max(1,r.height); requestAnimationFrame(()=>{ im.scrollLeft=fx*im.scrollWidth-im.clientWidth/2; im.scrollTop=fy*im.scrollHeight-im.clientHeight/2; }); } } });
-  R.saveOv=document.documentElement.style.overflow; document.documentElement.style.overflow='hidden';
-  (document.fullscreenElement||document.body).appendChild(box); R.saveBox=box; const x=box.querySelector('[data-a="x"]'); if(x) x.focus({preventScroll:true}); }
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&R.saveBox){ e.preventDefault(); closeSave(); } });
 document.addEventListener('fullscreenchange',()=>{ if(R.rd){ setTimeout(resize,60); toolsUI(); } });
 
 function walkUI(){ const st=R.o.state(), E=R.cur; if(!E) return; const w=st.mode==='walk'; R.walk.hidden=!w; if(!w) return;
