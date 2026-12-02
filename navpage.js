@@ -45,17 +45,17 @@ const {L,el,nf}=LAB, t2=(en,no)=>({en,no});
     ill:()=>sv(`<rect x="88" y="24" width="24" height="12" fill="#C9D2D8"/>${[14,24,34].map(r=>`<circle cx="100" cy="30" r="${r}" fill="none" stroke="#63D9A0" stroke-dasharray="2 3"/>`).join('')}${tx(100,60,'position from GNSS','#63D9A0','middle',7.5)}`),click:()=>{ { const b=document.querySelector('#rsrc button[data-v="adsb"]'); if(b) b.click(); } { const b=document.querySelector('#radsb button[data-v="on"]'); if(b) b.click(); } },to:'#rscope'},
   ];
   const G=(en,no,sen,sno)=>({grp:t2(en,no),sub:sen?t2(sen,sno):null}), by=k=>K.find(x=>x.k===k);
-  KCS.render(el('kcGrid'),[G('VOR','VOR','where am I from the station?','hvor er jeg i forhold til stasjonen?'),...['rad','cdi','trk','pass','rev','hsi'].map(by),
+  /* the Key concepts cards now come from rnav-course.js (one per ATPL course step); these simulator cards are kept for reference */ void [G('VOR','VOR','where am I from the station?','hvor er jeg i forhold til stasjonen?'),...['rad','cdi','trk','pass','rev','hsi'].map(by),
    G('Wind and holds','Vind og holding','flying it in real air','slik flyr du det i virkelig luft'),...['wt','hold'].map(by),
    G('NDB and DME','NDB og DME','bearing and distance','peiling og avstand'),...['adf','dme'].map(by),
    G('ILS','ILS','the precision approach','presisjonsinnflygingen'),by('ils'),
-   G('What ATC sees','Hva flygelederen ser','radar, transponder and ADS-B','radar, transponder og ADS-B'),...['psr','ssr','sq','adsb'].map(by)].filter(Boolean)); })();
+   G('What ATC sees','Hva flygelederen ser','radar, transponder and ADS-B','radar, transponder og ADS-B'),...['psr','ssr','sq','adsb'].map(by)].filter(Boolean); })();
 function drawMaid(){ el('maid').innerHTML=`<span class="k">${L(t2('Memory aid','Huskeregel'))}</span><b>${L(t2('“Head to, tail tells.” QDM = MH + RB','«Spissen mot, halen forteller.» QDM = MH + RB'))}</b><p>${L(t2('On an RMI the needle head points TO the station (QDM) and the tail tells you the radial you are on. On a fixed-card ADF, add the relative bearing to your magnetic heading to get the same QDM.','På en RMI peker nålespissen MOT stasjonen (QDM), og halen forteller hvilken radial du er på. På en ADF med fast skive legger du relativ peiling til magnetisk kurs for å få den samme QDM-en.'))}</p>`; }
 drawMaid(); LAB.onLang(drawMaid);
 const maskTxt=()=>document.querySelectorAll('.ns-g,.ns-mapw').forEach(w=>{ w.dataset.masked=L(t2('Covered for this task','Dekket for denne oppgaven')); }); maskTxt(); LAB.onLang(maskTxt);
 
 /* ---------- quiz ---------- */
-LAB.quiz(el('qbox'),'radionav',()=>LAB.shuffle([
+window.RNQZ=[
  {q:{en:'Heading 060. A fixed-card ADF shows a relative bearing of 330. What is the QDM?',no:'Kurs 060. En ADF med fast skive viser relativ peiling 330. Hva er QDM?'},a:[{en:'030',no:'030'},{en:'270',no:'270'},{en:'210',no:'210'}],c:0,e:{en:'QDM = MH + RB = 060 + 330 = 390 → 030.',no:'QDM = MH + RB = 060 + 330 = 390 → 030.'}},
  {q:{en:'QDM 250. Which radial are you on?',no:'QDM 250. Hvilken radial er du på?'},a:[{en:'070',no:'070'},{en:'250',no:'250'},{en:'160',no:'160'}],c:0,e:{en:'Radial = QDM ± 180.',no:'Radial = QDM ± 180.'}},
  {q:{en:'You are on the 090 radial, OBS set to 090. The needle is centred. What does the flag show?',no:'Du er på 090-radialen, OBS satt til 090. Nålen er sentrert. Hva viser flagget?'},a:[{en:'FROM',no:'FROM'},{en:'TO',no:'TO'},{en:'OFF',no:'OFF'}],c:0,e:{en:'Course 090 from where you are (east of the station) leads away from it: FROM. Set 270 and you get TO.',no:'Kurs 090 der du er (øst for stasjonen) fører bort fra den: FROM. Sett 270, så får du TO.'}},
@@ -73,7 +73,7 @@ LAB.quiz(el('qbox'),'radionav',()=>LAB.shuffle([
  {q:{en:'An aircraft with a failed transponder crosses your approach. Which ground system can show it?',no:'Et fly med defekt transponder krysser innflygingen din. Hvilket bakkesystem kan vise det?'},a:[{en:'Primary radar',no:'Primærradar'},{en:'Secondary radar (SSR)',no:'Sekundærradar (SSR)'},{en:'ADS-B ground station',no:'ADS-B-bakkestasjon'}],c:0,e:{en:'Only primary radar works on a reflected echo.',no:'Bare primærradaren bruker et reflektert ekko.'}},
  {q:{en:'What does Mode C add to Mode A?',no:'Hva legger Mode C til Mode A?'},a:[{en:'Pressure altitude, referenced to 1013.25 hPa',no:'Trykkhøyde, med referanse 1013,25 hPa'},{en:'The aircraft callsign',no:'Kallesignalet'},{en:'The GNSS position',no:'GNSS-posisjonen'}],c:0,e:{en:'The encoder reports pressure altitude whatever is set on your altimeter.',no:'Enkoderen rapporterer trykkhøyde uansett hva som er satt på høydemåleren.'}},
  {q:{en:'You have lost two-way radio contact. Which code do you set?',no:'Du har mistet toveis radiokontakt. Hvilken kode setter du?'},a:[{en:'7600',no:'7600'},{en:'7700',no:'7700'},{en:'7500',no:'7500'}],c:0,e:{en:'7600 radio failure, 7700 general emergency, 7500 unlawful interference.',no:'7600 radiosvikt, 7700 generell nød, 7500 ulovlig inngrep.'}}
-]),12);
+];
 
 /* ---------- radar, transponder, ADS-B (carried over from the earlier lab) ---------- */
 const RD={src:'ssr',mode:'S',sq:'4521',adsb:'on',r:40,alt:8500,t:0};

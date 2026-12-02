@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="General navigation (EASA 061): true, magnetic and compass, the wind triangle solved like a CRP-5, drift and groundspeed, leg time and fuel, the 1 in 60 rule, great circles and rhumb lines on the globe and on charts, convergency, PET and PNR.">
+<meta name="description" content="General navigation for the ATPL (EASA 061), one basic principle at a time: the Earth, latitude and longitude, great circles and rhumb lines, convergency, true, magnetic and compass, time and twilight, chart projections, airspeeds, the wind triangle, 1 in 60, descent planning, PET, PNR and fixing your position.">
 <link rel="canonical" href="https://nordap.eu/gennav">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
 <meta property="og:title" content="General navigation · NORDAP">
-<meta property="og:description" content="General navigation (EASA 061): true, magnetic and compass, the wind triangle solved like a CRP-5, drift and groundspeed, leg time and fuel, the 1 in 60 rule, great circles and rhumb lines on the globe and on charts, convergency, PET and PNR.">
+<meta property="og:description" content="General navigation for the ATPL (EASA 061), one basic principle at a time: the Earth, latitude and longitude, great circles and rhumb lines, convergency, true, magnetic and compass, time and twilight, chart projections, airspeeds, the wind triangle, 1 in 60, descent planning, PET, PNR and fixing your position.">
 <meta property="og:url" content="https://nordap.eu/gennav">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
 <meta property="og:image:width" content="1200">
@@ -88,21 +88,21 @@ body.depth-instructor .xsee{font-size:16px}
 body.depth-instructor .tstep .q{font-size:20px}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"General navigation","description":"General navigation (EASA 061): true, magnetic and compass, the wind triangle solved like a CRP-5, drift and groundspeed, leg time and fuel, the 1 in 60 rule, great circles and rhumb lines on the globe and on charts, convergency, PET and PNR.","url":"https://nordap.eu/gennav","learningResourceType":"Interactive simulation","educationalLevel":"Professional pilot training (EASA ATPL theory)","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"CollectionPage","name":"NORDAP Virtual Labs","url":"https://nordap.eu/lab"},"publisher":{"@id":"https://nordap.eu/#org","@type":"Organization","name":"NORDAP","url":"https://nordap.eu/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"General navigation","description":"General navigation for the ATPL (EASA 061), one basic principle at a time: the Earth, latitude and longitude, great circles and rhumb lines, convergency, true, magnetic and compass, time and twilight, chart projections, airspeeds, the wind triangle, 1 in 60, descent planning, PET, PNR and fixing your position.","url":"https://nordap.eu/gennav","learningResourceType":"Interactive simulation","educationalLevel":"Professional pilot training (EASA ATPL theory)","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"CollectionPage","name":"NORDAP Virtual Labs","url":"https://nordap.eu/lab"},"publisher":{"@id":"https://nordap.eu/#org","@type":"Organization","name":"NORDAP","url":"https://nordap.eu/"}}</script>
 </head>
 <body data-title="General navigation">
-<script src="site.js?v=157"></script>
+<script src="site.js?v=158"></script>
 <div class="page">
   <nav class="labnav" aria-label="Virtual Labs"></nav>
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP Virtual Labs · Navigation and instrument procedures</div>
       <h1>General navigation</h1>
-      <p data-tx="lead">Heading is where the nose points, track is where you actually go, and the wind makes the difference. Solve the wind triangle the way a CRP-5 does, turn it into a magnetic heading, a time and the fuel for the leg, and get back on track with the 1 in 60 rule. In Deep dive, follow great circles across the globe and onto charts, and find the PET and the PNR.</p>
+      <p data-tx="lead">Everything in ATPL general navigation, built up from the basics: the shape of the Earth and how positions and distances are measured, true, magnetic and compass directions, time, charts, and the dead reckoning a pilot does on every flight. Each step shows one principle in a moving picture you can change yourself. Then solve real legs on the navigation computer.</p>
     </div>
     <div class="hright"></div>
   </header>
-  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#explore">The navigation lab</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
+  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#course">The ATPL course</a><a href="#explore">The navigation computer</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
 
   <section class="card" id="understand" data-step="understand">
     <div class="eyebrow">1 · Understand</div>
@@ -116,13 +116,29 @@ body.depth-instructor .tstep .q{font-size:20px}
     </div>
   </section>
 
+  <section class="card" id="course" data-step="explore">
+    <div class="eyebrow">2 · Explore</div>
+    <h2>The ATPL course</h2>
+    <p class="lead" id="acLead"></p>
+    <div class="ac">
+      <div class="xvp ac-vp" id="acVp" data-lab-model>
+        <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
+        <div class="ac-body">
+          <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
+          <div class="ac-side"><div class="ac-list" id="acList"></div><div class="ac-cap" id="acCap" aria-live="polite"></div></div>
+        </div>
+      </div>
+      <p class="xsee" id="acSee"></p>
+    </div>
+  </section>
+
   <section class="card" id="explore" data-step="explore">
     <span id="triangle" aria-hidden="true"></span><span id="sixty" aria-hidden="true"></span><span id="earth" aria-hidden="true"></span><span id="charts" aria-hidden="true"></span><span id="pet" aria-hidden="true"></span>
     <div class="eyebrow">2 · Explore</div>
-    <h2>The navigation lab</h2>
+    <h2>The navigation computer</h2>
     <p class="lead" id="xLead"></p>
     <div class="xapp">
-      <div class="xvp gn-vp" id="gnVp" data-lab-model>
+      <div class="xvp gn-vp" id="gnVp">
         <div class="vbar"><div class="vtabs" id="vtabs" role="tablist" aria-label="Mode"></div><div class="vtools" id="vtools"></div></div>
         <div class="vcv" id="vcv">
           <canvas id="gnv" aria-label="Navigation figure. Drag around the compass rose to set the track."></canvas>
@@ -169,11 +185,13 @@ body.depth-instructor .tstep .q{font-size:20px}
   </section>
   <p class="foot" id="foot"></p>
 </div>
-<script src="lab.js?v=63"></script>
-<script src="concepts.js?v=13"></script>
+<script src="lab.js?v=64"></script>
+<script src="concepts.js?v=14"></script>
 <script src="navcore.js?v=3"></script>
-<script src="gennavcore.js?v=2"></script>
-<script src="gennav.js?v=12"></script>
+<script src="gennavcore.js?v=3"></script>
+<script src="gennav.js?v=13"></script>
+<script src="course.js?v=1"></script>
+<script src="gnav-course.js?v=1"></script>
 <script src="corepic.js?v=14"></script>
 <script src="pic-gnav.js?v=3"></script>
 </body>

@@ -116,6 +116,25 @@ const machToTas=(m,tC)=>m*speedOfSound(tC);
 const arcToTime=lonDeg=>lonDeg*4;                         // minutes, east +
 const lmtFromUtc=(utcH,lonDeg)=>((utcH+lonDeg/15)%24+24)%24;
 
+/* ---------- the Sun: declination, day length and twilight ---------- */
+/* declination of the Sun (deg) on day n of the year (1 = 1 January); a cosine fit good to about ±0.5° */
+const sunDecl=n=>-23.44*Math.cos(2*Math.PI/365*(n+10));
+/* hours the Sun's centre is above altitude h0 (deg) at latitude lat with declination dec.
+   h0 = −0.833 for sunrise/sunset (refraction and the half disc), −6 civil, −12 nautical, −18 astronomical twilight.
+   Returns 24 when it never sets below h0 and 0 when it never rises above it. */
+function hoursAbove(lat,dec,h0){ const p=r(lat), d=r(dec), c=(Math.sin(r(h0))-Math.sin(p)*Math.sin(d))/(Math.cos(p)*Math.cos(d));
+  if(c<=-1) return 24; if(c>=1) return 0; return 2*Math.acos(c)*R2D/15; }
+/* local mean time of sunrise and sunset (hours, ignoring the equation of time) */
+function sunTimes(lat,dec,h0){ const h=hoursAbove(lat,dec,h0==null?-0.833:h0); return {day:h,rise:12-h/2,set:12+h/2,polarDay:h>=24,polarNight:h<=0}; }
+
+/* ---------- airspeeds: CAS → TAS (compressible, ISA ± deviation) ---------- */
+const A0=661.4786, P0=101325;
+function pressureAt(ft){ const h=ft*0.3048; return h<=11000?P0*Math.pow(1-2.25577e-5*h,5.25588):22632.06*Math.exp(-1.576885e-4*(h-11000)); }
+function casToTas(cas,ft,isaDev){ const p=pressureAt(ft), qc=P0*(Math.pow(1+0.2*(cas/A0)**2,3.5)-1), M=Math.sqrt(5*(Math.pow(qc/p+1,2/7)-1)), T=isaTemp(ft)+(isaDev||0);
+  return {mach:M,tas:M*speedOfSound(T),sat:T}; }
+/* the rule of thumb: TAS ≈ CAS + 2 % per 1000 ft */
+const tasRule=(cas,ft)=>cas*(1+0.02*ft/1000);
+
 root.GNAV={RE,norm,diff,clamp,toMag,toTrue,toCompass,fromCompass,windComp,headingFor,trackFrom,wcaQuick,legTime,legFuel,offTrack,offAfter,
-  gcDist,gcTrack,gcFinal,gcPoints,rhumb,rhumbPoints,departure,convergency,route,projection,lccParallels,pet,pnr,isaTemp,speedOfSound,machToTas,arcToTime,lmtFromUtc};
+  gcDist,gcTrack,gcFinal,gcPoints,rhumb,rhumbPoints,departure,convergency,route,projection,lccParallels,pet,pnr,isaTemp,speedOfSound,machToTas,arcToTime,lmtFromUtc,sunDecl,hoursAbove,sunTimes,pressureAt,casToTas,tasRule};
 })(typeof window!=='undefined'?window:globalThis);

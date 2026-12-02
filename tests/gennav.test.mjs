@@ -78,4 +78,18 @@ eq('ISA at FL370 = −56.5',G.isaTemp(37000),-56.5); eq('ISA at 0 = 15',G.isaTem
 eq('M0.78 at −56.5 °C ≈ 447 kt',G.machToTas(0.78,-56.5),447.4,0.3);
 eq('10° E = 40 min',G.arcToTime(10),40); eq('1200 UTC at 10°E = 1240 LMT',G.lmtFromUtc(12,10),12+40/60,1e-12);
 
+/* the Sun and airspeeds (added with the ATPL course) */
+eq('declination at the June solstice ≈ +23.4',G.sunDecl(172),23.44,0.2); eq('December solstice ≈ −23.4',G.sunDecl(355),-23.44,0.2); eq('equinox ≈ 0',Math.abs(G.sunDecl(81))<1,true);
+eq('equator: 12 h above the horizon (geometric)',G.hoursAbove(0,10,0),12,1e-9); eq('60°N at equinox: 12 h',G.hoursAbove(60,0,0),12,1e-9);
+eq('70°N in June: midnight sun',G.hoursAbove(70,23.44,-0.833),24); eq('70°N in December: polar night',G.hoursAbove(70,-23.44,-0.833),0);
+eq('60°N June solstice day ≈ 18.8 h',G.hoursAbove(60,23.44,-0.833),18.8,0.15);
+eq('civil twilight lasts longer than the day',G.hoursAbove(60,0,-6)>G.hoursAbove(60,0,-0.833),true);
+let st=G.sunTimes(60,0); eq('sunrise before 0600 LMT at equinox (refraction)',st.rise<6&&st.rise>5.8,true);
+eq('ISA pressure at 0 ft',G.pressureAt(0),101325,0.5); eq('ISA pressure at 10 000 ft ≈ 69.68 kPa',G.pressureAt(10000),69682,50); eq('ISA pressure at 40 000 ft ≈ 18.75 kPa',G.pressureAt(40000),18753,40);
+let ct=G.casToTas(150,0,0); eq('CAS = TAS at sea level in ISA',ct.tas,150,0.05);
+ct=G.casToTas(250,10000,0); eq('250 KCAS at 10 000 ft ISA ≈ 289 KTAS (hand calc: M0.452 × 638 kt)',ct.tas,288.7,0.3);
+ct=G.casToTas(280,35000,0); eq('280 KCAS at FL350 ≈ M0.82',ct.mach,0.823,0.006);
+eq('warmer than ISA → higher TAS',G.casToTas(250,10000,15).tas>G.casToTas(250,10000,0).tas,true);
+eq('rule of thumb 2 %/1000 ft',G.tasRule(100,10000),120,1e-9);
+
 console.log(`gennav: ${pass} passed, ${fail} failed`); if(fail){ console.log(fails.join('\n')); process.exit(1); }

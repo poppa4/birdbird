@@ -24,7 +24,7 @@ const steps=[
  {t:{en:'DME · slant range',no:'DME · skrårange'},
   d:{en:'DME measures the straight-line distance to the station, <em>including your height</em>. Overhead at 6 000 ft it still reads about <em>1 NM</em>. The error is small when you are far away.',
      no:'DME måler den rette avstanden til stasjonen, <em>inkludert høyden din</em>. Rett over på 6 000 ft viser den fortsatt omtrent <em>1 NM</em>. Feilen er liten når du er langt unna.'},
-  go:{en:'Fly it in the navigation simulator',no:'Fly det i navigasjonssimulatoren',fn:()=>{ const v=document.querySelector('[data-lab-model],.atl-model'); if(v) v.scrollIntoView({behavior:'smooth',block:'start'}); }}}];
+  go:{en:'Fly it in the navigation simulator',no:'Fly det i navigasjonssimulatoren',fn:()=>{ const v=document.getElementById('nsvp'); if(v) v.scrollIntoView({behavior:'smooth',block:'start'}); }}}];
 
 function cdi(g,cx,cy,r,dev,flag,obs){ // dev in degrees (positive: needle right)
   g.save(); g.fillStyle='#0b1116'; g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=1.5; g.beginPath(); g.arc(cx,cy,r,0,7); g.fill(); g.stroke();
