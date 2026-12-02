@@ -251,7 +251,7 @@ const earthMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,extensions:
    float lat=asin(clamp(vG.y,-1.,1.))*57.29578; float lon=atan(-vG.z,vG.x)*57.29578;
    vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP);
    vec3 dc=toLin(texture2D(dayT,vUv).rgb), nc=toLin(texture2D(nightT,vUv).rgb); float water=texture2D(maskT,vUv).r;
-   if(patchK>0.){ float dl=mod(lon-pB.x+540.,360.)-180.; float u=dl/pB.y+.5; float my=log(tan(.785398+clamp(lat,-85.,85.)*.00872665)); float v=(my-pB.z)/pB.w+.5;
+   if(patchK>0.){ float dl=lon-pB.x; if(dl>180.) dl-=360.; if(dl<-180.) dl+=360.; float u=dl/pB.y+.5; float my=log(tan(.785398+clamp(lat,-85.,85.)*.00872665)); float v=(my-pB.z)/pB.w+.5;
      if(u>0.&&u<1.&&v>0.&&v<1.){ vec4 pc=texture2D(patchT,vec2(u,v)); float e=min(min(u,1.-u),min(v,1.-v)); dc=mix(dc,toLin(pc.rgb)*1.08,pc.a*patchK*smoothstep(0.,.04,e)); } }
    float sd=dot(vG,sunL); float el=asin(clamp(sd,-1.,1.))*57.29578;
    /* lighting: the real Sun, or soft light from the viewer */
@@ -297,27 +297,33 @@ buildEarthGrid(0);
 
 /* ---------------------------------------------------------------- close-up imagery: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0) tiles
    streamed into one 2048 px canvas around the view centre when you zoom in; the shader draws it over the global image. */
-const PT={cv:document.createElement('canvas'),tex:null,key:'',z:0,cx:0,cy:0,n:8,busy:0,t:0,fail:0};
+const PT={cv:document.createElement('canvas'),tex:null,key:'',z:0,cx:0,cy:0,n:8,busy:0,t:0,fail:0,hiFail:0,hi:false};
 PT.cv.width=PT.cv.height=2048; PT.g=PT.cv.getContext('2d');
 PT.tex=new THREE.CanvasTexture(PT.cv); PT.tex.encoding=THREE.sRGBEncoding; PT.tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); PT.tex.minFilter=THREE.LinearMipmapLinearFilter; U.patchT.value=PT.tex;
 const TILE_URL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
+/* Esri World Imagery (0.3–1 m) for the close zooms: same ArcGIS Location Platform key as Route Explorer (rxmap.js), referrer-locked
+   to nordap.eu; free tier 2 000 000 tiles a month; 'Powered by Esri' and the sources are shown under the model. */
+const ESRI_KEY='AAPTamOqJahdiG5hx-LJJrV14bQ..4H3SjfgIkqyiqOSI7WakYUlx7B9U_aoigNyEnMl9rIokPOuZPPCWtQCQHpo4TvX3j02yGqOWd-4JOfjLK-cf5DsCew2UXuurD6sNfc_B4EvHVTVBV8k3RoyI7cXn259EDvoDXOewsHHRZlGD5T4NDHJNJZ42ZJq46UzUj49tgn-sdbJFVEzl0Sb_hDBHmqKaP8oR_EBvBNnB4WlftqK24U6_4pz-iPLV58vGeOlPXyuqHgw2bK4MAT1_BviSZTam';
+const esriKey=()=>{ let k=ESRI_KEY; try{ const s=localStorage.getItem('bb-imagery-key'); if(s) k=s==='off'?'':s; }catch(e){} return k; };
+const TILE_HI=(z,x,y)=>`https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?token=${encodeURIComponent(esriKey())}`;
 const TILE_LO=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`;
 let ptTimer=0, ptUpT=0;
 function patchWanted(){ if(morph>.01||S.view==='proj'&&S.flatOn) return null; const h=camera.position.z-1; if(h>1.35) return null;
   const half=h*Math.tan(camera.fov*D2R/2)*Math.max(1,camera.aspect); const lat=VIEW.lat, cl=Math.max(.2,Math.cos(lat*D2R));
-  let z=Math.round(Math.log2(2*Math.PI*cl*Math.max(W,600)/(256*2*half*1.25))); z=Math.max(3,Math.min(13,z)); if(PT.fail>6) z=Math.min(z,8);
+  let z=Math.round(Math.log2(2*Math.PI*cl*Math.max(W,600)/(256*2*half*1.5))); z=Math.max(3,Math.min(18,z)); if(PT.hiFail>4) z=Math.min(z,13); if(PT.fail>6) z=Math.min(z,8);
   const n=2**z, x=(wrap180(VIEW.lon)+180)/360*n, y=(1-psi(lat)/Math.PI)/2*n; return {z,x,y,lat}; }
 function patchUpdate(){ const w=patchWanted(); if(!w){ U.patchK.value=0; return; }
   const span=PT.n, cx=Math.floor(w.x-span/2+.5), cy=Math.max(0,Math.min(2**w.z-span,Math.floor(w.y-span/2+.5)));
-  const key=w.z+'/'+cx+'/'+cy; U.patchK.value=Math.min(1,(1.35-(camera.position.z-1))/.25);
+  const key=w.z+'/'+cx+'/'+cy; U.patchK.value=Math.min(1,(1.35-(camera.position.z-1))/.25); const hi=w.z>=12&&!!esriKey()&&PT.hiFail<=4; PT.hi=hi;
   if(key===PT.key) return; PT.key=key; PT.z=w.z; PT.cx=cx; PT.cy=cy; const n=2**w.z, ts=2048/span, my=k=>Math.PI*(1-2*k/n);
   const tmp=document.createElement('canvas'); tmp.width=tmp.height=2048; const tg=tmp.getContext('2d'); let done=0, token=key;
   const lon0=cx/n*360-180, dlon=span/n*360; U.pB.value.set(wrap180(lon0+dlon/2),dlon,(my(cy)+my(cy+span))/2,my(cy)-my(cy+span));
   PT.g.clearRect(0,0,2048,2048); PT.tex.needsUpdate=true;
   for(let j=0;j<span;j++) for(let i=0;i<span;i++){ const tx=((cx+i)%n+n)%n, ty=cy+j; const im=new Image(); im.crossOrigin='anonymous'; im.decoding='async';
     const put=()=>{ if(PT.key!==token) return; PT.g.drawImage(im,i*ts,j*ts,ts,ts); done++; clearTimeout(PT.up); PT.up=setTimeout(()=>{ PT.tex.needsUpdate=true; dirty=true; kick(); },60); const t=performance.now(); if(t-ptUpT>250){ ptUpT=t; PT.tex.needsUpdate=true; dirty=true; kick(); } };
-    im.onload=put; im.onerror=()=>{ PT.fail++; if(w.z<=8&&!im._lo){ im._lo=1; im.src=TILE_LO(w.z,tx,ty); } };
-    im.src=TILE_URL(w.z,tx,ty); } }
+    im.onload=put; im.onerror=()=>{ if(im._hi){ PT.hiFail=(PT.hiFail||0)+1; im._hi=0; if(w.z<=13){ im.src=TILE_URL(w.z,tx,ty); } else { PT.key=''; } return; }
+      PT.fail++; if(w.z<=8&&!im._lo){ im._lo=1; im.src=TILE_LO(w.z,tx,ty); } };
+    if(hi){ im._hi=1; im.src=TILE_HI(w.z,tx,ty); } else im.src=TILE_URL(w.z,tx,ty); } }
 function patchTick(){ clearTimeout(ptTimer); ptTimer=setTimeout(()=>{ patchUpdate(); dirty=true; kick(); },180); }
 
 /* atmosphere glow (globe only) */
@@ -332,10 +338,11 @@ const atm=new THREE.Mesh(new THREE.SphereGeometry(1.055,64,32),new THREE.ShaderM
   var stars=new THREE.Points(g,new THREE.PointsMaterial({color:0xC8D4E2,size:1.1,sizeAttenuation:false,transparent:true,opacity:.7,depthWrite:false})); scene.add(stars); }
 
 /* ---------------------------------------------------------------- ribbons: lines with a globe shape and a chart shape */
+const LIFT={value:.004};
 const ribMat=(color,opacity,dash)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
- uniforms:{morph:U.morph,w:{value:.006},col:{value:new THREE.Color(color)},op:{value:opacity==null?1:opacity},dash:{value:dash||0},prog:{value:2}},
- vertexShader:`attribute vec3 cS,oS,cF,oF; attribute float okF,len,side; uniform float morph,w; varying float vOk,vLen,vSide;
-  void main(){ vOk=okF; vLen=len; vSide=side; vec3 p=mix(cS+oS*w,cF+oF*w,morph); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
+ uniforms:{morph:U.morph,lift:LIFT,w:{value:.006},col:{value:new THREE.Color(color)},op:{value:opacity==null?1:opacity},dash:{value:dash||0},prog:{value:2}},
+ vertexShader:`attribute vec3 cS,oS,cF,oF; attribute float okF,len,side; uniform float morph,w,lift; varying float vOk,vLen,vSide;
+  void main(){ vOk=okF; vLen=len; vSide=side; vec3 p=mix(cS*(1.+lift)+oS*w,cF+oF*w,morph); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`,
  fragmentShader:`uniform vec3 col; uniform float op,dash,morph,prog; varying float vOk,vLen,vSide;
   void main(){ if(morph>.02&&vOk<.5) discard; if(vLen>prog) discard; if(dash>0.&&fract(vLen/dash)>.55) discard;
    float e=1.-smoothstep(.55,1.,abs(vSide)); gl_FragColor=vec4(col,op*(.35+.65*e)); }`});
@@ -347,7 +354,7 @@ let FL={on:false}; /* current chart: projection function, central meridian, offs
 function flatOf(lat,lon){ if(!FL.on) return null; const p=FL.P.f(lat,wrap180(lon-FL.lonC)); if(!p) return null;
   const v=new THREE.Vector3(p[0]-FL.x0,p[1]-FL.y0,1+FL.z).applyQuaternion(FL.qi); return v; }
 function ribGeo(m){ const pts=m.userData.pts, n=pts.length, g=m.geometry; if(n<2){ g.setDrawRange(0,0); return; }
-  const lift=1+m.userData.lift, nv=(n-1)*6; const A={cS:new Float32Array(nv*3),oS:new Float32Array(nv*3),cF:new Float32Array(nv*3),oF:new Float32Array(nv*3),okF:new Float32Array(nv),len:new Float32Array(nv),side:new Float32Array(nv)};
+  const lift=1, nv=(n-1)*6; const A={cS:new Float32Array(nv*3),oS:new Float32Array(nv*3),cF:new Float32Array(nv*3),oF:new Float32Array(nv*3),okF:new Float32Array(nv),len:new Float32Array(nv),side:new Float32Array(nv)};
   const S3=pts.map(p=>p?new THREE.Vector3(...V3(p.lat,p.lon,lift)):null), F3=pts.map(p=>p?flatOf(p.lat,p.lon):null);
   const nF=U.nF.value, t=new THREE.Vector3(), o=new THREE.Vector3(), of=new THREE.Vector3(); let len=0, k=0;
   const lim=FL.on?FL.jump:1e9;
@@ -448,7 +455,7 @@ cv.addEventListener('pointermove',e=>{ if(!ptrs.has(e.pointerId)) return; ptrs.s
   if(drag.hit){ const ll=pickLL(e); if(ll){ moveEnd(drag.hit,ll); } return; }
   if(morph>.5){ const k=VIEW.dist*2*Math.tan(camera.fov*D2R/2)/Math.max(200,stage.clientHeight); VIEW.tPanX-=dx*k; VIEW.tPanY+=dy*k; VIEW.panX=VIEW.tPanX; VIEW.panY=VIEW.tPanY; dirty=true; kick(); return; }
   if(S.flatOn) return;
-  const k=95/Math.max(300,stage.clientHeight)*VIEW.dist/4; VIEW.vx=-dx*k; VIEW.vy=dy*k; VIEW.tLon+=VIEW.vx; VIEW.tLat=Math.max(-80,Math.min(80,VIEW.tLat+VIEW.vy)); dirty=true; kick(); });
+  const k=95/Math.max(300,stage.clientHeight)*Math.max(.0004,VIEW.dist-1)/3.1; VIEW.vx=-dx*k; VIEW.vy=dy*k; VIEW.tLon+=VIEW.vx; VIEW.tLat=Math.max(-80,Math.min(80,VIEW.tLat+VIEW.vy)); dirty=true; kick(); });
 const up=e=>{ ptrs.delete(e.pointerId); if(ptrs.size<2) pinch=0; if(!drag||drag.id!==e.pointerId) return; cv.classList.remove('drag');
   const wasHit=drag.hit; drag=null; if(wasHit){ ui(); return; } if(moved<6&&e.type==='pointerup') tap(e); };
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
@@ -457,7 +464,7 @@ cv.addEventListener('keydown',e=>{ const k=e.key, s=6; let h=1;
   if(morph>.5){ const p=.08*VIEW.dist/4; if(k==='ArrowLeft') VIEW.tPanX-=p; else if(k==='ArrowRight') VIEW.tPanX+=p; else if(k==='ArrowUp') VIEW.tPanY+=p; else if(k==='ArrowDown') VIEW.tPanY-=p; else h=0; }
   else if(k==='ArrowLeft') VIEW.tLon-=s; else if(k==='ArrowRight') VIEW.tLon+=s; else if(k==='ArrowUp') VIEW.tLat=Math.min(80,VIEW.tLat+s); else if(k==='ArrowDown') VIEW.tLat=Math.max(-80,VIEW.tLat-s); else h=0;
   if(k==='+'||k==='='){ zoomBy(.85); h=1; } else if(k==='-'){ zoomBy(1/.85); h=1; } if(h){ e.preventDefault(); dirty=true; kick(); } });
-function zoomBy(f){ VIEW.tDist=Math.max(1.06,Math.min(morph>.5?14:9,VIEW.tDist*f)); dirty=true; kick(); }
+function zoomBy(f){ VIEW.tDist=morph>.5?Math.max(1.3,Math.min(14,VIEW.tDist*f)):1+Math.max(.0016,Math.min(8,(VIEW.tDist-1)*f)); dirty=true; kick(); }
 el('ngZin').addEventListener('click',()=>zoomBy(.8)); el('ngZout').addEventListener('click',()=>zoomBy(1.25));
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), sph=new THREE.Sphere(new THREE.Vector3(),1);
 function pickLL(e){ if(morph>.05) return null; const r=cv.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(ndc,camera);
@@ -481,7 +488,7 @@ function pill(key,cls,html){ let p=pills.get(key); if(!p){ p=document.createElem
   p.classList.toggle('p-focus',typeof G!=='undefined'&&G.on&&G.focus.includes(key));
   if(p._h!==html){ p.innerHTML=html; p._h=html; } p._used=true; return p; }
 const tmpQ=new THREE.Quaternion();
-function worldOf(lat,lon,r){ const s=new THREE.Vector3(...V3(lat,lon,r||1)); if(morph>0&&FL.on){ const f=flatOf(lat,lon); if(f) s.lerp(f,U.morph.value); else if(morph>.05) return null; } s.y*=earthG.scale.y; return s.applyQuaternion(earthG.quaternion); }
+function worldOf(lat,lon,r){ r=r||1; if(r>1&&r<1.01) r=1+Math.min(r-1,LIFT.value*1.2); const s=new THREE.Vector3(...V3(lat,lon,r)); if(morph>0&&FL.on){ const f=flatOf(lat,lon); if(f) s.lerp(f,U.morph.value); else if(morph>.05) return null; } s.y*=earthG.scale.y; return s.applyQuaternion(earthG.quaternion); }
 function visibleW(v){ if(morph>.5) return true; const c=camera.position; return v.dot(c)>1.0005; }
 function place(p,v,dx,dy,inner){ if(!v){ p.style.opacity='0'; return; } const s=v.clone().project(camera); if(s.z>1||(!inner&&!visibleW(v))){ p.style.opacity='0'; return; }
   const x=(s.x*.5+.5)*W, y=(-s.y*.5+.5)*H; p.style.opacity=(x<-40||x>W+40||y<-20||y>H+20)?'0':'1'; p.style.transform=`translate(${Math.round(x+(dx||0))}px,${Math.round(y+(dy||0))}px) translate(-50%,-50%)`; }
@@ -521,9 +528,9 @@ function kick(){ if(!raf&&vis) raf=requestAnimationFrame(frame); }
 function frame(t){ raf=0; const dt=Math.min(.1,last?(t-last)/1000:.016); last=t; if(!vis){ last=0; return; } let more=false;
   if(!drag&&(Math.abs(VIEW.vx)>.01||Math.abs(VIEW.vy)>.01)&&!S.flatOn){ VIEW.tLon+=VIEW.vx; VIEW.tLat=Math.max(-80,Math.min(80,VIEW.tLat+VIEW.vy)); VIEW.vx*=.9; VIEW.vy*=.9; more=true; }
   const f=reduced()?1:1-Math.exp(-dt*7);
-  VIEW.lat+=(VIEW.tLat-VIEW.lat)*f; VIEW.lon+=(VIEW.tLon-VIEW.lon)*f; VIEW.dist=Math.exp(Math.log(VIEW.dist)+(Math.log(VIEW.tDist)-Math.log(VIEW.dist))*f);
+  VIEW.lat+=(VIEW.tLat-VIEW.lat)*f; VIEW.lon+=(VIEW.tLon-VIEW.lon)*f; VIEW.dist=1+Math.exp(Math.log(VIEW.dist-1)+(Math.log(VIEW.tDist-1)-Math.log(VIEW.dist-1))*f);
   VIEW.panX+=(VIEW.tPanX-VIEW.panX)*f; VIEW.panY+=(VIEW.tPanY-VIEW.panY)*f;
-  if(Math.abs(VIEW.tLat-VIEW.lat)>.01||Math.abs(VIEW.tLon-VIEW.lon)>.01||Math.abs(VIEW.tDist/VIEW.dist-1)>1e-3||Math.abs(VIEW.tPanX-VIEW.panX)>1e-4||Math.abs(VIEW.tPanY-VIEW.panY)>1e-4) more=true;
+  if(Math.abs(VIEW.tLat-VIEW.lat)>.01||Math.abs(VIEW.tLon-VIEW.lon)>.01||Math.abs((VIEW.tDist-1)/(VIEW.dist-1)-1)>1e-3||Math.abs(VIEW.tPanX-VIEW.panX)>1e-4||Math.abs(VIEW.tPanY-VIEW.panY)>1e-4) more=true;
   /* unroll */
   if(morph!==morphT){ const sp=reduced()?10:.55; morph+=Math.sign(morphT-morph)*Math.min(Math.abs(morphT-morph),dt*sp); if(morph===morphT&&morphCB){ const cb=morphCB; morphCB=null; cb(); } more=true; }
   const e=morph<.5?2*morph*morph:1-Math.pow(-2*morph+2,2)/2; U.morph.value=e; U.flatK.value=e;
@@ -533,17 +540,19 @@ function frame(t){ raf=0; const dt=Math.min(.1,last?(t-last)/1000:.016); last=t;
   if(typeof fieldG!=='undefined'&&fieldG.visible&&!reduced()){ fieldU.t.value+=dt; more=true; }
   if(more||dirty){ const q=VIEW.qLock?qView(VIEW.qLock.lat,VIEW.qLock.lon):qView(VIEW.lat,VIEW.lon); earthG.quaternion.copy(q);
     const za=camera.aspect<1?Math.pow(camera.aspect,-.75):1; camera.position.set(VIEW.panX,VIEW.panY,VIEW.dist*za); camera.lookAt(VIEW.panX,VIEW.panY,0); camera.updateMatrixWorld();
-    atm.visible=e<.35; atm.material.uniforms.k.value=1-e/.35; stars.material.opacity=.7*(1-e*.7);
+    const hgt=Math.max(1e-4,camera.position.z-1); LIFT.value=Math.max(.000012,Math.min(.004,hgt*.0012));
+    const nr=Math.max(2e-5,Math.min(.01,hgt*.25)), fr=hgt<.6?hgt+4:500; if(Math.abs(camera.near-nr)>nr*.05||camera.far!==fr){ camera.near=nr; camera.far=fr; camera.updateProjectionMatrix(); }
+    atm.visible=e<.35&&hgt>.09; atm.material.uniforms.k.value=1-e/.35; stars.material.opacity=.7*(1-e*.7); stars.visible=hgt>.6;
     const wk=Math.max(.02,camera.position.z-1)*1.3*Math.tan(camera.fov*D2R/2)*2/Math.max(300,H); ribbons.forEach(r=>{ r.material.uniforms.w.value=r.userData.wpx*.5*wk; r.material.uniforms.dash.value=r.material.uniforms.dash.value&&(r===rCL?.024:.02)*VIEW.dist/4; });
-    aircraft(wk); patchTick(); if(!patchWanted()) U.patchK.value=0; renderer.render(scene,camera); labels(); dirty=false; uiT+=dt; if(uiT>.2){ uiT=0; chip(); if(S.fly) cards(); const pa=U.patchK.value>0; if(pa!==PT.shown){ PT.shown=pa; see(); } } }
+    aircraft(wk); patchTick(); if(!patchWanted()) U.patchK.value=0; renderer.render(scene,camera); labels(); dirty=false; uiT+=dt; if(uiT>.2){ uiT=0; chip(); if(S.fly) cards(); const pa=(U.patchK.value>0)+':'+PT.hi; if(pa!==PT.shown){ PT.shown=pa; see(); } } }
   if(more) kick(); else last=0; }
 document.addEventListener('visibilitychange',()=>{ last=0; kick(); });
 function aircraft(wk){ if(G.on&&G.ac){ const g=G.ac, n=new THREE.Vector3(...V3(g.lat,g.lon)).normalize(), q=dest(g,g.hdg,.002);
     const fwd=new THREE.Vector3(...V3(q.lat,q.lon)).sub(n); fwd.sub(n.clone().multiplyScalar(fwd.dot(n))).normalize(); const x=new THREE.Vector3().crossVectors(fwd,n).normalize();
-    acG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,fwd,n)); acG.position.copy(n.multiplyScalar(1.006)); acG.scale.setScalar(wk*(g.sz||22)); acG.visible=true; return; }
+    acG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,fwd,n)); acG.position.copy(n.multiplyScalar(1+LIFT.value*1.5)); acG.scale.setScalar(wk*(g.sz||22)); acG.visible=true; return; }
   const on=(S.view==='route'||S.view==='proj')&&(S.fly||S.f>0); acG.visible=on; if(!on) return;
   const a=PA(), b=PB(), p=gcAt(a,b,S.f), q=gcAt(a,b,Math.min(1,S.f+.002)), p0=gcAt(a,b,Math.max(0,S.f-.002));
-  const lp=new THREE.Vector3(...V3(p.lat,p.lon,1.006)), fl=FL.on?flatOf(p.lat,p.lon):null; if(fl&&morph>0) lp.lerp(fl.clone().add(U.nF.value.clone().multiplyScalar(.006)),U.morph.value);
+  const lp=new THREE.Vector3(...V3(p.lat,p.lon,1+LIFT.value*1.5)), fl=FL.on?flatOf(p.lat,p.lon):null; if(fl&&morph>0) lp.lerp(fl.clone().add(U.nF.value.clone().multiplyScalar(.006)),U.morph.value);
   const n=morph>.5&&fl?U.nF.value.clone():new THREE.Vector3(...V3(p.lat,p.lon)).normalize();
   const f1=FL.on&&morph>.5?flatOf(q.lat,q.lon):null, f0=FL.on&&morph>.5?flatOf(p0.lat,p0.lon):null;
   const fwd=f1&&f0?f1.clone().sub(f0):new THREE.Vector3(...V3(q.lat,q.lon)).sub(new THREE.Vector3(...V3(p0.lat,p0.lon))); fwd.sub(n.clone().multiplyScalar(fwd.dot(n))).normalize();
@@ -661,7 +670,7 @@ function see(){ const v=S.view; let s;
   if(v==='proj') s=S.flatOn?t2(`<b>What you're seeing:</b> the globe unrolled into a ${S.proj==='merc'?'Mercator':S.proj==='lamb'?'Lambert conformal':'polar stereographic'} chart. Every pink circle is 500 km across on the Earth; how big it looks is the scale. The pink dashed line is a straight line drawn on the chart; roll the chart up to see where it really goes.`,
     `<b>Dette ser du:</b> kloden rullet ut til et ${S.proj==='merc'?'Mercator':S.proj==='lamb'?'Lambert konformt':'polarstereografisk'} kart. Hver rosa sirkel er 500 km på jorden; hvor stor den ser ut, er målestokken. Den rosa stiplede linjen er en rett linje tegnet på kartet; rull kartet sammen for å se hvor den egentlig går.`)
     :t2('<b>What you\'re seeing:</b> the globe, with circles 500 km across. Choose a chart and press <b>Unroll the chart</b> to watch the surface peel onto a cylinder, a cone or a flat plate.','<b>Dette ser du:</b> kloden, med sirkler som er 500 km. Velg et kart og trykk <b>Rull ut kartet</b> for å se overflaten legge seg på en sylinder, en kjegle eller en flat plate.');
-  el('ngSee').innerHTML=L(s)+(U.patchK.value>0?` <span class="ng-attr">${esc(L(t2('Close-up imagery: Sentinel-2 cloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016, CC BY 4.0).','Nærbilder: Sentinel-2 cloudless 2016 fra EOX (inneholder bearbeidede Copernicus Sentinel-data 2016, CC BY 4.0).')))}</span>`:''); }
+  el('ngSee').innerHTML=L(s)+(U.patchK.value>0?` <span class="ng-attr">${PT.hi?'Powered by Esri. Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community. ':''}${esc(L(t2('Close-up imagery: Sentinel-2 cloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016, CC BY 4.0).','Nærbilder: Sentinel-2 cloudless 2016 fra EOX (inneholder bearbeidede Copernicus Sentinel-data 2016, CC BY 4.0).')))}</span>`:''); }
 function ui(){ tabs(); tools(); chip(); cards(); see(); }
 
 /* ================================================================ the guided tour: one idea per step, shown on the globe
@@ -990,7 +999,7 @@ LAB.reset(()=>{ const v=S.view; if(S.flatOn){ S.flatOn=false; morph=morphT=0; U.
   Object.assign(S,JSON.parse(JSON.stringify(S0))); S.view=v; earthG.scale.set(1,1,1); atm.scale.set(1,1,1); VIEW.tPanX=VIEW.tPanY=0; setView(v); },root);
 
 
-window.GNAV3D={ guide(i,v){ if(v&&v!==S.view) setView(v,true); gGo(i||0); }, show(v,o){ o=o||{}; if(o.a) S.a=o.a; if(o.b) S.b=o.b; if(o.place){ S.place=o.place; S.pick=null; } if(o.proj) S.proj=o.proj;
+window.GNAV3D={ look(lat,lon,d){ face(lat,lon,d); }, guide(i,v){ if(v&&v!==S.view) setView(v,true); gGo(i||0); }, show(v,o){ o=o||{}; if(o.a) S.a=o.a; if(o.b) S.b=o.b; if(o.place){ S.place=o.place; S.pick=null; } if(o.proj) S.proj=o.proj;
   if(o.doy) S.doy=o.doy; if(o.utc!=null) S.utc=o.utc; if(o.trk!=null) S.trk=o.trk; if(o.show) Object.assign(S.show,o.show);
   setView(v||S.view); if(o.unroll) setTimeout(()=>unroll(true),700); if(o.fly){ S.f=0; S.fly=true; sync(); tools(); }
   root.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'center'}); } };
