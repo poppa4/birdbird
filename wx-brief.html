@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Meteorological information for flight planning (EASA 050 10): read upper wind and temperature charts and wind barbs, interpret visible and infrared satellite pictures, and put METAR, TAF, SIGMET and SIGWX together along a route on five realistic days: freezing rain, mountain waves, a jet stream with CAT, embedded CBs and radiation fog.">
+<link rel="canonical" href="https://nordap.eu/wx-brief">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NORDAP">
+<meta property="og:title" content="Weather briefing for a flight · NORDAP">
+<meta property="og:description" content="Meteorological information for flight planning (EASA 050 10): read upper wind and temperature charts and wind barbs, interpret visible and infrared satellite pictures, and put METAR, TAF, SIGMET and SIGWX together along a route on five realistic days: freezing rain, mountain waves, a jet stream with CAT, embedded CBs and radiation fog.">
+<meta property="og:url" content="https://nordap.eu/wx-brief">
+<meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weather briefing for a flight · NORDAP</title>
+<link rel="stylesheet" href="lab.css?v=16">
+<link rel="stylesheet" href="site.css?v=45">
+<style>
+/* the weather briefing figure: one dark canvas, three views (fpkit.js) */
+.fp-vp{background:radial-gradient(130% 100% at 50% 0%,#1d2832 0%,#121a21 55%,#0c1217 100%)}
+#xcv{display:block;width:100%;aspect-ratio:16/9;touch-action:manipulation}
+.fp-vp .vchip{max-width:calc(100% - 20px);gap:2px 18px}.fp-vp .vchip b{font-size:12px}
+.fp-vp .vchip b.r{color:#FF8A78}.fp-vp .vchip b.a{color:#F0C470}.fp-vp .vchip b.g{color:#8EDDB0}
+.vleg i.ln{height:3px;border-radius:2px}
+.xsec .ro2{margin-top:6px}
+.xsec .ctl .seg{margin-top:4px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Weather briefing for a flight", "description": "Meteorological information for flight planning (EASA 050 10): read upper wind and temperature charts and wind barbs, interpret visible and infrared satellite pictures, and put METAR, TAF, SIGMET and SIGWX together along a route on five realistic days: freezing rain, mountain waves, a jet stream with CAT, embedded CBs and radiation fog.", "url": "https://nordap.eu/wx-brief", "inLanguage": ["en", "nb"], "isPartOf": {"@type": "WebSite", "name": "NORDAP", "url": "https://nordap.eu/"}, "educationalLevel": "ATPL", "learningResourceType": "Interactive simulation"}</script>
+</head>
+<body data-title="Weather briefing for a flight">
+<script src="site.js?v=169"></script>
+<div class="page">
+  <nav class="labnav" aria-label="Virtual Labs"></nav>
+  <header class="lhead">
+    <div class="brand">
+      <div class="eyebrow">NORDAP Virtual Labs · Meteorology</div>
+      <h1>Weather briefing for a flight</h1>
+      <p data-tx="lead">From the charts to the decision: read the upper wind and temperature chart, interpret satellite pictures in visible and infrared light, and put METAR, TAF, SIGMET and SIGWX together along the route on five realistic days.</p>
+    </div>
+    <div class="hright"></div>
+  </header>
+  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#explore">The model</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
+  <section class="card" id="understand" data-step="understand">
+    <div class="eyebrow">1 · Understand</div>
+    <h2>Key concepts</h2>
+    <div id="corePic"></div>
+    <p class="kintro" id="kin"></p>
+    <div id="kcGrid"></div>
+    <div class="dd deep" id="full">
+      <h3 id="ddH">Deep dive</h3>
+      <div id="ddList"></div>
+    </div>
+  </section>
+  <section class="card" id="explore" data-step="explore">
+    <div class="eyebrow">2 · Explore</div>
+    <h2>The model</h2>
+    <p class="lead" id="xLead"></p>
+    <div class="xapp">
+      <div class="xvp fp-vp" id="xvp" data-lab-model>
+        <div class="vbar"><div class="vtabs" id="vtabs" role="tablist" aria-label="View"></div></div>
+        <div class="vcv" id="vcv">
+          <canvas id="xcv" aria-label="Weather briefing for a flight: charts, satellite and the route."></canvas>
+          <div class="vchip" id="chip" aria-live="polite"></div>
+        </div>
+        <div class="vleg" id="vleg"></div>
+      </div>
+      <p class="xsee" id="xsee"></p>
+      <details class="xpanel" id="xpanel" open aria-label="Controls">
+        <summary class="xsum"><span>Controls</span><span class="xsv" id="xsv"></span></summary>
+      </details>
+      <div class="tryblk" id="try" data-step="try">
+        <h3>Try it</h3>
+        <p class="note" id="tryLead"></p>
+        <div class="tstep" id="tstep"></div>
+      </div>
+    </div>
+  </section>
+  <section class="card" id="debrief" data-step="debrief">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Key points</h2>
+    <ul class="take" id="take"></ul>
+    <div class="maid" id="maid"><span class="k"></span><b></b><p></p></div>
+  </section>
+  <section class="card" id="quiz" data-step="check">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Test yourself</h2>
+    <div id="qbox"></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="lab.js?v=75"></script>
+<script src="concepts.js?v=15"></script>
+<script src="corepic.js?v=14"></script>
+<script src="fpkit.js?v=2"></script>
+<script src="wx-brief.js?v=1"></script>
+</body>
+</html>
