@@ -52,7 +52,7 @@ html[lang=nb] .src .att::before{content:"Kreditering: "}
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Data sources and licences">
-<script src="site.js?v=156"></script>
+<script src="site.js?v=157"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
@@ -238,7 +238,7 @@ html[lang=nb] .src .att::before{content:"Kreditering: "}
 
   <section class="card" id="software">
     <h2>Fonts and software</h2>
-    <p class="lead">All fonts and libraries are served from NORDAP itself. No page loads fonts or scripts from a third-party service. The only exception is the lettering inside the Route Explorer map, which comes with the OpenFreeMap tiles.</p>
+    <p class="lead" data-tx="sc_lead">All fonts and libraries are served from NORDAP itself, with three exceptions: the lettering inside the Route Explorer map, which comes with the OpenFreeMap tiles; the optional speech models in the radio trainer, which are downloaded from jsDelivr and Hugging Face when you choose speech on your own device; and one YouTube video, which loads only when you press play.</p>
     <div class="src">
       <div class="hd"><span>Component</span><span>Used for</span><span>Licence</span></div>
       <div><div class="nm"><b>Archivo, Public Sans, IBM Plex Mono</b><span>Typefaces</span></div>
@@ -268,7 +268,17 @@ html[lang=nb] .src .att::before{content:"Kreditering: "}
       <div><div class="nm"><b>Mammoth</b><span>Word document reader</span></div>
         <div class="use"><p>Reading Word documents in your browser for Flight Intelligence.</p></div>
         <div class="lic"><span class="tag at">BSD 2-Clause</span></div></div>
+      <div><div class="nm"><b>ElevenLabs client</b><span data-tx="sw1n">Voice session library</span></div>
+        <div class="use"><p data-tx="sw1u">Connects Live ATC in the radio drills to the ElevenLabs voice service. Loaded only when a session starts.</p></div>
+        <div class="lic"><span class="tag at">MIT</span></div></div>
+      <div><div class="nm"><b>kokoro-js and Kokoro-82M</b><span data-tx="sw2n">Speech synthesis on your device</span></div>
+        <div class="use"><p data-tx="sw2u">The natural controller voice in the radio trainer, when you choose it. Downloaded from jsDelivr and Hugging Face, then run in your browser.</p></div>
+        <div class="lic"><span class="tag at">Apache 2.0</span></div></div>
+      <div><div class="nm"><b>transformers.js and Whisper</b><span data-tx="sw3n">Speech recognition on your device</span></div>
+        <div class="use"><p data-tx="sw3u">Speech recognition in the radio trainer, when you choose it. Downloaded from jsDelivr and Hugging Face, then run in your browser.</p></div>
+        <div class="lic"><span class="tag at">Apache 2.0 · MIT</span></div></div>
     </div>
+    <p class="note" data-tx="sc_voice">Voices and film sound: the controller in Live ATC speaks with an ElevenLabs voice, and the narrator and the music in the overview films were made with ElevenLabs. They are computer-generated, not recordings of a person.</p>
     <p class="note">Spotted a missing attribution or a source used outside its terms? <a href="about.html#contact">Contact</a></p>
   </section>
 </div>
@@ -356,6 +366,16 @@ LAB.add({'Sections':'Sections'},{
  'Spotted a missing attribution or a source used outside its terms?':'Ser du en manglende kreditering eller en kilde som brukes utenfor vilkårene?',
  'SRTM, GMTED2010 and ETOPO1':'SRTM, GMTED2010 og ETOPO1',
  'Contact':'Kontakt'
+});
+LAB.tx({
+ "sc_lead":"Alle skrifttyper og biblioteker leveres fra NORDAP selv, med tre unntak: bokstavene inne i kartet i Route Explorer, som følger med OpenFreeMap-flisene; de valgfrie talemodellene i radiotreneren, som lastes ned fra jsDelivr og Hugging Face når du velger tale på din egen enhet; og én YouTube-video, som bare lastes når du trykker på spill av.",
+ "sw1n":"Bibliotek for taleøkter",
+ "sw1u":"Kobler Live ATC i radioøvelsene til taletjenesten ElevenLabs. Lastes bare når en økt starter.",
+ "sw2n":"Talesyntese på enheten din",
+ "sw2u":"Den naturlige flygelederstemmen i radiotreneren, når du velger den. Lastes ned fra jsDelivr og Hugging Face, og kjøres så i nettleseren din.",
+ "sw3n":"Talegjenkjenning på enheten din",
+ "sw3u":"Talegjenkjenning i radiotreneren, når du velger den. Lastes ned fra jsDelivr og Hugging Face, og kjøres så i nettleseren din.",
+ "sc_voice":"Stemmer og filmlyd: flygelederen i Live ATC snakker med en ElevenLabs-stemme, og fortellerstemmen og musikken i oversiktsfilmene er laget med ElevenLabs. De er datagenerert, ikke opptak av en person."
 });
 LAB.start('sources');
 })();

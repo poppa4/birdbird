@@ -343,6 +343,7 @@ async function registerVerify(c) {
     .bind(v.credentialId, userId, JSON.stringify(v.jwk), v.alg, v.signCount, JSON.stringify(v.transports), label, null, v.backupEligible ? 1 : 0, v.backedUp ? 1 : 0, c.now));
   if (ch.data.newUser) stmts.push(...await newSessionStmts(c, userId, 'signup'));
   await c.db.batch(stmts);
+  if (ch.data.newUser) await noteTerms(c, userId);
   return json({ ok: true, created: !!ch.data.newUser, user: { id: userId, name: ch.data.name || (s && s.name) || null }, credential: { id: v.credentialId, name: label, synced: v.backupEligible }, recoveryCode },
     200, { 'set-cookie': c.setCookie });
 }
@@ -403,6 +404,20 @@ async function logout(c) {
    recovery code. The two columns are added on first use (migration 0007, idempotent). */
 const PW_ITER = 100000, RESET_MS = 60 * 60e3, VERIFY_MS = 7 * DAY;
 const pwColsOk = new WeakSet();   // per D1 binding
+/* The version of the terms of use (terms.html, "Last updated") that a new account accepts. Kept per account, so it can be
+   shown which terms an account was created under. The table is made on first use (also in migrations/0009_errors_terms.sql).
+   Never stops a sign-up: if the note cannot be written, the account is still made. */
+export const TERMS_VERSION = '2026-12-02';
+const termsOk = new WeakSet();
+async function ensureTerms(c) {
+  if (termsOk.has(c.db)) return;
+  await c.db.prepare('CREATE TABLE IF NOT EXISTS terms_accept (user_id TEXT NOT NULL, version TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, version))').run();
+  termsOk.add(c.db);
+}
+async function noteTerms(c, userId) {
+  try { await ensureTerms(c); await c.db.prepare('INSERT INTO terms_accept (user_id, version, at) VALUES (?1, ?2, ?3) ON CONFLICT(user_id, version) DO NOTHING').bind(userId, TERMS_VERSION, c.now).run(); }
+  catch (e) { console.error('nordap terms', e && e.message); }
+}
 async function ensurePasswordColumns(c) {
   if (pwColsOk.has(c.db)) return;
   try { await c.db.prepare('SELECT password_hash, password_set_at FROM users LIMIT 1').first(); pwColsOk.add(c.db); return; } catch (e) {}
@@ -474,6 +489,7 @@ async function pwSignup(c) {
       .bind(userId, name, email, await hashPassword(pw), c.now, await hashRecovery(recoveryCode)),
     ...await newSessionStmts(c, userId, 'password')
   ]);
+  await noteTerms(c, userId);
   let verifySent = false;
   try { verifySent = await sendVerify(c, userId, email, false); } catch (e) { verifySent = false; } // the account works anyway; the e-mail can be sent again
   return json({ ok: true, created: true, user: { id: userId, name }, recoveryCode, verifySent }, 200, { 'set-cookie': c.setCookie });
@@ -642,6 +658,7 @@ async function meDelete(c) {
     c.db.prepare('DELETE FROM users WHERE id = ?1').bind(id)
   ]);
   await c.db.prepare('DELETE FROM ai_usage WHERE user_id = ?1').bind(id).run().catch(() => {}); // Flight Intelligence counters (table from migration 0002; absent is fine)
+  await c.db.prepare('DELETE FROM terms_accept WHERE user_id = ?1').bind(id).run().catch(() => {}); // accepted terms (table made on first sign-up; absent is fine)
   await deleteAllFiles(c.env, id).catch(e => console.error('nordap files delete', e && e.message)); // document files in the cloud (R2), if switched on
   return json({ ok: true, deleted: true }, 200, { 'set-cookie': cookieHeader('', 0) });
 }
@@ -658,6 +675,8 @@ async function meExport(c) {
   ]);
   let ai = [];
   try { ai = ((await db.prepare('SELECT day, requests, tokens FROM ai_usage WHERE user_id = ?1 ORDER BY day').bind(id).all()).results || []); } catch (e) { ai = []; } // migration 0002
+  let terms = [];
+  try { terms = ((await db.prepare('SELECT version, at FROM terms_accept WHERE user_id = ?1 ORDER BY at').bind(id).all()).results || []); } catch (e) { terms = []; } // made on first sign-up
   const iso = t => t == null ? null : new Date(t).toISOString();
   const tok = readCookie(c.request, COOKIE);
   const cur = tok && /^[A-Za-z0-9_-]{43}$/.test(tok) ? await hashToken(tok) : null;
@@ -669,6 +688,7 @@ async function meExport(c) {
     user: u ? { id: u.id, name: u.name || null, email: u.email || null, emailVerified: iso(u.email_verified_at), recoveryCodeCreated: iso(u.recovery_created_at), created: iso(u.created_at), updated: iso(u.updated_at) } : null,
     passkeys: (creds.results || []).map(x => { let tr = null; try { tr = x.transports ? JSON.parse(x.transports) : null; } catch (e) {} return { device: x.name || null, created: iso(x.created_at), lastUsed: iso(x.last_used_at), transports: tr, synced: !!x.backup_eligible, backedUp: !!x.backed_up }; }),
     sessions: (sess.results || []).map(x => ({ device: x.device || null, signedInWith: x.via || null, created: iso(x.created_at), lastSeen: iso(x.last_seen_at), expires: iso(x.expires_at), thisDevice: x.id_hash === cur })),
+    termsAccepted: terms.map(x => ({ version: x.version, accepted: iso(x.at) })),
     syncedData: namespaces,
     aiUsage: ai.map(x => ({ day: x.day, requests: x.requests, tokens: x.tokens })),
     notes: 'Not included: the passkeys\' public keys, the stored hashes of the session id and recovery code, and rate-limit counters (keyed hashes that cannot be linked back to you).'

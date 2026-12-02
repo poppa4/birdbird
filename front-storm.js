@@ -79,7 +79,7 @@
     try {
       if (!window.THREE) await load('three.min.js?v=128');
       if (!window.CBM) await load('cbmodel.js?v=2');
-      if (!window.CB3D) await load('cb3d.js?v=5');
+      if (!window.CB3D) await load('cb3d.js?v=6');
     } catch (e) { return; }
     model();
     V = CB3D.init({ host: view, canvas: cv, labels: lab, T: () => '', labelSet: labels });

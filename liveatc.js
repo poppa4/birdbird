@@ -93,7 +93,7 @@ function draw(){
         <button class="btn" id="lvDeb" type="button">${esc(L(tr('Debrief','Debrief')))}</button>
         <button class="btn" id="lvEnd" type="button">${esc(L(tr('End','Avslutt')))}</button>
       </div>
-      <p class="note">${esc(L(tr('Fictional values for training, not for navigation. Your voice is sent to ElevenLabs for this session only and is not recorded by NORDAP.','Oppdiktede verdier for trening, ikke for navigasjon. Stemmen din sendes til ElevenLabs bare for denne økten og tas ikke opp av NORDAP.')))}</p>
+      <p class="note">${esc(L(tr('Fictional values for training, not for navigation. The controller is an AI. Your voice is sent to ElevenLabs while the session runs; the sound is not saved, and a written transcript is kept for 30 days. Do not give personal details.','Oppdiktede verdier for trening, ikke for navigasjon. Flygelederen er en AI. Stemmen din sendes til ElevenLabs mens økten pågår; lyden lagres ikke, og en skriftlig utskrift oppbevares i 30 dager. Ikke oppgi personlige opplysninger.')))}</p>
     </div>
   </div>`;
   wire();

@@ -487,7 +487,8 @@ test('GET /api/me/export: the account, passkeys, sessions, synced data and AI co
   const r = await br.call('GET', '/api/me/export');
   assert.equal(r.status, 200);
   const e = r.body;
-  assert.deepEqual(Object.keys(e).sort(), ['aiUsage', 'exported', 'notes', 'ok', 'passkeys', 'sessions', 'syncedData', 'user']);
+  assert.deepEqual(Object.keys(e).sort(), ['aiUsage', 'exported', 'notes', 'ok', 'passkeys', 'sessions', 'syncedData', 'termsAccepted', 'user']);
+  assert.ok(Array.isArray(e.termsAccepted));   // the version of the terms of use the account accepted, and when
   assert.equal(e.user.id, uid); assert.equal(e.user.name, 'Exporter');
   assert.ok(e.user.created && e.user.recoveryCodeCreated);
   assert.equal(e.passkeys.length, 1);

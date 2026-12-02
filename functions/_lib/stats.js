@@ -15,10 +15,17 @@
    Storage (D1, binding DB; made here on first use, also in migrations/0008_stats.sql):
      stat_day(day, vid, first_at, views)   one row per visitor per day (UTC)
      stat_page(day, path, views)           page views per path per day
-     stat_live(vid, at, path)              last heartbeat per visitor (cleared after 10 minutes) */
+     stat_live(vid, at, path)              last heartbeat per visitor (cleared after 10 minutes)
+     stat_err(day, sig, path, msg, src, kind, browser, n, first_at, last_at)   error reports, one row per distinct error per day
+
+   POST /api/err { p: path, m: message, s: file:line, k: 'error'|'promise'|'load' }   a script error or a file that did not
+   load, sent by site.js, so the owner sees what breaks for visitors without looking for it. Kept: the page, the message
+   (e-mail addresses and anything after ? or # in addresses removed, 240 characters at most), the file and line, the kind
+   of browser and how often it happened. No IP address, no account and no visitor hash. Rows are deleted after 30 days. */
 import { json, getSession, requireSession, fail, ipOf } from './api.js';
 
 const LIVE_MS = 120000, DAY_MS = 86400000, KEEP_DAYS = 400;
+const ERR_KEEP_DAYS = 30, ERR_PER_DAY = 300;
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|curl|wget|python|httpclient|monitor/i;
 const day = t => new Date(t).toISOString().slice(0, 10);
 const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -30,7 +37,8 @@ export function statsSchema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS stat_day (day TEXT NOT NULL, vid TEXT NOT NULL, first_at INTEGER NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, vid))'),
     db.prepare('CREATE TABLE IF NOT EXISTS stat_page (day TEXT NOT NULL, path TEXT NOT NULL, views INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, path))'),
     db.prepare('CREATE TABLE IF NOT EXISTS stat_live (vid TEXT PRIMARY KEY, at INTEGER NOT NULL, path TEXT NOT NULL DEFAULT \'\')'),
-    db.prepare('CREATE INDEX IF NOT EXISTS stat_live_at ON stat_live (at)')
+    db.prepare('CREATE INDEX IF NOT EXISTS stat_live_at ON stat_live (at)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS stat_err (day TEXT NOT NULL, sig TEXT NOT NULL, path TEXT NOT NULL, msg TEXT NOT NULL, src TEXT NOT NULL DEFAULT \'\', kind TEXT NOT NULL DEFAULT \'\', browser TEXT NOT NULL DEFAULT \'\', n INTEGER NOT NULL DEFAULT 0, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL, PRIMARY KEY (day, sig))')
   ]).catch(e => { ready.delete(db); throw e; });
   ready.set(db, p); return p;
 }
@@ -63,6 +71,29 @@ export async function ping(c) {
   return new Response(null, { status: 204 });
 }
 
+/* ---------- error reports ---------- */
+/* an error text as it is kept: one line, no e-mail addresses, nothing after ? or # in an address */
+export function cleanErr(v, max) {
+  return String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[e-mail]').replace(/(https?:\/\/[^\s?#]+)[?#]\S*/g, '$1').replace(/\s+/g, ' ').trim().slice(0, max || 240);
+}
+const browserOf = ua => (/Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other') + (/iPhone|iPad/.test(ua) ? ' · iOS' : /Android/.test(ua) ? ' · Android' : '');
+export async function errReport(c) {
+  const ua = c.request.headers.get('user-agent') || '';
+  if (!ua || BOT.test(ua)) return new Response(null, { status: 204 });
+  let body = {}; try { body = JSON.parse((await c.request.text()).slice(0, 1500) || '{}') || {}; } catch (e) {}
+  const msg = cleanErr(body.m, 240); if (!msg) return new Response(null, { status: 204 });
+  const path = cleanPath(body.p), src = cleanErr(body.s, 120), kind = /^(error|promise|load)$/.test(body.k) ? body.k : 'error', d = day(c.now);
+  const sig = (await hex('bb-err|' + path + '|' + msg + '|' + src)).slice(0, 16);
+  await statsSchema(c.db);
+  /* a new kind of error is only added while the day has room: nobody can fill the table */
+  const have = await c.db.prepare('SELECT (SELECT COUNT(*) FROM stat_err WHERE day = ?1) AS total, (SELECT n FROM stat_err WHERE day = ?1 AND sig = ?2) AS n').bind(d, sig).first();
+  if (have && have.n == null && have.total >= ERR_PER_DAY) return new Response(null, { status: 204 });
+  const st = [c.db.prepare('INSERT INTO stat_err (day, sig, path, msg, src, kind, browser, n, first_at, last_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1, ?8, ?8) ON CONFLICT(day, sig) DO UPDATE SET n = n + 1, last_at = excluded.last_at, browser = excluded.browser').bind(d, sig, path, msg, src, kind, browserOf(ua), c.now)];
+  if (Math.random() < 0.05) st.push(c.db.prepare('DELETE FROM stat_err WHERE day < ?1').bind(day(c.now - ERR_KEEP_DAYS * DAY_MS)));
+  await c.db.batch(st);
+  return new Response(null, { status: 204 });
+}
+
 const list = v => String(v || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 /* is this session the site's owner? */
 export async function isAdmin(c, s) {
@@ -81,7 +112,7 @@ export async function adminStats(c) {
   await statsSchema(c.db);
   const today = day(c.now), from14 = day(c.now - 13 * DAY_MS), from7 = day(c.now - 6 * DAY_MS), from30 = day(c.now - 29 * DAY_MS);
   const q = (sql, ...a) => c.db.prepare(sql).bind(...a);
-  const [live, livePages, days, pToday, pWeek, tot30, users, new7, new30, active30] = await Promise.all([
+  const [live, livePages, days, pToday, pWeek, tot30, users, new7, new30, active30, errList, errTot] = await Promise.all([
     q('SELECT COUNT(*) AS n FROM stat_live WHERE at > ?1', c.now - LIVE_MS),
     q('SELECT path, COUNT(*) AS n FROM stat_live WHERE at > ?1 GROUP BY path ORDER BY n DESC LIMIT 8', c.now - LIVE_MS),
     q('SELECT day, COUNT(*) AS visitors, SUM(views) AS views FROM stat_day WHERE day >= ?1 GROUP BY day ORDER BY day', from14),
@@ -91,7 +122,9 @@ export async function adminStats(c) {
     q('SELECT COUNT(*) AS n FROM users'),
     q('SELECT COUNT(*) AS n FROM users WHERE created_at > ?1', c.now - 7 * DAY_MS),
     q('SELECT COUNT(*) AS n FROM users WHERE created_at > ?1', c.now - 30 * DAY_MS),
-    q('SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE last_seen_at > ?1', c.now - 30 * DAY_MS)
+    q('SELECT COUNT(DISTINCT user_id) AS n FROM sessions WHERE last_seen_at > ?1', c.now - 30 * DAY_MS),
+    q('SELECT path, msg, src, kind, MAX(browser) AS browser, SUM(n) AS n, MIN(first_at) AS first_at, MAX(last_at) AS last_at FROM stat_err WHERE day >= ?1 GROUP BY path, msg, src ORDER BY last_at DESC LIMIT 30', from7),
+    q('SELECT COALESCE(SUM(CASE WHEN day = ?1 THEN n ELSE 0 END), 0) AS today, COALESCE(SUM(n), 0) AS week FROM stat_err WHERE day >= ?2', today, from7)
   ].map(st => st.all()));
   const first = r => (r.results && r.results[0]) || {};
   const byDay = new Map((days.results || []).map(r => [r.day, r]));
@@ -105,6 +138,7 @@ export async function adminStats(c) {
     month: { visitors: first(tot30).visitors || 0, views: first(tot30).views || 0 },
     days: series,
     pages: { today: pToday.results || [], week: pWeek.results || [] },
-    members: { total: first(users).n || 0, new7: first(new7).n || 0, new30: first(new30).n || 0, active30: first(active30).n || 0 }
+    members: { total: first(users).n || 0, new7: first(new7).n || 0, new30: first(new30).n || 0, active30: first(active30).n || 0 },
+    errors: { today: first(errTot).today || 0, week: first(errTot).week || 0, list: errList.results || [] }
   }, 200, { 'set-cookie': c.setCookie, 'cache-control': 'no-store' });
 }

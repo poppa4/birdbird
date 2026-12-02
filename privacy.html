@@ -53,14 +53,14 @@
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Privacy">
-<script src="site.js?v=156"></script>
+<script src="site.js?v=157"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
       <div class="eyebrow">NORDAP · Privacy</div>
       <h1>Privacy</h1>
       <p>What NORDAP stores, where it is stored, and how to remove it, in plain language.</p>
-      <div class="lmeta"><span class="mi"><span class="k">Last updated</span><span class="v">2026-11-20</span></span></div>
+      <div class="lmeta"><span class="mi"><span class="k">Last updated</span><span class="v">2026-12-02</span></span></div>
     </div>
   </header>
   <nav class="snav" aria-label="Sections"><a href="#short">The short version</a><a href="#stored">What is stored</a><a href="#account">Accounts and sync</a><a href="#ai">AI features</a><a href="#forms">Forms and sharing</a><a href="#tracking">Cookies and tracking</a><a href="#clear">Clear your data</a><a href="#who">Who is responsible</a><a href="#changes">Changes</a></nav>
@@ -72,7 +72,7 @@
       <li>With an account, your progress, briefing packs, routes and settings are also saved on NORDAP’s server, so they follow you to your other devices. You can delete the account at any time.</li>
       <li>Documents you add, such as an AFM, QRH or SOP, are processed and stored in your own browser. A private copy is kept in your account only if you are signed in and cloud storage for documents is switched on.</li>
       <li>Messages you send through a form, and flows you publish in the flow library, are stored on NORDAP’s server. See Forms and sharing.</li>
-      <li>AI features only send something when you use them. On nordap.eu the requests go to Cloudflare Workers AI (or Anthropic, if that is switched on); nothing of the question or the answer is stored.</li>
+      <li data-tx="pv_ai">AI features only send something when you use them. Questions to Flight Intelligence go to Cloudflare Workers AI (or Anthropic, if that is switched on) and are not stored. Live ATC is a voice session with ElevenLabs: the sound is not saved, and a written transcript is kept for 30 days.</li>
       <li>No tracking, no tracking cookies and no advertising. Visits are only counted anonymously, without cookies. The only cookie is the sign-in cookie, and only if you sign in.</li>
       <li>Fonts are served from NORDAP itself, not from Google or another third party.</li>
     </ul>
@@ -133,6 +133,8 @@
         <p>Flight Intelligence, the oral exam in the type rating trainer and some training exercises use an AI model. On nordap.eu the request is answered by Cloudflare Workers AI (Cloudflare, Inc.), which runs an open model on Cloudflare’s network and does not use the requests to train models. If NORDAP switches to Anthropic’s Claude for answers, the request goes to Anthropic instead, which does not train on requests sent through its API either. When NORDAP runs inside Claude, the request goes through your own Claude account.</p>
         <p>A request contains your question and the passages from your documents that are needed to answer it, not the whole library. NORDAP does not store or log the question or the answer. It only counts how many questions are asked per day: for an account, under your account; without an account, under a one-way code made from your IP address with a key that changes every day, never the IP address itself. The counts are deleted after five weeks.</p>
         <p>In the radio trainers, the controller’s words and, while you hold the talk button, the recording of your call are sent to Cloudflare Workers AI to be spoken and written out. The recording is used for that one call and is not stored; you can choose recognition on your device or in the browser instead under Voice and settings. The controller’s lines are kept in Cloudflare’s cache by their text, so the same line is not made twice; they contain no personal data.</p>
+        <p data-tx="pv_live">Live ATC, in the radio drills, is a spoken session with an AI controller. It runs on ElevenLabs (ElevenLabs Inc., United States), which recognises your speech, has an Anthropic Claude model write the controller’s reply, and speaks it. While a session is running, the sound from your microphone is sent to ElevenLabs. The sound is not saved. A written transcript of the session is kept in NORDAP’s ElevenLabs account for 30 days and is then deleted; NORDAP can read it to find faults and improve the trainer. It is not linked to your NORDAP account or your name, so do not give personal details in a session. Nothing is sent before you start a session, and a session ends after 12 minutes at the latest.</p>
+        <p data-tx="pv_dev">If you choose speech recognition or the natural controller voice on your own device in the radio trainer, the speech models (about 80 to 90 MB each) are downloaded once from the public file servers jsDelivr and Hugging Face and kept in your browser. Those servers see your IP address, as any web server does, but your voice never leaves the device.</p>
         <p>Where no AI is available, the AI features are switched off and nothing is sent.</p>
       </div>
       <p class="callout caution"><span class="ct">Before it changes</span>If the company that answers the AI requests changes, this page will be updated before the change is switched on.</p>
@@ -165,6 +167,8 @@
       <p>NORDAP does not use tracking or third-party analytics tools and shows no advertising. No tracking pixels, no social media widgets. NORDAP counts visits itself, anonymously: to know how many people use the site and which pages, each page sends a small count when it opens and once a minute while it is open. Nothing is stored on your device for this. The server keeps only a code made from the day, your IP address and your browser type; the IP address itself is not kept, and the code changes every day, so you cannot be followed from one day to the next or to other sites. Counts are kept for about 13 months. The only cookie is the sign-in cookie, set when you sign in to an account and removed when you sign out. It is needed for the account to work and is never used to follow you.</p>
       <p>The fonts are stored with the site and loaded from it, so opening a page does not send your address to a font service.</p>
       <p>Like any website, the server that delivers the pages may keep ordinary technical logs, such as the time of a request and an IP address, for operation and security. NORDAP does not use them to follow you.</p>
+      <p data-tx="pv_err">If a page fails, for example a script error or a file that does not load, your browser sends NORDAP a short error report: the page, the error message, the file and line, and the kind of browser. It contains no account, no IP address and nothing you have typed. Reports are kept for 30 days and are only used to find and fix faults.</p>
+      <p data-tx="pv_yt">One lab offers a video from YouTube. It is only loaded if you press play, from youtube-nocookie.com; from then on Google receives your IP address and handles the playback under its own terms.</p>
     </div>
   </section>
 
@@ -195,7 +199,7 @@
     <div class="pv-text">
       <p>NORDAP is run by Daniel Nilsson, a private person in Norway, who is responsible for the processing of personal data described on this page (the data controller).</p>
       <p>Why the data is processed: for an account and the features you choose to use, to provide the service you ask for (GDPR article 6(1)(b)). For forms, to answer you, and for sign-in counters and server logs, to keep NORDAP secure and working (legitimate interest, article 6(1)(f)).</p>
-      <p>Cloudflare (hosting, database, file storage and the free AI model), Resend (e-mail) and, if switched on, Anthropic (AI answers) process data on NORDAP’s behalf. Some of them are based in the United States; transfers rely on the EU–US Data Privacy Framework or the EU standard contractual clauses.</p>
+      <p data-tx="pv_proc">Cloudflare (hosting, database, file storage and the free AI model), Resend (e-mail), ElevenLabs (Live ATC) and, if switched on, Anthropic (AI answers) process data on NORDAP’s behalf. Some of them are based in the United States; transfers rely on the EU–US Data Privacy Framework or the EU standard contractual clauses.</p>
       <p>You can ask to see, correct, export or delete your data, and you can object to processing. Much of it you can do yourself on the Account page. For anything else, write through the contact form and choose Privacy.</p>
       <p>You can also complain to the Norwegian Data Protection Authority (Datatilsynet), datatilsynet.no.</p>
     </div>
@@ -207,7 +211,7 @@
     <div class="pv-text">
       <p>School features or other new services would change what is stored and where. This page will be updated before any of that is switched on.</p>
     </div>
-    <p class="btns"><a class="btn" href="about.html#contact" data-contactform>Contact</a><a class="btn quiet" href="sources.html">Data sources and licences</a></p>
+    <p class="btns"><a class="btn" href="about.html#contact" data-contactform>Contact</a><a class="btn quiet" href="sources.html">Data sources and licences</a><a class="btn quiet" href="terms.html" data-tx="pv_terms">Terms of use</a></p>
   </section>
 </div>
 <script src="lab.js?v=63"></script>
@@ -348,6 +352,15 @@ LAB.add({'Sections':'Sections'},{
  "Removes progress, settings, saved plans, setups and documents that NORDAP has stored in this browser. It cannot be undone. If you are signed in, you are signed out first, and the copy in your account is kept.":"Fjerner progresjon, innstillinger, lagrede planer, oppsett og dokumenter som NORDAP har lagret i denne nettleseren. Det kan ikke angres. Er du logget inn, logges du ut først, og kopien på kontoen beholdes.",
  "Data saved to your NORDAP account is removed by deleting the account on the Account page. Data kept with your Claude account, when NORDAP runs inside Claude, is removed by deleting the saved items inside NORDAP.":"Data som er lagret på NORDAP-kontoen, fjerner du ved å slette kontoen på Konto-siden. Data som ligger hos Claude-kontoen din når NORDAP kjører inne i Claude, fjerner du ved å slette de lagrede elementene inne i NORDAP.",
  'School features or other new services would change what is stored and where. This page will be updated before any of that is switched on.':'Skolefunksjoner eller andre nye tjenester vil endre hva som lagres og hvor. Denne siden oppdateres før noe av det slås på.'
+});
+LAB.tx({
+ "pv_ai":"AI-funksjonene sender bare noe når du bruker dem. Spørsmål til Flight Intelligence går til Cloudflare Workers AI (eller Anthropic, hvis det er slått på) og lagres ikke. Live ATC er en taleøkt med ElevenLabs: lyden lagres ikke, og en skriftlig utskrift oppbevares i 30 dager.",
+ "pv_live":"Live ATC, i radioøvelsene, er en taleøkt med en AI-flygeleder. Den kjører på ElevenLabs (ElevenLabs Inc., USA), som gjenkjenner det du sier, lar en Claude-modell fra Anthropic skrive flygelederens svar, og leser det opp. Mens en økt pågår, sendes lyden fra mikrofonen din til ElevenLabs. Lyden lagres ikke. En skriftlig utskrift av økten oppbevares i NORDAPs ElevenLabs-konto i 30 dager og slettes deretter; NORDAP kan lese den for å finne feil og forbedre treneren. Den er ikke knyttet til NORDAP-kontoen din eller navnet ditt, så ikke oppgi personlige opplysninger i en økt. Ingenting sendes før du starter en økt, og en økt avsluttes senest etter 12 minutter.",
+ "pv_dev":"Velger du talegjenkjenning eller den naturlige flygelederstemmen på din egen enhet i radiotreneren, lastes talemodellene (omtrent 80 til 90 MB hver) ned én gang fra de åpne filserverne jsDelivr og Hugging Face og blir liggende i nettleseren. De serverne ser IP-adressen din, slik enhver nettserver gjør, men stemmen din forlater aldri enheten.",
+ "pv_err":"Hvis en side feiler, for eksempel ved en skriptfeil eller en fil som ikke lastes, sender nettleseren din en kort feilmelding til NORDAP: siden, feilmeldingen, filen og linjen, og typen nettleser. Den inneholder ingen konto, ingen IP-adresse og ingenting du har skrevet. Meldingene oppbevares i 30 dager og brukes bare til å finne og rette feil.",
+ "pv_yt":"Én lab tilbyr en video fra YouTube. Den lastes bare hvis du trykker på spill av, fra youtube-nocookie.com; fra da av mottar Google IP-adressen din og håndterer avspillingen etter sine egne vilkår.",
+ "pv_proc":"Cloudflare (drift, database, fillagring og den gratis AI-modellen), Resend (e-post), ElevenLabs (Live ATC) og, hvis det er slått på, Anthropic (AI-svar) behandler data på vegne av NORDAP. Noen av dem holder til i USA; overføringene bygger på EU–US Data Privacy Framework eller EUs standard personvernbestemmelser.",
+ "pv_terms":"Vilkår for bruk"
 });
 LAB.start('privacy');
 count(); label(); LAB.onLang(()=>{ count(); label(); if(res.textContent) res.textContent=''; });

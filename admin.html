@@ -28,12 +28,15 @@
 .ad-tab td:first-child{font-family:var(--f-mono);font-size:13px;word-break:break-all}.ad-none{color:var(--ink-2);font-size:14px;margin:0}
 .ad-msg{margin:24px 0 0;padding:16px 18px;border:1px solid var(--rule);border-radius:var(--radius-lg);background:var(--sheet);max-width:70ch;line-height:1.5}
 .ad-msg code{font-family:var(--f-mono);background:var(--wash,#F2F4F5);padding:2px 6px;border-radius:4px;user-select:all;word-break:break-all}
+.ad-err{margin:16px 0 0}.ad-err h2 small{font:500 12.5px var(--f-mono);color:var(--ink-2);margin-left:10px;white-space:nowrap}
+.ad-el{list-style:none;margin:0;padding:0}.ad-el li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--rule)}.ad-el li:last-child{border-bottom:0}
+.ad-el .m{font:13px/1.45 var(--f-mono);color:var(--ink);word-break:break-word}.ad-el .w{grid-column:1;font-size:12.5px;color:var(--ink-2);word-break:break-all}.ad-el .c{grid-row:1/3;grid-column:2;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}.ad-el .c small{display:block;font-size:12px;color:var(--ink-2)}
 .ad-note{margin:16px 0 0;font-size:13px;color:var(--ink-2);max-width:80ch;line-height:1.5}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Admin">
-<script src="site.js?v=156"></script>
+<script src="site.js?v=157"></script>
 <div class="page">
   <header class="ad-head">
     <div class="eyebrow on">NORDAP · Admin</div>
@@ -69,6 +72,10 @@ LAB.start('admin');
     return s + '</svg>';
   }
   const table = rows => rows && rows.length ? `<table class="ad-tab">${rows.map(r => `<tr><td>${esc(r.path)}</td><td>${nf(r.views != null ? r.views : r.n)}</td></tr>`).join('')}</table>` : `<p class="ad-none">${L({ en: 'Nothing yet.', no: 'Ingenting ennå.' })}</p>`;
+  /* what broke for visitors (functions/_lib/stats.js): newest first, the same error on the same page counted together */
+  const when = t => new Date(t).toLocaleString(document.documentElement.lang === 'nb' ? 'nb-NO' : 'en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const kindOf = k => k === 'load' ? L({ en: 'file did not load', no: 'fil ble ikke lastet' }) : k === 'promise' ? L({ en: 'failed in the background', no: 'feilet i bakgrunnen' }) : L({ en: 'script error', no: 'skriptfeil' });
+  const errList = rows => rows && rows.length ? `<ul class="ad-el">${rows.map(r => `<li><span class="m">${esc(r.msg)}</span><span class="c">${nf(r.n)}×<small>${esc(when(r.last_at))}</small></span><span class="w">${esc(r.path)}${r.src ? ' · ' + esc(r.src) : ''} · ${esc(kindOf(r.kind))}${r.browser ? ' · ' + esc(r.browser) : ''}</span></li>`).join('')}</ul>` : `<p class="ad-none">${L({ en: 'No errors reported. Good.', no: 'Ingen feil meldt. Bra.' })}</p>`;
   function draw(j) {
     const M = j.members, tile = (k, v, sub, live) => `<div class="ad-t${live ? ' live' : ''}"><small>${k}</small><b>${live ? '<i aria-hidden="true"></i>' : ''}${nf(v)}</b><span>${sub || '&nbsp;'}</span></div>`;
     box.innerHTML = `<div class="ad-bar"><span>${L({ en: 'Updated ', no: 'Oppdatert ' })}${new Date(j.at).toLocaleTimeString(document.documentElement.lang === 'nb' ? 'nb-NO' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · ${L({ en: 'updates every 30 seconds', no: 'oppdateres hvert 30. sekund' })}</span><span class="sp"></span><button class="btn sm" id="adr" type="button">${L({ en: 'Update now', no: 'Oppdater nå' })}</button></div>` +
@@ -81,7 +88,8 @@ LAB.start('admin');
       tile(L({ en: 'Active members', no: 'Aktive medlemmer' }), M.active30, L({ en: 'signed in during the last 30 days', no: 'innlogget de siste 30 dagene' })) +
       `</div><div class="ad-grid"><div class="ad-card ad-chart"><h2>${L({ en: 'Last 14 days', no: 'Siste 14 dager' })}</h2>${chart(j.days)}<div class="ad-leg"><span><i style="background:var(--accent)"></i>${L({ en: 'Visitors', no: 'Besøkende' })}</span><span><i style="background:var(--rule-2,#cfd6dc)"></i>${L({ en: 'Page views', no: 'Sidevisninger' })}</span></div></div>` +
       `<div class="ad-card"><h2>${L({ en: 'Open right now', no: 'Åpne akkurat nå' })}</h2>${table(j.onlinePages)}</div></div>` +
-      `<div class="ad-grid"><div class="ad-card"><h2>${L({ en: 'Top pages today', no: 'Mest besøkt i dag' })}</h2>${table(j.pages.today)}</div><div class="ad-card"><h2>${L({ en: 'Top pages, 7 days', no: 'Mest besøkt, 7 dager' })}</h2>${table(j.pages.week)}</div></div>`;
+      `<div class="ad-grid"><div class="ad-card"><h2>${L({ en: 'Top pages today', no: 'Mest besøkt i dag' })}</h2>${table(j.pages.today)}</div><div class="ad-card"><h2>${L({ en: 'Top pages, 7 days', no: 'Mest besøkt, 7 dager' })}</h2>${table(j.pages.week)}</div></div>` +
+      (j.errors ? `<div class="ad-card ad-err"><h2>${L({ en: 'Errors on the site, 7 days', no: 'Feil på siden, 7 dager' })}<small>${nf(j.errors.today)} ${L({ en: 'today', no: 'i dag' })} · ${nf(j.errors.week)} ${L({ en: 'in 7 days', no: 'på 7 dager' })}</small></h2>${errList(j.errors.list)}</div><p class="ad-note">${L({ en: 'When a page fails for a visitor, the browser sends the error here: the page, the message, the file and line, and the kind of browser. No IP address and no account. Reports are deleted after 30 days.', no: 'Når en side feiler hos en besøkende, sender nettleseren feilen hit: siden, meldingen, filen og linjen, og typen nettleser. Ingen IP-adresse og ingen konto. Meldingene slettes etter 30 dager.' })}</p>` : '');
     $('adr').onclick = load;
   }
   async function load() {

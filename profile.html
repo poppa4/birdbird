@@ -261,7 +261,7 @@ dialog.rs label input{margin-top:2px;accent-color:var(--warning)}
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Account">
-<script src="site.js?v=156"></script>
+<script src="site.js?v=157"></script>
 <div class="page">
   <header class="mt-head" id="top">
     <div class="brand">
@@ -650,6 +650,7 @@ function drawAcct(){ const A=AC(), body=el('acBody'), st=el('acState'); if(!body
           <label class="acc-f" for="acUpEmail">${L({en:'E-mail',no:'E-post'})}<input id="acUpEmail" type="email" autocomplete="username" inputmode="email" value="${esc(upEmail)}"></label>
           <label class="acc-f" for="acUpPw">${L({en:'Password',no:'Passord'})}<input id="acUpPw" type="password" autocomplete="new-password" minlength="8"><small>${L({en:'At least 8 characters.',no:'Minst 8 tegn.'})}</small></label>
           <div class="btns"><button type="submit" class="btn pri" id="acPwNew"${dis}>${L({en:'Create account',no:'Lag konto'})}</button></div>
+          <p class="note" style="margin:10px 0 0">${L({en:'By creating an account you accept the <a href="terms.html">terms of use</a>. The <a href="privacy.html">privacy page</a> says what is stored.',no:'Ved å lage en konto godtar du <a href="terms.html">vilkårene for bruk</a>. <a href="privacy.html">Personvernsiden</a> sier hva som lagres.'})}</p>
         </form>
         ${A.supported?`<p class="note">${L({en:'Once you are in, you can switch on sign-in with Face ID or fingerprint.',no:'Når du er inne, kan du slå på innlogging med Face ID eller fingeravtrykk.'})}</p>`:''}</div></div>
       <p class="note" style="margin-top:12px">${L({en:'Your data stays in this browser too, so NORDAP keeps working offline. The privacy page explains what is stored.',no:'Dataene ligger også i denne nettleseren, så NORDAP virker uten nett. Personvernsiden forklarer hva som lagres.'})} <a href="privacy.html#account">${L({en:'Privacy',no:'Personvern'})}</a></p>`;
