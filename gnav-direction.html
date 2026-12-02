@@ -33,7 +33,7 @@
     </div>
     <div class="hright"></div>
   </header>
-  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#theory">The theory, step by step</a><a href="#course">The model</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
+  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#theory">The theory, step by step</a><a href="#globe">The navigation globe</a><a href="#course">The model</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
 
   <section class="card" id="understand" data-step="understand">
     <div class="eyebrow">1 · Understand</div>
@@ -49,12 +49,33 @@
     <ol class="th-list" id="thList"></ol>
   </section>
 
+  <section class="card" id="globe" data-step="explore">
+    <div class="eyebrow">2 · Explore</div>
+    <h2 id="ngH">The navigation globe</h2>
+    <p class="lead" id="ngLead"></p>
+    <div class="xapp">
+      <div class="xvp ng-vp" id="ngVp" data-view="mag" data-lab-model>
+        <div class="vbar"><div class="vtabs" id="ngTabs" role="tablist" aria-label="View"></div><div class="vtools" id="ngTools"></div></div>
+        <div class="ng-stage" id="ngStage">
+          <canvas id="ngCv" tabindex="0" role="application"></canvas>
+          <div class="ng-lbl" id="ngLbl"></div>
+          <div class="vchip" id="ngChip" aria-live="polite"></div>
+          <div class="ng-zoom"><span class="ng-hint" id="ngHint">Drag to turn it</span><button type="button" id="ngZin">+</button><button type="button" id="ngZout">−</button></div>
+          <div class="ng-load" id="ngLoad">Loading the Earth…</div>
+        </div>
+        <div class="ng-cards" id="ngCards"></div>
+      </div>
+      <p class="xsee" id="ngSee" aria-live="polite"></p>
+      <details class="xpanel" open aria-label="Controls"><summary class="xsum"><span id="ngCtlS">Controls</span></summary><div id="ngCtl"></div></details>
+    </div>
+  </section>
+
   <section class="card" id="course" data-step="explore">
     <div class="eyebrow">2 · Explore</div>
     <h2>The model</h2>
     <p class="lead" id="acLead"></p>
     <div class="ac">
-      <div class="xvp ac-vp" id="acVp" data-lab-model>
+      <div class="xvp ac-vp" id="acVp">
         <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
         <div class="ac-body">
           <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
@@ -86,7 +107,7 @@
   </section>
   <p class="foot" id="foot"></p>
 </div>
-<script src="lab.js?v=75"></script>
+<script src="lab.js?v=76"></script>
 <script src="concepts.js?v=15"></script>
 <script src="gennavcore.js?v=3"></script>
 <script src="course.js?v=3"></script>
@@ -99,6 +120,9 @@ LAB.tx({lead:"Hvorfor det finnes tre nord og hvordan du går mellom dem: rettvis
 ATPLLAB.build({data:GNAVDATA,chapters:["dir"],spec:GNAVLABS.dir,quizKey:"gnavdir"});
 LAB.start("gnavdir");
 </script>
+<script src="three.min.js?v=128"></script>
+<script src="wmm.js?v=2"></script>
+<script src="gnav3d.js?v=1"></script>
 <script src="gnavdepth.js?v=1"></script>
 <script src="depthkit.js?v=2"></script>
 </body>
