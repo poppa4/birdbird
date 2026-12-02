@@ -14,6 +14,7 @@
 'use strict';
 if(window.ATPLLAB) return;
 const css=`
+.kc img.kth{display:block;width:100%;aspect-ratio:200/64;object-fit:cover;object-position:50% 45%;background:#0f161d;border-radius:4px}
 .kintro{margin:0 0 4px;max-width:80ch;font-size:15px;line-height:1.55;color:var(--ink)}
 .th-list{counter-reset:th;margin:6px 0 0;padding:0;list-style:none;max-width:980px}
 .th-ch{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 4px}
@@ -75,8 +76,13 @@ function build(cfg){
   const vpSel='#'+(cfg.vp||'acVp');
   const show=(ck,sk)=>{ course.go(ck,sk,{scroll:true}); };
   /* Key concepts: one card per step */
+  /* a card picture taken from the step's own drawing, when the data has no hand-drawn illustration */
+  const thumbs={}; const thumb=(c,s)=>()=>{ const key=c.k+'.'+s.k+'.'+(LAB.lang||'en'); if(!thumbs[key]){ try{ const cv=document.createElement('canvas'), w=640, h=400; cv.width=w; cv.height=h; const g=cv.getContext('2d'), U=COURSE.U, fs=U.fs; U.fs=1.05;
+      const S=JSON.parse(JSON.stringify(c.S)); s.draw(g,w,h,S,{U,L,nf:LAB.nf,t2,EARTH:COURSE.EARTH,ph:false,tm:2.5,a:1,fs:1,W:w,H:h,step:s,chapter:c}); U.fs=fs; thumbs[key]=cv.toDataURL('image/webp',.8); }catch(e){ thumbs[key]=''; } }
+    return thumbs[key]?`<img class="kth" src="${thumbs[key]}" alt="" aria-hidden="true">`:''; };
+  const plain=h=>String(h||'').replace(/<[^>]+>/g,''), first=h=>{ const p=plain(h), m=p.match(/^.*?[.!?](\s|$)/); return m?m[0].trim():p; };
   const cards=[]; CH.forEach(c=>{ if(CH.length>1) cards.push({grp:c.t,sub:c.d});
-    c.steps.forEach(s=>{ const ck=(D.CARDKEY&&D.CARDKEY[s.k])||s.k, cd=D.CARD[s.k]||D.CARD[ck]||[s.t,s.t], ill=D.ILL[s.k]||D.ILL[ck]||(()=>''); cards.push({k:ck,t:s.t,d:cd[0],dd:cd[1],ill,see:s.look,click:()=>course.go(c.k,s.k),to:vpSel});
+    c.steps.forEach(s=>{ const ck=(D.CARDKEY&&D.CARDKEY[s.k])||s.k, cd=D.CARD[s.k]||D.CARD[ck]||[{en:first(s.d.en),no:first(s.d.no)},s.fx], ill=D.ILL[s.k]||D.ILL[ck]||thumb(c,s); cards.push({k:ck,t:s.t,d:cd[0],dd:cd[1],ill,see:s.look,click:()=>course.go(c.k,s.k),to:vpSel});
       (spec.extra||[]).filter(x=>x.after===s.k).forEach(x=>cards.push({k:x.k,t:x.t,d:x.d,dd:x.dd,ill:x.ill||ill,see:s.look,click:()=>course.go(c.k,s.k),to:vpSel})); }); });
   if(el('kcGrid')&&cfg.cards!==false) KCS.render(el('kcGrid'),cards);
   /* The theory, step by step */

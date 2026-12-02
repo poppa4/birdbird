@@ -1,4 +1,4 @@
-/* NORDAP – airspace-lab.js: "Airspace and the rules of the air" (airspace.html).
+/* NORDAP – airspace-lab.js: "Airspace and VMC minima" (airspace.html).
    One model (airspacecore.js), two views of it:
    side – a vertical section 40 NM either side of the aerodrome, surface to FL300 (stretched low down so the CTR and the steps are readable)
    plan – the airspace from above at the aircraft's altitude, as a VFR chart shows it
@@ -16,7 +16,7 @@ const XMAX=40, HMAX=30000;
    Strings (the page holds the English)
    ===================================================================== */
 LAB.add({},{
- 'Airspace and the rules of the air':'Luftrom og lufttrafikkregler','NORDAP Virtual Labs · Air law':'NORDAP Virtual Labs · Luftfartsrett',
+ 'Airspace and VMC minima':'Luftrom og VMC-minima','NORDAP Virtual Labs · Air law':'NORDAP Virtual Labs · Luftfartsrett',
  '1 · Understand':'1 · Forstå','2 · Explore':'2 · Utforsk','3 · Key points':'3 · Det viktigste','3 · Test yourself':'3 · Test deg selv',
  'Key concepts':'Nøkkelbegreper','The airspace lab':'Luftromslabben','Try it':'Prøv selv','Pilot takeaways':'Dette tar piloten med seg','Key points':'Det viktigste','Test yourself':'Test deg selv',
  'Controls':'Kontroller','What applies here':'Dette gjelder her','Your flight':'Din flyging','Flight rules':'Flygeregler','Time':'Tid','Weather':'Vær','Scenarios':'Scenarier','Airspace':'Luftrom',
