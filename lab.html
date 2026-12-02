@@ -630,6 +630,8 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
         <section class="th-cont"><h2 data-tx="cC">Continue</h2><div id="lbCont"><a href="tunnel.html"><img src="img/front/labs/v2/pof-thumb.webp" alt=""><div><b data-tx="cN">Wind tunnel</b><span data-tx="cS">New here? Start with the first lab.</span></div><em data-tx="cGo">Start →</em></a></div></section>
         <section><h2 data-tx="sH">Find a topic</h2><form class="th-find" id="lbFind" role="search"><label class="vh" for="lbQ" data-tx="sL">Search labs and topics</label><input id="lbQ" type="search" maxlength="60" autocomplete="off" placeholder="e.g. V1, QNH, icing" data-ph-no="f.eks. V1, QNH, ising"><button type="submit" data-tx="sGo">Search</button></form></section>
         <section><h2 data-tx="qH">Quick start</h2><ul class="th-qs">
+          <li><a href="gennav.html#course"><span class="tg t2">061</span><b data-tx="q6">ATPL general navigation</b></a></li>
+          <li><a href="radionav.html#course"><span class="tg t2">062</span><b data-tx="q7">ATPL radio navigation</b></a></li>
           <li><a href="tunnel.html#concepts"><span class="tg t1">AoA</span><b data-tx="q1">Angle of attack</b></a></li>
           <li><a href="performance.html"><span class="tg t5">V1</span><b data-tx="q2">V1 and the runway</b></a></li>
           <li><a href="airdata.html"><span class="tg t3">QNH</span><b data-tx="q3">Altimeter settings</b></a></li>
@@ -640,6 +642,18 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
       </aside>
     </div>
   </div>
+
+  <!-- the ATPL courses (inside the two navigation labs) -->
+  <section class="tv-sec" id="atpl" aria-labelledby="h-atpl">
+    <div class="tv-sh">
+      <div><span class="n" aria-hidden="true">061 · 062</span><h2 id="h-atpl" data-tx="atH">ATPL courses</h2></div>
+      <p data-tx="atP">The whole syllabus as short steps, one basic principle each, with a moving picture you can change yourself.</p>
+    </div>
+    <ul class="tv-more-l">
+      <li><a href="gennav.html#course"><span class="t"><b data-tx="at1">General navigation</b></span><span class="d" data-tx="at1s">EASA 061 · 28 steps: the Earth, direction, time, charts and dead reckoning</span><span class="ar" aria-hidden="true">→</span></a></li>
+      <li><a href="radionav.html#course"><span class="t"><b data-tx="at2">Radio navigation</b></span><span class="d" data-tx="at2s">EASA 062 · 23 steps: radio waves, NDB, VOR, DME, ILS, radar, GNSS and PBN</span><span class="ar" aria-hidden="true">→</span></a></li>
+    </ul>
+  </section>
 
   <!-- the seven areas -->
   <section class="tv-sec" id="areas" aria-labelledby="h-areas">
@@ -675,7 +689,7 @@ LAB.tx({
  lA1:'Aerodynamikk', lA1s:'Løft, stall, stabilitet og Mach.', lA2:'Meteorologi', lA2s:'Trykk, skyer, fronter og uvær.', lA3:'Navigasjon', lA3s:'Vindtrekant til ILS.', lA4:'Instrumenter', lA4s:'Lufttrykk, gyroer og automatikk.', lA5:'Systemer', lA5s:'Motorer, hydraulikk, elektrisk.', lA6:'Ytelse', lA6s:'V1, bane, stigning og drivstoff.', lA7:'Luftfartsrett', lA7s:'Luftromsklasser og VMC-minima.', lA8:'Menneskelige faktorer', lA8s:'Illusjoner og desorientering.',
  cC:'Fortsett', cN:'Vindtunnel', cS:'Ny her? Start med den første labben.', cGo:'Start →',
  sH:'Finn et emne', sL:'Søk i labber og emner', sGo:'Søk',
- qH:'Hurtigstart', q1:'Angrepsvinkel', q2:'V1 og rullebanen', q3:'Høydemålerinnstillinger', q4:'Holding og innflyging', q5:'Tordenværets stadier',
+ qH:'Hurtigstart', q6:'ATPL generell navigasjon', q7:'ATPL radionavigasjon', atH:'ATPL-kurs', atP:'Hele pensumet som korte steg, ett grunnprinsipp hvert, med et levende bilde du kan endre selv.', at1:'Generell navigasjon', at1s:'EASA 061 · 28 steg: jorden, retning, tid, kart og dødregning', at2:'Radionavigasjon', at2s:'EASA 062 · 23 steg: radiobølger, NDB, VOR, DME, ILS, radar, GNSS og PBN', q1:'Angrepsvinkel', q2:'V1 og rullebanen', q3:'Høydemålerinnstillinger', q4:'Holding og innflyging', q5:'Tordenværets stadier',
  aL:'Spør Flight Intelligence', aGo:'Spør',
  m1:'Luftfartsrett', m1s:'Luftrom, VMC', m2:'Illusjoner', m2s:'Menneskelige faktorer', m3:'Simsjekk', m3s:'A320', mAll:'Alle områdene i detalj ↓',
  aH:'Fagområder', aP:'Hvert område starter med den mest grunnleggende labben og bygger videre derfra. Tallene kommer fra illustrerende undervisningsmodeller; prinsippene gjelder alle fly.',
