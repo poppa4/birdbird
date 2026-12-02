@@ -401,7 +401,7 @@ el('pre').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b
 function setS(o){ if(!o) return; o=Object.assign({},o); const m=o.mode; delete o.mode; Object.assign(S,o); if(S.trip>S.tof-1500) S.trip=Math.max(1000,S.tof-1500); buildCtl(); if(m&&m!==S.mode) setMode(m); else upd(); }
 
 let raf=0;
-function upd(){ readout(); legend(); advRo(); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(); see(); readout(); }); }
+function upd(){ readout(); legend(); advRo(); try{ window.dispatchEvent(new CustomEvent('mb:upd',{detail:S})); }catch(e){} if(!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(); see(); readout(); }); }
 
 /* ---------------- Try it ---------------- */
 let ti=0; const ansv={}, done={};
@@ -730,6 +730,8 @@ LAB.onLang(all);
 document.addEventListener('labdepth',all);
 LAB.start('mb');
 setMode('link'); all();
+/* for the subject map (mbmap.js): the current load, and a way to open a view */
+window.MBLAB={get S(){ return S; },view(m){ setMode(m); const t=el('mbVp'); if(t) t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}); }};
 /* Reset (the shell's button in the viewport bar): starting values, same view */
 const keepS=LAB.keep(S);
 LAB.reset(()=>{ const m=S.mode; keepS(); S.mode=m; setMode(m); all(); });
