@@ -109,7 +109,7 @@ function init(){
   const sc=new THREE.Scene(); sc.environment=envMap(rd); R.sc=sc;
   R.cam=new THREE.PerspectiveCamera(32,1.6,0.05,200);
   sc.add(new THREE.HemisphereLight(0xdde6ee,0x1a2026,0.42));
-  const k=new THREE.DirectionalLight(0xffffff,1.55); k.position.set(-4,7,6); k.castShadow=true; k.shadow.mapSize.set(2048,2048); k.shadow.bias=-0.0006; k.shadow.normalBias=0.012; k.shadow.radius=3; sc.add(k); sc.add(k.target); R.key=k;
+  const k=new THREE.DirectionalLight(0xffffff,1.55); k.position.set(-4,7,6); k.castShadow=true; { const sm=matchMedia('(max-width:820px)').matches?1024:2048; k.shadow.mapSize.set(sm,sm); } k.shadow.bias=-0.0006; k.shadow.normalBias=0.012; k.shadow.radius=3; sc.add(k); sc.add(k.target); R.key=k;
   const f=new THREE.DirectionalLight(0xbfd6ec,0.45); f.position.set(6,2,-5); sc.add(f);
   const rim=new THREE.DirectionalLight(0xffffff,0.35); rim.position.set(2,-3,8); sc.add(rim);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false,opacity:0.7}));
@@ -118,7 +118,7 @@ function init(){
   /* clipping: a quarter (y>0 and z>0) or the top half, switched by moving the planes */
   R.clip=[new THREE.Plane(V3(0,-1,0),0),new THREE.Plane(V3(0,0,-1),0)];
   R.capMat=new THREE.MeshBasicMaterial({color:new THREE.Color(CUTCOL).convertSRGBToLinear(),side:THREE.BackSide,clippingPlanes:R.clip,clipIntersection:true,toneMapped:false});
-  R.capU={hp:{value:7}}; R.capMat.onBeforeCompile=sh=>{ sh.uniforms.hp=R.capU.hp; sh.fragmentShader='uniform float hp;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{ float hb=fract((gl_FragCoord.x+gl_FragCoord.y)/hp); gl_FragColor.rgb*=mix(0.72,1.06,smoothstep(0.38,0.5,hb)*(1.0-smoothstep(0.88,1.0,hb))); }\n#include <tonemapping_fragment>'); };
+  R.capU={hp:{value:7},ho:{value:0}}; R.capMat.onBeforeCompile=sh=>{ sh.uniforms.hp=R.capU.hp; sh.uniforms.ho=R.capU.ho; sh.fragmentShader='uniform float hp; uniform float ho;\n'+sh.fragmentShader.replace('#include <tonemapping_fragment>','{ float hb=fract((gl_FragCoord.x+gl_FragCoord.y+ho)/hp); gl_FragColor.rgb*=mix(0.72,1.06,smoothstep(0.38,0.5,hb)*(1.0-smoothstep(0.88,1.0,hb))); }\n#include <tonemapping_fragment>'); };
   /* particles */
   R.flowPts=mkPoints(4200); sc.add(R.flowPts.obj);
   R.flowLn=mkLines(4200); sc.add(R.flowLn.obj);
@@ -473,10 +473,31 @@ function onTool(e){ const b=e.target.closest('button'); if(!b) return; const k=b
   if(k==='cut') setCut(!R.cut); else if(k==='flow') R.flow=!R.flow; else if(k==='slow') R.slow=!R.slow; else if(k==='lab'){ R.labels=!R.labels; R.dirtyUI=true; }
   else if(k==='home') camHome(); else if(k==='shot') snap(); else if(k==='fs'){ const t=R.o.fsEl||R.host; if(document.fullscreenElement) document.exitFullscreen(); else if(t.requestFullscreen) t.requestFullscreen().catch(()=>{}); setTimeout(()=>{ resize(); toolsUI(); },250); }
   toolsUI(); R.need=true; }
-function snap(){ const rd=R.rd, E=R.cur; if(!rd||!E) return; const w=R.W, h=R.H, W=3840, H=Math.round(W*h/w/2)*2, pr=rd.getPixelRatio();
-  try{ rd.setPixelRatio(1); rd.setSize(W,H,false); R.flowPts.mat.uniforms.px.value=H; R.tracer.mat.uniforms.px.value=H; R.capU.hp.value=9; rd.setClearColor(0x141d26,1); rd.shadowMap.needsUpdate=true; rd.render(R.sc,R.cam);
-    const a=document.createElement('a'); a.download='nordap-'+E.key+'-4k.png'; a.href=R.cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); }catch(e){ showHint(L(t2('Could not save the image','Kunne ikke lagre bildet'))); }
-  rd.setClearColor(0x000000,0); rd.setPixelRatio(pr); resize(); R.need=true; }
+/* the 4K image. The model is drawn as tiles no larger than the canvas already is and put together on a 2D canvas,
+   so the graphics memory in use never grows (one 3840-pixel WebGL surface is more than a phone will give a page) */
+function snap(){ const rd=R.rd, E=R.cur; if(!rd||!E||R.snapBusy) return; R.snapBusy=true; closeSave(); showHint(L(t2('Making the 4K image …','Lager 4K-bildet …')),30000);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const cam=R.cam, cv=R.cv, cw=cv.width, ch=cv.height; let W=3840, H=Math.round(W*ch/cw/2)*2; if(H>W){ H=3840; W=Math.round(H*cw/ch/2)*2; }
+    const k=H/Math.max(1,R.H), name='nordap-'+E.key+'-4k.png';
+    let out=null, ok=false;
+    try{ out=document.createElement('canvas'); out.width=W; out.height=H; const g=out.getContext('2d'); if(!g) throw new Error('2d');
+      R.flowPts.mat.uniforms.px.value=H; R.tracer.mat.uniforms.px.value=H; R.firePts.mat.uniforms.px.value=H; R.flowPts.mat.uniforms.mx.value=5.5*k; R.tracer.mat.uniforms.mx.value=20*k; R.firePts.mat.uniforms.mx.value=34*k; R.capU.hp.value=4.5*k;
+      rd.setClearColor(0x141d26,1); rd.shadowMap.needsUpdate=true;
+      for(let y=0;y<H;y+=ch) for(let x=0;x<W;x+=cw){ cam.setViewOffset(W,H,x,y,cw,ch); R.capU.ho.value=x+(H-y-ch); rd.render(R.sc,cam); g.drawImage(cv,x,y); }
+      ok=true; }catch(e){ ok=false; }
+    cam.clearViewOffset(); R.capU.ho.value=0; rd.setClearColor(0x000000,0); resize(); R.need=true;
+    const fail=()=>{ R.snapBusy=false; if(out){ out.width=out.height=0; } showHint(L(t2('Could not make the image on this device','Kunne ikke lage bildet på denne enheten')),4000); };
+    if(!ok) return fail();
+    try{ out.toBlob(b=>{ out.width=out.height=0; R.snapBusy=false; if(!b) return fail(); deliver(b,name,W,H); },'image/png'); }catch(e){ fail(); } })); }
+function closeSave(){ if(R.saveBox){ R.saveBox.remove(); R.saveBox=null; } if(R.saveUrl){ const u=R.saveUrl; R.saveUrl=null; setTimeout(()=>URL.revokeObjectURL(u),4000); } }
+function deliver(blob,name,W,H){ const url=URL.createObjectURL(blob); let file=null; try{ file=new File([blob],name,{type:'image/png'}); }catch(e){}
+  const touch=matchMedia('(pointer:coarse)').matches, share=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+  R.hint.classList.remove('on');
+  if(!touch){ const a=document.createElement('a'); a.download=name; a.href=url; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); showHint(L(t2('4K image saved','4K-bildet er lagret')),2500); return; }
+  /* on a phone or tablet saving needs a tap of its own: show the finished image as a small bar with Save */
+  closeSave(); R.saveUrl=url; const box=document.createElement('div'); box.className='e3save'; box.setAttribute('role','status');
+  box.innerHTML=`<div><b>${L(Math.max(W,H)>=3840?t2('4K image ready','4K-bildet er klart'):t2('Image ready','Bildet er klart'))}</b><span>${W} × ${H}</span></div>${share?`<button type="button" class="btn sm pri" data-a="share">${L(t2('Save or share','Lagre eller del'))}</button>`:''}<a class="btn sm${share?'':' pri'}" href="${url}" download="${name}">${L(t2('Download','Last ned'))}</a><button type="button" class="e3save-x" data-a="x" aria-label="${L(t2('Close','Lukk'))}">×</button>`;
+  box.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='x') closeSave(); else if(b.dataset.a==='share') navigator.share({files:[file]}).catch(()=>{}); });
+  R.host.appendChild(box); R.saveBox=box; }
 document.addEventListener('fullscreenchange',()=>{ if(R.rd){ setTimeout(resize,60); toolsUI(); } });
 
 function walkUI(){ const st=R.o.state(), E=R.cur; if(!E) return; const w=st.mode==='walk'; R.walk.hidden=!w; if(!w) return;
