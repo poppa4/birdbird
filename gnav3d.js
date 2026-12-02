@@ -49,6 +49,7 @@ const root=document.getElementById('ngVp'); if(!root||!window.LAB) return;
 .ng-hint{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(230,236,242,.7);margin-right:4px}
 .ng-load{position:absolute;inset:auto 0 46%;text-align:center;font-family:var(--f-mono);font-size:12px;color:#AEB8C1}
 .ng-load[hidden]{display:none}
+.ng-attr{display:block;margin-top:4px;font-size:11.5px;color:var(--ink-3)}
 .ng-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;padding:10px 12px 12px;border-top:1px solid rgba(255,255,255,.07)}
 .ng-card{background:rgba(5,9,15,.7);border:1px solid rgba(255,255,255,.1);border-top:2px solid var(--c);border-radius:8px;padding:8px 11px;display:flex;flex-direction:column;gap:3px;min-width:0;--c:#E6EBEF}
 .ng-card.c-gc{--c:#FFFFFF}.ng-card.c-rh{--c:#F2B84B}.ng-card.c-trk{--c:#8FD3FF}.ng-card.c-cv{--c:#F06BB4}.ng-card.c-dl{--c:#A8B8FF}
@@ -235,13 +236,13 @@ function buildMag(){ if(magState||!window.WMM) return; magState=1; const yr=WMM.
 /* ---------------------------------------------------------------- the Earth: sphere and chart in one mesh */
 const earthG=new THREE.Group(); scene.add(earthG);
 const U={dayT:{value:dayT},nightT:{value:nightT},maskT:{value:maskT},magT:{value:magT},morph:{value:0},nF:{value:new THREE.Vector3(0,0,1)},
-  sunL:{value:new THREE.Vector3(1,0,0)},useSun:{value:0},twi:{value:0},grid:{value:1},iso:{value:0},flatK:{value:0},lonC:{value:0},hiLat:{value:-999},hiK:{value:0},hf:{value:U_HF},xray:{value:0}};
+  sunL:{value:new THREE.Vector3(1,0,0)},useSun:{value:0},twi:{value:0},grid:{value:1},iso:{value:0},flatK:{value:0},lonC:{value:0},hiLat:{value:-999},hiK:{value:0},hf:{value:U_HF},xray:{value:0},patchT:{value:null},patchK:{value:0},pB:{value:new THREE.Vector4(0,1,0,1)}};
 const earthMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,extensions:{derivatives:true},
  vertexShader:`attribute vec3 posF; attribute float okF; uniform float morph; uniform vec3 nF;
   varying vec2 vUv; varying vec3 vG; varying float vOk; varying vec3 vWP; varying vec3 vWN;
   void main(){ vUv=uv; vG=normalize(position); vOk=okF; vec3 p=mix(position,posF,morph); vec4 w=modelMatrix*vec4(p,1.); vWP=w.xyz;
    vWN=normalize(mat3(modelMatrix)*normalize(mix(vG,nF,smoothstep(0.,.6,morph)))); gl_Position=projectionMatrix*viewMatrix*w; }`,
- fragmentShader:`uniform sampler2D dayT,nightT,maskT,magT; uniform vec3 sunL; uniform float useSun,twi,grid,iso,morph,flatK,hiLat,hiK,hf,xray;
+ fragmentShader:`uniform sampler2D dayT,nightT,maskT,magT,patchT; uniform float patchK; uniform vec4 pB; uniform vec3 sunL; uniform float useSun,twi,grid,iso,morph,flatK,hiLat,hiK,hf,xray;
   varying vec2 vUv; varying vec3 vG; varying float vOk; varying vec3 vWP; varying vec3 vWN;
   vec3 toLin(vec3 c){ return pow(c,vec3(2.2)); }
   float lineAt(float v,float w){ float f=fwidth(v); return 1.-smoothstep(f*w*.5,f*w*.5+f*1.2,abs(v)); }
@@ -250,13 +251,15 @@ const earthMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,extensions:
    float lat=asin(clamp(vG.y,-1.,1.))*57.29578; float lon=atan(-vG.z,vG.x)*57.29578;
    vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP);
    vec3 dc=toLin(texture2D(dayT,vUv).rgb), nc=toLin(texture2D(nightT,vUv).rgb); float water=texture2D(maskT,vUv).r;
+   if(patchK>0.){ float dl=mod(lon-pB.x+540.,360.)-180.; float u=dl/pB.y+.5; float my=log(tan(.785398+clamp(lat,-85.,85.)*.00872665)); float v=(my-pB.z)/pB.w+.5;
+     if(u>0.&&u<1.&&v>0.&&v<1.){ vec4 pc=texture2D(patchT,vec2(u,v)); float e=min(min(u,1.-u),min(v,1.-v)); dc=mix(dc,toLin(pc.rgb)*1.08,pc.a*patchK*smoothstep(0.,.04,e)); } }
    float sd=dot(vG,sunL); float el=asin(clamp(sd,-1.,1.))*57.29578;
    /* lighting: the real Sun, or soft light from the viewer */
    float day=mix(1.,smoothstep(-.10,.16,sd),useSun);
    float lam=mix(.30+.85*max(dot(N,V),0.),.05+1.05*max(sd,0.),useSun);
    vec3 col=dc*lam*mix(1.,.92,flatK);
    vec3 night=nc*vec3(1.,.78,.5)*1.7+dc*.018; col=mix(night,col,day);
-   float sp=pow(max(dot(N,V),0.),80.)*water*.10*(1.-flatK)*(1.-useSun);
+   float sp=pow(max(dot(N,V),0.),80.)*water*.05*(1.-flatK)*(1.-useSun)*(1.-patchK);
    col+=sp;
    if(twi>.5&&useSun>.5){ /* the bands: day | civil | nautical | astronomical | night */
      vec3 tc=el>0.?vec3(0.):el>-6.?vec3(1.,.62,.25):el>-12.?vec3(.45,.5,1.):el>-18.?vec3(.32,.28,.75):vec3(0.);
@@ -291,6 +294,31 @@ function buildEarthGrid(lonC){ if(gridLonC===lonC) return; gridLonC=lonC; const 
     P[k*3]=v[0]; P[k*3+1]=v[1]; P[k*3+2]=v[2]; UV[k*2]=(lon+180)/360; UV[k*2+1]=(lat+90)/180; } }
   earthGeo.attributes.position.needsUpdate=true; earthGeo.attributes.uv.needsUpdate=true; earthGeo.computeBoundingSphere(); }
 buildEarthGrid(0);
+
+/* ---------------------------------------------------------------- close-up imagery: Sentinel-2 cloudless 2016 (EOX, CC BY 4.0) tiles
+   streamed into one 2048 px canvas around the view centre when you zoom in; the shader draws it over the global image. */
+const PT={cv:document.createElement('canvas'),tex:null,key:'',z:0,cx:0,cy:0,n:8,busy:0,t:0,fail:0};
+PT.cv.width=PT.cv.height=2048; PT.g=PT.cv.getContext('2d');
+PT.tex=new THREE.CanvasTexture(PT.cv); PT.tex.encoding=THREE.sRGBEncoding; PT.tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); PT.tex.minFilter=THREE.LinearMipmapLinearFilter; U.patchT.value=PT.tex;
+const TILE_URL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
+const TILE_LO=(z,x,y)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/${z}/${y}/${x}.jpeg`;
+let ptTimer=0, ptUpT=0;
+function patchWanted(){ if(morph>.01||S.view==='proj'&&S.flatOn) return null; const h=camera.position.z-1; if(h>1.35) return null;
+  const half=h*Math.tan(camera.fov*D2R/2)*Math.max(1,camera.aspect); const lat=VIEW.lat, cl=Math.max(.2,Math.cos(lat*D2R));
+  let z=Math.round(Math.log2(2*Math.PI*cl*Math.max(W,600)/(256*2*half*1.25))); z=Math.max(3,Math.min(13,z)); if(PT.fail>6) z=Math.min(z,8);
+  const n=2**z, x=(wrap180(VIEW.lon)+180)/360*n, y=(1-psi(lat)/Math.PI)/2*n; return {z,x,y,lat}; }
+function patchUpdate(){ const w=patchWanted(); if(!w){ U.patchK.value=0; return; }
+  const span=PT.n, cx=Math.floor(w.x-span/2+.5), cy=Math.max(0,Math.min(2**w.z-span,Math.floor(w.y-span/2+.5)));
+  const key=w.z+'/'+cx+'/'+cy; U.patchK.value=Math.min(1,(1.35-(camera.position.z-1))/.25);
+  if(key===PT.key) return; PT.key=key; PT.z=w.z; PT.cx=cx; PT.cy=cy; const n=2**w.z, ts=2048/span, my=k=>Math.PI*(1-2*k/n);
+  const tmp=document.createElement('canvas'); tmp.width=tmp.height=2048; const tg=tmp.getContext('2d'); let done=0, token=key;
+  const lon0=cx/n*360-180, dlon=span/n*360; U.pB.value.set(wrap180(lon0+dlon/2),dlon,(my(cy)+my(cy+span))/2,my(cy)-my(cy+span));
+  PT.g.clearRect(0,0,2048,2048); PT.tex.needsUpdate=true;
+  for(let j=0;j<span;j++) for(let i=0;i<span;i++){ const tx=((cx+i)%n+n)%n, ty=cy+j; const im=new Image(); im.crossOrigin='anonymous'; im.decoding='async';
+    const put=()=>{ if(PT.key!==token) return; PT.g.drawImage(im,i*ts,j*ts,ts,ts); done++; clearTimeout(PT.up); PT.up=setTimeout(()=>{ PT.tex.needsUpdate=true; dirty=true; kick(); },60); const t=performance.now(); if(t-ptUpT>250){ ptUpT=t; PT.tex.needsUpdate=true; dirty=true; kick(); } };
+    im.onload=put; im.onerror=()=>{ PT.fail++; if(w.z<=8&&!im._lo){ im._lo=1; im.src=TILE_LO(w.z,tx,ty); } };
+    im.src=TILE_URL(w.z,tx,ty); } }
+function patchTick(){ clearTimeout(ptTimer); ptTimer=setTimeout(()=>{ patchUpdate(); dirty=true; kick(); },180); }
 
 /* atmosphere glow (globe only) */
 const atm=new THREE.Mesh(new THREE.SphereGeometry(1.055,64,32),new THREE.ShaderMaterial({uniforms:{k:{value:1}},transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,
@@ -507,7 +535,7 @@ function frame(t){ raf=0; const dt=Math.min(.1,last?(t-last)/1000:.016); last=t;
     const za=camera.aspect<1?Math.pow(camera.aspect,-.75):1; camera.position.set(VIEW.panX,VIEW.panY,VIEW.dist*za); camera.lookAt(VIEW.panX,VIEW.panY,0); camera.updateMatrixWorld();
     atm.visible=e<.35; atm.material.uniforms.k.value=1-e/.35; stars.material.opacity=.7*(1-e*.7);
     const wk=Math.max(.02,camera.position.z-1)*1.3*Math.tan(camera.fov*D2R/2)*2/Math.max(300,H); ribbons.forEach(r=>{ r.material.uniforms.w.value=r.userData.wpx*.5*wk; r.material.uniforms.dash.value=r.material.uniforms.dash.value&&(r===rCL?.024:.02)*VIEW.dist/4; });
-    aircraft(wk); renderer.render(scene,camera); labels(); dirty=false; uiT+=dt; if(uiT>.2){ uiT=0; chip(); if(S.fly) cards(); } }
+    aircraft(wk); patchTick(); if(!patchWanted()) U.patchK.value=0; renderer.render(scene,camera); labels(); dirty=false; uiT+=dt; if(uiT>.2){ uiT=0; chip(); if(S.fly) cards(); const pa=U.patchK.value>0; if(pa!==PT.shown){ PT.shown=pa; see(); } } }
   if(more) kick(); else last=0; }
 document.addEventListener('visibilitychange',()=>{ last=0; kick(); });
 function aircraft(wk){ if(G.on&&G.ac){ const g=G.ac, n=new THREE.Vector3(...V3(g.lat,g.lon)).normalize(), q=dest(g,g.hdg,.002);
@@ -633,7 +661,7 @@ function see(){ const v=S.view; let s;
   if(v==='proj') s=S.flatOn?t2(`<b>What you're seeing:</b> the globe unrolled into a ${S.proj==='merc'?'Mercator':S.proj==='lamb'?'Lambert conformal':'polar stereographic'} chart. Every pink circle is 500 km across on the Earth; how big it looks is the scale. The pink dashed line is a straight line drawn on the chart; roll the chart up to see where it really goes.`,
     `<b>Dette ser du:</b> kloden rullet ut til et ${S.proj==='merc'?'Mercator':S.proj==='lamb'?'Lambert konformt':'polarstereografisk'} kart. Hver rosa sirkel er 500 km på jorden; hvor stor den ser ut, er målestokken. Den rosa stiplede linjen er en rett linje tegnet på kartet; rull kartet sammen for å se hvor den egentlig går.`)
     :t2('<b>What you\'re seeing:</b> the globe, with circles 500 km across. Choose a chart and press <b>Unroll the chart</b> to watch the surface peel onto a cylinder, a cone or a flat plate.','<b>Dette ser du:</b> kloden, med sirkler som er 500 km. Velg et kart og trykk <b>Rull ut kartet</b> for å se overflaten legge seg på en sylinder, en kjegle eller en flat plate.');
-  el('ngSee').innerHTML=L(s); }
+  el('ngSee').innerHTML=L(s)+(U.patchK.value>0?` <span class="ng-attr">${esc(L(t2('Close-up imagery: Sentinel-2 cloudless 2016 by EOX (contains modified Copernicus Sentinel data 2016, CC BY 4.0).','Nærbilder: Sentinel-2 cloudless 2016 fra EOX (inneholder bearbeidede Copernicus Sentinel-data 2016, CC BY 4.0).')))}</span>`:''); }
 function ui(){ tabs(); tools(); chip(); cards(); see(); }
 
 /* ================================================================ the guided tour: one idea per step, shown on the globe
