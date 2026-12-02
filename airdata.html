@@ -95,7 +95,7 @@ body.depth-instructor .tstep .q{font-size:20px}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Air data: pressure, altitude and airspeed","description":"Air data (EASA 022): static and total pressure, the altimeter as a barometer, QNH, QFE and flight levels, pressure and temperature errors, IAS, CAS, EAS, TAS and Mach, the VSI and its lag, and what pitot and static blockages do to the instruments.","url":"https://nordap.eu/airdata","learningResourceType":"Interactive simulation","educationalLevel":"Professional pilot training (EASA ATPL theory)","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"CollectionPage","name":"NORDAP Virtual Labs","url":"https://nordap.eu/lab"},"publisher":{"@id":"https://nordap.eu/#org","@type":"Organization","name":"NORDAP","url":"https://nordap.eu/"}}</script>
 </head>
 <body data-title="Air data">
-<script src="site.js?v=160"></script>
+<script src="site.js?v=161"></script>
 <div class="page">
   <nav class="labnav" aria-label="Virtual Labs"></nav>
   <header class="lhead">
@@ -106,7 +106,7 @@ body.depth-instructor .tstep .q{font-size:20px}
     </div>
     <div class="hright"></div>
   </header>
-  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#explore">The air data lab</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
+  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#theory">The theory, step by step</a><a href="#course">The model</a><a href="#explore">The air data lab</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
 
   <section class="card" id="understand" data-step="understand">
     <div class="eyebrow">1 · Understand</div>
@@ -117,6 +117,29 @@ body.depth-instructor .tstep .q{font-size:20px}
     <div class="dd deep" id="full">
       <h3 id="ddH">Deep dive</h3>
       <div id="ddList"></div>
+    </div>
+  </section>
+
+  <section class="card" id="theory" data-step="understand">
+    <div class="eyebrow">1 · Understand</div>
+    <h2>The theory, step by step</h2>
+    <p class="lead">Read it from the top and you have the whole topic. In Short, each step shows only the main idea; Deep dive and Instructor add the detail.</p>
+    <ol class="th-list" id="thList"></ol>
+  </section>
+
+  <section class="card" id="course" data-step="explore">
+    <div class="eyebrow">2 · Explore</div>
+    <h2>The model</h2>
+    <p class="lead" id="acLead"></p>
+    <div class="ac">
+      <div class="xvp ac-vp" id="acVp">
+        <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
+        <div class="ac-body">
+          <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
+          <div class="ac-side"><div class="ac-list" id="acList"></div><div class="ac-cap" id="acCap" aria-live="polite"></div></div>
+        </div>
+      </div>
+      <p class="xsee" id="acSee"></p>
     </div>
   </section>
 
@@ -168,11 +191,17 @@ body.depth-instructor .tstep .q{font-size:20px}
   </section>
   <p class="foot" id="foot"></p>
 </div>
-<script src="lab.js?v=66"></script>
+<script src="lab.js?v=67"></script>
 <script src="concepts.js?v=15"></script>
 <script src="airdatacore.js?v=2"></script>
+<script src="gyrocore.js?v=2"></script>
+<script src="course.js?v=2"></script>
+<script src="inst-course.js?v=1"></script>
+<script src="inst-labs.js?v=1"></script>
+<script src="atpllab.js?v=2"></script>
 <script src="airdata.js?v=12"></script>
 <script src="corepic.js?v=14"></script>
 <script src="pic-air.js?v=1"></script>
+<script>ATPLLAB.build({data:INSTDATA,chapters:["air"],spec:INSTLABS.airdata,cards:false});</script>
 </body>
 </html>

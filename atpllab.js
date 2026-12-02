@@ -78,7 +78,7 @@ function build(cfg){
   const cards=[]; CH.forEach(c=>{ if(CH.length>1) cards.push({grp:c.t,sub:c.d});
     c.steps.forEach(s=>{ const ck=(D.CARDKEY&&D.CARDKEY[s.k])||s.k, cd=D.CARD[s.k]||D.CARD[ck]||[s.t,s.t], ill=D.ILL[s.k]||D.ILL[ck]||(()=>''); cards.push({k:ck,t:s.t,d:cd[0],dd:cd[1],ill,see:s.look,click:()=>course.go(c.k,s.k),to:vpSel});
       (spec.extra||[]).filter(x=>x.after===s.k).forEach(x=>cards.push({k:x.k,t:x.t,d:x.d,dd:x.dd,ill:x.ill||ill,see:s.look,click:()=>course.go(c.k,s.k),to:vpSel})); }); });
-  if(el('kcGrid')) KCS.render(el('kcGrid'),cards);
+  if(el('kcGrid')&&cfg.cards!==false) KCS.render(el('kcGrid'),cards);
   /* The theory, step by step */
   function theory(){ const box=el('thList'); if(!box) return; let n=0, h='';
     CH.forEach(c=>{ if(CH.length>1) h+=`<li class="th-ch">${esc(L(c.t))}</li>`;
