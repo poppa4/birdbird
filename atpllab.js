@@ -15,22 +15,30 @@
 if(window.ATPLLAB) return;
 const css=`
 .kc img.kth{display:block;width:100%;aspect-ratio:200/64;object-fit:cover;object-position:50% 45%;background:#0f161d;border-radius:4px}
+.atpl-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0}.atpl-cta span{font-size:14px;color:var(--ink-2)}
 .kintro{margin:0 0 4px;max-width:80ch;font-size:15px;line-height:1.55;color:var(--ink)}
-.th-list{counter-reset:th;margin:6px 0 0;padding:0;list-style:none;max-width:980px}
-.th-ch{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:22px 0 4px}
-.th-it{border-top:1px solid var(--rule-2);padding:18px 0 16px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 14px}
-.th-it>i{font-style:normal;font-family:var(--f-mono);font-size:12px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);display:grid;place-items:center;margin-top:2px}
-.th-it h3{font-family:var(--f-display);font-stretch:92%;font-weight:650;font-size:19px;line-height:1.3;margin:0 0 6px;color:var(--ink)}
-.th-it p{margin:0 0 9px;font-size:15.5px;line-height:1.62;color:var(--ink);max-width:76ch}
+.th-list{margin:6px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;max-width:1200px}
+.th-ch{grid-column:1/-1;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:12px 0 0}
+.th-it{background:var(--sheet);border:1px solid var(--rule-2);border-radius:var(--radius-lg);padding:14px 16px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-content:start}
+.th-it>i{font-style:normal;font-family:var(--f-mono);font-size:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
+.th-it h3{font-family:var(--f-display);font-stretch:92%;font-weight:650;font-size:17.5px;line-height:1.3;margin:2px 0 6px;color:var(--ink)}
+.th-it p{margin:0 0 8px;font-size:15px;line-height:1.55;color:var(--ink);max-width:70ch}
+.th-it p.th-lead{color:var(--ink)}
 .th-it p em{font-style:normal;font-weight:600}
-.th-it .fx{font-family:var(--f-mono);font-size:13px;line-height:1.55;color:var(--ink);background:var(--panel-2,#F3F6F8);border:1px solid var(--rule-2);border-radius:var(--radius);padding:8px 11px;margin:4px 0 10px;max-width:76ch}
-.th-it .tip{border-left:3px solid var(--accent);background:var(--sheet);padding:8px 12px;margin:6px 0 10px;font-size:14.5px;line-height:1.55;color:var(--ink-2);max-width:76ch}
+.th-it .fx{font-family:var(--f-mono);font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--panel-2,#F3F6F8);border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;padding:7px 10px;margin:2px 0 8px}
+.th-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 18px}
+.th-more{flex:1 1 100%;order:2}
+.th-more>summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent);list-style:none;padding:2px 0;display:inline-block}
+.th-more>summary::-webkit-details-marker{display:none}
+.th-more>summary::before{content:"+ "}.th-more[open]>summary::before{content:"− "}
+.th-more[open]{padding-top:4px}
+.th-more p{font-size:14.5px;color:var(--ink-2)}
+.th-it .tip{border-left:3px solid var(--accent);background:var(--panel-2,#F3F6F8);padding:8px 12px;margin:4px 0 4px;font-size:14px;line-height:1.5;color:var(--ink-2)}
 .th-it .tip b{display:block;font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
-.th-it .sim{font-size:13.5px;font-weight:600;color:var(--accent);background:none;border:0;padding:4px 0;cursor:pointer}
+.th-it .sim{font-size:13.5px;font-weight:600;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer;order:1}
 .th-it .sim:hover{text-decoration:underline}
 .th-it .sim:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-body.depth-short .th-it .more{display:none}
-body.depth-instructor .th-it p{font-size:17px}body.depth-instructor .th-it h3{font-size:22px}
+body.depth-instructor .th-it p{font-size:17px}body.depth-instructor .th-it h3{font-size:20px}
 .tstep{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--radius-lg);padding:14px 16px;max-width:860px}
 .tstep .th{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
 .tstep .n{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
@@ -53,7 +61,7 @@ body.depth-instructor .th-it p{font-size:17px}body.depth-instructor .th-it h3{fo
 .tstep .fb.ok{color:var(--ok)}
 .tstep .nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--rule-2);padding-top:10px;margin-top:4px}
 .tstep .nav .sp{flex:1}
-@media (max-width:520px){.tstep .opts{grid-template-columns:minmax(0,1fr)}.tstep .ins input{width:104px}.th-it{grid-template-columns:28px minmax(0,1fr);gap:0 10px}}
+@media (max-width:520px){.tstep .opts{grid-template-columns:minmax(0,1fr)}.tstep .ins input{width:104px}.th-it{grid-template-columns:26px minmax(0,1fr);gap:0 10px;padding:12px}}
 .take{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 36px;max-width:1100px}
 .take li{padding:12px 0 12px 28px;border-bottom:1px solid var(--rule-2);position:relative;font-size:15px;line-height:1.5}
 .take li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
@@ -86,14 +94,15 @@ function build(cfg){
       (spec.extra||[]).filter(x=>x.after===s.k).forEach(x=>cards.push({k:x.k,t:x.t,d:x.d,dd:x.dd,ill:x.ill||ill,see:s.look,click:()=>course.go(c.k,s.k),to:vpSel})); }); });
   if(el('kcGrid')&&cfg.cards!==false) KCS.render(el('kcGrid'),cards);
   /* The theory, step by step */
+  const split2=h=>{ const m=String(h).match(/^([\s\S]+?[.!?:])\s+(?=[A-ZÆØÅ<«"(])/); return m?[m[1],String(h).slice(m[0].length)]:[String(h),'']; };
   function theory(){ const box=el('thList'); if(!box) return; let n=0, h='';
     CH.forEach(c=>{ if(CH.length>1) h+=`<li class="th-ch">${esc(L(c.t))}</li>`;
       c.steps.forEach(s=>{ n++; const th=(spec.theory||{})[s.k]||{};
-        h+=`<li class="th-it" id="th-${s.k}"><i>${n}</i><div><h3>${esc(L(s.t))}</h3><p>${L(s.d)}</p>`+
-          (th.more||[]).map((p,j)=>`<p class="${j>0?'more':''}">${L(p)}</p>`).join('')+
+        const more=`<p>${L(s.d)}</p>`+(th.more||[]).map(p=>`<p>${L(p)}</p>`).join('')+(th.tip?`<div class="tip"><b>${esc(L(t2('In the exam and in the aircraft','På eksamen og i flyet')))}</b>${L(th.tip)}</div>`:'');
+        h+=`<li class="th-it" id="th-${s.k}"><i>${n}</i><div><h3>${esc(L(s.t))}</h3>`+
           (s.fx?`<div class="fx">${L(s.fx)}</div>`:'')+
-          (th.tip?`<div class="tip"><b>${esc(L(t2('In the exam and in the aircraft','På eksamen og i flyet')))}</b>${L(th.tip)}</div>`:'')+
-          `<button type="button" class="sim" data-c="${c.k}" data-s="${s.k}">${esc(L(t2('Show it in the model','Vis det i modellen')))} ↑</button></div></li>`; }); });
+          `<div class="th-row">`+`<details class="th-more"><summary>${esc(L(t2('Explain','Forklar')))}</summary>${more}</details>`+
+          `<button type="button" class="sim" data-c="${c.k}" data-s="${s.k}">${esc(L(t2('Show in the model','Vis i modellen')))} ↑</button></div></div></li>`; }); });
     box.innerHTML=h; }
   if(el('thList')) el('thList').addEventListener('click',e=>{ const b=e.target.closest('button.sim'); if(b) show(b.dataset.c,b.dataset.s); });
   /* Try it */
@@ -122,6 +131,8 @@ function build(cfg){
     if(el('take')&&spec.take) el('take').innerHTML=spec.take.map(x=>`<li>${L(x)}</li>`).join('');
     if(el('maid')&&spec.maid) el('maid').innerHTML=`<span class="k">${esc(L(spec.maid.k))}</span><b>${L(spec.maid.b)}</b><p>${L(spec.maid.p)}</p>`;
     if(el('foot')&&spec.foot) el('foot').innerHTML=L(spec.foot);
+    if(spec.cta){ let c=document.getElementById('atplCta'); if(!c){ c=document.createElement('p'); c.id='atplCta'; c.className='atpl-cta'; const lead=document.querySelector('.lhead [data-tx=lead]'); if(lead) lead.after(c); }
+      c.innerHTML=`<a class="btn pri" href="${spec.cta.href}">${esc(L(spec.cta.t))} →</a><span>${esc(L(spec.cta.s))}</span>`; }
     theory(); drawTask(); }
   texts(); LAB.onLang(texts); document.addEventListener('labdepth',()=>setTimeout(texts,0));
   if(el('qbox')&&spec.quiz) LAB.quiz(el('qbox'),cfg.quizKey||'atpl',()=>LAB.shuffle(spec.quiz.slice()),Math.min(12,spec.quiz.length));
@@ -130,6 +141,6 @@ function build(cfg){
 /* static words used on every ATPL lab page */
 if(window.LAB) LAB.add({},{'1 · Understand':'1 · Forstå','2 · Explore':'2 · Utforsk','3 · Test yourself':'3 · Test deg selv','Key concepts':'Nøkkelbegreper','The theory, step by step':'Teorien steg for steg',
   'The model':'Modellen','Try it':'Prøv selv','Key points':'Det viktigste','Test yourself':'Test deg selv','Applies to':'Gjelder','ALL AIRCRAFT':'ALLE FLY','Model and limitations':'Modell og begrensninger',
-  'Read it from the top and you have the whole topic. In Short, each step shows only the main idea; Deep dive and Instructor add the detail.':'Les fra toppen, så har du hele emnet. I Kort viser hvert steg bare hovedideen; Dypdykk og Instruktør legger til detaljene.'});
+  'Each step with its key fact. Open “Explain” for the explanation in plain words.':'Hvert steg med det viktigste faktumet. Åpne «Forklar» for forklaringen med enkle ord.'});
 window.ATPLLAB={build};
 })();

@@ -58,6 +58,11 @@ const css=`
 .ac-list li i{font-style:normal;font-family:var(--f-mono);font-size:11px;width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.22);display:grid;place-items:center;margin-top:1px;color:#AEB8C1}
 .ac-list li b{font-family:var(--f-display);font-stretch:92%;font-weight:650;font-size:14.5px;line-height:1.3;color:inherit;align-self:center}
 .ac-list li .tx{grid-column:2;display:none}
+.ac-list li .tx details.acm,.ac-cap details.acm{margin:2px 0 4px}
+.ac-list li .tx details.acm summary,.ac-cap details.acm summary{cursor:pointer;font-size:12.5px;font-weight:600;color:#9CC6EE;list-style:none;padding:2px 0}
+.ac-list li .tx details.acm summary::-webkit-details-marker,.ac-cap details.acm summary::-webkit-details-marker{display:none}
+.ac-list li .tx details.acm summary::before,.ac-cap details.acm summary::before{content:"+ "}
+.ac-list li .tx details.acm[open] summary::before,.ac-cap details.acm[open] summary::before{content:"− "}
 .ac-list li .tx p{margin:6px 0 2px;font-size:13.5px;line-height:1.55;color:#C9D2DA}
 .ac-list li .tx p em{font-style:normal;color:#fff;font-weight:600}
 .ac-list li .tx .fx{margin:8px 0 4px;font-family:var(--f-mono);font-size:12px;line-height:1.5;color:#EAF1F6;background:rgba(127,178,229,.09);border:1px solid rgba(127,178,229,.22);border-radius:4px;padding:6px 9px;white-space:normal}
@@ -112,6 +117,9 @@ const sty=document.createElement('style'); sty.textContent=css; document.head.ap
 const L=o=>window.LAB?LAB.L(o):(o&&o.en!==undefined?o.en:o);
 const nf=(v,d)=>window.LAB?LAB.nf(v,d||0):Number(v).toFixed(d||0);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* the first sentence shown, the rest behind a small "More" toggle: keeps the model panel calm */
+const split2=h=>{ const m=String(h).match(/^([\s\S]+?[.!?:])\s+(?=[A-ZÆØÅ<«"(])/); return m?[m[1],String(h).slice(m[0].length)]:[String(h),'']; };
+const shortP=h=>{ const [a,b]=split2(h); return `<p>${a}</p>`+(b?`<details class="acm"><summary>${L(t2('More','Mer'))}</summary><p>${b}</p></details>`:''); };
 const t2=(en,no)=>({en,no});
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const D2R=Math.PI/180, R2D=180/Math.PI;
@@ -257,9 +265,9 @@ function mount(cfg){
   const goH=s=>s.go?(s.go.href?`<a class="go" href="${s.go.href}">${esc(L(s.go.t))} →</a>`:`<button type="button" class="go" data-go="1">${esc(L(s.go.t))} →</button>`):'';
   function drawList(){ const c=ch();
     list.innerHTML=`<div class="ch"><span class="k">${CH.length>1?L(t2('Chapter','Kapittel'))+' '+(ci+1)+' '+L(t2('of','av'))+' '+CH.length:c.steps.length+' '+L(t2('steps','steg'))}</span><b>${esc(L(c.t))}</b>${c.d?`<p>${L(c.d)}</p>`:''}</div>
-      <ol>${c.steps.map((s,i)=>`<li class="${i===si?'on':''}"><button type="button" data-s="${i}" aria-current="${i===si?'step':'false'}"><i>${i+1}</i><b>${esc(L(s.t))}</b></button><div class="tx"><p>${L(s.d)}</p>${fxH(s)}${goH(s)}</div></li>`).join('')}</ol>`;
+      <ol>${c.steps.map((s,i)=>`<li class="${i===si?'on':''}"><button type="button" data-s="${i}" aria-current="${i===si?'step':'false'}"><i>${i+1}</i><b>${esc(L(s.t))}</b></button><div class="tx">${shortP(L(s.d))}${fxH(s)}${goH(s)}</div></li>`).join('')}</ol>`;
     const on=list.querySelector('li.on'); if(on){ const ol=list.querySelector('ol'); const top=on.offsetTop-ol.offsetTop; if(top<ol.scrollTop||top+on.offsetHeight>ol.scrollTop+ol.clientHeight) ol.scrollTop=Math.max(0,top-8); }
-    if(cap){ const s=st(); cap.innerHTML=`<span class="k">${L(t2('Step','Steg'))} ${si+1} / ${c.steps.length}</span><b>${esc(L(s.t))}</b><p>${L(s.d)}</p>${fxH(s)}${goH(s)}`; }
+    if(cap){ const s=st(); cap.innerHTML=`<span class="k">${L(t2('Step','Steg'))} ${si+1} / ${c.steps.length}</span><b>${esc(L(s.t))}</b>${shortP(L(s.d))}${fxH(s)}${goH(s)}`; }
     placeCtl(); }
   function placeCtl(){ const t=MQ.matches&&cap?cap:list.querySelector('li.on .tx'); if(t&&ctl.parentElement!==t) t.appendChild(ctl); }
   if(MQ.addEventListener) MQ.addEventListener('change',placeCtl);
