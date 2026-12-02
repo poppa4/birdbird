@@ -21,6 +21,7 @@ const css=`
 .ac-vp{background:radial-gradient(130% 100% at 40% 0%,#1f2a35 0%,#131b23 55%,#0c1217 100%)}
 .ac-vp .vbar{padding:10px 10px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
 .ac-vp .vtabs button{font-size:13px;padding:6px 11px}
+.ac-vp .vtabs .ac-one{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9CC6EE;padding:6px 4px}
 .ac-vp .vtabs button i{font-style:normal;font-family:var(--f-mono);font-size:10.5px;color:#7F8B96;margin-right:6px}
 .ac-vp .vtabs button.on i{color:#13181D}
 .ac-vp .vtabs button.on{background:#E6EBEF;color:#13181D;border-color:#E6EBEF;font-weight:600}
@@ -250,12 +251,12 @@ function mount(cfg){
   const X={U,L,nf,t2,EARTH,get ph(){ return ST.w<560; },tm:0,a:1,fs:1};
 
   /* ---- markup that depends on the chapter / step ---- */
-  function drawTabs(){ tabs.innerHTML=CH.map((c,i)=>`<button type="button" role="tab" data-c="${i}" class="${i===ci?'on':''}"><i>${i+1}</i>${esc(L(c.t))}</button>`).join(''); }
+  function drawTabs(){ if(CH.length<2){ tabs.innerHTML=`<span class="ac-one">${esc(L(CH[0].t))}</span>`; return; } tabs.innerHTML=CH.map((c,i)=>`<button type="button" role="tab" data-c="${i}" class="${i===ci?'on':''}"><i>${i+1}</i>${esc(L(c.t))}</button>`).join(''); }
   function drawChaps(){ if(!chaps) return; chaps.innerHTML=CH.map((c,i)=>`<button type="button" data-c="${i}" class="${i===ci?'on':''}"><i>${i+1}</i><span>${esc(L(c.t))}</span><small>${c.steps.length} ${L(t2('steps','steg'))}</small></button>`).join(''); }
   const fxH=s=>s.fx?`<div class="fx">${L(s.fx)}</div>`:'';
   const goH=s=>s.go?(s.go.href?`<a class="go" href="${s.go.href}">${esc(L(s.go.t))} →</a>`:`<button type="button" class="go" data-go="1">${esc(L(s.go.t))} →</button>`):'';
   function drawList(){ const c=ch();
-    list.innerHTML=`<div class="ch"><span class="k">${L(t2('Chapter','Kapittel'))} ${ci+1} ${L(t2('of','av'))} ${CH.length}</span><b>${esc(L(c.t))}</b>${c.d?`<p>${L(c.d)}</p>`:''}</div>
+    list.innerHTML=`<div class="ch"><span class="k">${CH.length>1?L(t2('Chapter','Kapittel'))+' '+(ci+1)+' '+L(t2('of','av'))+' '+CH.length:c.steps.length+' '+L(t2('steps','steg'))}</span><b>${esc(L(c.t))}</b>${c.d?`<p>${L(c.d)}</p>`:''}</div>
       <ol>${c.steps.map((s,i)=>`<li class="${i===si?'on':''}"><button type="button" data-s="${i}" aria-current="${i===si?'step':'false'}"><i>${i+1}</i><b>${esc(L(s.t))}</b></button><div class="tx"><p>${L(s.d)}</p>${fxH(s)}${goH(s)}</div></li>`).join('')}</ol>`;
     const on=list.querySelector('li.on'); if(on){ const ol=list.querySelector('ol'); const top=on.offsetTop-ol.offsetTop; if(top<ol.scrollTop||top+on.offsetHeight>ol.scrollTop+ol.clientHeight) ol.scrollTop=Math.max(0,top-8); }
     if(cap){ const s=st(); cap.innerHTML=`<span class="k">${L(t2('Step','Steg'))} ${si+1} / ${c.steps.length}</span><b>${esc(L(s.t))}</b><p>${L(s.d)}</p>${fxH(s)}${goH(s)}`; }

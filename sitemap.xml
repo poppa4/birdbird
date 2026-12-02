@@ -20,6 +20,15 @@
   <url><loc>https://nordap.eu/forces</loc></url>
   <url><loc>https://nordap.eu/fronts</loc></url>
   <url><loc>https://nordap.eu/gennav</loc></url>
+  <url><loc>https://nordap.eu/gnav-earth</loc></url>
+  <url><loc>https://nordap.eu/gnav-direction</loc></url>
+  <url><loc>https://nordap.eu/gnav-time</loc></url>
+  <url><loc>https://nordap.eu/gnav-charts</loc></url>
+  <url><loc>https://nordap.eu/rnav-waves</loc></url>
+  <url><loc>https://nordap.eu/rnav-ndb</loc></url>
+  <url><loc>https://nordap.eu/rnav-vor</loc></url>
+  <url><loc>https://nordap.eu/rnav-ils</loc></url>
+  <url><loc>https://nordap.eu/rnav-radar</loc></url>
   <url><loc>https://nordap.eu/gnss</loc></url>
   <url><loc>https://nordap.eu/gyros</loc></url>
   <url><loc>https://nordap.eu/hazards</loc></url>

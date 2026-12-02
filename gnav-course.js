@@ -244,7 +244,7 @@ const ch1={k:'earth',t:t2('The Earth','Jorden'),d:t2('Shape, position, the two k
    CHAPTER 2 · DIRECTION
    ===================================================================================== */
 const ch2={k:'dir',t:t2('Direction','Retning'),d:t2('True, magnetic and compass north, and the Earth’s magnetic field.','Rettvisende, magnetisk og kompassnord, og jordens magnetfelt.'),
- S:{brg:60,varE:-6,thdg:100,dev:2,mlat:55},
+ S:{brg:60,varE:-6,thdg:100,dev:2,mlat:55,cmode:'turn',chdg:90},
  steps:[
  {k:'true',t:t2('Direction from true north','Retning fra rettvisende nord'),
   d:t2('Directions are angles measured <em>clockwise from north</em>, written with three figures from 001° to 360°. <em>True north</em> is the direction of the geographic North Pole along the meridian you are on. Drag the line.',
@@ -312,7 +312,6 @@ const ch2={k:'dir',t:t2('Direction','Retning'),d:t2('True, magnetic and compass 
   fx:t2('tan(dip) = 2 × tan(magnetic latitude) · horizontal strength ∝ cos(magnetic latitude)','tan(inklinasjon) = 2 × tan(magnetisk bredde) · horisontal styrke ∝ cos(magnetisk bredde)'),
   look:t2('A slice through the Earth with the field lines. The needle at your magnetic latitude, and its horizontal (blue) and vertical (amber) parts.','Et snitt gjennom jorden med feltlinjene. Nålen på din magnetiske bredde, og den horisontale (blå) og vertikale (gule) delen.'),
   ctl:[{k:'mlat',label:t2('Magnetic latitude','Magnetisk bredde'),min:0,max:88,step:1,f:v=>v+'°'}],
-  go:{t:t2('Compass turning and acceleration errors: Attitude and heading lab','Svinge- og akselerasjonsfeil på kompasset: holdnings- og kurslabben'),href:'gyros.html'},
   draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, R=Math.min(W*(ph?.24:.2),H*.27), cx=W*(ph?.5:.38), cy=H*.52, tilt=10*D2R;
     /* field lines of a dipole whose axis is tilted 10° */
     g.save(); g.translate(cx,cy); g.rotate(-tilt);
@@ -337,7 +336,30 @@ const ch2={k:'dir',t:t2('Direction','Retning'),d:t2('True, magnetic and compass 
     U.txt(g,L(t2('Horizontal part, % of the equator','Horisontal del, % av ekvator')),bx,by-10,{col:C.dim,size:11}); U.rr(g,bx,by,bw,12,3); g.fillStyle='rgba(255,255,255,.08)'; g.fill(); U.rr(g,bx,by,bw*k,12,3); g.fillStyle=k<.25?C.red:C.blue; g.fill();
     U.txt(g,nf(k*100,0)+' %',bx+bw,by+30,{al:'right',col:k<.25?C.red:C.white,size:13,mono:true});
     if(k<.25) U.txt(g,L(t2('compass unreliable','kompasset upålitelig')),bx,by+30,{col:C.red,size:11.5}); },
-  chip:S=>{ const lam=S.mlat*D2R; return [[t2('Dip','Inklinasjon'),nf(Math.atan(2*Math.tan(lam))*R2D,0)+'°'],[t2('Horizontal part','Horisontal del'),nf(Math.cos(lam)*100,0)+' %']]; }}
+  chip:S=>{ const lam=S.mlat*D2R; return [[t2('Dip','Inklinasjon'),nf(Math.atan(2*Math.tan(lam))*R2D,0)+'°'],[t2('Horizontal part','Horisontal del'),nf(Math.cos(lam)*100,0)+' %']]; }},
+
+ {k:'cerr',t:t2('Compass turning and acceleration errors','Svinge- og akselerasjonsfeil på kompasset'),
+  d:t2('Because the needle is pulled down by <em>dip</em>, the magnet hangs off-centre, and in a turn or a speed change it swings. In the northern hemisphere: turning through <em>north</em> the compass lags, through <em>south</em> it leads (roll out early towards north, late towards south). Accelerating on an <em>east or west</em> heading shows a false turn towards north; decelerating, towards south. No error on the headings in between in each case.',
+       'Fordi nålen trekkes nedover av <em>inklinasjonen</em>, henger magneten skjevt, og i en sving eller en fartsendring svinger den. På den nordlige halvkule: svinger du gjennom <em>nord</em>, henger kompasset etter; gjennom <em>sør</em> ligger det foran (rett ut tidlig mot nord, sent mot sør). Akselererer du på <em>øst- eller vestkurs</em>, viser det en falsk sving mot nord; bremser du, mot sør. Feilen er null på kursene midt imellom i hvert tilfelle.'),
+  fx:t2('turning: largest through N and S, none through E and W · acceleration: largest on E and W, none on N and S · reversed in the southern hemisphere','sving: størst gjennom N og S, ingen gjennom Ø og V · akselerasjon: størst på Ø og V, ingen på N og S · motsatt på sørlige halvkule'),
+  look:t2('Left: the aircraft and its real heading (white). Right: what the direct-reading compass shows (amber). The difference is the error.','Venstre: flyet og den virkelige kursen (hvit). Høyre: hva magnetkompasset viser (gul). Forskjellen er feilen.'),
+  seg:[{k:'cmode',rebuild:true,label:t2('What the aircraft does','Hva flyet gjør'),items:[['turn',t2('Turns right (rate 1)','Svinger til høyre (rate 1)')],['acc',t2('Accelerates','Akselererer')],['dec',t2('Decelerates','Bremser')]]}],
+  ctl:[{k:'chdg',label:t2('Heading','Kurs'),min:0,max:359,step:1,f:v=>d3(v)+'°',when:S=>S.cmode!=='turn'}],
+  err(S,h){ if(S.cmode==='turn') return -22*Math.cos(h*D2R); const sgn=S.cmode==='acc'?1:-1; return -14*Math.sin(h*D2R)*sgn; },
+  draw(g,W,H,S,X){ bg(g,W,H); U.grid(g,W,H,40); const ph=X.ph; const h=S.cmode==='turn'?(red()?30:U.norm(X.tm*18)):S.chdg; const e=this.err(S,h), ind=U.norm(h+e);
+    const cx=ph?W*.5:W*.3, cy=ph?H*.27:H*.5, R=Math.min(W*(ph?.3:.2),H*(ph?.2:.34));
+    U.dot(g,cx,cy,R,'rgba(6,10,14,.55)','rgba(214,226,236,.35)',1.2); U.rose(g,cx,cy,R,0,{no:no()}); U.plane(g,cx,cy,h,R*.3,C.white);
+    U.arrow(g,cx,cy,cx+Math.sin(h*D2R)*R*.9,cy-Math.cos(h*D2R)*R*.9,'rgba(244,247,249,.8)',{lw:2,head:9});
+    U.arrow(g,cx,cy,cx+Math.sin(ind*D2R)*R*.8,cy-Math.cos(ind*D2R)*R*.8,C.amber,{lw:2.4,head:9,dash:[5,4]});
+    U.txt(g,L(t2('real heading','virkelig kurs'))+' '+d3(h)+'°',cx,cy+R*1.25,{al:'center',col:C.white,size:12,mono:true});
+    /* the direct-reading compass: a card window */
+    const bx=ph?W*.1:W*.56, by=ph?H*.6:H*.36, bw=ph?W*.8:W*.38, bh=ph?H*.16:H*.22; U.panel(g,bx,by,bw,bh,{r:10,bg:'#0a0e12'});
+    g.save(); U.rr(g,bx+6,by+6,bw-12,bh-12,6); g.clip(); const pxd=bw/70; for(let d=-40;d<=40;d++){ const v=U.norm(Math.round(ind)+d); const x=bx+bw/2+(d-(ind-Math.round(ind)))*pxd; const big=v%10===0; U.line(g,x,by+bh*.62,x,by+bh*.62-(big?bh*.22:bh*.11),'#e8e2cf',big?1.6:1); if(v%30===0){ const lb={0:'N',90:no()?'Ø':'E',180:'S',270:no()?'V':'W'}[v]||String(v/10); U.txt(g,lb,x,by+bh*.34,{al:'center',col:'#f1ead4',size:15,w:700}); } }
+    g.restore(); U.line(g,bx+bw/2,by+4,bx+bw/2,by+bh-4,C.amber,2.4);
+    U.txt(g,L(t2('compass reads','kompasset viser'))+' '+d3(ind)+'°',bx+bw/2,by+bh+20,{al:'center',col:C.amber,size:12.5,mono:true,w:600});
+    const lab=Math.abs(e)<1?L(t2('no error here','ingen feil her')):(e<0?L(t2('reads ','viser ')):L(t2('reads ','viser ')))+nf(Math.abs(e),0)+'° '+(S.cmode==='turn'?(e<0?L(t2('behind: it lags','bak: henger etter')):L(t2('ahead: it leads','foran: ligger foran'))):(e<0?L(t2('less: false turn north','mindre: falsk sving mot nord')):L(t2('more: false turn ','mer: falsk sving '))+(S.cmode==='acc'?L(t2('north','mot nord')):L(t2('south','mot sør')))));
+    U.pill(g,lab,bx+bw/2,by-16,{al:'center',col:Math.abs(e)<1?C.green:C.white,size:11.5}); },
+  chip(S,X){ const h=S.cmode==='turn'?U.norm(X.tm*18):S.chdg, e=this.err(S,h); return [[t2('Real','Virkelig'),d3(h)+'°'],[t2('Compass','Kompass'),d3(h+e)+'°'],[t2('Error','Feil'),nf(Math.abs(e),0)+'°']]; }}
  ]};
 
 /* =====================================================================================
@@ -774,6 +796,7 @@ const ILL={
  var:()=>sv(`${ar(90,60,90,6,'#eef3f7')}${ar(90,60,106,8,'#B9A3F2')}${tx(78,14,'TN','#eef3f7','end',9)}${tx(112,14,'MN','#B9A3F2','start',9)}${tx(140,40,'E least','#B9A3F2','start',9)}`),
  dev:()=>sv(`${tx(22,38,'T','#eef3f7','middle',12)}${ar(32,34,62,34,'#B9A3F2')}${tx(76,38,'M','#B9A3F2','middle',12)}${ar(88,34,118,34,'#F0B440')}${tx(132,38,'C','#F0B440','middle',12)}${tx(46,24,'var','#B9A3F2','middle',8)}${tx(104,24,'dev','#F0B440','middle',8)}`),
  field:()=>sv(`<circle cx="100" cy="34" r="16" fill="#1d3a52" stroke="#7FB2E5"/><path d="M100,18 C60,-10 40,70 100,50" stroke="#7FB2E5" fill="none"/><path d="M100,18 C140,-10 160,70 100,50" stroke="#7FB2E5" fill="none"/><line x1="146" y1="26" x2="166" y2="40" stroke="#fff" stroke-width="2"/>${tx(170,52,'dip','#eef3f7','start',8)}`),
+ cerr:()=>sv(`<rect x="40" y="18" width="120" height="28" rx="4" fill="#0a0e12"/>${tx(100,38,'N','#f1ead4','middle',12)}<line x1="100" y1="14" x2="100" y2="50" stroke="#F0B440" stroke-width="2"/>${tx(100,62,'UNOS · ANDS','#eef3f7','middle',8)}`),
  arc:()=>sv(`<circle cx="70" cy="34" r="22" fill="none" stroke="#c9d2da"/><line x1="70" y1="34" x2="70" y2="14" stroke="#eef3f7" stroke-width="1.6"/><line x1="70" y1="34" x2="84" y2="40" stroke="#eef3f7" stroke-width="1.6"/>${tx(110,28,'15° = 1 h','#F0B440','start',10)}${tx(110,46,'1° = 4 min','#eef3f7','start',10)}`),
  lmt:()=>sv(`<rect x="10" y="10" width="180" height="44" fill="#14283a" stroke="#5e6d7c"/><rect x="10" y="10" width="70" height="44" fill="rgba(0,0,0,.45)"/><line x1="130" y1="10" x2="130" y2="54" stroke="#F0B440" stroke-width="2"/><line x1="186" y1="10" x2="186" y2="54" stroke="#EC5A47" stroke-dasharray="3 3"/>${tx(134,22,'12','#F0B440','start',9)}`),
  season:()=>sv(`<circle cx="100" cy="34" r="24" fill="#1d3a52"/><path d="M100,10 A24,24 0 0 1 100,58 Z" fill="#3c6a8f"/><ellipse cx="100" cy="22" rx="18" ry="4" fill="none" stroke="#F0B440" stroke-width="2"/>${tx(140,40,'23.4°','#F0B440','start',9)}`),
@@ -804,6 +827,7 @@ const CARD={
  var:[t2('Variation is the angle between true and magnetic north and changes with position.','Misvisning er vinkelen mellom rettvisende og magnetisk nord og endrer seg med posisjonen.'),t2('Variation east, magnetic least; variation west, magnetic best. Isogonals join equal variation; the agonic line has none.','Østlig misvisning, magnetisk minst; vestlig misvisning, magnetisk størst. Isogoner binder sammen lik misvisning; agonen har ingen.')],
  dev:[t2('Deviation is the aircraft’s own error between magnetic and compass north.','Deviasjon er flyets egen feil mellom magnetisk nord og kompassnord.'),t2('It depends on heading and is listed on the deviation card. Chain: True, Variation, Magnetic, Deviation, Compass.','Den avhenger av kursen og står på deviasjonskortet. Kjeden: Rettvisende, Misvisning, Magnetisk, Deviasjon, Kompass.')],
  field:[t2('Only the horizontal part of the Earth’s field turns a compass, and it fades near the magnetic poles.','Bare den horisontale delen av jordens magnetfelt dreier et kompass, og den blir svak nær de magnetiske polene.'),t2('Dip is zero at the magnetic equator and 90° at the poles: tan(dip) = 2 tan(magnetic latitude).','Inklinasjonen er null ved den magnetiske ekvator og 90° ved polene: tan(inkl.) = 2 tan(magnetisk bredde).')],
+ cerr:[t2('Turning through north the compass lags, through south it leads; accelerating east or west shows a false turn north.','Svinger du gjennom nord, henger kompasset etter, gjennom sør ligger det foran; akselererer du på øst eller vest, viser det en falsk sving mot nord.'),t2('Northern hemisphere: undershoot north, overshoot south (UNOS); accelerate north, decelerate south (ANDS). Reversed in the south.','Nordlige halvkule: rett ut før nord, etter sør (UNOS); akselerer = nord, brems = sør (ANDS). Motsatt i sør.')],
  arc:[t2('The Earth turns 15° an hour, so 1° of longitude is four minutes of time.','Jorden dreier 15° i timen, så 1° lengde er fire minutter.'),t2('Places further east see noon earlier.','Steder lenger øst har middag tidligere.')],
  lmt:[t2('Local mean time is UTC plus east longitude (minus west), turned into time.','Lokal middeltid er UTC pluss østlig lengde (minus vestlig), regnet om til tid.'),t2('Countries use standard time for a zone; the date changes at the date line near 180°.','Land bruker standardtid for en sone; datoen skifter ved datolinjen nær 180°.')],
  season:[t2('The Sun’s declination swings ±23.4° through the year, which sets the length of the day.','Solas deklinasjon svinger ±23,4° gjennom året, og det bestemmer hvor lang dagen er.'),t2('Beyond 66.6° the Sun can stay up or down all day; at the equinoxes day and night are equal.','Nord for 66,6° kan sola stå over eller under horisonten hele døgnet; ved jevndøgn er dag og natt like lange.')],
@@ -823,56 +847,5 @@ const CARD={
  fix:[t2('A fix from two position lines shows the error in your DR position.','En fix fra to posisjonslinjer viser feilen i DR-posisjonen din.'),t2('Track made good and distance made good give the real wind, the groundspeed and a revised ETA.','Track made good og distanse fløyet over bakken gir den virkelige vinden, groundspeed og ny ETA.')]};
 const CARDKEY={petpnr:'pet'};
 
-let course=null;
-function cards(){ const items=[]; CHAPTERS.forEach((c,ci)=>{ items.push({grp:c.t,sub:c.d});
-  c.steps.forEach(s=>{ const ck=CARDKEY[s.k]||s.k, cd=CARD[s.k]||CARD[ck]||[s.t,s.t]; items.push({k:CARDKEY[s.k]||s.k,t:s.t,d:cd[0],dd:cd[1],ill:ILL[s.k]||ILL[ck]||ILL.true,see:s.look,click:()=>course&&course.go(c.k,s.k),to:'#acVp'}); }); void ci; });
-  return items; }
-
-/* =====================================================================================
-   KEY POINTS AND QUIZ
-   ===================================================================================== */
-const TAKE=[
- t2('<b>1 NM is one minute of latitude.</b> Distance along a meridian = Δlat × 60; along a parallel, departure = Δlong × 60 × cos(lat).','<b>1 NM er ett bueminutt bredde.</b> Distanse langs en meridian = Δbredde × 60; langs en parallell er departure = Δlengde × 60 × cos(bredde).'),
- t2('<b>Great circle: shortest, changing track. Rhumb line: one track, longer.</b> The GC track changes by the convergency ≈ Δlong × sin(mean lat); conversion angle = half of it.','<b>Storsirkel: kortest, track som endrer seg. Loksodrom: én track, lengre.</b> Storsirkeltracken endrer seg med konvergensen ≈ Δlengde × sin(middelbredde); konverteringsvinkelen er halvparten.'),
- t2('<b>True → magnetic → compass:</b> subtract easterly variation and deviation, add westerly.','<b>Rettvisende → magnetisk → kompass:</b> trekk fra østlig misvisning og deviasjon, legg til vestlig.'),
- t2('<b>The compass needs the horizontal field.</b> It weakens towards the magnetic poles, where the compass becomes unreliable.','<b>Kompasset trenger det horisontale feltet.</b> Det blir svakere mot de magnetiske polene, der kompasset blir upålitelig.'),
- t2('<b>15° of longitude = 1 hour.</b> LMT = UTC + longitude east (− west); aviation works in UTC.','<b>15° lengde = 1 time.</b> LMT = UTC + østlig lengde (− vestlig); luftfarten bruker UTC.'),
- t2('<b>Day length follows declination and latitude.</b> Civil twilight ends at 6° below the horizon and lasts longer far north.','<b>Daglengden følger deklinasjon og bredde.</b> Borgerlig skumring slutter 6° under horisonten og varer lenger langt nord.'),
- t2('<b>Mercator: straight line = rhumb line, scale × sec(lat). Lambert: straight line ≈ great circle.</b> Polar stereographic: chart convergency = Δlong.','<b>Mercator: rett linje = loksodrom, målestokk × sec(bredde). Lambert: rett linje ≈ storsirkel.</b> Polarstereografisk: kartkonvergens = Δlengde.'),
- t2('<b>TAS ≈ CAS + 2 % per 1000 ft;</b> Mach = TAS ÷ LSS, and the LSS falls as the air gets colder.','<b>TAS ≈ CAS + 2 % per 1000 ft;</b> Mach = TAS ÷ LSS, og LSS synker når luften blir kaldere.'),
- t2('<b>Heading + wind = track.</b> WCA ≈ crosswind ÷ TAS × 60; time = distance ÷ GS; fuel = time × flow.','<b>Kurs + vind = track.</b> WCA ≈ sidevind ÷ TAS × 60; tid = distanse ÷ GS; drivstoff = tid × forbruk.'),
- t2('<b>1 in 60:</b> turn the track error to parallel, plus the closing angle to reach the destination.','<b>1 av 60:</b> sving trackfeilen for å fly parallelt, pluss lukkevinkelen for å nå målet.'),
- t2('<b>3° ≈ 300 ft per NM ≈ GS × 5 ft/min.</b> PET = D × H ÷ (O + H); any wind brings the PNR closer.','<b>3° ≈ 300 ft per NM ≈ GS × 5 ft/min.</b> PET = D × H ÷ (O + H); all vind flytter PNR nærmere.')];
-const QUIZ_NEW=[
- {q:t2('What is the length of one degree of latitude?','Hvor lang er én breddegrad?'),a:[t2('60 NM','60 NM'),t2('60 km','60 km'),t2('It depends on the latitude','Det avhenger av bredden')],c:0,e:t2('1′ of arc along a meridian is 1 NM, so 1° = 60 NM everywhere.','1′ bue langs en meridian er 1 NM, så 1° = 60 NM overalt.')},
- {q:t2('Which of these is NOT a great circle?','Hvilken av disse er IKKE en storsirkel?'),a:[t2('The parallel of 60° N','Breddesirkelen 60° N'),t2('The equator','Ekvator'),t2('The Greenwich meridian with its antimeridian','Greenwich-meridianen med sin motmeridian')],c:0,e:t2('A parallel other than the equator is a small circle: its plane does not pass through the centre of the Earth.','En parallell som ikke er ekvator, er en småsirkel: planet går ikke gjennom jordens sentrum.')},
- {q:t2('A rhumb line is a line that…','En loksodrom er en linje som …'),a:[t2('cuts all meridians at the same angle','krysser alle meridianer med samme vinkel'),t2('is the shortest distance between two points','er korteste avstand mellom to punkter'),t2('passes through the centre of the Earth','går gjennom jordens sentrum')],c:0,e:t2('That is the definition; it is longer than the great circle except along the equator and a meridian.','Det er definisjonen; den er lengre enn storsirkelen unntatt langs ekvator og en meridian.')},
- {q:t2('At 60° N, how much time does it take the Sun to cross 30° of longitude?','På 60° N, hvor lang tid bruker sola på å passere 30° lengde?'),a:[t2('2 hours','2 timer'),t2('1 hour','1 time'),t2('4 hours','4 timer')],c:0,e:t2('Arc to time does not depend on latitude: 15° per hour, so 30° = 2 h.','Bue til tid avhenger ikke av bredden: 15° i timen, så 30° = 2 t.')},
- {q:t2('Where does a magnetic compass become unreliable?','Hvor blir et magnetkompass upålitelig?'),a:[t2('Near the magnetic poles, where the horizontal field is weak','Nær de magnetiske polene, der det horisontale feltet er svakt'),t2('Near the magnetic equator, where dip is zero','Nær den magnetiske ekvator, der inklinasjonen er null'),t2('Only near the agonic line','Bare nær agonen')],c:0,e:t2('The needle is turned by the horizontal component, which tends to zero as dip approaches 90°.','Nålen dreies av den horisontale komponenten, som går mot null når inklinasjonen nærmer seg 90°.')},
- {q:t2('Civil twilight ends when the Sun’s centre is…','Borgerlig skumring slutter når solas sentrum er …'),a:[t2('6° below the horizon','6° under horisonten'),t2('12° below the horizon','12° under horisonten'),t2('on the horizon','i horisonten')],c:0,e:t2('Civil 6°, nautical 12°, astronomical 18°.','Borgerlig 6°, nautisk 12°, astronomisk 18°.')},
- {q:t2('On a 1:500 000 chart you measure 12 cm. How far is that?','På et kart i 1:500 000 måler du 12 cm. Hvor langt er det?'),a:[t2('60 km','60 km'),t2('6 km','6 km'),t2('600 km','600 km')],c:0,e:t2('12 cm × 500 000 = 6 000 000 cm = 60 km (about 32 NM).','12 cm × 500 000 = 6 000 000 cm = 60 km (omtrent 32 NM).')},
- {q:t2('On a Mercator chart the scale at 60° compared with the equator is…','På et Mercatorkart er målestokken på 60° sammenlignet med ekvator …'),a:[t2('twice as large','dobbelt så stor'),t2('half as large','halvparten så stor'),t2('the same','den samme')],c:0,e:t2('Scale grows with sec(lat): sec 60° = 2.','Målestokken vokser med sec(bredde): sec 60° = 2.')},
- {q:t2('Polar stereographic chart, northern hemisphere. True track 090° at 30° W. Grid track?','Polarstereografisk kart, nordlige halvkule. Rettvisende track 090° på 30° V. Grid-track?'),a:[t2('120°','120°'),t2('060°','060°'),t2('090°','090°')],c:0,e:t2('In the north grid = true + long W: 090 + 30 = 120°.','I nord er grid = rettvisende + lengde V: 090 + 30 = 120°.')},
- {q:t2('CAS 250 kt at FL100 in ISA. About what TAS?','CAS 250 kt i FL100 i ISA. Omtrent hvilken TAS?'),a:[t2('About 290 kt','Omtrent 290 kt'),t2('About 250 kt','Omtrent 250 kt'),t2('About 350 kt','Omtrent 350 kt')],c:0,e:t2('The 2 % rule gives 300 kt; compressibility makes the exact figure about 289 kt.','2 %-regelen gir 300 kt; kompressibilitet gjør det eksakte tallet omtrent 289 kt.')},
- {q:t2('Wind 30 kt at 30° off the track, TAS 120 kt. About how much drift?','Vind 30 kt 30° fra tracken, TAS 120 kt. Omtrent hvor mye avdrift?'),a:[t2('About 7°','Omtrent 7°'),t2('About 15°','Omtrent 15°'),t2('About 3°','Omtrent 3°')],c:0,e:t2('Maximum drift = 30 ÷ 120 × 60 = 15°; at 30° take half: about 7–8°.','Største avdrift = 30 ÷ 120 × 60 = 15°; ved 30° tar du halvparten: omtrent 7–8°.')},
- {q:t2('3° glide path at 140 kt groundspeed. Rate of descent?','Glidebane 3° med groundspeed 140 kt. Synkerate?'),a:[t2('About 740 ft/min','Omtrent 740 ft/min'),t2('About 420 ft/min','Omtrent 420 ft/min'),t2('About 1400 ft/min','Omtrent 1400 ft/min')],c:0,e:t2('3° ≈ 318 ft/NM; 318 × 140 ÷ 60 ≈ 740 ft/min (rule: GS × 5 = 700).','3° ≈ 318 ft/NM; 318 × 140 ÷ 60 ≈ 740 ft/min (regel: GS × 5 = 700).')}];
-
-/* =====================================================================================
-   MOUNT
-   ===================================================================================== */
-function texts(){ const e=id=>document.getElementById(id);
-  const ft=e('foot'); if(ft&&!ft.querySelector('.acnote')){ const sp=document.createElement('span'); sp.className='acnote'; ft.appendChild(sp); }
-  if(ft) ft.querySelector('.acnote').textContent=' '+L(t2('In the ATPL course the globe and the charts are drawn from NASA Blue Marble imagery on a spherical Earth; the Sun’s declination is a cosine fit (about ±0.5°) and sunrise times ignore the equation of time.','I ATPL-kurset tegnes globusen og kartene fra NASA Blue Marble-bilder på en kuleformet jord; solas deklinasjon er en cosinustilnærming (omtrent ±0,5°), og soloppgangstidene ser bort fra tidsjevningen.'));
-  if(e('acLead')) e('acLead').innerHTML=L(t2('The whole EASA 061 syllabus as short steps, one basic principle each. Pick a chapter, go through the steps with <b>Next</b> or <b>Play</b>, and change the values beside each step to see the principle at work.','Hele EASA 061-pensumet som korte steg, ett grunnprinsipp hvert. Velg et kapittel, gå gjennom stegene med <b>Neste</b> eller <b>Spill av</b>, og endre verdiene ved hvert steg for å se prinsippet i bruk.')); }
-function start(){
-  course=COURSE.mount({chapters:CHAPTERS});
-  window.GNCOURSE=course;
-  KCS.render(document.getElementById('kcGrid'),cards());
-  texts(); LAB.onLang(texts);
-  const tk=document.getElementById('take'); const drawTake=()=>{ if(tk) tk.innerHTML=TAKE.map(x=>`<li>${L(x)}</li>`).join(''); };
-  drawTake(); LAB.onLang(drawTake); document.addEventListener('labdepth',()=>setTimeout(drawTake,0));
-  const qb=document.getElementById('qbox'); if(qb) LAB.quiz(qb,'gennav',()=>LAB.shuffle([...(window.GNQZ||[]),...QUIZ_NEW]),15);
-}
-window.GNC={CHAPTERS,TAKE,QUIZ_NEW,start};
-start();
+window.GNAVDATA={CHAPTERS:{earth:ch1,dir:ch2,time:ch3,charts:ch4,dr:ch5},ILL,CARD,CARDKEY,U,G,t2};
 })();
