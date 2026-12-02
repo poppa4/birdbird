@@ -1,4 +1,4 @@
-/* NORDAP – fpmcore.js: the pure maths behind the Flight planning and monitoring lab (fpm.html, EASA 033).
+/* NORDAP – fpmcore.js: the pure maths behind the Flight planning labs (fp-vfr, fp-ifr, fp-fuel, fp-brief; EASA 033).
    No DOM, no state. Loaded in the page as window.FPM and in Node (tests/fpm.test.mjs) through vm.
    Uses GNAV (gennavcore.js) for the wind triangle when present. Directions in degrees, distances NM, speeds kt,
    times minutes, fuel kg unless stated. Variation east-positive: magnetic = true − variation. Teaching values only. */
@@ -21,11 +21,11 @@ const kgFromL=(l,sg)=>l*sg, lFromKg=(kg,sg)=>kg/sg, lbFromKg=kg=>kg*LB_PER_KG, k
 /* the fuel stack (EASA, turbine aeroplane, simplified): contingency 5 % of trip but not less than 5 min holding; final reserve 30 min holding */
 function stack(o){ const cont=Math.max((o.contPct??5)/100*o.trip,(o.hold||0)*5/60), fr=(o.hold||0)*(o.frMin??30)/60;
   const min=(o.taxi||0)+o.trip+cont+(o.altn||0)+fr+(o.add||0); return {taxi:o.taxi||0,trip:o.trip,cont,altn:o.altn||0,fr,add:o.add||0,extra:o.extra||0,min,total:min+(o.extra||0)}; }
-/* decision-point (reduced contingency) procedure: the larger of fuel to destination 1 with contingency only from the DP,
-   and fuel to destination 2 (via the DP) with its own contingency from the DP. Trips are kg from departure. */
+/* decision-point procedure: the larger of fuel to destination 1 with contingency only on the part from the DP,
+   and fuel to destination 2 (via the DP) with the normal contingency on its whole trip. Trips are kg from departure. */
 function decisionPoint(o){
   const a=(o.taxi||0)+o.trip1+0.05*(o.trip1-o.tripDP)+(o.altn1||0)+o.fr+(o.add||0);
-  const b=(o.taxi||0)+o.trip2+0.05*(o.trip2-o.tripDP)+(o.altn2||0)+o.fr+(o.add||0);
+  const b=(o.taxi||0)+o.trip2+0.05*o.trip2+(o.altn2||0)+o.fr+(o.add||0);
   const std=(o.taxi||0)+o.trip1+0.05*o.trip1+(o.altn1||0)+o.fr+(o.add||0);
   return {a,b,req:Math.max(a,b),std,saved:std-Math.max(a,b)}; }
 /* isolated aerodrome (turbine): instead of alternate + final reserve, two hours at normal cruise consumption above destination */
@@ -40,5 +40,7 @@ function fuelCheck(o){ const diff=o.actual-o.planned, rate=o.elapsed>0?diff/o.el
   return {diff,atDest,belowFR:atDest<o.fr,belowMin:atDest<o.fr+(o.altn||0)}; }
 /* planning minima window: from one hour before to one hour after the ETA */
 const window1h=eta=>[eta-60,eta+60];
-root.FPM={norm,tri,leg,navlog,L_PER_USG,L_PER_IG,LB_PER_KG,kgFromL,lFromKg,lbFromKg,kgFromLb,lFromUsg,lFromIg,stack,decisionPoint,isolated,todDist,todRule,rod,fuelCheck,window1h};
+/* fuel uplift: what must go in, in litres, from the required and the remaining mass and the density */
+const uplift=(reqKg,remKg,sg)=>{ const kg=Math.max(0,reqKg-remKg); return {kg,l:kg/sg,usg:kg/sg/L_PER_USG,ig:kg/sg/L_PER_IG,lb:kg*LB_PER_KG}; };
+root.FPM={norm,tri,leg,navlog,L_PER_USG,L_PER_IG,LB_PER_KG,kgFromL,lFromKg,lbFromKg,kgFromLb,lFromUsg,lFromIg,stack,decisionPoint,isolated,todDist,todRule,rod,fuelCheck,window1h,uplift};
 })(typeof window!=='undefined'?window:globalThis);

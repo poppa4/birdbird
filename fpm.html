@@ -2,106 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="ATPL flight planning and monitoring (EASA 033): VFR and IFR navigation plans, minimum altitudes, cruising levels, top of descent, fuel planning and units, the decision-point procedure, NOTAM and weather briefing, PET and PSR, the ICAO flight plan, and in-flight fuel monitoring and re-planning.">
-<link rel="canonical" href="https://nordap.eu/fpm">
+<title>Flight planning and monitoring</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
-<meta property="og:title" content="Flight planning and monitoring · NORDAP">
-<meta property="og:description" content="ATPL flight planning and monitoring (EASA 033): VFR and IFR navigation plans, minimum altitudes, cruising levels, top of descent, fuel planning and units, the decision-point procedure, NOTAM and weather briefing, PET and PSR, the ICAO flight plan, and in-flight fuel monitoring and re-planning.">
-<meta property="og:url" content="https://nordap.eu/fpm">
+<meta property="og:title" content="Flight planning and monitoring">
+<meta property="og:url" content="https://nordap.eu/fp-vfr">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flight planning and monitoring · NORDAP</title>
-<link rel="stylesheet" href="lab.css?v=16">
-<link rel="stylesheet" href="site.css?v=45">
-<style>.foot b{color:var(--ink)}</style>
-<link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Flight planning and monitoring", "description": "ATPL flight planning and monitoring (EASA 033): VFR and IFR navigation plans, minimum altitudes, cruising levels, top of descent, fuel planning and units, the decision-point procedure, NOTAM and weather briefing, PET and PSR, the ICAO flight plan, and in-flight fuel monitoring and re-planning.", "url": "https://nordap.eu/fpm", "learningResourceType": "Interactive simulation", "educationalLevel": "Professional pilot training (EASA ATPL theory)", "inLanguage": "en", "isAccessibleForFree": true, "isPartOf": {"@type": "CollectionPage", "name": "NORDAP Virtual Labs", "url": "https://nordap.eu/lab"}, "publisher": {"@id": "https://nordap.eu/#org", "@type": "Organization", "name": "NORDAP", "url": "https://nordap.eu/"}}</script>
-</head>
-<body data-title="Flight planning and monitoring">
-<script src="site.js?v=166"></script>
-<div class="page">
-  <nav class="labnav" aria-label="Virtual Labs"></nav>
-  <header class="lhead">
-    <div class="brand">
-      <div class="eyebrow">NORDAP Virtual Labs · Flight planning</div>
-      <h1>Flight planning and monitoring</h1>
-      <p data-tx="lead">The whole of flight planning in one lab, in the order you plan a flight: the chart and the navigation log, IFR levels and minimum altitudes, the fuel you must carry, the pre-flight briefing, the ICAO flight plan, and checking the plan in flight.</p>
-    </div>
-    <div class="hright"></div>
-  </header>
-  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#theory">The theory, step by step</a><a href="#course">The model</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
-
-  <section class="card" id="understand" data-step="understand">
-    <div class="eyebrow">1 · Understand</div>
-    <h2>Key concepts</h2>
-    <p class="kintro" id="kin"></p>
-    <div id="kcGrid"></div>
-  </section>
-
-  <section class="card" id="theory" data-step="understand">
-    <div class="eyebrow">1 · Understand</div>
-    <h2>The theory, step by step</h2>
-    <p class="lead">Each step with its key fact. Open “Explain” for the explanation in plain words.</p>
-    <ol class="th-list" id="thList"></ol>
-  </section>
-
-  <section class="card" id="course" data-step="explore">
-    <div class="eyebrow">2 · Explore</div>
-    <h2>The model</h2>
-    <p class="lead" id="acLead"></p>
-    <div class="ac">
-      <div class="xvp ac-vp" id="acVp" data-lab-model>
-        <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
-        <div class="ac-body">
-          <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
-          <div class="ac-side"><div class="ac-list" id="acList"></div><div class="ac-cap" id="acCap" aria-live="polite"></div></div>
-        </div>
-      </div>
-      <p class="xsee" id="acSee"></p>
-    </div>
-  </section>
-
-  <section class="card" id="try" data-step="try">
-    <div class="eyebrow">2 · Explore</div>
-    <h2>Try it</h2>
-    <p class="note" id="tryLead"></p>
-    <div class="tstep" id="tstep"></div>
-  </section>
-
-  <section class="card" id="debrief" data-step="debrief">
-    <div class="eyebrow">3 · Test yourself</div>
-    <h2>Key points</h2>
-    <ul class="take" id="take"></ul>
-    <div class="maid" id="maid"></div>
-  </section>
-
-  <section class="card" id="quiz" data-step="check">
-    <div class="eyebrow">3 · Test yourself</div>
-    <h2>Test yourself</h2>
-    <div id="qbox"></div>
-  </section>
-  <p class="foot" id="foot"></p>
-</div>
-<script src="lab.js?v=72"></script>
-<script src="concepts.js?v=15"></script>
-<script src="navcore.js?v=3"></script>
-<script src="gennavcore.js?v=3"></script>
-<script src="fpmcore.js?v=1"></script>
-<script src="course.js?v=3"></script>
-<script src="fpm-course.js?v=1"></script>
-<script src="fpm-labs.js?v=1"></script>
-<script src="atpllab.js?v=4"></script>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="fp-vfr.html">
+<meta http-equiv="refresh" content="0; url=fp-vfr.html">
 <script>
-LAB.add({},{"Flight planning and monitoring":"Flygeplanlegging og overvåking","NORDAP Virtual Labs · Flight planning":"NORDAP Virtual Labs · Flygeplanlegging"});
-LAB.tx({lead:"Hele flygeplanleggingen i én lab, i den rekkefølgen du planlegger en tur: kartet og navigasjonsloggen, IFR-nivåer og minstehøyder, drivstoffet du må ha, briefingen før avgang, ICAO-flightplanen, og å kontrollere planen underveis."});
-ATPLLAB.build({data:FPMDATA,chapters:["vfr", "ifr", "fuel", "pre", "fpl", "mon"],spec:FPMLABS,quizKey:"fpm"});
-LAB.start("fpm");
+/* Flight planning and monitoring is now four labs in the Flight planning area. Old anchors go to the lab that covers them. */
+(function(){ var h=(location.hash||'').slice(1), to='fp-vfr.html';
+  if(/ifr|minalt|level|struct|tod/.test(h)) to='fp-ifr.html'; else if(/fuel|stack|units|dp|iso/.test(h)) to='fp-fuel.html'; else if(/pre|notam|met|psr|fpl|form|route|file|mon|fchk|gs|replan/.test(h)) to='fp-brief.html';
+  location.replace(to+location.search); })();
 </script>
-<script src="perfdepth.js?v=1"></script>
-<script src="depthkit.js?v=1"></script>
+<link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
+</head>
+<body>
+<p>Flight planning and monitoring is now four labs: <a href="fp-vfr.html">VFR navigation plan</a>, <a href="fp-ifr.html">IFR flight plan</a>, <a href="fp-fuel.html">Fuel planning</a> and <a href="fp-brief.html">Briefing, flight plan and monitoring</a>. / Flygeplanlegging og overvåking er nå fire labber: <a href="fp-vfr.html">VFR-navigasjonsplan</a>, <a href="fp-ifr.html">IFR-planlegging</a>, <a href="fp-fuel.html">Drivstoffplanlegging</a> og <a href="fp-brief.html">Briefing, flightplan og overvåking</a>.</p>
 </body>
 </html>

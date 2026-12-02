@@ -16,7 +16,10 @@
   <url><loc>https://nordap.eu/essentials</loc></url>
   <url><loc>https://nordap.eu/fi</loc></url>
   <url><loc>https://nordap.eu/flightplanning</loc></url>
-  <url><loc>https://nordap.eu/fpm</loc></url>
+  <url><loc>https://nordap.eu/fp-vfr</loc></url>
+  <url><loc>https://nordap.eu/fp-ifr</loc></url>
+  <url><loc>https://nordap.eu/fp-fuel</loc></url>
+  <url><loc>https://nordap.eu/fp-brief</loc></url>
   <url><loc>https://nordap.eu/flows</loc></url>
   <url><loc>https://nordap.eu/forces</loc></url>
   <url><loc>https://nordap.eu/fronts</loc></url>
