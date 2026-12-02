@@ -238,10 +238,10 @@ LOG = [('2026-11-17', ('The platform is renamed NORDAP, Nordic Aviation Platform
        ('2026-11-15', ('DA42 values are marked as learning examples, not facts, in the briefing pack and in Flight Intelligence.', 'DA42-verdier er merket som læringseksempler, ikke fakta, i briefingpakken og i Flight Intelligence.')),
        ('2026-11-14', ('Virtual Labs: one template on all labs, with purpose, learning goal and what the model leaves out.', 'Virtual Labs: én mal på alle labber, med formål, læringsmål og hva modellen utelater.')),
        ('2026-11-13', ('Weather: METAR and TAF from MET Norway for Norwegian aerodromes, radar from the European radar network and satellite cloud on the Route Explorer map, each with its source.', 'Vær: METAR og TAF fra MET Norway for norske flyplasser, radar fra det europeiske radarnettverket og satellittskyer i Route Explorer-kartet, hver med kilde.'))]
-body += card('log', ('Change log', 'Endringslogg'), '    <p class="lead">%s</p>\n    <ul class="cl">\n%s    </ul>\n    <p class="note">%s <a href="https://github.com/poppa4/birdbird/commits/main" rel="noopener">%s</a></p>\n' % (
+body += card('log', ('Change log', 'Endringslogg'), '    <p class="lead">%s</p>\n    <ul class="cl">\n%s    </ul>\n    <p class="note">%s</p>\n' % (
     T('Changes to content, data and models. Changes to layout and wording are not listed.', 'Endringer i innhold, data og modeller. Endringer i utseende og ordlyd er ikke med.'),
     ''.join('      <li><time datetime="%s">%s</time><span>%s</span></li>\n' % (d, d, T(*t)) for d, t in LOG),
-    T('The code is public. Every change, with its reason, is in the history.', 'Koden er åpen. Hver endring, med begrunnelse, står i historikken.'), T('Full history', 'Full historikk')))
+    T('Each change to content, data or a model is entered here with its date.', 'Hver endring i innhold, data eller en modell føres inn her med dato.')))
 T('NORDAP · Quality', 'NORDAP · Kvalitet')
 page('quality.html', 'quality', ('How content is checked', 'Slik kontrolleres innholdet'), ('NORDAP · Quality', 'NORDAP · Kvalitet'),
      ('Who writes the content, what it is checked against, what has not been checked by anyone else, and what has changed.', 'Hvem som skriver innholdet, hva det kontrolleres mot, hva som ikke er kontrollert av andre, og hva som er endret.'),
