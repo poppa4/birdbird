@@ -91,7 +91,11 @@ const root=document.getElementById('ngVp'); if(!root||!window.LAB) return;
 .ng-pill.p-hi{border-color:#F06BB4;color:#FFD0EA;box-shadow:0 0 12px rgba(240,107,180,.45)}
 .ng-pill.p-hy{border-color:#FFD36B;color:#FFF0C8;font-size:11.5px}
 .ng-pill.p-hrs{font-family:var(--f-mono);font-size:11px;padding:1px 7px;border-color:#8FD3FF;color:#D8F0FF}
-.kc .kglobe{display:block;margin-top:4px;color:#2F6FDB}
+.kc .kglobe{display:block;margin-top:4px;color:var(--ink-2);font-weight:500}
+.ng-pill.p-focus{animation:ngPulse 1.6s ease-in-out infinite;z-index:3}
+@keyframes ngPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,211,107,.85),0 0 14px rgba(255,211,107,.5)}50%{box-shadow:0 0 0 7px rgba(255,211,107,0),0 0 22px rgba(255,211,107,.8)}}
+@media (prefers-reduced-motion:reduce){.ng-pill.p-focus{animation:none;outline:2px solid #FFD36B;outline-offset:2px}}
+
 body.depth-instructor .ng-guide p{font-size:17px}body.depth-instructor .ng-guide h3{font-size:23px}
 @media (max-width:640px){ .ng-guide{padding:12px}.ng-guide h3{font-size:18px}.ng-guide p{font-size:14.5px} }
 @media (max-width:640px){
@@ -316,10 +320,10 @@ function flatOf(lat,lon){ if(!FL.on) return null; const p=FL.P.f(lat,wrap180(lon
   const v=new THREE.Vector3(p[0]-FL.x0,p[1]-FL.y0,1+FL.z).applyQuaternion(FL.qi); return v; }
 function ribGeo(m){ const pts=m.userData.pts, n=pts.length, g=m.geometry; if(n<2){ g.setDrawRange(0,0); return; }
   const lift=1+m.userData.lift, nv=(n-1)*6; const A={cS:new Float32Array(nv*3),oS:new Float32Array(nv*3),cF:new Float32Array(nv*3),oF:new Float32Array(nv*3),okF:new Float32Array(nv),len:new Float32Array(nv),side:new Float32Array(nv)};
-  const S3=pts.map(p=>new THREE.Vector3(...V3(p.lat,p.lon,lift))), F3=pts.map(p=>flatOf(p.lat,p.lon));
+  const S3=pts.map(p=>p?new THREE.Vector3(...V3(p.lat,p.lon,lift)):null), F3=pts.map(p=>p?flatOf(p.lat,p.lon):null);
   const nF=U.nF.value, t=new THREE.Vector3(), o=new THREE.Vector3(), of=new THREE.Vector3(); let len=0, k=0;
   const lim=FL.on?FL.jump:1e9;
-  for(let i=0;i<n-1;i++){ const a=S3[i], b=S3[i+1]; t.subVectors(b,a); const sl=t.length(); if(sl>0) t.divideScalar(sl); o.crossVectors(t,a).normalize();
+  for(let i=0;i<n-1;i++){ const a=S3[i], b=S3[i+1]; if(!a||!b) continue; t.subVectors(b,a); const sl=t.length(); if(sl>0) t.divideScalar(sl); o.crossVectors(t,a).normalize();
     const fa=F3[i], fb=F3[i+1]; let okS=1, ofn=of.set(0,0,0);
     if(fa&&fb){ const d=new THREE.Vector3().subVectors(fb,fa); if(d.length()>lim) okS=0; else { d.normalize(); ofn=of.crossVectors(d,nF).normalize(); } } else okS=0;
     const lift2=nF.clone().multiplyScalar(.003);
@@ -327,7 +331,7 @@ function ribGeo(m){ const pts=m.userData.pts, n=pts.length, g=m.geometry; if(n<2
       const q=fp?fp.clone().add(lift2):P; A.cF.set([q.x,q.y,q.z],k*3); A.oF.set([ofn.x*side,ofn.y*side,ofn.z*side],k*3); A.okF[k]=okS; A.len[k]=l; A.side[k]=side; k++; };
     const l0=len, l1=len+sl; put(a,1,fa,l0); put(a,-1,fa,l0); put(b,1,fb,l1); put(b,1,fb,l1); put(a,-1,fa,l0); put(b,-1,fb,l1); len=l1; }
   Object.keys(A).forEach(key=>g.setAttribute(key,new THREE.BufferAttribute(A[key],key==='okF'||key==='len'||key==='side'?1:3)));
-  g.setAttribute('position',g.attributes.cS); g.setDrawRange(0,nv); m.userData.total=len; }
+  g.setAttribute('position',g.attributes.cS); g.setDrawRange(0,k); m.userData.total=len; }
 
 /* the lines */
 const rGC=Ribbon('#FFFFFF',{w:3,order:8}), rRH=Ribbon('#F2B84B',{w:3,order:7}), rCL=Ribbon('#F06BB4',{w:2.6,dash:.018,order:9});
@@ -399,7 +403,7 @@ function tisLines(){ TIS.forEach((t,i)=>{ const c={lat:t.lat,lon:(FL.on?FL.lonC:
 function sync(){ const v=S.view, fl=v==='proj';
   const hr=typeof G!=='undefined'&&G.on&&G.hideRoute; rGC.visible=(v==='route'||fl)&&S.show.gc&&!hr; rRH.visible=(v==='route'||fl)&&S.show.rh&&!hr; rCL.visible=fl&&S.show.chartline&&!!CHART.line;
   [rMerA,rMerB,rTrA,rTrB].forEach(r=>r.visible=v==='route'&&S.show.conv&&!hr);
-  [rTN,rMN,rTrk].forEach(r=>r.visible=v==='mag'); rSS.visible=v==='sun'&&S.show.ss; rTis.forEach(r=>r.visible=fl&&S.show.tis);
+  [rTN,rMN,rTrk].forEach(r=>r.visible=v==='mag'&&!(typeof G!=='undefined'&&G.on&&G.hideMag)); rSS.visible=v==='sun'&&S.show.ss; rTis.forEach(r=>r.visible=fl&&S.show.tis);
   acG.visible=(v==='route'||fl)&&(S.fly||S.f>0);
   U.useSun.value=v==='sun'?1:0; U.twi.value=v==='sun'&&S.show.twi?1:0; U.iso.value=v==='mag'&&S.show.iso?1:0; U.grid.value=S.show.grid?1:0;
   if(v==='mag') buildMag();
@@ -425,7 +429,7 @@ cv.addEventListener('keydown',e=>{ const k=e.key, s=6; let h=1;
   if(morph>.5){ const p=.08*VIEW.dist/4; if(k==='ArrowLeft') VIEW.tPanX-=p; else if(k==='ArrowRight') VIEW.tPanX+=p; else if(k==='ArrowUp') VIEW.tPanY+=p; else if(k==='ArrowDown') VIEW.tPanY-=p; else h=0; }
   else if(k==='ArrowLeft') VIEW.tLon-=s; else if(k==='ArrowRight') VIEW.tLon+=s; else if(k==='ArrowUp') VIEW.tLat=Math.min(80,VIEW.tLat+s); else if(k==='ArrowDown') VIEW.tLat=Math.max(-80,VIEW.tLat-s); else h=0;
   if(k==='+'||k==='='){ zoomBy(.85); h=1; } else if(k==='-'){ zoomBy(1/.85); h=1; } if(h){ e.preventDefault(); dirty=true; kick(); } });
-function zoomBy(f){ VIEW.tDist=Math.max(1.35,Math.min(morph>.5?14:9,VIEW.tDist*f)); dirty=true; kick(); }
+function zoomBy(f){ VIEW.tDist=Math.max(1.06,Math.min(morph>.5?14:9,VIEW.tDist*f)); dirty=true; kick(); }
 el('ngZin').addEventListener('click',()=>zoomBy(.8)); el('ngZout').addEventListener('click',()=>zoomBy(1.25));
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(), sph=new THREE.Sphere(new THREE.Vector3(),1);
 function pickLL(e){ if(morph>.05) return null; const r=cv.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(ndc,camera);
@@ -446,6 +450,7 @@ new ResizeObserver(resize).observe(stage);
 /* ---------------------------------------------------------------- labels (HTML pills over the canvas) */
 const pills=new Map();
 function pill(key,cls,html){ let p=pills.get(key); if(!p){ p=document.createElement('div'); p.className='ng-pill '+cls; lbl.appendChild(p); pills.set(key,p); p._h=''; }
+  p.classList.toggle('p-focus',typeof G!=='undefined'&&G.on&&G.focus.includes(key));
   if(p._h!==html){ p.innerHTML=html; p._h=html; } p._used=true; return p; }
 const tmpQ=new THREE.Quaternion();
 function worldOf(lat,lon,r){ const s=new THREE.Vector3(...V3(lat,lon,r||1)); if(morph>0&&FL.on){ const f=flatOf(lat,lon); if(f) s.lerp(f,U.morph.value); else if(morph>.05) return null; } s.y*=earthG.scale.y; return s.applyQuaternion(earthG.quaternion); }
@@ -462,7 +467,7 @@ function labels(){ pills.forEach(p=>p._used=false); const v=S.view;
     if(v==='proj'&&S.show.chartline&&CHART.line){ const m=CHART.line[Math.round(CHART.line.length*.25)]; place(pill('cl','p-cl',L(S.flatOn?t2('Straight line on this chart','Rett linje på dette kartet'):t2('The chart’s straight line, on the Earth','Kartets rette linje, på jorden'))),worldOf(m.lat,m.lon,1.004),0,-16); }
     if(v==='route'&&S.show.conv&&pr){ const ta=gcTrack(a,b), tb=wrap360(gcTrack(b,a)+180);
       const pa=dest(a,ta,.15), pb=dest(b,tb,.15); place(pill('ta','p-trk',fmtTrk(ta)+'T'),worldOf(pa.lat,pa.lon,1.004)); place(pill('tb','p-trk',fmtTrk(tb)+'T'),worldOf(pb.lat,pb.lon,1.004)); } }
-  if(v==='mag'){ const p=curPlace(); place(pill('pl','p-end',`<i></i>${esc(p.k||'')} <small>${esc(p.n)}</small>`),worldOf(p.lat,p.lon,1.004),0,-18);
+  if(v==='mag'&&!(G.on&&G.hideMag)){ const p=curPlace(); place(pill('pl','p-end',`<i></i>${esc(p.k||'')} <small>${esc(p.n)}</small>`),worldOf(p.lat,p.lon,1.004),0,-18);
     const tn=dest(p,0,.27), mv=magV(p), mn=dest(p,mv,.27), tk=dest(p,S.trk,.31);
     place(pill('tn','p-tn',L(t2('True north','Sann nord'))),worldOf(tn.lat,tn.lon,1.004)); place(pill('mn','p-mn',L(t2('Magnetic north','Magnetisk nord'))),worldOf(mn.lat,mn.lon,1.004));
     place(pill('tk','p-trk',`${fmtTrk(S.trk)}T · ${fmtTrk(S.trk-mv)}M`),worldOf(tk.lat,tk.lon,1.004));
@@ -501,11 +506,14 @@ function frame(t){ raf=0; const dt=Math.min(.1,last?(t-last)/1000:.016); last=t;
   if(more||dirty){ const q=VIEW.qLock?qView(VIEW.qLock.lat,VIEW.qLock.lon):qView(VIEW.lat,VIEW.lon); earthG.quaternion.copy(q);
     const za=camera.aspect<1?Math.pow(camera.aspect,-.75):1; camera.position.set(VIEW.panX,VIEW.panY,VIEW.dist*za); camera.lookAt(VIEW.panX,VIEW.panY,0); camera.updateMatrixWorld();
     atm.visible=e<.35; atm.material.uniforms.k.value=1-e/.35; stars.material.opacity=.7*(1-e*.7);
-    const wk=VIEW.dist*Math.tan(camera.fov*D2R/2)*2/Math.max(300,H); ribbons.forEach(r=>{ r.material.uniforms.w.value=r.userData.wpx*.5*wk; r.material.uniforms.dash.value=r.material.uniforms.dash.value&&(r===rCL?.024:.02)*VIEW.dist/4; });
+    const wk=Math.max(.02,camera.position.z-1)*1.3*Math.tan(camera.fov*D2R/2)*2/Math.max(300,H); ribbons.forEach(r=>{ r.material.uniforms.w.value=r.userData.wpx*.5*wk; r.material.uniforms.dash.value=r.material.uniforms.dash.value&&(r===rCL?.024:.02)*VIEW.dist/4; });
     aircraft(wk); renderer.render(scene,camera); labels(); dirty=false; uiT+=dt; if(uiT>.2){ uiT=0; chip(); if(S.fly) cards(); } }
   if(more) kick(); else last=0; }
 document.addEventListener('visibilitychange',()=>{ last=0; kick(); });
-function aircraft(wk){ const on=(S.view==='route'||S.view==='proj')&&(S.fly||S.f>0); acG.visible=on; if(!on) return;
+function aircraft(wk){ if(G.on&&G.ac){ const g=G.ac, n=new THREE.Vector3(...V3(g.lat,g.lon)).normalize(), q=dest(g,g.hdg,.002);
+    const fwd=new THREE.Vector3(...V3(q.lat,q.lon)).sub(n); fwd.sub(n.clone().multiplyScalar(fwd.dot(n))).normalize(); const x=new THREE.Vector3().crossVectors(fwd,n).normalize();
+    acG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,fwd,n)); acG.position.copy(n.multiplyScalar(1.006)); acG.scale.setScalar(wk*(g.sz||22)); acG.visible=true; return; }
+  const on=(S.view==='route'||S.view==='proj')&&(S.fly||S.f>0); acG.visible=on; if(!on) return;
   const a=PA(), b=PB(), p=gcAt(a,b,S.f), q=gcAt(a,b,Math.min(1,S.f+.002)), p0=gcAt(a,b,Math.max(0,S.f-.002));
   const lp=new THREE.Vector3(...V3(p.lat,p.lon,1.006)), fl=FL.on?flatOf(p.lat,p.lon):null; if(fl&&morph>0) lp.lerp(fl.clone().add(U.nF.value.clone().multiplyScalar(.006)),U.morph.value);
   const n=morph>.5&&fl?U.nF.value.clone():new THREE.Vector3(...V3(p.lat,p.lon)).normalize();
@@ -631,9 +639,9 @@ function ui(){ tabs(); tools(); chip(); cards(); see(); }
 /* ================================================================ the guided tour: one idea per step, shown on the globe
    Each step: title, the idea in plain words, a memory aid, a deep dive (Deep dive only) and a set-up of the globe.
    The Key concepts cards get "On the 3D globe" for the steps that share their key. */
-const G={on:false,track:null,i:0,pills:[],hideRoute:false};
+const G={on:false,track:null,i:0,pills:[],hideRoute:false,hideMag:false,ac:null,focus:[]};
 /* --- extra illustrations used by the tour --- */
-const rH=[0,1,2,3,4].map(i=>Ribbon('#FFFFFF',{w:3.4,order:12}));
+const rH=[0,1,2,3,4,5,6,7].map(i=>Ribbon('#FFFFFF',{w:3.4,order:12}));
 const rHrs=[]; for(let k=-6;k<=6;k++) rHrs.push(Ribbon(k===0?'#FFD36B':'#8FD3FF',{w:k===0?3:1.8,order:10,op:k===0?1:.75}));
 const discMat=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
 const discGC=new THREE.Mesh(new THREE.CircleGeometry(1.0,96),discMat(0xFFFFFF)), discSC=new THREE.Mesh(new THREE.CircleGeometry(1,96),discMat(0xF06BB4));
@@ -690,7 +698,7 @@ route:[
   d:T2('The great circle (white) is the shortest way, but its track changes all the way. The rhumb line (amber) keeps one track, cutting every meridian at the same angle, so it is easy to fly but longer. Press Fly it and watch the track change.','Storsirkelen (hvit) er den korteste veien, men kursen endrer seg hele veien. Loksodromen (gul) holder én kurs og skjærer hver meridian med samme vinkel, så den er lett å fly, men lengre. Trykk Fly den og se kursen endre seg.'),
   m:T2('The great circle always lies on the POLAR side of the rhumb line.','Storsirkelen ligger alltid på POLSIDEN av loksodromen.'),
   dd:T2('A rhumb line that is neither a meridian nor a parallel spirals towards the pole and never reaches it (a loxodrome). On the equator and along a meridian the two lines are the same. The longer and the further from the equator the route, the more you save on the great circle: Oslo–New York 6 %, Bergen–Anchorage over the pole 25 %.','En loksodrom som verken er en meridian eller en parallell, spiraler mot polen uten å nå den. På ekvator og langs en meridian er de to linjene like. Jo lengre ruten er og jo lenger fra ekvator, jo mer sparer storsirkelen: Oslo–New York 6 %, Bergen–Anchorage over polen 25 %.'),
-  set(){ S.a='ENGM'; S.b='KJFK'; S.show.gc=S.show.rh=true; S.show.conv=false; const m=routeMid(); face(m.lat-6,m.lon,routeDist()); }},
+  set(){ G.focus=['gc','rh'];  S.a='ENGM'; S.b='KJFK'; S.show.gc=S.show.rh=true; S.show.conv=false; const m=routeMid(); face(m.lat-6,m.lon,routeDist()); }},
  {k:'nm',t:T2('The nautical mile','Den nautiske milen'),
   d:T2('One minute of latitude, measured along a meridian, is one nautical mile (1 852 m). The highlighted piece of the meridian is 1° of latitude: 60 NM. So the change of latitude in minutes is the north–south distance in NM.','Ett bueminutt bredde, målt langs en meridian, er én nautisk mil (1 852 m). Den markerte biten av meridianen er 1° bredde: 60 NM. Breddeforskjellen i minutter er altså avstanden nord–sør i NM.'),
   m:T2('1′ = 1 NM · 1° = 60 NM · equator to pole 90° = 5 400 NM.','1′ = 1 NM · 1° = 60 NM · ekvator til pol 90° = 5 400 NM.'),
@@ -711,13 +719,69 @@ route:[
   d:T2('Meridians are not parallel: they meet at the poles. The blue lines are the meridians at Oslo and New York; the white arrows are the great-circle track leaving at 289° and arriving at 218°. The difference is the convergency of the meridians between them.','Meridianene er ikke parallelle: de møtes ved polene. De blå linjene er meridianene i Oslo og New York; de hvite pilene er storsirkelkursen ut på 289° og inn på 218°. Forskjellen er konvergensen mellom meridianene.'),
   m:T2('Convergency = Δlong × sin(mean lat). Conversion angle = ½ convergency, between the great circle and the rhumb line at each end. 0 at the equator, Δlong at the pole.','Konvergens = Δlengde × sin(middelbredde). Konverteringsvinkel = ½ konvergens, mellom storsirkel og loksodrom i hver ende. 0 på ekvator, Δlengde på polen.'),
   dd:T2('The formula is exact for two places on the same parallel and a good approximation otherwise; on long routes the cards show the exact figure beside it. The rhumb line sits between the two great-circle tracks: 289° − ½ conv ≈ rhumb track.','Formelen er eksakt for to steder på samme parallell og en god tilnærming ellers; på lange ruter viser kortene det eksakte tallet ved siden av. Loksodromen ligger mellom de to storsirkelkursene: 289° − ½ konv ≈ loksodromkurs.'),
-  set(){ S.a='ENGM'; S.b='KJFK'; S.show.conv=true; S.show.gc=S.show.rh=true; const m=routeMid(); face(m.lat-4,m.lon,routeDist()); }}],
+  set(){ G.focus=['ta','tb'];  S.a='ENGM'; S.b='KJFK'; S.show.conv=true; S.show.gc=S.show.rh=true; const m=routeMid(); face(m.lat-4,m.lon,routeDist()); }}],
+dr:[
+ {k:'tri',t:T2('The wind triangle','Vindtrekanten'),
+  d:T2('In one hour the aircraft flies 120 NM through the air on heading 090° (white), while the air itself moves 25 NM towards 150° (blue: wind from 330°). Add them and you get where you actually go: track 099° at 134 kt (amber). The angle between heading and track is the drift.','På én time flyr flyet 120 NM gjennom luften på kurs 090° (hvit), mens selve luften flytter seg 25 NM mot 150° (blå: vind fra 330°). Legger du dem sammen, får du hvor du faktisk havner: track 099° med 134 kt (gul). Vinkelen mellom heading og track er avdriften.'),
+  m:T2('Wind is given FROM, drift goes WITH it. Point the nose INTO the wind to hold your track. Three vectors: heading/TAS, W/V, track/GS — know any two sides, the triangle gives the third.','Vind oppgis FRA, avdrift går MED den. Pek nesen MOT vinden for å holde tracken. Tre vektorer: heading/TAS, W/V, track/GS — kjenner du to sider, gir trekanten den tredje.'),
+  dd:T2('On the flight computer the wind dot is plotted from the centre, the TAS arc sets the scale, and the drift lines give the angle. Wind correction angle: sin WCA = crosswind ÷ TAS. With the wind from the left, drift is to the right and you steer left of the track.','På navigasjonskalkulatoren plottes vindprikken fra sentrum, TAS-buen gir skalaen, og avdriftslinjene gir vinkelen. Vindkorreksjonsvinkel: sin WCA = sidevind ÷ TAS. Med vind fra venstre er avdriften til høyre, og du styrer til venstre for tracken.'),
+  set(){ G.hideRoute=true; const p=P0(); const h=dest(p,90,120/RNM); vec(0,p,90,120,'#FFFFFF',1); vec(1,h,150,25,'#8FD3FF',1); vec(2,p,99.3,134.3,'#F2B84B',1);
+    gp('h','HDG 090° · TAS 120 kt','p-gc',dest(p,90,60/RNM).lat+.22,dest(p,90,60/RNM).lon); gp('w','W/V 330/25','p-hrs',dest(h,150,13/RNM).lat,dest(h,150,13/RNM).lon+.55);
+    gp('t','TR 099° · GS 134 kt','p-rh',dest(p,99.3,70/RNM).lat-.22,dest(p,99.3,70/RNM).lon); gp('d',L(T2('drift 9° R','avdrift 9° H')),'p-hi',dest(p,95,32/RNM).lat,dest(p,95,32/RNM).lon); G.ac={lat:p.lat,lon:p.lon,hdg:90,sz:24}; G.focus=['g_d']; face(p.lat-.3,p.lon+2.0,1.12); }},
+ {k:'comp',t:T2('Headwind, crosswind and maximum drift','Motvind, sidevind og største avdrift'),
+  d:T2('Split the wind into two parts: along your track (here a tailwind, amber dashes) and across it (crosswind, pink). The crosswind causes the drift; the along-track part changes the groundspeed.','Del vinden i to: langs tracken din (her medvind, gul stiplet) og på tvers av den (sidevind, rosa). Sidevinden gir avdriften; delen langs tracken endrer bakkefarten.'),
+  m:T2('Clock code for the crosswind: 15° off = ¼ of the wind, 30° = ½, 45° = ¾, 60° or more = all of it. Maximum drift ≈ 60 × wind ÷ TAS = 60 × 25 ÷ 120 ≈ 12°.','Klokkeregelen for sidevind: 15° = ¼ av vinden, 30° = ½, 45° = ¾, 60° eller mer = hele. Største avdrift ≈ 60 × vind ÷ TAS = 60 × 25 ÷ 120 ≈ 12°.'),
+  dd:T2('Exactly: crosswind = W × sin(angle), head/tailwind = W × cos(angle). The clock code is sin rounded: sin 30° = 0.5, sin 45° ≈ 0.7, sin 60° ≈ 0.87. For runways the same split gives the crosswind you compare with the aircraft limit.','Eksakt: sidevind = W × sin(vinkel), mot-/medvind = W × cos(vinkel). Klokkeregelen er sin avrundet: sin 30° = 0,5, sin 45° ≈ 0,7, sin 60° ≈ 0,87. For rullebaner gir samme oppdeling sidevinden du sammenligner med flyets grense.'),
+  set(){ G.hideRoute=true; const p=P0(); const h=dest(p,90,120/RNM), w=dest(h,150,25/RNM); vec(0,p,90,120,'#FFFFFF',0); vec(1,h,150,25,'#8FD3FF',1); vec(2,p,99.3,134.3,'#F2B84B',0);
+    const a=dest(h,99.3,15.7/RNM); vec(3,h,99.3,15.7,'#F2B84B',1); rH[3].material.uniforms.dash.value=.004; vec(4,a,189.3,19.4,'#F06BB4',1);
+    gp('x',L(T2('crosswind 19 kt','sidevind 19 kt')),'p-hi',dest(a,189.3,10/RNM).lat,dest(a,189.3,10/RNM).lon+.6); gp('y',L(T2('tailwind 16 kt','medvind 16 kt')),'p-hy',dest(h,99.3,8/RNM).lat+.18,dest(h,99.3,8/RNM).lon);
+    gp('w','W/V 330/25','p-hrs',dest(h,150,13/RNM).lat,dest(h,150,13/RNM).lon-.7); G.focus=['g_x']; face(p.lat-.25,p.lon+2.4,1.12); }},
+ {k:'tsd',t:T2('Time, speed, distance and fuel','Tid, fart, distanse og drivstoff'),
+  d:T2('At 134 kt groundspeed every 10 minutes moves you 22 NM along the track: the dots are where you will be. Distance = speed × time, and fuel = burn per hour × time.','Med 134 kt bakkefart flytter hver 10. minutt deg 22 NM langs tracken: prikkene viser hvor du vil være. Distanse = fart × tid, og drivstoff = forbruk i timen × tid.'),
+  m:T2('GS ÷ 60 = NM per minute. 120 kt = 2 NM a minute, 180 kt = 3, 240 kt = 4. Time (min) = distance ÷ NM per minute.','GS ÷ 60 = NM i minuttet. 120 kt = 2 NM i minuttet, 180 kt = 3, 240 kt = 4. Tid (min) = distanse ÷ NM i minuttet.'),
+  dd:T2('Always use groundspeed for time and distance over the ground, and TAS only through the air. Fuel: 42 min at 30 l/h = 30 × 42 ÷ 60 = 21 l. Keep units together: NM with kt, minutes with ÷60.','Bruk alltid bakkefart for tid og distanse over bakken, og TAS bare gjennom luften. Drivstoff: 42 min med 30 l/t = 30 × 42 ÷ 60 = 21 l. Hold enhetene sammen: NM med kt, minutter med ÷60.'),
+  set(){ G.hideRoute=true; const p=P0(); const o=[]; for(let i=0;i<=60;i++) o.push(dest(p,99.3,i/60*134.3/RNM)); setPts(rH[0],o); rH[0].visible=true; colH(0,'#F2B84B',3.4);
+    const dots=[]; for(let k=1;k<=6;k++){ const q=dest(p,99.3,k*22.4/RNM); dots.push(...circlePts(q,1.6/RNM,10),null); gp('m'+k,`+${k*10} min · ${Math.round(k*22.4)} NM`,'p-hrs',q.lat+(k%2?.2:-.2),q.lon); }
+    setPts(rH[1],dots); rH[1].visible=true; colH(1,'#FFFFFF',4); G.ac={lat:p.lat,lon:p.lon,hdg:99.3,sz:24}; G.focus=['g_m3']; face(p.lat-.35,p.lon+2.2,1.12); }},
+ {k:'sixty',t:T2('The 1 in 60 rule','1:60-regelen'),
+  d:T2('You planned 090° (white) but have been flying 095° (amber). After 60 NM you are 5 NM off track: 1° off for every 1 NM over 60 NM. The same rule tells you how much to turn to get back.','Du planla 090° (hvit), men har fløyet 095° (gul). Etter 60 NM er du 5 NM utenfor tracken: 1° feil for hver 1 NM over 60 NM. Den samme regelen forteller hvor mye du skal svinge for å komme tilbake.'),
+  m:T2('Track error = 60 × off ÷ distance gone. Closing angle = 60 × off ÷ distance to go. To reach the destination: turn track error + closing angle.','Trackfeil = 60 × avvik ÷ distanse fløyet. Lukkevinkel = 60 × avvik ÷ distanse igjen. For å nå målet: sving trackfeil + lukkevinkel.'),
+  dd:T2('Here 5 NM off after 60 NM: TE = 5°. With 60 NM to go, CA = 5°, so turn 10° left onto 085° to reach the destination, then turn back on to the corrected heading. The rule works for small angles (up to about 20°); it comes from sin x ≈ x/57.3.','Her 5 NM utenfor etter 60 NM: TE = 5°. Med 60 NM igjen er CA = 5°, så sving 10° til venstre til 085° for å nå målet, og sving så tilbake til korrigert kurs. Regelen gjelder små vinkler (opp til ca. 20°); den kommer av sin x ≈ x/57,3.'),
+  set(){ G.hideRoute=true; const p=P0(); vec(0,p,90,120,'#FFFFFF',1); vec(1,p,95,60,'#F2B84B',1); const x=dest(p,95,60/RNM), dst=dest(p,90,120/RNM); const c=gcTrack(x,dst);
+    vec(2,x,c,gcDist(x,dst)*RNM,'#58E39A',1); const on=dest(p,90,60/RNM); setPts(rH[3],[on,x]); rH[3].visible=true; colH(3,'#F06BB4',3); rH[3].material.uniforms.dash.value=.003;
+    gp('a','60 NM','p-gc',dest(p,90,30/RNM).lat+.15,dest(p,90,30/RNM).lon); gp('o',L(T2('5 NM off = 5°','5 NM ute = 5°')),'p-hi',(on.lat+x.lat)/2,on.lon+.5);
+    gp('c',L(T2('turn 10°: TE 5° + CA 5°','sving 10°: TE 5° + CA 5°')),'p-mn',dest(x,c,30/RNM).lat-.15,dest(x,c,30/RNM).lon); gp('d',L(T2('destination','mål')),'p-end',dst.lat,dst.lon); G.focus=['g_o']; face(p.lat-.3,p.lon+2.0,1.12); }},
+ {k:'desc',t:T2('Climb and descent: when to start down','Stigning og nedstigning: når du skal begynne ned'),
+  d:T2('From 10 000 ft above the runway a 3° path needs about 33 NM. The pink mark on the route from Oslo to Bergen is the top of descent.','Fra 10 000 ft over rullebanen trenger en 3°-bane omtrent 33 NM. Det rosa merket på ruten fra Oslo til Bergen er toppen av nedstigningen.'),
+  m:T2('3° = about 300 ft per NM. Distance (NM) = 3 × height to lose in thousands of ft. Rate of descent (ft/min) = 5 × groundspeed.','3° = omtrent 300 ft per NM. Distanse (NM) = 3 × høyden du skal ned, i tusen fot. Synkehastighet (ft/min) = 5 × bakkefart.'),
+  dd:T2('The 1 in 60 rule again: a 1° path is 1 ft in 60 ft, about 100 ft per NM; 3° ≈ 300 ft/NM (318 exactly). At 140 kt: 700 ft/min. Add a few miles for slowing down and a tailwind; a headwind lets you start later.','1:60-regelen igjen: en 1°-bane er 1 fot på 60 fot, omtrent 100 ft per NM; 3° ≈ 300 ft/NM (318 eksakt). Med 140 kt: 700 ft/min. Legg til noen mil for å redusere farten og for medvind; motvind lar deg begynne senere.'),
+  set(){ G.hideRoute=true; const a=AD.ENGM, b=AD.ENBR, D=gcDist(a,b)*RNM; setPts(rH[0],gcPts(a,b,60)); rH[0].visible=true; colH(0,'#FFFFFF',3);
+    const tod=gcAt(a,b,1-33/D); setPts(rH[1],gcPts(tod,b,30)); rH[1].visible=true; colH(1,'#F06BB4',5); setPts(rH[2],circlePts(tod,3/RNM,24)); rH[2].visible=true; colH(2,'#F06BB4',3);
+    gp('t',L(T2('TOD · 33 NM to go · FL100','TOD · 33 NM igjen · FL100')),'p-hi',tod.lat+.35,tod.lon); gp('b','ENBR','p-end',b.lat,b.lon); gp('a','ENGM','p-end',a.lat,a.lon);
+    gp('r',L(T2('3° · about 300 ft per NM','3° · omtrent 300 ft per NM')),'p-hy',gcAt(tod,b,.5).lat-.3,gcAt(tod,b,.5).lon); G.focus=['g_t']; face(60.0,7.6,1.17); }},
+ {k:'pet',t:T2('PET and PNR','PET og PNR'),
+  d:T2('Oslo to Keflavík, groundspeed 450 kt on, 410 kt home. The point of equal time (PET) is where going on and turning back take the same time: past half way, because the way home is slower. The point of no return (PNR) is as far as you can go and still get back with the fuel you have.','Oslo til Keflavík, bakkefart 450 kt videre, 410 kt hjem. Likeverdig tidspunkt (PET) er der det tar like lang tid å fortsette som å snu: forbi halvveis, fordi hjemveien går saktere. Punktet uten retur (PNR) er så langt du kan fly og fortsatt komme hjem med drivstoffet du har.'),
+  m:T2('PET distance = D × H ÷ (O + H). PNR time = E × H ÷ (O + H). PET moves INTO the wind (towards the headwind side).','PET-distanse = D × H ÷ (O + H). PNR-tid = E × H ÷ (O + H). PET flytter seg MOT vinden.'),
+  dd:T2('D = total distance, O = groundspeed on, H = groundspeed home, E = safe endurance in hours. Here D ≈ 940 NM: PET ≈ 940 × 410 ÷ 860 ≈ 448 NM. With 3.5 h endurance PNR time ≈ 3.5 × 410 ÷ 860 = 1.67 h, ≈ 751 NM out. With an engine failed, use the lower one-engine speeds for the PET.','D = total distanse, O = bakkefart videre, H = bakkefart hjem, E = sikker utholdenhet i timer. Her D ≈ 940 NM: PET ≈ 940 × 410 ÷ 860 ≈ 448 NM. Med 3,5 t utholdenhet er PNR-tid ≈ 3,5 × 410 ÷ 860 = 1,67 t, ≈ 751 NM ut. Med motorstans bruker du de lavere enmotorsfartene for PET.'),
+  set(){ G.hideRoute=true; const a=AD.ENGM, b=AD.BIKF, D=gcDist(a,b)*RNM, O=450, H=410; setPts(rH[0],gcPts(a,b,80)); rH[0].visible=true; colH(0,'#FFFFFF',3);
+    const pet=gcAt(a,b,(D*H/(O+H))/D), pnrD=3.5*O*H/(O+H), pnr=gcAt(a,b,Math.min(1,pnrD/D)); const half=gcAt(a,b,.5);
+    setPts(rH[1],circlePts(pet,14/RNM,24)); rH[1].visible=true; colH(1,'#58E39A',3.4); setPts(rH[2],circlePts(pnr,14/RNM,24)); rH[2].visible=true; colH(2,'#F06BB4',3.4); setPts(rH[3],circlePts(half,8/RNM,18)); rH[3].visible=true; colH(3,'#8FD3FF',2);
+    gp('p',`PET · ${nf(D*H/(O+H),0)} NM`,'p-mn',pet.lat+1.6,pet.lon+1); gp('n',`PNR · ${nf(pnrD,0)} NM`,'p-hi',pnr.lat-1.6,pnr.lon-1); gp('h',L(T2('half way','halvveis')),'p-hrs',half.lat-1.7,half.lon+2);
+    gp('a','ENGM','p-end',a.lat,a.lon); gp('b','BIKF','p-end',b.lat,b.lon); G.focus=['g_p','g_n']; face(62,-4,1.9); }},
+ {k:'fix',t:T2('Fixing your position','Å finne posisjonen'),
+  d:T2('A bearing or radial puts you somewhere on one line. A second line from another station crosses it: you are at the crossing, the fix. Here radials from Bergen and Oslo cross over the mountains.','En peiling eller radial plasserer deg et sted på én linje. En linje til fra en annen stasjon krysser den: du er i krysset, fixet. Her krysser radialer fra Bergen og Oslo hverandre over fjellet.'),
+  m:T2('Two position lines crossing near 90° give the best fix; a narrow angle smears it out. A running fix: move the first line along your track and groundspeed until the second one is taken.','To posisjonslinjer som krysser nær 90° gir det beste fixet; en spiss vinkel smører det ut. Et løpende fix: flytt den første linjen langs track og bakkefart til den andre er tatt.'),
+  dd:T2('A VOR radial is measured at the station (magnetic, from the station); an NDB bearing is measured in the aircraft. DME gives a circle instead of a line: one radial plus one DME is a fix from a single station. Over long distances the lines are great circles, so on a Lambert chart they plot straight.','En VOR-radial måles ved stasjonen (magnetisk, fra stasjonen); en NDB-peiling måles i flyet. DME gir en sirkel i stedet for en linje: én radial pluss én DME er et fix fra én stasjon. Over lange avstander er linjene storsirkler, så på et Lambert-kart plottes de rett.'),
+  set(){ G.hideRoute=true; const fx={lat:61.0,lon:8.2}, a=AD.ENBR, b=AD.ENGM; const ta=gcTrack(a,fx), tb=gcTrack(b,fx);
+    vec(0,a,ta,gcDist(a,fx)*RNM+40,'#8FD3FF',0); vec(1,b,tb,gcDist(b,fx)*RNM+40,'#F2B84B',0); setPts(rH[2],circlePts(fx,4/RNM,24)); rH[2].visible=true; colH(2,'#F06BB4',4);
+    gp('a',`BERGEN · R-${fmtTrk(ta-magV(a)).replace('°','')}`,'p-hrs',dest(a,ta,40/RNM).lat-.12,dest(a,ta,40/RNM).lon); gp('b',`OSLO · R-${fmtTrk(tb-magV(b)).replace('°','')}`,'p-hy',dest(b,tb,40/RNM).lat-.12,dest(b,tb,40/RNM).lon);
+    gp('f','FIX','p-hi',fx.lat+.22,fx.lon); gp('A','ENBR','p-end',a.lat,a.lon); gp('B','ENGM','p-end',b.lat,b.lon); G.focus=['g_f']; face(60.4,8.0,1.15); }}],
 mag:[
  {k:'true',t:T2('Direction from true north','Retning fra rettvisende nord'),
   d:T2('Directions are angles measured clockwise from north, from 001 to 360. True north (white) is along your own meridian to the geographic North Pole, the end of the Earth’s spin axis.','Retninger er vinkler målt med klokka fra nord, fra 001 til 360. Rettvisende nord (hvit) er langs din egen meridian mot den geografiske nordpolen, enden av jordaksen.'),
   m:T2('Always three figures: 090, not 90. North is 360, not 000.','Alltid tre sifre: 090, ikke 90. Nord er 360, ikke 000.'),
   dd:T2('Track is the direction you move over the ground; heading is where the nose points. Both can be true (T), magnetic (M) or compass (C), and the letter after the figure says which.','Track er retningen du beveger deg over bakken; heading er dit nesen peker. Begge kan være rettvisende (T), magnetisk (M) eller kompass (C), og bokstaven etter tallet sier hvilken.'),
-  set(){ S.place='ENGM'; S.pick=null; S.show.iso=false; S.trk=90; hiMer(0,AD.ENGM.lon,'#E9EEF3'); face(48,11,3.8); }},
+  set(){ G.focus=['tn'];  S.place='ENGM'; S.pick=null; S.show.iso=false; S.trk=90; hiMer(0,AD.ENGM.lon,'#E9EEF3'); face(48,11,3.8); }},
  {k:'field',t:T2('The Earth’s magnetic field','Jordens magnetfelt'),
   d:T2('The Earth behaves like a big bar magnet, tilted about 9° from the spin axis. The field lines leave the southern hemisphere, loop out into space and dive back in near the north. A compass needle lies along them: flat near the magnetic equator, pointing steeply down near the poles.','Jorden oppfører seg som en stor stavmagnet, tiltet omtrent 9° fra jordaksen. Feltlinjene går ut fra den sørlige halvkulen, bøyer seg ut i rommet og dykker inn igjen i nord. En kompassnål legger seg langs dem: flat nær den magnetiske ekvator, bratt nedover nær polene.'),
   m:T2('Steep dip = weak compass. Near the magnetic poles the needle wants to point into the ground and is useless.','Bratt inklinasjon = svakt kompass. Nær de magnetiske polene vil nålen peke ned i bakken og er ubrukelig.'),
@@ -727,17 +791,41 @@ mag:[
   d:T2('The magnetic pole is not at the geographic pole, so magnetic north (green) points a little off true north (white). That angle is the variation. It changes from place to place: the coloured lines join places with the same variation (isogonals); along the green agonic line it is zero.','Den magnetiske polen ligger ikke på den geografiske, så magnetisk nord (grønn) peker litt ved siden av rettvisende nord (hvit). Den vinkelen er misvisningen. Den endrer seg fra sted til sted: de fargede linjene binder sammen steder med lik misvisning (isogoner); langs den grønne agoniske linjen er den null.'),
   m:T2('Variation EAST, magnetic LEAST. Variation WEST, magnetic BEST.','Misvisning ØST, magnetisk MINST. Misvisning VEST, magnetisk STØRST.'),
   dd:T2('In Norway the variation today is east (Oslo about 5°E, Tromsø 11°E, Svalbard over 15°E), so magnetic figures are smaller than true ones. Over the North Atlantic it is west, so they are larger. Variation drifts with the years; on a chart it is given for a year with the annual change.','I Norge er misvisningen i dag østlig (Oslo omtrent 5°Ø, Tromsø 11°Ø, Svalbard over 15°Ø), så magnetiske tall er mindre enn rettvisende. Over Nord-Atlanteren er den vestlig, så de blir større. Misvisningen endrer seg med årene; på kartet oppgis den for et år med årlig endring.'),
-  set(){ S.place='ENTC'; S.pick=null; S.show.iso=true; S.trk=90; face(52,5,4.4); }},
+  set(){ G.focus=['mn'];  S.place='ENTC'; S.pick=null; S.show.iso=true; S.trk=90; face(52,5,4.4); }},
  {k:'tvm',t:T2('From true to compass, in one chain','Fra rettvisende til kompass, i én kjede'),
   d:T2('Change the true track with the slider and read the magnetic track. Variation turns true into magnetic; deviation, the aircraft’s own error, turns magnetic into compass.','Endre rettvisende kurs med glidebryteren og les av magnetisk kurs. Misvisning gjør rettvisende om til magnetisk; deviasjon, flyets egen feil, gjør magnetisk om til kompass.'),
   m:T2('True Virgins Make Dull Companions: True ± Variation = Magnetic ± Deviation = Compass. East is least, west is best, at every step.','T-V-M-D-C: Rettvisende ± Variasjon = Magnetisk ± Deviasjon = Kompass. Øst er minst, vest er best, i hvert ledd.'),
   dd:T2('Worked example at Tromsø: TT 090°, variation 11°E → MT 079°. Deviation card says +2° on east headings (2°W): compass 081°. Going the other way (C → T) reverse the signs: Compass to True, east add.','Regneeksempel i Tromsø: TT 090°, misvisning 11°Ø → MT 079°. Deviasjonskortet sier +2° på østlige kurser (2°V): kompass 081°. Motsatt vei (K → R) snur du fortegnene: fra kompass til rettvisende legger du til øst.'),
-  set(){ S.place='ENTC'; S.pick=null; S.show.iso=true; S.trk=90; face(58,19,3.6); }},
+  set(){ G.focus=['tk'];  S.place='ENTC'; S.pick=null; S.show.iso=true; S.trk=90; face(58,19,3.6); }},
+ {k:'dev',t:T2('Deviation: magnetic to compass','Deviasjon: magnetisk til kompass'),
+  d:T2('The aircraft is a magnet too: steel, motors and wiring pull on the compass. That error, between magnetic north (green) and where the compass says north is (red), is the deviation. It changes with the heading, so it is listed on the deviation card beside the compass.','Flyet er også en magnet: stål, motorer og ledninger drar i kompasset. Den feilen, mellom magnetisk nord (grønn) og der kompasset sier nord er (rød), er deviasjonen. Den endrer seg med kursen, så den står på deviasjonskortet ved siden av kompasset.'),
+  m:T2('Going back from the compass: Can Dead Men Vote Twice (C-D-M-V-T): at every step ADD EAST, subtract west.','Tilbake fra kompasset: K-D-M-V-R: i hvert ledd LEGG TIL ØST, trekk fra vest.'),
+  dd:T2('Here: heading 090°C, deviation 3°E → 093°M, variation 5°E → 098°T. A compass swing on the ground measures the deviation on each heading and the engineer adjusts it; what is left goes on the card. Keep phones and headsets away from the standby compass.','Her: kurs 090°K, deviasjon 3°Ø → 093°M, misvisning 5°Ø → 098°R. En kompassjustering på bakken måler deviasjonen på hver kurs, og teknikeren justerer den; det som er igjen, står på kortet. Hold telefoner og headset unna reservekompasset.'),
+  set(){ G.hideMag=true; const p={lat:60.0,lon:11.1}; G.ac={lat:p.lat,lon:p.lon,hdg:90,sz:30}; rose(0,p,.032);
+    vec(1,p,0,140,'#E9EEF3',0); vec(2,p,5,140,'#58E39A',0); vec(3,p,8,140,'#FF6B6B',0);
+    const e=(b)=>dest(p,b,140/RNM*1.06); gp('t',L(T2('True N','Rettv. N')),'p-tn',e(-6).lat,e(-6).lon); gp('m',L(T2('Magnetic N · var 5°E','Magnetisk N · misv. 5°Ø')),'p-mn',e(28).lat,e(28).lon,1.004); gp('c',L(T2('Compass N · dev 3°E','Kompass N · dev. 3°Ø')),'p-hi',dest(p,14,90/RNM).lat,dest(p,14,90/RNM).lon);
+    gp('h','090°C','p-trk',dest(p,90,95/RNM).lat,dest(p,90,95/RNM).lon); G.focus=['g_c']; face(60.55,11.3,1.17); }},
+ {k:'cerr',t:T2('Turning and acceleration errors','Svinge- og akselerasjonsfeil'),
+  d:T2('The field does not run flat: at Oslo it dives into the ground at about 74° (green needle). To stay level the magnet hangs with its weight off the pivot, so when the aircraft turns or speeds up, inertia swings the card and the compass reads wrong until things settle.','Feltet ligger ikke flatt: i Oslo dykker det ned i bakken med omtrent 74° (grønn nål). For å holde seg vannrett henger magneten med tyngden utenfor opphenget, så når flyet svinger eller øker farten, svinger treghet kortet, og kompasset viser feil til alt har roet seg.'),
+  m:T2('ANDS: Accelerate → North, Decelerate → South (on east/west headings). UNOS: Undershoot North, Overshoot South (when you turn onto them). Northern hemisphere; reversed in the south.','ANDS: Akselerer → Nord, Deselerer → Sør (på øst/vest-kurser). UNOS: Stopp FØR nord, stopp ETTER sør (når du svinger mot dem). Nordlige halvkule; motsatt i sør.'),
+  dd:T2('Acceleration errors are largest on east and west headings and zero on north and south; turning errors are largest when turning through north and south and zero through east and west. Both grow with the dip, so they are worst near the magnetic poles and vanish at the magnetic equator. Read the compass only in steady, level, unaccelerated flight.','Akselerasjonsfeil er størst på øst- og vestkurser og null på nord og sør; svingefeil er størst når du svinger gjennom nord og sør og null gjennom øst og vest. Begge vokser med inklinasjonen, så de er verst nær de magnetiske polene og forsvinner ved den magnetiske ekvator. Les av kompasset bare i stabil, vannrett flyging uten akselerasjon.'),
+  set(){ G.hideMag=true; const p={lat:60.0,lon:11.1}; G.ac={lat:p.lat,lon:p.lon,hdg:90,sz:30}; const dip=dipAt(p), P=new THREE.Vector3(...V3(p.lat,p.lon)).normalize();
+    const north=new THREE.Vector3(...V3(p.lat+1,p.lon)).sub(new THREE.Vector3(...V3(p.lat,p.lon))); north.sub(P.clone().multiplyScalar(north.dot(P))).normalize();
+    const dir=north.clone().multiplyScalar(Math.cos(dip*D2R)).add(P.clone().multiplyScalar(-Math.sin(dip*D2R)));
+    const top=P.clone().multiplyScalar(1.0).addScaledVector(dir,-.028), bot=P.clone().multiplyScalar(1.0).addScaledVector(dir,.028);
+    { const nd=new THREE.Mesh(new THREE.CylinderGeometry(.00035,.00035,.058,8),new THREE.MeshBasicMaterial({color:0x58E39A,depthTest:false,transparent:true}));
+      nd.position.copy(P); nd.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir); nd.renderOrder=31; cLines.add(nd);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(.0011,.0035,12),nd.material); tip.position.copy(P.clone().addScaledVector(dir,.031)); tip.quaternion.copy(nd.quaternion); tip.renderOrder=31; cLines.add(tip); }
+    lineLL([P.clone(),P.clone().addScaledVector(north,.035)],0xE9EEF3);
+    vec(0,p,90,70,'#FFFFFF',1); vec(1,dest(p,90,72/RNM),20,45,'#F2B84B',1);
+    gp('d',L(T2(`dip ≈ ${nf(dip,0)}°: the needle points into the ground`,`inklinasjon ≈ ${nf(dip,0)}°: nålen peker ned i bakken`)),'p-mp',59.6,11.6,1.0);
+    gp('a',L(T2('accelerate on 090°','akselerer på 090°')),'p-trk',dest(p,90,40/RNM).lat-.15,dest(p,90,40/RNM).lon);
+    gp('n',L(T2('compass swings towards NORTH (ANDS)','kompasset svinger mot NORD (ANDS)')),'p-hi',dest(p,72,95/RNM).lat,dest(p,72,95/RNM).lon-.9); G.focus=['g_n','g_d']; face(59.85,12.0,1.11); }},
  {k:'poles',t:T2('Near the magnetic pole','Nær den magnetiske polen'),
   d:T2('Turn the globe to the top. All isogonals meet at the magnetic pole and at the geographic pole, so the variation changes very fast with position, and the compass has almost no horizontal pull. On polar routes pilots fly true tracks or grid.','Snu kloden mot toppen. Alle isogonene møtes ved den magnetiske polen og ved den geografiske, så misvisningen endrer seg svært raskt med posisjonen, og kompasset har nesten ingen vannrett kraft. På polarruter flyr pilotene rettvisende eller gitter.'),
   m:T2('Isogonals crowd = variation changes fast = trust the compass less.','Isogoner tett = misvisningen endrer seg fort = stol mindre på kompasset.'),
   dd:T2('Grid navigation uses a polar stereographic chart with a grid laid parallel to one meridian; grid north does not change along the route. Grid variation (grivation) = variation + convergency and is printed as isogrivs.','Gitternavigasjon bruker et polarstereografisk kart med et rutenett parallelt med én meridian; gitternord endrer seg ikke langs ruten. Gittermisvisning (grivasjon) = misvisning + konvergens og trykkes som isogriver.'),
-  set(){ S.place='ENSB'; S.pick=null; S.show.iso=true; S.show.poles=true; face(80,60,3.8); }}],
+  set(){ G.focus=['mpn'];  S.place='ENSB'; S.pick=null; S.show.iso=true; S.show.poles=true; face(80,60,3.8); }}],
 sun:[
  {k:'arc',t:T2('Arc and time','Bue og tid'),
   d:T2('The Earth turns 360° in 24 hours: 15° every hour. Each blue line is one hour of turning away from Oslo’s meridian (gold). Press Run time and watch the light sweep across them.','Jorden dreier 360° på 24 timer: 15° i timen. Hver blå linje er én times dreining fra Oslos meridian (gull). Trykk Kjør tiden og se lyset feie over dem.'),
@@ -796,13 +884,18 @@ proj:[
   dd:T2('An NDB bearing is measured at the aircraft; a VOR radial or QTE at the station. On Lambert, plot it from the meridian where it was measured, or move it to the other meridian with chart convergency. On Mercator the great-circle bearing lies on the polar side, so the rhumb line you draw is turned towards the equator by the conversion angle.','En NDB-peiling måles i flyet; en VOR-radial eller QTE ved stasjonen. På Lambert plotter du den fra meridianen der den ble målt, eller flytter den til den andre meridianen med kartkonvergensen. På Mercator ligger storsirkelpeilingen på polsiden, så loksodromen du tegner, dreies mot ekvator med konverteringsvinkelen.'),
   set(){ S.proj='lamb'; S.a='ENGM'; S.b='KJFK'; S.show.chartline=true; S.show.tis=false; if(S.flatOn) reproject(); else { face(50,-20,4.3); setTimeout(()=>unroll(true),600); } }}]};
 const CARDMAP={shape:['route',0],latlon:['route',1],gc:['route',2],rhumb:['route',3],nm:['route',4],dep:['route',5],conv:['route',6],
-  true:['mag',0],field:['mag',1],var:['mag',2],poles:['mag',4],arc:['sun',0],lmt:['sun',1],season:['sun',3],twi:['sun',4],
+  true:['mag',0],field:['mag',1],var:['mag',2],dev:['mag',4],cerr:['mag',5],poles:['mag',6],tri:['dr',0],comp:['dr',1],tsd:['dr',2],sixty:['dr',3],desc:['dr',4],pet:['dr',5],fix:['dr',6],arc:['sun',0],lmt:['sun',1],season:['sun',3],twi:['sun',4],
   scale:['proj',0],props:['proj',1],merc:['proj',2],lambert:['proj',3],polar:['proj',4],plot:['proj',5]};
 
 /* --- helpers the steps use --- */
 let hiK=0;
 function hiLat(lat,c){ U.hiLat.value=lat; U.hiK.value=1; }
 function hiMer(i,lon,c,w){ const o=[]; for(let k=0;k<=60;k++) o.push({lat:-88+k*176/60,lon}); setPts(rH[i],o); rH[i].visible=true; colH(i,c||'#FFFFFF',w||3.4); }
+const P0=()=>({lat:60.3,lon:3.2});
+function vec(i,p,trk,distNM,c,arrow){ const d=distNM/RNM, o=[]; for(let k=0;k<=24;k++) o.push(dest(p,trk,k/24*d)); const tip=o[o.length-1];
+  if(arrow){ const back=wrap360(gcTrack(tip,p)), al=Math.min(d*.22,7/RNM); o.push(null,dest(tip,back+24,al),tip,dest(tip,back-24,al)); }
+  setPts(rH[i],o); rH[i].visible=true; colH(i,c,3.6); return tip; }
+function rose(i,p,r){ const o=circlePts(p,r,72); o.push(null); for(let b=0;b<360;b+=30){ o.push(dest(p,b,r*.82),dest(p,b,r),null); } setPts(rH[i],o); rH[i].visible=true; colH(i,'#C8D4E2',2); }
 function hiAxis(){ lineLL([new THREE.Vector3(0,-1.45,0),new THREE.Vector3(0,1.45,0)],0x8FD3FF); gp('ax',L(T2('spin axis','jordakse')),'p-hy',89,0); }
 function colH(i,c,w){ rH[i].material.uniforms.col.value.set(c); rH[i].userData.wpx=w||3.4; }
 function arc(la1,lo1,la2,lo2,r,c){ const A=new THREE.Vector3(...V3(la1,lo1)),B=new THREE.Vector3(...V3(la2,lo2)),pts=[]; const w=A.angleTo(B), s=Math.sin(w)||1;
@@ -810,13 +903,14 @@ function arc(la1,lo1,la2,lo2,r,c){ const A=new THREE.Vector3(...V3(la1,lo1)),B=n
 function gp(k,html,cls,lat,lon,r){ G.pills.push({k,html,cls,lat,lon,r:r||1.004}); }
 function xray(on){ U.xray.value=on?1:0; earthMat.depthWrite=!on; atm.visible=!on; }
 function clearHi(){ rH.forEach(r=>{ r.visible=false; setPts(r,[]); }); rHrs.forEach(r=>r.visible=false); discGC.visible=discSC.visible=false; fieldG.visible=false; clearC(); xray(false);
-  U.hiK.value=0; G.pills=[]; G.hours=false; G.hideRoute=false; if(S.show.flat){ S.show.flat=false; earthG.scale.set(1,1,1); atm.scale.set(1,1,1); } }
+  U.hiK.value=0; G.pills=[]; G.hours=false; G.hideRoute=false; G.hideMag=false; G.ac=null; G.focus=[]; rH.forEach(r=>{ r.material.uniforms.dash.value=0; }); if(S.show.flat){ S.show.flat=false; earthG.scale.set(1,1,1); atm.scale.set(1,1,1); } }
 function hoursLines(){ G.pills=G.pills.filter(x=>!String(x.k).startsWith('hr')); const p=curPlace(); rHrs.forEach((r,i)=>{ const k=i-6, lon=wrap180(p.lon+k*15), o=[]; for(let j=0;j<=50;j++) o.push({lat:-80+j*160/50,lon}); setPts(r,o); r.visible=G.on&&G.hours&&S.view==='sun';
   if(r.visible) gp('hr'+k,k===0?(p.k||'LMT'):(k>0?'+':'−')+Math.abs(k)+' h','p-hrs',Math.max(-60,Math.min(60,p.lat-28)),lon); }); }
 
 /* --- the panel --- */
 const gBox=document.createElement('div'); gBox.className='ng-guide'; gBox.id='ngGuide'; el('ngStage').after(gBox);
-function track(){ return TR[S.view]||[]; }
+const PTRACK=root.dataset.track||'';
+function track(){ return (S.view==='route'&&PTRACK==='dr')?TR.dr:(TR[S.view]||[]); }
 function gRender(){ const tr=track(); if(!tr.length){ gBox.hidden=true; gBox.innerHTML=''; return; } gBox.hidden=false;
   if(!G.on){ gBox.className='ng-guide g-inv'; gBox.innerHTML=`<div class="g-inv-t"><b>${esc(L(T2('Learn it step by step','Lær det steg for steg')))}</b><span>${esc(L(T2(`${tr.length} short steps on the globe, each with a memory aid: `,`${tr.length} korte steg på globusen, hvert med en huskeregel: `)))}${tr.map(x=>esc(L(x.t))).join(' · ')}</span></div><button type="button" class="btn pri sm" data-gs="1">▶ ${esc(L(T2('Start the guided tour','Start gjennomgangen')))}</button>`; return; }
   gBox.className='ng-guide'; const s=tr[G.i];
@@ -827,13 +921,23 @@ function gRender(){ const tr=track(); if(!tr.length){ gBox.hidden=true; gBox.inn
 gBox.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.gs) gGo(0); else if(b.dataset.g!=null) gGo(+b.dataset.g); else if(b.dataset.gp) gGo(G.i-1); else if(b.dataset.gn){ if(G.i>=track().length-1) gClose(); else gGo(G.i+1); } else if(b.dataset.gx) gClose(); });
 function gGo(i){ const tr=track(); if(!tr.length) return; G.on=true; G.i=Math.max(0,Math.min(tr.length-1,i)); clearHi(); S.fly=false;
-  tr[G.i].set(); controls(); sync(); ui(); gRender(); dirty=true; kick(); }
+  tr[G.i].set(); if(!G.focus.length&&G.pills.length) G.focus=['g_'+G.pills[0].k]; controls(); sync(); ui(); gRender(); dirty=true; kick(); }
 function gClose(){ G.on=false; clearHi(); sync(); ui(); gRender(); }
 document.addEventListener('labdepth',()=>gRender());
 /* the Key concepts cards: a second way in, straight to the globe */
-function cardLinks(){ document.querySelectorAll('.kcgrid .kc').forEach(c=>{ const b=c.querySelector('.kgo'), k=b&&b.dataset?b.dataset.k:null, m=k&&CARDMAP[k];
-  let a=c.querySelector('.kglobe'); if(!m){ if(a) a.remove(); return; } if(!a){ a=document.createElement('button'); a.type='button'; a.className='kgo kglobe'; b.after(a); a.addEventListener('click',()=>{ const mm=CARDMAP[k]; if(S.view!==mm[0]) setView(mm[0],true); gGo(mm[1]); root.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); }); }
-  a.textContent=L(T2('On the 3D globe →','På 3D-globusen →')); }); }
+const PRIMARY=root.hasAttribute('data-lab-model');   /* on the four GNAV pages the globe is the main model */
+let passKgo=false;
+function toGlobe(k){ const mm=CARDMAP[k]; if(!mm) return false; const vw=mm[0]==='dr'?'route':mm[0]; if(mm[0]==='dr'&&PTRACK!=='dr') return false; if(mm[0]!=='dr'&&PTRACK==='dr') return false;
+  if(S.view!==vw) setView(vw,true); gGo(mm[1]); root.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); return true; }
+document.addEventListener('click',e=>{ if(!PRIMARY||passKgo) return; const b=e.target.closest('.kcgrid .kgo'); if(!b||b.classList.contains('kglobe')) return;
+  const k=b.dataset&&b.dataset.k; if(k&&CARDMAP[k]&&toGlobe(k)){ e.preventDefault(); e.stopPropagation(); } },true);
+function cardLinks(){ document.querySelectorAll('.kcgrid .kc').forEach(c=>{ const b=c.querySelector('.kgo:not(.kglobe)'), k=b&&b.dataset?b.dataset.k:null, m=k&&CARDMAP[k];
+  const ok=m&&((m[0]==='dr')===(PTRACK==='dr'));
+  let a=c.querySelector('.kglobe'); if(!ok){ if(a) a.remove(); return; }
+  if(!a){ a=document.createElement('button'); a.type='button'; a.className='kgo kglobe'; b.after(a);
+    a.addEventListener('click',()=>{ if(PRIMARY){ passKgo=true; try{ b.click(); } finally{ passKgo=false; } } else toGlobe(k); }); }
+  if(PRIMARY){ b.textContent=L(T2('Show it on the globe →','Vis på globusen →')); a.textContent=L(T2('Step-by-step model →','Steg-for-steg-modellen →')); }
+  else a.textContent=L(T2('On the 3D globe →','På 3D-globusen →')); }); }
 
 /* ---------------------------------------------------------------- views */
 function setView(v,keepCam){ if(S.view==='proj'&&v!=='proj'&&S.flatOn){ S.flatOn=false; morph=morphT=0; U.morph.value=0; chartOff(); VIEW.tPanX=VIEW.tPanY=VIEW.panX=VIEW.panY=0; }
