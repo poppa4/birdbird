@@ -22,12 +22,12 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Flight planning and monitoring", "description": "ATPL flight planning and monitoring (EASA 033): VFR and IFR navigation plans, minimum altitudes, cruising levels, top of descent, fuel planning and units, the decision-point procedure, NOTAM and weather briefing, PET and PSR, the ICAO flight plan, and in-flight fuel monitoring and re-planning.", "url": "https://nordap.eu/fpm", "learningResourceType": "Interactive simulation", "educationalLevel": "Professional pilot training (EASA ATPL theory)", "inLanguage": "en", "isAccessibleForFree": true, "isPartOf": {"@type": "CollectionPage", "name": "NORDAP Virtual Labs", "url": "https://nordap.eu/lab"}, "publisher": {"@id": "https://nordap.eu/#org", "@type": "Organization", "name": "NORDAP", "url": "https://nordap.eu/"}}</script>
 </head>
 <body data-title="Flight planning and monitoring">
-<script src="site.js?v=165"></script>
+<script src="site.js?v=166"></script>
 <div class="page">
   <nav class="labnav" aria-label="Virtual Labs"></nav>
   <header class="lhead">
     <div class="brand">
-      <div class="eyebrow">NORDAP Virtual Labs · Performance and flight planning</div>
+      <div class="eyebrow">NORDAP Virtual Labs · Flight planning</div>
       <h1>Flight planning and monitoring</h1>
       <p data-tx="lead">The whole of flight planning in one lab, in the order you plan a flight: the chart and the navigation log, IFR levels and minimum altitudes, the fuel you must carry, the pre-flight briefing, the ICAO flight plan, and checking the plan in flight.</p>
     </div>
@@ -86,7 +86,7 @@
   </section>
   <p class="foot" id="foot"></p>
 </div>
-<script src="lab.js?v=71"></script>
+<script src="lab.js?v=72"></script>
 <script src="concepts.js?v=15"></script>
 <script src="navcore.js?v=3"></script>
 <script src="gennavcore.js?v=3"></script>
@@ -96,7 +96,7 @@
 <script src="fpm-labs.js?v=1"></script>
 <script src="atpllab.js?v=4"></script>
 <script>
-LAB.add({},{"Flight planning and monitoring":"Flygeplanlegging og overvåking","NORDAP Virtual Labs · Performance and flight planning":"NORDAP Virtual Labs · Ytelse og planlegging"});
+LAB.add({},{"Flight planning and monitoring":"Flygeplanlegging og overvåking","NORDAP Virtual Labs · Flight planning":"NORDAP Virtual Labs · Flygeplanlegging"});
 LAB.tx({lead:"Hele flygeplanleggingen i én lab, i den rekkefølgen du planlegger en tur: kartet og navigasjonsloggen, IFR-nivåer og minstehøyder, drivstoffet du må ha, briefingen før avgang, ICAO-flightplanen, og å kontrollere planen underveis."});
 ATPLLAB.build({data:FPMDATA,chapters:["vfr", "ifr", "fuel", "pre", "fpl", "mon"],spec:FPMLABS,quizKey:"fpm"});
 LAB.start("fpm");

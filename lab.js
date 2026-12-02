@@ -67,7 +67,7 @@
   function setLang(l){ lang=l; try{ localStorage.setItem('vlab-lang',l); }catch(e){} apply(); hooks.forEach(f=>f()); eyebrows(); }
 
   // header: lab-navigasjon + språk
-  /* Virtual Labs information architecture ("Atlas"): nine subject areas, then "More" (not an area card).
+  /* Virtual Labs information architecture ("Atlas"): ten subject areas, then "More" (not an area card).
      Lab tuple: [file, page key, EN, NO, level]. level: 'jet' = numbers from the A320 teaching model, 'mix' = A320 + light twin, 'la' = light twin, '' = all aircraft.
      Area meta: d = one-line description, c = 3–4 concepts you learn (EN/NO). The first lab of an area is its recommended start. */
   const t2=(en,no)=>({en,no});
@@ -93,13 +93,16 @@
    {k:'mb',en:'Mass and balance',no:'Masse og balanse',d:t2('The ATPL mass and balance syllabus: the masses and their limits, the centre of gravity and what it does to the aircraft, the load and trim sheet, and cargo in the hold.','ATPL-pensumet i masse og balanse: massene og grensene, tyngdepunktet og hva det gjør med flyet, laste- og trimarket, og last i lasterommet.'),
     c:[t2('Masses and structural limits','Masser og strukturgrenser'),t2('Centre of gravity and % MAC','Tyngdepunkt og % MAC'),t2('Load and trim sheet','Laste- og trimark'),t2('Floor load and securing cargo','Gulvbelastning og sikring av last')],
     labs:[['massbalance.html','mb','Mass and balance','Masse og balanse','jet']]},
-   {k:'perf',en:'Performance and flight planning',no:'Ytelse og planlegging',d:t2('Take-off, climb, cruise and landing numbers, then planning the whole flight: route, levels, fuel, the flight plan and monitoring it in flight. Winter operations close the area: de-icing and contaminated runways.','Tall for start, stigning, marsj og landing, og så planlegging av hele turen: rute, nivåer, drivstoff, flightplanen og å overvåke den underveis. Vinteroperasjoner avslutter området: avising og kontaminerte rullebaner.'),
-    c:[t2('V1 and runway limits','V1 og rullebanebegrensninger'),t2('Climb and cruise','Stigning og cruise'),t2('Navigation log and fuel','Navigasjonslogg og drivstoff'),t2('ICAO flight plan','ICAO-flightplan')],
-    labs:[['performance.html','perf','Take-off and landing performance','Start- og landingsytelse',''],['flightplanning.html','fpl','Climb, cruise and fuel planning','Stigning, marsj og drivstoffplanlegging',''],['fpm.html','fpm','Flight planning and monitoring','Flygeplanlegging og overvåking',''],['ops-winter.html','opswinter','Winter operations','Vinteroperasjoner','']]},
+   {k:'perf',en:'Performance',no:'Ytelse',d:t2('Take-off, climb, cruise and landing numbers and the fuel you plan to carry, then winter operations: de-icing and contaminated runways.','Tall for start, stigning, marsj og landing og drivstoffet du planlegger å ha med, og så vinteroperasjoner: avising og kontaminerte rullebaner.'),
+    c:[t2('V1 and runway limits','V1 og rullebanebegrensninger'),t2('Climb and cruise','Stigning og cruise'),t2('Fuel planning','Drivstoffplanlegging'),t2('De-icing and runway condition','Avising og rullebanetilstand')],
+    labs:[['performance.html','perf','Take-off and landing performance','Start- og landingsytelse',''],['flightplanning.html','fpl','Climb, cruise and fuel planning','Stigning, marsj og drivstoffplanlegging',''],['ops-winter.html','opswinter','Winter operations','Vinteroperasjoner','']]},
+   {k:'fp',en:'Flight planning and monitoring',no:'Flygeplanlegging og overvåking',d:t2('The ATPL flight planning and monitoring syllabus: the VFR and IFR navigation plan, fuel planning, NOTAM and weather briefing, the ICAO flight plan, and monitoring the flight against the plan.','ATPL-pensumet i flygeplanlegging og overvåking: navigasjonsplanen for VFR og IFR, drivstoffplanlegging, NOTAM og værbriefing, ICAO-flightplanen, og å følge flygingen opp mot planen.'),
+    c:[t2('VFR and IFR navigation plan','Navigasjonsplan for VFR og IFR'),t2('Fuel planning','Drivstoffplanlegging'),t2('NOTAM, weather, PET and PSR','NOTAM, vær, PET og PSR'),t2('ICAO flight plan','ICAO-flightplan')],
+    labs:[['fpm.html','fpm','Flight planning and monitoring','Flygeplanlegging og overvåking','']]},
    {k:'law',en:'Air law',no:'Luftfartsrett',d:t2('The ATPL air law syllabus: airspace and VMC, the rules of the air from EASA SERA, air traffic services, and what the markings, signs and lights on an aerodrome mean.','ATPL-pensumet i luftfartsrett: luftrom og VMC, lufttrafikkreglene fra EASA SERA, lufttrafikktjenester, og hva merking, skilt og lys på en flyplass betyr.'),
     c:[t2('Airspace classes A–G','Luftromsklasser A–G'),t2('CTR, TMA and their limits','CTR, TMA og grensene'),t2('VMC minima and special VFR','VMC-minima og spesiell VFR'),t2('RMZ, TMZ and restricted areas','RMZ, TMZ og restriksjonsområder')],
     labs:[['airspace.html','airsp','Airspace and VMC minima','Luftrom og VMC-minima',''],['law-rules.html','lawrules','Rules of the air','Lufttrafikkregler',''],['law-ats.html','lawats','Air traffic services','Lufttrafikktjenester',''],['law-aerodromes.html','lawad','Aerodromes: markings, signs and lights','Flyplasser: merking, skilt og lys','']]},
-   /* not one of the nine areas: reachable from "More" at the bottom of lab.html */
+   /* not one of the ten areas: reachable from "More" at the bottom of lab.html */
    {k:'hf',more:true,en:'Human factors',no:'Menneskelige faktorer',d:t2('Spatial disorientation, attention, workload, error, fatigue and hypoxia.','Romlig desorientering, oppmerksomhet, arbeidsbelastning, feil, tretthet og hypoksi.'),c:[],
     labs:[['orientation.html','ori','Spatial orientation and illusions','Romlig orientering og illusjoner',''],['humanperf.html','hp','Human performance: attention, workload, error and fatigue','Menneskelig ytelse: oppmerksomhet, arbeidsbelastning, feil og tretthet','']]}];
   const AREAS=PATH.filter(m=>!m.more), MORE=PATH.filter(m=>m.more);
