@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Flight deck systems (EASA 022): how sensors, computers and displays connect. EFIS, FMS, engine instruments, redundancy, and what one failed sensor does to the rest of the aircraft.">
+<link rel="canonical" href="https://nordap.eu/avionics">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NORDAP">
+<meta property="og:title" content="Flight deck systems · NORDAP">
+<meta property="og:description" content="Flight deck systems (EASA 022): how sensors, computers and displays connect. EFIS, FMS, engine instruments, redundancy, and what one failed sensor does to the rest of the aircraft.">
+<meta property="og:url" content="https://nordap.eu/avionics">
+<meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flight deck systems · NORDAP</title>
+<link rel="stylesheet" href="lab.css?v=16">
+<link rel="stylesheet" href="site.css?v=45">
+<style>
+.av-vp{background:radial-gradient(130% 100% at 50% 0%,#1d2832 0%,#121a21 55%,#0c1217 100%);border-radius:var(--radius-lg,12px);padding:12px 12px 10px;color:#EEF2F5}
+.av-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.av-bar .lb{font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#8E99A4;margin-right:4px}
+.av-bar button{font:600 12.5px var(--f-body);padding:7px 11px;border-radius:7px;border:1px solid #333a42;background:#1b2026;color:#dfe5ea;cursor:pointer}
+.av-bar button:hover{border-color:#7fcbe8}.av-bar button.on{background:#EC5A47;border-color:#EC5A47;color:#fff}
+.av-bar button.ok{background:#e8edf1;color:#0d1319;border-color:#e8edf1}
+.av-scr{overflow-x:auto;-webkit-overflow-scrolling:touch}@media (max-width:760px){#avmap{min-width:760px}.av-scr::after{content:"⇠ swipe ⇢";display:block;text-align:center;font-size:11px;color:#8E99A4;margin-top:2px}}
+#avmap{display:block;width:100%;height:auto;font-family:var(--f-body,"Public Sans",system-ui,sans-serif)}
+#avmap .nd{cursor:pointer}#avmap .nd rect{transition:fill .25s,stroke .25s}
+#avmap .nd:focus{outline:none}#avmap .nd:focus-visible rect{stroke:#ffce40;stroke-width:2.5}
+#avmap .ed{transition:stroke .25s,opacity .25s}
+.av-out{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.av-box{border-radius:10px;background:rgba(255,255,255,.05);padding:11px 13px;font-size:13.5px;line-height:1.5;min-height:60px}
+.av-box h4{margin:0 0 5px;font:700 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#7FCBE8}
+.av-box ol{margin:0;padding-left:20px}.av-box li{margin:2px 0}.av-box li b{color:#FF8A78}.av-box.do{border-left:3px solid #71CC93}.av-box.do h4{color:#8EDDB0}
+.av-box p{margin:0}
+@media (max-width:760px){.av-out{grid-template-columns:1fr}}
+.xsee{max-width:90ch}
+/* Understand and Test yourself */
+.kintro{margin:0 0 4px;max-width:80ch;font-size:15px;line-height:1.55;color:var(--ink)}
+.dd{margin-top:18px}
+.dd>h3{font-family:var(--f-display);font-stretch:92%;font-weight:650;font-size:var(--t-md);margin:0 0 8px}
+.dfold{border:1px solid var(--rule-2);border-radius:var(--radius);background:var(--sheet);margin:0 0 6px;max-width:980px}
+.dfold>summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:600;font-size:14.5px;color:var(--ink);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dfold>summary::-webkit-details-marker{display:none}
+.dfold>summary::before{content:"▸";color:var(--accent);font-size:12px;transition:transform .15s}
+.dfold[open]>summary::before{transform:rotate(90deg)}
+.dfold>summary small{font-weight:400;color:var(--ink-3);font-size:13px}
+.dfold>div{padding:0 16px 12px 36px;font-size:14.5px;line-height:1.6;color:var(--ink);max-width:86ch}
+.dfold>div p{margin:0 0 8px}
+.dfold .fx{font-family:var(--f-mono);font-size:13px;color:var(--ink);background:var(--panel-2,#F6F8F6);padding:6px 9px;border-radius:3px;margin:2px 0 10px;overflow-x:auto;white-space:nowrap}
+.dfold .ftab{border-collapse:collapse;width:100%;font-size:13.5px;margin:4px 0 8px}
+.dfold .ftab th,.dfold .ftab td{border-bottom:1px solid var(--rule-2);padding:6px 8px;text-align:left;vertical-align:top}
+.dfold .ftab th{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.wrapx{overflow-x:auto}
+@media (max-width:520px){.dfold>div{padding:0 12px 12px 14px}}
+.take{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 36px;max-width:1100px}
+.take li{padding:12px 0 12px 28px;border-bottom:1px solid var(--rule-2);position:relative;font-size:15px;line-height:1.5}
+.take li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
+.take li b{font-weight:600}
+.maid{border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:0 var(--radius-lg) var(--radius-lg) 0;background:var(--sheet);padding:14px 18px;max-width:80ch;margin-top:16px}
+.maid .k{display:block;font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.maid b{display:block;font-family:var(--f-display);font-stretch:92%;font-weight:700;font-size:20px;color:var(--ink);line-height:1.25}
+.maid p{margin:6px 0 0;color:var(--ink-2);font-size:14.5px;line-height:1.55}
+.foot b{color:var(--ink)}
+body.depth-instructor .maid b{font-size:24px}
+body.depth-instructor .xsee{font-size:16px}
+body.depth-instructor .tstep .q{font-size:20px}
+
+@media (pointer:coarse){.xsec input[type=range]{min-height:44px}.tstep .opts button{min-height:44px}}
+</style>
+<link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Flight deck systems","description":"Flight deck systems (EASA 022): how sensors, computers and displays connect. EFIS, FMS, engine instruments, redundancy, and what one failed sensor does to the rest of the aircraft.","inLanguage":["en","nb"],"educationalLevel":"ATPL","provider":{"@type":"Organization","name":"NORDAP"}}</script>
+</head>
+<body data-title="Flight deck systems">
+<script src="site.js?v=168"></script>
+<div class="page">
+  <nav class="labnav" aria-label="Virtual Labs"></nav>
+  <header class="lhead">
+    <div class="brand">
+      <div class="eyebrow">NORDAP Virtual Labs · Instrumentation</div>
+      <h1>Flight deck systems</h1>
+      <p data-tx="lead">Every instrument is the end of a chain: a sensor, a computer, a display. Follow the chains on one map, see what EFIS, the FMS and the engine instruments do with them, then break a sensor and watch which systems go with it.</p>
+    </div>
+    <div class="hright"></div>
+  </header>
+  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#explore">The system map</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
+
+  <section class="card" id="understand" data-step="understand">
+    <div class="eyebrow">1 · Understand</div>
+    <h2>Key concepts</h2>
+    <p class="kintro" id="kin"></p>
+    <div id="kcGrid"></div>
+  </section>
+
+  <section class="card" id="explore" data-step="explore">
+    <div class="eyebrow">2 · Explore · a generic modern airliner</div>
+    <h2>The system map</h2>
+    <p class="lead" id="xLead"></p>
+    <div class="av-vp" id="avVp" data-lab-model>
+      <div class="av-bar" id="avBar" role="group" aria-label="Failures"></div>
+      <div class="av-scr"><svg id="avmap" viewBox="0 0 1000 600" role="img" aria-label="Sensors on the left, computers in the middle, displays and users on the right, with the connections between them."></svg></div>
+      <div class="av-out"><div class="av-box" id="avWhat" aria-live="polite"></div><div class="av-box do" id="avDo"></div></div>
+    </div>
+    <p class="xsee" id="xsee"></p>
+  </section>
+
+  <section class="card" id="debrief" data-step="debrief">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Key points</h2>
+    <ul class="take" id="take"></ul>
+    <div class="maid" id="maid"><span class="k"></span><b></b><p></p></div>
+  </section>
+
+  <section class="card" id="quiz" data-step="check">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Test yourself</h2>
+    <div id="qbox"></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="lab.js?v=74"></script>
+<script src="concepts.js?v=15"></script>
+<script src="avionics.js?v=2"></script>
+</body>
+</html>
