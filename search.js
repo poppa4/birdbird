@@ -9,12 +9,12 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 /* ---------- innhold ---------- */
 const P=(u,en,nb,k,den,dno)=>({u,t:{en,no:nb},k:(k+' '+en+' '+nb).toLowerCase(),d:{en:den||'',no:dno||''}});
 const IDX=[
- P('tunnel.html','Wind tunnel','Vindtunnel','aerofoil section and stall profilsnitt og stall 3d wind tunnel 3d-vindtunnel things to try prøv dette wingtip vortices vingetippvirvler ground effect bakkeeffekt','Virtual Labs · Principles of flight','Virtual Labs · Aerodynamikk'),
- P('tunnel.html#profil','Aerofoil section and stall','Profilsnitt og stall','aerofoil section and stall profilsnitt og stall','Wind tunnel','Vindtunnel'),
- P('tunnel.html#tunnel','3D wind tunnel','3D-vindtunnel','3d wind tunnel 3d-vindtunnel','Wind tunnel','Vindtunnel'),
- P('tunnel.html#try','Things to try','Prøv dette','things to try prøv dette','Wind tunnel','Vindtunnel'),
- P('tunnel.html#wake','Wingtip vortices','Vingetippvirvler','wingtip vortices vingetippvirvler','Wind tunnel','Vindtunnel'),
- P('tunnel.html#ground','Ground effect','Bakkeeffekt','ground effect bakkeeffekt','Wind tunnel','Vindtunnel'),
+ P('cfd.html','Wind tunnel (CFD)','Vindtunnel (CFD)','cfd computational fluid dynamics rans su2 wind tunnel vindtunnel aerofoil profil pressure coefficient cp trykkfordeling streamlines strømlinjer lift drag løft motstand stall angle of attack angrepsvinkel boundary layer grensesjikt reynolds mach shock sjokk transonic transonisk flaps slats klaffer','Virtual Labs · Principles of flight','Virtual Labs · Aerodynamikk'),
+ P('cfd.html?node=learn','081 key concepts in the CFD wind tunnel','081-nøkkelbegreper i CFD-vindtunnelen','key concepts nøkkelbegreper principles of flight 081','Wind tunnel (CFD)','Vindtunnel (CFD)'),
+ P('cfd.html?case=n0012@6&a=17&q=sep','Stall and flow separation','Stall og strømningsavløsning','stall separation avløsning critical angle kritisk angrepsvinkel','Wind tunnel (CFD)','Vindtunnel (CFD)'),
+ P('cfd.html?case=rae2822@6.5&m=0.75&a=3&q=mach','Shock wave and transonic flow','Sjokkbølge og transonisk strømning','shock sjokk transonic transonisk mach critical mach drag divergence','Wind tunnel (CFD)','Vindtunnel (CFD)'),
+ P('cfd.html?node=wing','Wingtip vortices','Vingetippvirvler','wingtip vortices vingetippvirvler induced drag indusert motstand','Wind tunnel (CFD)','Vindtunnel (CFD)'),
+ P('cfd.html?node=wing','Ground effect','Bakkeeffekt','ground effect bakkeeffekt','Wind tunnel (CFD)','Vindtunnel (CFD)'),
  P('stability.html','Stability, controls and load factor','Stabilitet, ror og lastfaktor','cg and balance cg og balanse static stability statisk stabilitet dynamic stability dynamisk stabilitet load factor and v-n lastfaktor og v-n flight controls flykontroller in the aircraft i flyet neutral point nøytralpunkt stick force per g manoeuvre point dutch roll spiral phugoid fugoide short period gust load vindkast buffet coffin corner adverse yaw tabs flutter aileron reversal ths trim','Virtual Labs · Principles of flight','Virtual Labs · Aerodynamikk'),
  P('stability.html#cg','CG and balance','CG og balanse','cg and balance cg og balanse tail download halelast stall speed steilefart static margin statisk margin stick force per g stikkekraft per g cg envelope cg-konvolutt','Stability, controls and load factor','Stabilitet, ror og lastfaktor'),
  P('stability.html#static','Static stability','Statisk stabilitet','static stability statisk stabilitet neutral point nøytralpunkt stick free fri stikke cm alpha','Stability, controls and load factor','Stabilitet, ror og lastfaktor'),

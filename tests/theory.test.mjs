@@ -70,5 +70,5 @@ test('search finds the right entry in English and Norwegian', () => {
 test('cite turns [T1] into a link and drops unknown numbers', () => {
   const l = [TH.get('081-stall')];
   const h = TH.cite('A wing stalls [T1]. Odd [T7].', l);
-  assert.match(h, /class="tcite" href="tunnel\.html"/); assert.doesNotMatch(h, /\[T/);
+  assert.match(h, /class="tcite" href="cfd\.html"/); assert.doesNotMatch(h, /\[T/);
 });

@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="site.css?v=45">
 <style>
 .stack{display:flex;flex-direction:column;gap:10px;min-width:0}
-/* explore: one dark viewport with view tabs and a sticky control panel (tunnel.html layout) */
+/* explore: one dark viewport with view tabs and a sticky control panel (cfd.html layout) */
 .xmain{display:flex;flex-direction:column;gap:12px;min-width:0}
 /* phones: the same order as every lab (viewport, Controls tray, then the rest) */
 @media (max-width:900px){.xapp>.xmain{display:contents}.xapp{row-gap:12px}.xapp>.xmain>*{order:2;min-width:0}.xapp>.xmain>.viewport{order:0}.xapp>.xpanel{order:1;margin-bottom:0}}
@@ -93,7 +93,7 @@ body.depth-instructor .howto,body.depth-instructor .ptake{font-size:16px}
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"High-speed flight and drag","description":"A jet transport lives between two limits: drag and stall at the slow end, compressibility and buffet at the fast end. Fly an A320-sized wing through the drag curve, push the Mach number until shock waves form, find the coffin corner at altitude, and see what the swept wing buys and what it costs.","url":"https://nordap.eu/highspeed","learningResourceType":"Interactive simulation","educationalLevel":"Professional pilot training (EASA ATPL theory)","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"CollectionPage","name":"NORDAP Virtual Labs","url":"https://nordap.eu/lab"},"publisher":{"@id":"https://nordap.eu/#org","@type":"Organization","name":"NORDAP","url":"https://nordap.eu/"}}</script>
 </head>
 <body data-title="High-speed flight and drag">
-<script src="site.js?v=170"></script>
+<script src="site.js?v=171"></script>
 <div class="page">
   <nav class="labnav" aria-label="Virtual Labs"></nav>
   <header class="lhead">
@@ -122,7 +122,7 @@ body.depth-instructor .howto,body.depth-instructor .ptake{font-size:16px}
     </div>
   </section>
 
-  <!-- 2 · EXPLORE: one viewport, six views (tunnel.html layout) -->
+  <!-- 2 · EXPLORE: one viewport, six views (cfd.html layout) -->
   <section class="card" id="explore" data-step="explore">
     <div class="eyebrow">2 · Explore</div>
     <h2>The flight envelope lab</h2>
@@ -271,7 +271,7 @@ body.depth-instructor .howto,body.depth-instructor .ptake{font-size:16px}
   </section>
   <p class="foot" id="foot" data-tx="foot"><b>Model and limitations.</b> Teaching model of an A320-sized aircraft in the ISA (wing area 122.6 m², drag polar CD = 0.020 + 0.040 CL² clean, wave drag from a simple Lock-type law, a simplified buffet boundary). All numbers are illustrative typical values, not FCOM or AFM data. Real limits come from the FCOM, the AFM and the FMS (MAX and REC MAX altitudes, VLS, green dot). The drag picture under the curve is a schematic: wake, boundary-layer and vortex strengths follow the model’s parasite and induced drag, the induced angle is αi = CDi ÷ CL (drawn exaggerated), and the effective angle comes from a 2D section lift slope of 0.11 per degree.</p>
 </div>
-<script src="lab.js?v=77"></script>
+<script src="lab.js?v=78"></script>
 <script src="concepts.js?v=15"></script>
 <script src="cfd3d.js?v=7"></script>
 <script>
@@ -312,7 +312,7 @@ LAB.tx({
  goal:'<span class="k">Læringsmål</span>Forklare hvorfor farten er ustabil under farten for minste motstand, hvordan Machtall og kritisk Machtall begrenser et jetfly i høyden, og hvorfor buffetmarginen krymper til «coffin corner» når du stiger.',
  u1:'I den <b>langsomme enden</b> er grensen motstand og stall. Motstanden er <b>parasittmotstand</b>, som øker med farten, pluss <b>indusert motstand</b>, prisen for løft, som faller med farten. Under bunnen av kurven, farten for minste motstand, er farten <b>ustabil</b>. I den <b>raske enden</b> er grensen <b>Machtallet</b>: forbi det <b>kritiske Machtallet</b> blir deler av strømningen over vingen supersonisk, det dannes en sjokkbølge, og bølgemotstand og buffet følger.',
  u2:'<span class="k">Dypdykk · tallene bak</span><p><b>Lydhastighet.</b> a = 38,94 √T kt, med T i kelvin: 661 kt ved 15 °C (ISA havnivå), 573 kt ved −56,5 °C (ISA over tropopausen). Den avhenger bare av temperaturen. Machtall M = TAS / a.</p><p><b>Minste motstand og minste effekt.</b> Med en parabolsk motstandspolar er indusert motstand og parasittmotstand like store ved Vmd. Farten for minste effekt, Vmp, er omtrent 0,76 Vmd (Vmd / 1,32). For et jetfly gir Vmd lengst flytid.</p><p><b>Typiske verdier.</b> En trafikkflyvinge når kritisk Mach ved omtrent M 0,70–0,75 i cruise; MMO for A320 er M 0,82. Motstandsdivergens følger noen hundredeler Mach over Mcrit.</p>',
- dL:'Total motstand er summen av indusert motstand, som faller med farten, og parasittmotstand, som øker med den. Bunnen av kurven er farten for minste motstand. For vingeprofilen og selve stallet, se <a href="tunnel.html#profil">vindtunnelen</a>.',
+ dL:'Total motstand er summen av indusert motstand, som faller med farten, og parasittmotstand, som øker med den. Bunnen av kurven er farten for minste motstand. For vingeprofilen og selve stallet, se <a href="cfd.html">vindtunnelen</a>.',
  sL:'Lydhastigheten avhenger bare av temperaturen, så den faller når du stiger. Fartsmåleren virker på dynamisk trykk, vingen merker Machtallet. En stigning med konstant IAS ender derfor i en stigning med konstant Mach.',
  cL:'I hver høyde finnes en buffetgrense for lav fart (vingen nær stall) og en for høy fart (sjokkindusert separasjon). Stig, øk massen eller trekk g, så nærmer de to seg hverandre til det ikke er noe rom igjen.',
  wL:'Pilform gjør at vingen bare «ser» den delen av luftstrømmen som står vinkelrett på forkanten. Det utsetter sjokkbølgene, men det sender også luft utover langs spennet, og det får følger i lav fart og i giring.',
