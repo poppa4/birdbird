@@ -14,7 +14,7 @@ test('every lab is in the index, with its current name (re-run tools/lab-index.p
   for (const l of LABS) { const x = IX.find(i => i.f === l.f); assert.ok(x, `${l.f} is missing from data/labindex.json`); assert.equal(x.t.en, l.en, `${l.f}: name`); assert.equal(x.t.no, l.no, `${l.f}: Norwegian name`); }
 });
 test('every lab with Key concepts has its cards in the index, in both languages', () => {
-  for (const l of LABS) { if (l.f === 'massbalance.html') continue; const x = IX.find(i => i.f === l.f);
+  for (const l of LABS) { const x = IX.find(i => i.f === l.f);
     assert.ok(x.c.length >= 4, `${l.f}: only ${x.c.length} cards indexed`);
     for (const c of x.c) { assert.ok(c.t.en && c.t.no && c.d.en && c.d.no, `${l.f}: card "${c.t.en}" text`); assert.ok(c.k || c.href, `${l.f}: card "${c.t.en}" has no place to open`); } }
 });

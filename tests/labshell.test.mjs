@@ -12,7 +12,7 @@ const LABS=[...lab.matchAll(/\['([a-z0-9-]+\.html)','([a-z0-9]+)','[^']+','[^']+
 const goalSrc=lab.slice(lab.indexOf('const GOAL={')), goalKeys=new Set([...goalSrc.slice(0,goalSrc.indexOf('};')).matchAll(/^\s{3}([a-z]+):t2\(/gm)].map(m=>m[1]));
 const scriptsOf=html=>[...html.matchAll(/<script src="([A-Za-z0-9.-]+\.js)(?:\?v=\d+)?"/g)].map(m=>m[1]);
 
-test('the lab list is complete (42 listed labs and the unlisted mass and balance lab)', ()=>{
+test('the lab list is complete (41 listed labs and the two unlisted operational procedures labs)', ()=>{
   assert.equal(new Set(LABS.map(l=>l[0])).size,43);
   for(const [f] of LABS) assert.ok(fs.existsSync(path.join(root,f)), f+' exists');
 });
