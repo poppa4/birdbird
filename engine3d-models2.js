@@ -37,14 +37,16 @@ E3M.tp={
     /* reduction gearbox: two planetary stages, about 15 : 1 */
     B.part('rgb',5,[-0.62,0,0],{at:[0.3,0.32,0.18]});
     B.wall([[0.06,0.13],[0.1,0.2],[0.2,0.28],[0.35,0.312],[0.5,0.312],[0.56,0.305]],0.018,'cast');
-    B.lathe([[0.548,0.05],[0.548,0.3],[0.562,0.3],[0.562,0.05],[0.548,0.05]],'cast');
+    B.lathe([[0.548,0.05],[0.548,0.3],[0.562,0.3],[0.562,0.05],[0.548,0.05]],'cast'); H.flange(B,0.553,0.322,'cast'); H.bolts(B,0.075,0.165,10);
+    /* propeller governor on top of the gearbox, torque-meter and chip detector below */
+    B.cyl(0.035,0.035,0.11,'cast',{pos:[0.3,0.2,-0.27],rot:[0,0,Math.PI/2]}); B.cyl(0.02,0.02,0.05,'brass',{pos:[0.36,-0.33,0.05],rot:[0,0,Math.PI/2]});
     planetary(B,0.46,0.04,0.045,12,0.075,20,3,'a','m');
     planetary(B,0.29,0.05,0.06,14,0.065,16,3,'m','p');
     { const P=B.rotor('p'); B.cyl(0.055,0.055,0.32,'steel',{pos:[0.12,0,0]},P); B.lathe([[-0.01,0.05],[-0.01,0.13],[0.02,0.13],[0.02,0.05],[-0.01,0.05]],'steel',{},P); }
     /* exhaust duct and the two stacks */
     B.part('texh',4,[-0.3,0.55,0],{at:[0.78,0.05,0.62]});
     B.wall([[0.565,0.31],[0.64,0.37],[0.88,0.372],[0.97,0.32]],0.014,'exh');
-    B.wall([[0.565,0.12],[0.8,0.13],[0.97,0.158]],0.012,'exh');
+    B.wall([[0.565,0.12],[0.8,0.13],[0.97,0.158]],0.012,'exh'); H.flange(B,0.962,0.34,'exh');
     { const st=B.latheGeo(B.wallLoop([[0,0.085],[0.16,0.09],[0.26,0.12],[0.3,0.128]],0.012),48); [1,-1].forEach(s=>B.mesh(st,'exh',{pos:[0.77,0,s*0.3],rot:[0,-s*65*Math.PI/180,0]})); }
     /* power turbine: two stages on the Np shaft (gas flows forward) */
     B.part('pt',4,[-0.18,0,0],{at:[1.1,0.27,0.18]});
@@ -59,6 +61,11 @@ E3M.tp={
     /* reverse-flow combustor: gas generator case, liners, dome with 14 nozzles, exit duct turning the gas 180° */
     B.part('tcomb',3,[0.34,0,0],{at:[1.25,0.47,0.3]});
     B.wall([[0.96,0.37],[1.03,0.5],[1.56,0.52],[1.62,0.505]],0.016,'case');
+    /* outside the gas generator case: the fuel manifold with an adapter at each of the 14 nozzles, two igniters, the bolted flanges */
+    H.manifold(B,1.025,0.55,14,{r0:0.498}); H.igniters(B,1.2,0.512,[118,242]); H.flange(B,1.612,0.513); H.flange(B,1.3,0.512);
+    { const D=H.dress(B); H.pipe(B,[[2.36,0.47,140],[2.0,0.555,138],[1.4,0.575,136],[1.08,0.575,135],[1.025,0.55,135]],0.008,'steel',D);
+      H.pipe(B,[[2.42,0.38,300],[2.15,0.5,300],[1.66,0.565,298],[1.0,0.555,296],[0.62,0.41,296],[0.42,0.345,296]],0.009,'brass',D);
+      H.pipe(B,[[2.4,0.36,322],[2.1,0.5,322],[1.65,0.55,322],[1.25,0.56,322]],0.006,'copper',D); H.pipe(B,[[1.7,0.53,160],[1.3,0.56,160],[0.98,0.42,160],[0.6,0.36,162]],0.0065,'alu',D); }
     B.wall([[1.045,0.441],[1.3,0.446],[1.48,0.447]],0.01,'flame'); B.wall([[1.045,0.329],[1.3,0.329],[1.465,0.33]],0.01,'flame');
     B.lathe([[1.03,0.324],[1.03,0.446],[1.046,0.446],[1.046,0.324],[1.03,0.324]],'flame');
     B.wall([[1.48,0.452],[1.53,0.44],[1.558,0.4],[1.555,0.335],[1.525,0.3],[1.48,0.292]],0.01,'flame');
@@ -84,7 +91,7 @@ E3M.tp={
     [2.035,1.965,1.895].forEach((x,k)=>H.row(B,x,AI,AO,{n:34+4*k,c0:0.03,s0:16,s1:22,m0:0.08}));
     /* inlet: scoop under the nose, duct along the bottom, plenum and screen at the back */
     B.part('tinl',1,[1.25,0,0],{at:[2.22,0.46,0.12]});
-    B.wall([[2.12,0.452],[2.34,0.452]],0.016,'case');
+    B.wall([[2.12,0.452],[2.34,0.452]],0.016,'case'); H.flange(B,2.128,0.46); H.flange(B,2.335,0.46);
     B.lathe([[2.335,0.1],[2.335,0.46],[2.35,0.46],[2.35,0.1],[2.335,0.1]],'case');
     B.lathe([[2.105,0.28],[2.105,0.46],[2.12,0.46],[2.12,0.28],[2.105,0.28]],'case');
     B.mesh(new THREE.CylinderGeometry(0.29,0.29,0.2,64,1,true).rotateZ(-Math.PI/2),'screen',{pos:[2.225,0,0],ds:true});
@@ -104,6 +111,30 @@ E3M.tp={
     {n:300,sp:1.0,p:[[0.3,-0.58,0,'in',0.045],[0.5,-0.53,0,'in',0.045],[1.0,-0.52,0,'in',0.045],[1.9,-0.52,0,'in',0.045],[2.15,-0.5,0,'in',0.04],[2.23,-0.44,0,'in',0.03]]},
     {axi:true,n:1250,sp:0.9,stacks:[Math.PI/2,-Math.PI/2],from:22,p:[[2.23,0.44,'in',0.02],[2.24,0.36,'in',0.06],[2.22,0.25,'in',0.05],[2.13,0.2,'in',0.07],[1.88,0.195,'comp',0.07],[1.84,0.215,'comp',0.06],[1.77,0.3,'comp',0.05],[1.75,0.39,'comp',0.03],[1.69,0.48,'comp',0.03],[1.6,0.48,'comp',0.03],[1.1,0.475,'comp',0.035],[1.04,0.47,'comp',0.03],[1.06,0.39,'burn',0.08,0.55],[1.45,0.39,'burn',0.08,0.55],[1.53,0.385,'burn',0.06],[1.535,0.33,'itt',0.04],[1.48,0.235,'itt',0.08],[1.36,0.228,'itt',0.09],[1.25,0.228,'itt',0.09],[1.13,0.228,'exh',0.09],[0.99,0.23,'exh',0.09],[0.86,0.25,'exh',0.09],[0.78,0.29,'exh',0.06],[0.76,0.36,'exh',0.05],[0.79,0.5,'exh',0.06],[0.86,0.68,'exh',0.08],[0.97,0.95,'exh',0.14]]},
     {axi:true,n:500,sp:1.6,alpha:0.32,size:1.4,p:[[-1.2,0.85,'in',0.45],[-0.07,0.85,'in',0.45],[1.0,0.8,'in',0.42],[2.9,0.8,'in',0.45]]}
+  ],
+  fine:[
+    [0.34,-0.57,0.08,1,t2('Air intake','Luftinntak'),t2('Scoop under the nose, just behind the propeller.','Åpning under nesen, rett bak propellen.'),'tinl',0],
+    [1.2,-0.52,0.075,1,t2('Inlet duct','Innløpskanal'),t2('Carries the air along the bottom of the engine to the rear, where the compressor inlet is.','Fører luften langs undersiden av motoren til bakenden, der kompressorinnløpet sitter.'),'tinl',0],
+    [2.225,0.29,0,1,t2('Inlet screen','Innløpsgitter'),t2('Wire mesh all round the compressor inlet. It keeps debris out.','Trådgitter rundt hele kompressorinnløpet. Det holder fremmedlegemer ute.'),'tinl',1],
+    [2.22,0.4,0,1,t2('Plenum','Plenumkammer'),t2('The air turns here and enters the compressor from all round, now flowing forward.','Her snur luften og går inn i kompressoren fra alle kanter, nå med retning fremover.'),'tinl',1],
+    [2.0,0.2,0,2,t2('Axial stages','Aksialtrinn'),t2('Three axial stages raise the pressure first.','Tre aksialtrinn hever trykket først.'),'tax'],
+    [1.79,0.3,0,2,t2('Centrifugal impeller','Sentrifugalhjul'),t2('Flings the air outward at high speed. One centrifugal stage gives a large pressure rise and is very robust.','Slynger luften utover i høy fart. Ett sentrifugaltrinn gir stor trykkøkning og er svært robust.'),'imp'],
+    [1.72,0.47,0,2,t2('Diffuser pipes','Diffusorrør'),t2('Slow the fast air from the impeller tip, which turns its speed into pressure, and turn it forward.','Bremser den raske luften fra hjulets ytterkant, slik at farten blir til trykk, og vender den fremover.'),'tdiff'],
+    [1.3,0.49,0,2,t2('Gas generator case','Gassgeneratorhus'),t2('Compressor air flows forward between this case and the flame tube before it enters the flame tube.','Kompressorluften strømmer fremover mellom dette huset og flammerøret før den går inn i flammerøret.'),'tcomb',3],
+    [1.05,0.385,0,3,t2('Fuel nozzle','Drivstoffdyse'),t2('One of 14 nozzles round the front of the flame tube, fed from the manifold outside the case.','Én av 14 dyser rundt forkanten av flammerøret, matet fra fordelerrøret utenpå huset.'),'tcomb',4],
+    [1.27,0.445,0,3,t2('Flame tube','Flammerør'),t2('Ring-shaped. The gas flows rearward inside it while it burns, opposite to the air outside.','Ringformet. Gassen strømmer bakover inne i det mens den brenner, motsatt vei av luften utenfor.'),'tcomb',4],
+    [1.55,0.37,0,3,t2('Exit duct','Utløpskanal'),t2('Turns the hot gas 180° so that it flows forward into the turbines.','Snur den varme gassen 180° slik at den strømmer fremover inn i turbinene.'),'tcomb',4],
+    [1.43,0.23,0,4,t2('Nozzle guide vanes','Ledeskovler'),t2('Fixed vanes that speed the gas up and aim it at the turbine blades.','Faste skovler som øker farten på gassen og retter den mot turbinbladene.'),'ct'],
+    [1.37,0.23,0,4,t2('Compressor turbine','Kompressorturbin'),t2('One stage on the Ng shaft. It drives the compressor and the accessory gearbox.','Ett trinn på Ng-akselen. Den driver kompressoren og tilbehørsgirkassen.'),'ct'],
+    [1.13,0.23,0,4,t2('Power turbine','Kraftturbin'),t2('Two stages on their own shaft (Np). There is no mechanical link to the compressor: only the gas connects them.','To trinn på egen aksel (Np). Det er ingen mekanisk forbindelse til kompressoren: bare gassen forbinder dem.'),'pt'],
+    [0.79,0.04,0,5,t2('Power turbine shaft','Kraftturbinaksel'),t2('Takes the power forward into the reduction gearbox.','Fører kraften fremover inn i reduksjonsgiret.'),'tsh',6],
+    [0.75,0.35,0,4,t2('Exhaust duct','Eksoskanal'),t2('Collects the gas from the power turbine and turns it out to the stacks.','Samler gassen fra kraftturbinen og vender den ut til eksosrørene.'),'texh'],
+    [0.82,0.02,0.5,4,t2('Exhaust stack','Eksosrør'),t2('One on each side, pointing aft, so the last of the gas energy gives a little thrust.','Ett på hver side, vendt bakover, slik at det siste av gassenergien gir litt skyv.'),'texh'],
+    [0.46,0.13,0,5,t2('First planetary stage','Første planettrinn'),t2('The sun gear is driven by the power turbine; the planet gears walk round inside a fixed ring.','Solhjulet drives av kraftturbinen; planethjulene ruller rundt inne i en fast ring.'),'rgb'],
+    [0.29,0.135,0,5,t2('Second planetary stage','Andre planettrinn'),t2('Together the two stages bring the speed down by about 15 to 1 for the propeller.','Til sammen senker de to trinnene turtallet omtrent 15 til 1 for propellen.'),'rgb'],
+    [0.1,0.06,0,5,t2('Propeller shaft','Propellaksel'),t2('Slow and with high torque. The torque meter measures the load here.','Langsom og med høyt moment. Momentmåleren måler belastningen her.'),'rgb'],
+    [-0.07,0.7,0,5,t2('Propeller blade','Propellblad'),t2('Constant speed: a governor changes the blade angle to hold the selected rpm.','Konstant turtall: en regulator endrer bladvinkelen for å holde valgt turtall.'),'prop'],
+    [-0.25,0.14,0,5,t2('Spinner','Spinner'),t2('Fairing over the hub and the pitch-change mechanism.','Kledning over navet og mekanismen som vrir bladene.'),'prop']
   ],
   marks:[[1.3,-0.52,0.1,1,t2('Inlet duct','Innløpskanal')],[2.23,0.3,0.3,1,t2('Screen','Gitter')],[1.86,0.16,0.16,2,t2('Compressor','Kompressor')],[1.26,0.28,0.28,3,t2('Combustor','Brennkammer')],[1.15,0.16,0.16,4,t2('Turbines','Turbiner')],[0.8,0,0.6,4,t2('Exhaust','Eksos')],[0.32,0.2,0.2,5,t2('Gearbox','Gir')],[-0.05,0.95,0.45,5,t2('Propeller','Propell')]],
   tour:[
@@ -180,6 +211,9 @@ E3M.tpd={
     { const cu=new THREE.CatmullRomCurve3([[1.08,0.39,0],[1.1,0.43,0.04],[1.15,0.445,0.06],[1.22,0.44,0.06]].map(p=>new THREE.Vector3(...p))); B.around(new THREE.TubeGeometry(cu,16,0.017,10,false),'alu',15,(i,p,e)=>{ p.set(0,0,0); e.set(i*TAU/15,0,0); }); }
     B.part('dcomb',3,[0.5,0,0],{at:[1.4,0.46,0.25]});
     B.wall([[1.2,0.472],[1.58,0.462],[1.66,0.38]],0.016,'case'); B.wall([[1.2,0.235],[1.6,0.235]],0.016,'case');
+    H.flange(B,1.205,0.48); H.manifold(B,1.225,0.525,14,{r0:0.478}); H.igniters(B,1.36,0.47,[120,240]);
+    { const D=H.dress(B); H.pipe(B,[[0.95,0.42,180],[1.05,0.5,172],[1.16,0.535,168],[1.225,0.525,166]],0.008,'steel',D); H.pipe(B,[[0.9,0.33,150],[1.1,0.5,150],[1.5,0.5,150],[1.7,0.37,150],[1.95,0.36,150]],0.007,'brass',D);
+      H.pipe(B,[[1.0,0.34,304],[1.12,0.5,302],[1.5,0.49,300],[1.7,0.36,300]],0.009,'alu',D); }
     B.wall([[1.245,0.422],[1.55,0.402]],0.01,'flame'); B.wall([[1.245,0.3],[1.55,0.31]],0.01,'flame');
     B.lathe([[1.23,0.295],[1.23,0.427],[1.246,0.427],[1.246,0.295],[1.23,0.295]],'flame');
     H.holes(B,1.38,0.418,36,0.009); H.holes(B,1.4,0.295,30,0.008);
@@ -192,7 +226,7 @@ E3M.tpd={
     H.row(B,1.62,DI,DO,{n:30,c0:0.04,s0:42,s1:44,m0:0.2,t0:0.16,k:'tbc'});
     { const R=B.rotor('b'); H.disc(B,1.67,0.04,0.07,0.18,'alu',R); H.row(B,1.67,DI,DO,{n:52,c0:0.04,s0:-32,s1:-38,m0:0.22,t0:0.14,k:'hot',rot:1},R); }
     B.part('pt',4,[0.95,0,0],{at:[1.84,0.34,0.15]});
-    B.lathe(B.ringLoop([[1.72,0.335],[1.96,0.335]],H.sl(DO,1.72,1.96)),'case');
+    B.lathe(B.ringLoop([[1.72,0.335],[1.96,0.335]],H.sl(DO,1.72,1.96)),'case'); H.flange(B,1.725,0.337); H.flange(B,1.955,0.337);
     [1.75,1.85].forEach(x=>H.row(B,x,DI,DO,{n:34,c0:0.042,s0:40,s1:42,m0:0.2,t0:0.13,k:'hot'}));
     { const R=B.rotor('a'); [1.8,1.9].forEach(x=>{ H.disc(B,x,0.04,0.04,0.17,'alu',R); H.row(B,x,DI,DO,{n:46,c0:0.042,s0:-32,s1:-40,m0:0.2,t0:0.12,k:'hot',rot:1},R); }); }
     B.part('dexh',4,[1.3,0,0],{at:[2.2,0.33,0.12]});
@@ -207,6 +241,22 @@ E3M.tpd={
   streams:[
     {n:260,sp:1.0,p:[[0.02,-0.46,0,'in',0.05],[0.35,-0.42,0,'in',0.05],[0.58,-0.31,0,'in',0.045],[0.7,-0.18,0,'in',0.04]]},
     {axi:true,n:1150,sp:0.95,swirl:0.3,p:[[0.7,0.2,'in',0.08],[0.95,0.205,'comp',0.07],[1.0,0.24,'comp',0.06],[1.05,0.33,'comp',0.04],[1.1,0.43,'comp',0.03],[1.22,0.44,'comp',0.03],[1.27,0.36,'burn',0.09,0.55],[1.53,0.355,'burn',0.08,0.55],[1.6,0.26,'itt',0.08],[1.72,0.25,'itt',0.09],[1.96,0.25,'exh',0.1],[2.4,0.24,'exh',0.12],[3.2,0.28,'exh',0.2]]}
+  ],
+  fine:[
+    [0.25,-0.44,0.08,1,t2('Air intake','Luftinntak'),t2('Scoop under the gearbox. The air flows straight back to the compressor.','Åpning under girkassen. Luften strømmer rett bakover til kompressoren.'),'dinl'],
+    [0.82,0.2,0,2,t2('Axial stages','Aksialtrinn'),t2('Two axial stages raise the pressure first.','To aksialtrinn hever trykket først.'),'tax'],
+    [1.02,0.3,0,2,t2('Centrifugal impeller','Sentrifugalhjul'),t2('Flings the air outward at high speed. One centrifugal stage gives a large pressure rise and is very robust.','Slynger luften utover i høy fart. Ett sentrifugaltrinn gir stor trykkøkning og er svært robust.'),'imp'],
+    [1.13,0.445,0,2,t2('Diffuser pipes','Diffusorrør'),t2('Slow the fast air from the impeller tip, which turns its speed into pressure.','Bremser den raske luften fra hjulets ytterkant, slik at farten blir til trykk.'),'ddiff'],
+    [1.235,0.36,0,3,t2('Fuel nozzle','Drivstoffdyse'),t2('One of 14 nozzles round the front of the flame tube, fed from the manifold outside the case.','Én av 14 dyser rundt forkanten av flammerøret, matet fra fordelerrøret utenpå huset.'),'dcomb'],
+    [1.42,0.412,0,3,t2('Flame tube','Flammerør'),t2('Ring-shaped. Part of the air burns with the fuel; the rest enters through holes to cool the wall and dilute the gas.','Ringformet. En del av luften brenner med drivstoffet; resten går inn gjennom hull for å kjøle veggen og tynne ut gassen.'),'dcomb'],
+    [1.62,0.25,0,4,t2('Nozzle guide vanes','Ledeskovler'),t2('Fixed vanes that speed the gas up and aim it at the turbine blades.','Faste skovler som øker farten på gassen og retter den mot turbinbladene.'),'ct'],
+    [1.67,0.25,0,4,t2('Compressor turbine','Kompressorturbin'),t2('One stage. It drives the compressor through the hollow outer shaft.','Ett trinn. Den driver kompressoren gjennom den hule ytre akselen.'),'ct'],
+    [1.85,0.25,0,4,t2('Power turbine','Kraftturbin'),t2('Two stages on their own shaft. It runs forward through the middle of the engine to the gearbox.','To trinn på egen aksel. Den går fremover gjennom midten av motoren til girkassen.'),'pt'],
+    [2.14,0.13,0,4,t2('Exhaust cone','Eksoskjegle'),t2('Lets the ring of gas from the turbine close into one stream.','Lar ringen av gass fra turbinen samle seg til én strøm.'),'dexh'],
+    [2.3,0.32,0,4,t2('Exhaust pipe','Eksosrør'),t2('The gas leaves straight aft and adds a little jet thrust to the propeller thrust.','Gassen går rett bakover og legger litt jetskyv til propellskyvet.'),'dexh'],
+    [0.48,0.42,0,5,t2('Output gear','Utgående tannhjul'),t2('Large gear on the propeller shaft. The small pinion on the turbine shaft drives it, so the propeller turns much slower.','Stort tannhjul på propellakselen. Det lille drevet på turbinakselen driver det, så propellen går mye langsommere.'),'rgb'],
+    [1.2,0.03,0,5,t2('Power turbine shaft','Kraftturbinaksel'),t2('Runs inside the hollow compressor shaft: two shafts, one inside the other, at different speeds.','Går inne i den hule kompressorakselen: to aksler, den ene inni den andre, med ulikt turtall.'),'dsh'],
+    [-0.07,0.9,0,5,t2('Propeller blade','Propellblad'),t2('Constant speed: a governor changes the blade angle to hold the selected rpm.','Konstant turtall: en regulator endrer bladvinkelen for å holde valgt turtall.'),'prop']
   ],
   marks:[[0.45,-0.42,0.1,1,t2('Inlet','Innløp')],[0.92,0.2,0.2,2,t2('Compressor','Kompressor')],[1.4,0.25,0.25,3,t2('Combustor','Brennkammer')],[1.8,0.18,0.18,4,t2('Turbines','Turbiner')],[2.25,0.2,0.2,4,t2('Exhaust','Eksos')],[0.35,0.55,0.25,5,t2('Gearbox','Gir')]],
   tour:[
@@ -244,7 +294,9 @@ const CYC={th:0,c:[0,0,0,0]};
 function sidePart(B,id,st,ex,dz,at,nc){ const g=B.part(id,st,ex,{at,noclip:!!nc}), gP=new B.THREE.Group(), gM=new B.THREE.Group(); g.add(gP); g.add(gM); const p=B.parts[id];
   p.exf=e=>{ gP.position.z=dz*e; gM.position.z=-dz*e; }; p.aoff=new B.THREE.Vector3(); p.exa=e=>p.aoff.set(0,0,dz*e); return [gP,gM]; }
 E3M.pist={
-  cyc:CYC,
+  cyc:CYC, xray:true,
+  /* the light of the charge burning: in whichever cylinder has just fired */
+  flash(run){ let b=-1, v=0; CYC.c.forEach((cy,i)=>{ const k=cy<55?1-cy/55:0; if(k>v){ v=k; b=i; } }); if(b<0||!(run.fire>0)) return null; const c=CYL[b]; return [c.x,0.08,c.d*0.56,3.2*v*(0.5+0.5*(run.pwr||0))]; },
   title:t2('four-cylinder piston engine','firesylindret stempelmotor'),
   intro:t2('A flat-four, air-cooled aircraft engine with the top half cut away through the cylinders. Each cylinder sucks, squeezes, burns and blows in turn (the label on each cylinder shows which). Press <b>Start the walk-through</b> to follow the mixture through cylinder 1; slow motion helps.',
     'En firesylindret, luftkjølt flymotor med boksermotor-oppsett, der den øvre halvdelen er skåret bort gjennom sylindrene. Hver sylinder suger, klemmer, brenner og blåser etter tur (merket på hver sylinder viser hvilket). Trykk <b>Start gjennomgangen</b> for å følge blandingen gjennom sylinder 1; sakte film hjelper.'),
@@ -278,7 +330,13 @@ E3M.pist={
       const m=B.mesh(pg,'alu',{},g); [0.05,0.064,0.076].forEach(x=>B.lathe(B.ringLoop([[x-0.003,0.1248],[x+0.003,0.1248]],[[x-0.003,0.118],[x+0.003,0.118]]),'dark',{segs:48},m));
       const pin=new THREE.CylinderGeometry(0.028,0.028,0.2,16); pin.rotateX(Math.PI/2); B.mesh(pin,'steel',{},m);
       const gl=B.glow(new THREE.CylinderGeometry(0.125,0.125,1,40,1,true).rotateZ(-Math.PI/2),0x7fcbe8,g,{normal:true}); const cap=B.glow(new THREE.CircleGeometry(0.125,40).rotateY(Math.PI/2),0x7fcbe8,g,{normal:true});
-      return {g,m,gl,cap}; });
+      /* the charge in section: fills the cut face of the chamber; mixture, compressed mixture, flame, burnt gas */
+      const sg=new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.Float32BufferAttribute([-0.5,-0.002,-0.124, 0.5,-0.002,-0.124, -0.5,-0.002,0.124, 0.5,-0.002,0.124],3)); sg.setAttribute('uv',new THREE.Float32BufferAttribute([1,0, 0,0, 1,1, 0,1],2)); sg.setIndex([0,2,1,1,2,3]);
+      const sec=new THREE.Mesh(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{col:{value:new THREE.Color()},op:{value:0},fl:{value:0},kern:{value:0},t:{value:0},seed:{value:c.n*1.7},len:{value:1}},
+        vertexShader:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+        fragmentShader:'uniform vec3 col; uniform float op; uniform float fl; uniform float kern; uniform float t; uniform float seed; uniform float len; varying vec2 vUv;\nfloat h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\nfloat n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }\nvoid main(){ float d=vUv.x*len, e=abs(vUv.y-.5)*2.; float edge=1.-smoothstep(.9,1.,e); float nz=.6*n(vec2(d*26.-t*1.5,vUv.y*6.+seed))+.4*n(vec2(d*60.+t*3.,vUv.y*13.-seed));\n  vec3 c=col*(.78+.45*nz); float a=op*edge*(.8+.3*nz);\n  float k=kern*(1.-smoothstep(kern*.05,kern*.16+.004,length(vec2(d,(vUv.y-.5)*.25))));\n  float f=clamp(fl*(.5+1.0*nz)+k,0.,1.);\n  vec3 fc=mix(vec3(1.,.3,.04),vec3(1.,.74,.22),smoothstep(.2,.6,f)); fc=mix(fc,vec3(1.,.97,.86),smoothstep(.65,1.,f));\n  gl_FragColor=vec4(mix(c,fc,f),max(a,f*edge)); }'}));
+      sec.raycast=()=>{}; sec.renderOrder=4; g.add(sec);
+      return {g,m,gl,cap,sec}; });
     /* cylinders (barrels with cooling fins) */
     const [cP,cM]=sidePart(B,'cyl',2,[0,0,0],0.55,[0.4,0.2,0.46]);
     const barrel=B.latheGeo(B.ringLoop([[0.3,0.146],[0.62,0.146]],[[0.3,0.13],[0.62,0.13]]),48);
@@ -332,7 +390,7 @@ E3M.pist={
     function pose(th){ CYC.th=th; CK.rotation.x=-th*Math.PI/180; PR.rotation.x=CK.rotation.x; CM.rotation.x=-th*Math.PI/360;
       CYL.forEach((c,i)=>{ const cyc=th-c.off, rel=((cyc%360)+360)%360*Math.PI/180, s=RC*Math.cos(rel)+Math.sqrt(LR*LR-RC*RC*Math.sin(rel)*Math.sin(rel));
         CYC.c[i]=((cyc%720)+720)%720; const P=PIS[i]; P.m.position.x=s;
-        const crown=s+CR, len=Math.max(0.005,FACE-crown); P.gl.scale.set(len,1,1); P.gl.position.x=crown+len/2; P.cap.position.x=crown+0.001;
+        const crown=s+CR, len=Math.max(0.005,FACE-crown); P.gl.scale.set(len,1,1); P.gl.position.x=crown+len/2; P.cap.position.x=crown+0.001; P.sec.scale.set(len,1,1); P.sec.position.x=crown+len/2; P.sec.material.uniforms.len.value=len;
         const al=(th*Math.PI/180)+c.a, py=RC*Math.sin(al), pz=RC*Math.cos(al), qz=c.d*s, R=RODS[i];
         R.position.set(c.x,py/2,(pz+qz)/2); R.rotation.x=Math.atan2(py,qz-pz); });
     }
@@ -348,12 +406,36 @@ E3M.pist={
         else if(cy<540){ col=tmp.copy(cPink); op=w?0.32*((cy-360)/180):0; }
         else { const k=(cy-540)/180; col=tmp.copy(cPink).lerp(cYel,k); op=w?0.32+0.2*k:0; }
         P.gl.material.color.copy(col); P.gl.material.opacity=op; P.cap.material.color.copy(col); P.cap.material.opacity=op*0.9;
+        { const U=P.sec.material.uniforms, lit=run.fire>0?1:0; U.col.value.copy(col); U.op.value=w?Math.min(0.92,op*1.75+0.12):0; U.t.value=t;
+          U.fl.value=w&&lit&&cy<150?Math.pow(1-cy/150,1.4)*(0.55+0.45*(run.pwr||0)):0; U.kern.value=w&&lit&&cy>=695?(cy-695)/25:0; }
         const sp=SPK[i], a=((cy-695)+720)%720; sp.material.opacity=w&&run.fire>0&&a<22?1-a/22:0; });
       run.gates=Object.assign(run.gates||{},G); void t; });
   },
   streams:[
     ...CYL.map(c=>({n:140,sp:0.55,gate:'i'+c.n,size:1.2,p:[[0.12,-0.56,0,'in',0.03],[0.42,-0.56,0,'in',0.04],[0.6,-0.6,0,'in',0.02],[0.66,-0.5,0,'in',0.012],[0.66,-0.37,0,'in',0.02],[c.x-0.06,-0.33,c.d*0.25,'in',0.016],[c.x-0.06,-0.28,c.d*0.42,'in',0.014],[c.x-0.06,-0.22,c.d*0.6,'in',0.012],[c.x-0.05,-0.12,c.d*0.68,'in',0.012],[c.x-0.05,-0.045,c.d*0.63,'in',0.01],[c.x-0.02,0,c.d*0.56,'comp',0.07]]})),
     ...CYL.map(c=>({n:110,sp:0.6,gate:'e'+c.n,size:1.2,p:[[c.x+0.02,0,c.d*0.56,'burn',0.05],[c.x+0.05,-0.045,c.d*0.63,'exh',0.01],[c.x+0.05,-0.14,c.d*0.7,'exh',0.012],[c.x+0.06,-0.32,c.d*0.62,'exh',0.014],[c.x+0.12,-0.44,c.d*0.42,'exh',0.014],[1.05,-0.46,c.d*0.37,'exh',0.02],[1.42,-0.5,c.d*0.29,'exh',0.02],[1.62,-0.53,c.d*0.29,'exh',0.05]]}))
+  ],
+  fine:[
+    [0.42,-0.56,0.12,1,t2('Air box','Luftboks'),t2('Filtered air enters here. Carburettor heat takes warm air from round the exhaust instead.','Filtrert luft kommer inn her. Forgasservarme tar i stedet varm luft fra rundt eksosen.'),'carb',0],
+    [0.66,-0.52,0.07,1,t2('Carburettor','Forgasser'),t2('The air speeds up in the venturi and its pressure drops, which draws fuel in. The throttle valve sets how much mixture the engine gets.','Luften øker farten i venturien og trykket faller, og det suger inn drivstoff. Gasspjeldet bestemmer hvor mye blanding motoren får.'),'carb',0],
+    [0.66,-0.36,0,1,t2('Intake manifold','Innsugsmanifold'),t2('Shares the mixture between the four cylinders. Its pressure is the manifold pressure (MAP).','Fordeler blandingen mellom de fire sylindrene. Trykket her er ladetrykket (MAP).'),'carb',0],
+    [0.35,0,0.62,1,t2('Intake valve','Innsugsventil'),t2('Open during the intake stroke. The mixture flows past it into the cylinder.','Åpen under innsugstakten. Blandingen strømmer forbi den inn i sylinderen.'),'iv',1],
+    [0.4,0,0.45,1,t2('Piston','Stempel'),t2('Moves away from the head. The space it leaves fills with fresh mixture.','Beveger seg bort fra toppen. Rommet det etterlater fylles med fersk blanding.'),'pist',1],
+    [0.4,0,0.37,2,t2('Cylinder barrel','Sylinder'),t2('Steel barrel with cooling fins. Both valves are closed, so the returning piston squeezes the mixture.','Stålsylinder med kjøleribber. Begge ventilene er stengt, så stempelet klemmer blandingen sammen på vei tilbake.'),'cyl',2],
+    [0.4,0.02,0.68,2,t2('Cylinder head','Sylindertopp'),t2('Holds the valves and the spark plugs. Its fins carry away most of the heat; this is where CHT is measured.','Holder ventilene og tennpluggene. Ribbene leder bort mesteparten av varmen; det er her CHT måles.'),'head',2],
+    [0.4,0,0.5,2,t2('Piston rings','Stempelringer'),t2('Seal the gas above the piston and scrape oil off the cylinder wall.','Tetter for gassen over stempelet og skraper olje av sylinderveggen.'),'pist',2],
+    [0.4,-0.2,0.72,3,t2('Spark plug','Tennplugg'),t2('Two in each cylinder, fired by different magnetos. Two flame fronts burn the charge faster, and one plug is a backup for the other.','To i hver sylinder, tent av hver sin magnet. To flammefronter brenner ladningen raskere, og den ene pluggen er reserve for den andre.'),'plug',3],
+    [1.25,0.11,0.13,3,t2('Magneto','Magnet'),t2('Engine-driven generator that makes its own high voltage. The ignition keeps working without the aircraft’s electrical system.','Motordrevet generator som lager høyspenningen selv. Tenningen virker uten flyets elektriske anlegg.'),'mag',3],
+    [0.4,0,0.47,3,t2('Piston','Stempel'),t2('Pushed away from the head by the pressure of the burning gas. This is the only stroke that gives power.','Presses bort fra toppen av trykket fra den brennende gassen. Dette er den eneste takten som gir kraft.'),'pist',4],
+    [0.4,0,0.24,5,t2('Connecting rod','Veivstang'),t2('Carries the push of the piston to the crankshaft.','Overfører kraften fra stempelet til veivakselen.'),'rod',4],
+    [0.4,0,0.11,5,t2('Crank pin','Veivtapp'),t2('Offset from the centre of the shaft, so the push becomes a turning force.','Forskjøvet fra akselens sentrum, slik at skyvekraften blir til et dreiemoment.'),'crank',4],
+    [0.45,0,0.62,4,t2('Exhaust valve','Eksosventil'),t2('Opens before the piston has finished the power stroke, so the pressure has started to leave before the piston returns.','Åpner før stempelet er ferdig med arbeidstakten, slik at trykket har begynt å slippe ut før stempelet vender.'),'ev',5],
+    [0.46,-0.3,0.62,4,t2('Exhaust pipe','Eksosrør'),t2('One from each cylinder. The EGT probe sits in the hot gas here.','Ett fra hver sylinder. EGT-føleren sitter i den varme gassen her.'),'exh',5],
+    [0.66,0,0,5,t2('Crankshaft','Veivaksel'),t2('Four throws. The pins of cylinders 1 and 4 are opposite those of 2 and 3, so two pistons move out while two move in.','Fire veiver. Tappene til sylinder 1 og 4 står motsatt av tappene til 2 og 3, så to stempler går ut mens to går inn.'),'crank',6],
+    [0.67,-0.17,0,1,t2('Camshaft','Kamaksel'),t2('Turns at half the speed of the crankshaft, so each valve opens once every two revolutions.','Går med halve turtallet til veivakselen, så hver ventil åpner én gang per to omdreininger.'),'cam',7],
+    [0.35,-0.15,0.58,1,t2('Pushrod','Støtstang'),t2('Passes the lift of the cam lobe out to the rocker arm that opens the valve.','Overfører løftet fra kamnokken ut til vippearmen som åpner ventilen.'),'cam',7],
+    [-0.06,0.6,0,5,t2('Propeller','Propell'),t2('Bolted straight to the crankshaft, so it turns at engine speed.','Boltet rett på veivakselen, så den går med motorens turtall.'),'hub',8],
+    [0.06,0.25,0,5,t2('Starter ring gear','Startkrans'),t2('The starter motor engages these teeth to turn the engine.','Startmotoren griper inn i disse tennene for å dreie motoren.'),'hub',8]
   ],
   marks:[],
   live:CYL.map((c,i)=>[c.x,0.02,c.d*0.93,2,()=>{ const s=strokeOf(CYC.c[i]); return {en:c.n+' · '+s[1].en,no:c.n+' · '+s[1].no,c:s[2]}; }]),

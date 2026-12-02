@@ -36,6 +36,9 @@ const MP={ screen:{color:0xb9c0c6,metalness:0.9,roughness:0.35},
   blue:{color:0x3d6fa8,metalness:0.3,roughness:0.45}
 };
 const CUTCOL=0x8a3322;
+const ADD={blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor};
+/* how strongly a material glows when the engine is lit (liner, coated vanes, turbine blades, jet pipe) */
+const HEAT={flame:1,tbc:0.8,hot:0.5,exh:0.2};
 
 /* ---------- geometry helpers (engine axis = +x) ---------- */
 function latheGeo(loop,segs,phi0,phiLen,cols){
@@ -119,6 +122,8 @@ function init(){
   /* particles */
   R.flowPts=mkPoints(4200); sc.add(R.flowPts.obj);
   R.flowLn=mkLines(4200); sc.add(R.flowLn.obj);
+  R.firePts=mkPoints(520); Object.assign(R.firePts.mat,ADD); R.firePts.mat.fragmentShader='varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard; float a=smoothstep(.5,.0,r); gl_FragColor=vec4(vC*a*a*vA,1.); }'; R.firePts.obj.renderOrder=4; sc.add(R.firePts.obj);
+  R.fireL=new THREE.PointLight(0xff9a48,0,4,2); sc.add(R.fireL);
   R.tracer=mkPoints(90); R.tracer.obj.renderOrder=5; R.tracer.mat.depthTest=false; R.tracer.mat.uniforms.mx.value=26; sc.add(R.tracer.obj);
   /* flame/spark sprites */
   R.dot=dotTex();
@@ -135,7 +140,7 @@ function init(){
 
 function resize(){ if(!R.rd) return; const w=R.host.clientWidth, h=R.host.clientHeight; if(!w||!h) return;
   const dpr=window.devicePixelRatio||1, want=clamp(Math.max(dpr,1.5),1,3), cap=Math.sqrt(3840*2160/(w*h)); R.prMax=Math.min(want,cap); R.rd.setPixelRatio(Math.max(Math.min(1,dpr),R.prMax*(R.prK||1))); R.capU.hp.value=4.5*R.rd.getPixelRatio();
-  R.rd.setSize(w,h,false); R.cam.aspect=w/h; R.cam.updateProjectionMatrix(); R.W=w; R.H=h; R.flowPts.mat.uniforms.px.value=h*R.rd.getPixelRatio(); R.tracer.mat.uniforms.px.value=h*R.rd.getPixelRatio(); R.need=true; }
+  R.rd.setSize(w,h,false); R.cam.aspect=w/h; R.cam.updateProjectionMatrix(); R.W=w; R.H=h; { const q=R.rd.getPixelRatio(); R.flowPts.mat.uniforms.px.value=h*q; R.tracer.mat.uniforms.px.value=h*q; R.firePts.mat.uniforms.px.value=h*q; R.flowPts.mat.uniforms.mx.value=5.5*q; R.tracer.mat.uniforms.mx.value=20*q; R.firePts.mat.uniforms.mx.value=34*q; } R.need=true; }
 
 /* ---------- points (particles) ---------- */
 function mkPoints(n){ const g=new THREE.BufferGeometry();
@@ -165,13 +170,88 @@ function mkSection(E){ const list=[]; if(E.def.cut==='top') return list;
     smp.forEach((q,k)=>{ const r0=Math.max(0.004,q.r-q.w), r1=q.r+q.w;
       P.set([q.x,r0,0.003, q.x,r1,0.003, q.x,0.003,r0, q.x,0.003,r1],k*12); U.set([q.u,q.u,q.u,q.u],k*4); Ed.set([-1,1,-1,1],k*4);
       if(k<n-1){ const a=k*4, b=a+4; idx.push(a,a+1,b+1,a,b+1,b, a+2,b+3,a+3,a+2,b+2,b+3); } });
-    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('u',new THREE.BufferAttribute(U,1)); g.setAttribute('e',new THREE.BufferAttribute(Ed,1)); g.setAttribute('color',new THREE.BufferAttribute(C,3)); g.setIndex(idx);
-    const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{t:{value:0},op:{value:0.56*Math.pow(S.alpha||1,2)},k:{value:9/(E.size.x/4)}},
-      vertexShader:'attribute float u; attribute float e; attribute vec3 color; varying vec3 vC; varying float vU; varying float vE; void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vC=color; vU=u; vE=e; }',
-      fragmentShader:'uniform float t; uniform float op; uniform float k; varying vec3 vC; varying float vU; varying float vE; void main(){ float b=fract(vU*k-t+abs(vE)*0.16); float band=smoothstep(0.,.2,b)*(1.-smoothstep(.45,.95,b)); float edge=1.-smoothstep(.55,1.,abs(vE)); gl_FragColor=vec4(vC*(.9+.28*band),op*edge*(.5+.3*band)); }'});
-    const mesh=new THREE.Mesh(g,mat); mesh.frustumCulled=false; mesh.raycast=()=>{}; mesh.renderOrder=2; E.root.add(mesh); list.push({S,smp,mesh,C,g,mat}); });
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('u',new THREE.BufferAttribute(U,1)); g.setAttribute('e',new THREE.BufferAttribute(Ed,1)); g.setAttribute('color',new THREE.BufferAttribute(C,3)); const Hh=new Float32Array(n*4); g.setAttribute('hh',new THREE.BufferAttribute(Hh,1)); g.setIndex(idx);
+    const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{t:{value:0},op:{value:0.82*Math.pow(S.alpha||1,1.6)},k:{value:9/(E.size.x/4)}},
+      vertexShader:'attribute float u; attribute float e; attribute float hh; attribute vec3 color; varying vec3 vC; varying float vU; varying float vE; varying float vH; void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vC=color; vU=u; vE=e; vH=hh; }',
+      fragmentShader:'uniform float t; uniform float op; uniform float k; varying vec3 vC; varying float vU; varying float vE; varying float vH; void main(){ float b=fract(vU*k-t+abs(vE)*0.16); float band=smoothstep(0.,.2,b)*(1.-smoothstep(.45,.95,b)); float edge=1.-smoothstep(.55,1.,abs(vE)); gl_FragColor=vec4(vC*(.9+.28*band),op*vH*edge*(.5+.3*band)); }'});
+    const mesh=new THREE.Mesh(g,mat); mesh.frustumCulled=false; mesh.raycast=()=>{}; mesh.renderOrder=2; E.root.add(mesh); list.push({S,smp,mesh,C,Hh,g,mat}); });
   return list; }
-function colourSection(E){ (E.sec||[]).forEach(q=>{ const S=q.S; q.smp.forEach((m,k)=>{ tcol(lerp(S.T[m.i],S.T[m.i+1],m.f),_c); for(let v=0;v<4;v++){ q.C[k*12+v*3]=_c[0]; q.C[k*12+v*3+1]=_c[1]; q.C[k*12+v*3+2]=_c[2]; } }); q.g.attributes.color.needsUpdate=true; }); }
+/* ---------- streamlines: thin tubes along the gas path, drawn in the part of the engine the cutaway has opened.
+   Bright pulses run along them at the speed of the flow; the colour is the gas temperature at that point ---------- */
+function mkTubes(E){ const out=[], tp=top(E), rad=(E.def.psize||0.028)*(tp?0.5:0.27), RS=6, t=V3(), ref=V3(), n1=V3(), n2=V3(), a=V3(), b=V3();
+  E.streams.forEach((S,si)=>{ if(S.alpha!=null&&S.alpha<0.5) return; const lines=[], wavg=S.pts.reduce((q,p)=>q+p.w,0)/S.pts.length;
+    if(S.axi){ const TH=[0.2,0.6,0.98,1.37], JS=wavg>0.15?[-0.38,0,0.38]:wavg>0.075?[-0.3,0.3]:[-0.24,0.24]; TH.forEach((th,i)=>JS.forEach((j,k)=>lines.push([th,j,0,(i*0.37+k*0.23)%1]))); }
+    else [[0,0],[-0.32,0.32],[0.32,-0.32]].forEach(([j,k],i)=>lines.push([0,j,k,i*0.31]));
+    const M=5, n=S.pts.length, us=[]; for(let i=0;i<n-1;i++) for(let m=0;m<M;m++) us.push((S.len[i]+(S.len[i+1]-S.len[i])*m/M)/S.tot); us.push(1);
+    const NP=us.length, NV=lines.length*NP*RS, P=new Float32Array(NV*3), U=new Float32Array(NV), UN=new Float32Array(NV), PH=new Float32Array(NV), C=new Float32Array(NV*3), idx=[], pts=[];
+    lines.forEach(([th,j,k,ph],li)=>{ pts.length=0; us.forEach(u=>{ place(S,u,th,j,k,_p); pts.push(_p.clone()); });
+      for(let q=0;q<NP;q++){ a.copy(pts[Math.max(0,q-1)]); b.copy(pts[Math.min(NP-1,q+1)]); t.subVectors(b,a); if(t.lengthSq()<1e-10) t.set(1,0,0); t.normalize();
+        if(S.axi) ref.set(0,-Math.sin(th),Math.cos(th)); else ref.set(0,Math.abs(t.y)>0.9?0:1,Math.abs(t.y)>0.9?1:0);
+        n1.crossVectors(t,ref).normalize(); n2.crossVectors(n1,t).normalize();
+        for(let r=0;r<RS;r++){ const an=r/RS*TAU, v=(li*NP+q)*RS+r, cs=Math.cos(an)*rad, sn=Math.sin(an)*rad;
+          P[v*3]=pts[q].x+n1.x*cs+n2.x*sn; P[v*3+1]=pts[q].y+n1.y*cs+n2.y*sn; P[v*3+2]=pts[q].z+n1.z*cs+n2.z*sn; U[v]=us[q]*S.tot; UN[v]=us[q]; PH[v]=ph; }
+        if(q<NP-1) for(let r=0;r<RS;r++){ const v0=(li*NP+q)*RS+r, v1=(li*NP+q)*RS+(r+1)%RS, w0=v0+RS, w1=v1+RS; idx.push(v0,v1,w1,v0,w1,w0); } } });
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('u',new THREE.BufferAttribute(U,1)); g.setAttribute('un',new THREE.BufferAttribute(UN,1)); g.setAttribute('ph',new THREE.BufferAttribute(PH,1)); g.setAttribute('color',new THREE.BufferAttribute(C,3)); g.setIndex(idx);
+    const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},op:{value:1},k:{value:(tp?5:2.6)/(E.size.x/4)}},
+      vertexShader:'attribute float u; attribute float un; attribute float ph; attribute vec3 color; varying vec3 vC; varying float vU; varying float vN; varying float vP; void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vC=color; vU=u; vN=un; vP=ph; }',
+      fragmentShader:'uniform float t; uniform float op; uniform float k; varying vec3 vC; varying float vU; varying float vN; varying float vP; void main(){ float f=fract(vU*k-t+vP); float head=pow(f,2.6)*smoothstep(1.,.94,f); float ends=min(1.,min(vN*14.,(1.-vN)*9.)); gl_FragColor=vec4(mix(vC*1.05,vec3(1.),.55*pow(f,7.)),op*ends*(.2+.8*head)); }'});
+    const mesh=new THREE.Mesh(g,mat); mesh.frustumCulled=false; mesh.raycast=()=>{}; mesh.renderOrder=4; E.root.add(mesh); let xr=null;
+    /* where the pipes run out of sight (under a piston engine) the flow is also drawn through the metal, fainter */
+    if(E.def.xray){ const m2=mat.clone(); m2.uniforms.t=mat.uniforms.t; m2.uniforms.k=mat.uniforms.k; m2.depthTest=false; xr=new THREE.Mesh(g,m2); xr.frustumCulled=false; xr.raycast=()=>{}; xr.renderOrder=5; E.root.add(xr); }
+    out.push({S,si,us,lines:lines.length,NP,RS,C,g,mat,mesh,xr}); });
+  return out; }
+function colourTubes(E){ (E.tubes||[]).forEach(q=>{ const S=q.S; for(let k=0;k<q.NP;k++){ const [i,f]=seg(S,q.us[k]); tcol(lerp(S.T[i],S.T[i+1]??S.T[i],f),_c); for(let l=0;l<q.lines;l++) for(let r=0;r<q.RS;r++){ const v=((l*q.NP+k)*q.RS+r)*3; q.C[v]=_c[0]; q.C[v+1]=_c[1]; q.C[v+2]=_c[2]; } } q.g.attributes.color.needsUpdate=true; }); }
+
+/* ---------- the flame: where the core stream burns. Drawn as a flame on both cut faces, as fire in the opened quarter,
+   and as a light that falls on the metal round it ---------- */
+const FLAME_FS='uniform float t; uniform float fire; uniform float seed; varying float vS; varying float vE;\n'+
+  'float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }\n'+
+  'float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y); }\n'+
+  'float fbm(vec2 p){ return .5*n(p)+.3*n(p*2.13)+.2*n(p*4.31); }\n'+
+  'void main(){ float s=vS, e=vE; float nz=fbm(vec2(s*5.5-t*4.5,e*2.4+seed)); float nz2=fbm(vec2(s*11.-t*8.,e*5.+seed*3.));\n'+
+  '  float wd=.12+.8*pow(max(0.,sin(3.14159*pow(s,.58))),.75);\n'+
+  '  float ee=abs(e+(nz-.5)*.55*s)+(nz2-.5)*.34*(.3+s);\n'+
+  '  float body=1.-smoothstep(wd*.25,wd,ee);\n'+
+  '  float I=body*(1.-pow(s,2.2))*smoothstep(0.,.04,s)*(.45+1.1*nz)*(1.-smoothstep(.82,1.,s));\n'+
+  '  vec3 c=mix(vec3(1.,.2,.02),vec3(1.,.68,.16),smoothstep(.12,.5,I)); c=mix(c,vec3(1.,.96,.84),smoothstep(.55,.95,I)); c=mix(c,vec3(.7,.85,1.),smoothstep(0.,.04,.06-s)*.6);\n'+
+  '  gl_FragColor=vec4(c*I*fire*1.55,1.); }';
+function mkFlame(E){ if(top(E)) return null; const S=E.streams[E.core]; if(!S) return null; let i0=-1, i1=-1; S.pts.forEach((p,i)=>{ if(p.k==='burn'&&S.pts[i+1]&&S.pts[i+1].k==='burn'){ if(i0<0) i0=i; i1=i+1; } }); if(i0<0) return null;
+  const a=S.pts[i0], b=S.pts[i1], F=E.def.flame||{}, wr=Math.max(a.w,b.w)*(F.wide||0.66), ex=F.len||1.0, dx=(b.x-a.x)*ex, dr=(b.r-a.r)*ex;
+  const P=[], Sv=[], Ev=[], idx=[]; [[0,-1],[0,1],[1,-1],[1,1]].forEach(([s,e])=>{ P.push(a.x+dx*s,a.r+dr*s+e*wr,0.006); Sv.push(s); Ev.push(e); }); [[0,-1],[0,1],[1,-1],[1,1]].forEach(([s,e])=>{ P.push(a.x+dx*s,0.006,a.r+dr*s+e*wr); Sv.push(s); Ev.push(e); });
+  idx.push(0,1,3,0,3,2,4,7,5,4,6,7);
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('s',new THREE.Float32BufferAttribute(Sv,1)); g.setAttribute('e',new THREE.Float32BufferAttribute(Ev,1)); g.setIndex(idx);
+  const mat=new THREE.ShaderMaterial(Object.assign({transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,uniforms:{t:{value:0},fire:{value:0},seed:{value:1.7}}},ADD,{
+    vertexShader:'attribute float s; attribute float e; varying float vS; varying float vE; void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vS=s; vE=e; }',fragmentShader:FLAME_FS}));
+  const mesh=new THREE.Mesh(g,mat); mesh.frustumCulled=false; mesh.raycast=()=>{}; mesh.renderOrder=3; E.root.add(mesh);
+  /* where the fire is in the opened quarter: all round an annular combustor, or in the cans that sit there */
+  const cans=[]; if(F.cans){ for(let i=0;i<F.cans;i++){ const th=((((F.th0||0)+i*TAU/F.cans)%TAU)+TAU)%TAU; if(th<0.02||TAU-th<0.02) cans.push([0,1]); else if(Math.abs(th-Math.PI/2)<0.02) cans.push([Math.PI/2,-1]); } }
+  return {a,b,dx,dr,wr,mesh,mat,cans,can:!!F.cans,mid:V3(a.x+dx*0.4,(a.r+dr*0.4)*0.7071,(a.r+dr*0.4)*0.7071)}; }
+let FIRE=[];
+function seedFire(E){ FIRE=[]; const F=E.flame, n=F?(F.can&&!F.cans.length?0:R.firePts.n):0; for(let i=0;i<n;i++) FIRE.push({l:Math.random(),v:1.5+Math.random()*1.9,th:0,j:0,c:0,ph:Math.random()*TAU,sz:0.6+Math.random()*0.8,new:1}); R.firePts.g.setDrawRange(0,n); }
+function stepFire(E,dt,run,on){ const F=E.flame, FP=R.firePts, fire=on?(run.fire||0):0; FP.obj.visible=!!F&&fire>0.01&&R.cut&&FIRE.length>0; R.fireL.intensity=F&&on?2.6*fire:0; if(!F){ const fl=on&&E.def.flash?E.def.flash(run):null; if(fl){ R.fireL.position.set(fl[0],fl[1],fl[2]).add(E.root.position); R.fireL.intensity=fl[3]; } return; }
+  F.mesh.visible=on&&R.cut&&fire>0.01; F.mat.uniforms.fire.value=fire; F.mat.uniforms.t.value=R.t*(R.slow?0.3:1);
+  if(!FP.obj.visible) return; const ps=(E.def.psize||0.028), sl=R.slow?0.28:1;
+  for(let n=0;n<FIRE.length;n++){ const q=FIRE[n]; q.l+=dt*q.v*sl; if(q.l>=1||q.new){ q.l=q.new?q.l:q.l-1; q.new=0;
+      if(F.can){ const c=F.cans[Math.floor(Math.random()*F.cans.length)], rr=Math.sqrt(Math.random())*F.wr*0.8, an=Math.random()*TAU; q.th=c[0]; q.j=rr*Math.cos(an); q.c=Math.abs(rr*Math.sin(an))*c[1]; } else { q.th=0.03+Math.random()*(Math.PI/2-0.06); q.j=(Math.random()-0.5)*F.wr*1.5; q.c=0; } }
+    const s=q.l, gr=0.55+0.6*s, r=F.a.r+F.dr*s+q.j*gr+Math.sin(R.t*11+q.ph)*0.006, x=F.a.x+F.dx*s, cs=Math.cos(q.th), sn=Math.sin(q.th), tg=q.c*gr;
+    FP.P[n*3]=x; FP.P[n*3+1]=r*cs-tg*sn; FP.P[n*3+2]=r*sn+tg*cs;
+    let cr=1, cg, cb; if(s<0.25){ cg=0.95-0.25*s/0.25; cb=0.8-0.6*s/0.25; } else if(s<0.65){ const k=(s-0.25)/0.4; cg=0.7-0.4*k; cb=0.2-0.15*k; } else { const k=(s-0.65)/0.35; cg=0.3-0.2*k; cb=0.05; cr=1-0.3*k; }
+    FP.C[n*3]=cr; FP.C[n*3+1]=cg; FP.C[n*3+2]=cb; FP.S[n]=ps*(3.4-1.9*s)*q.sz; FP.A[n]=Math.min(1,s*14)*Math.pow(1-s,1.1)*fire*0.34; }
+  FP.obj.position.copy(E.root.position);
+  FP.g.attributes.position.needsUpdate=true; FP.g.attributes.color.needsUpdate=true; FP.g.attributes.size.needsUpdate=true; FP.g.attributes.alpha.needsUpdate=true; }
+
+/* ---------- the jet behind the nozzle: a soft glow in the colour of the gas that leaves ---------- */
+function mkPlume(E){ const out=[]; if(top(E)) return out;
+  E.streams.forEach(S=>{ if(!S.axi||S.stacks||(S.alpha!=null&&S.alpha<0.5)) return; const n=S.pts.length, xe=E.box.max.x, xs=xe-0.1*E.size.x; if(S.pts[n-1].x<xe+0.06*E.size.x) return;
+    const prof=[]; for(let i=0;i<n-1;i++){ const a=S.pts[i], b=S.pts[i+1]; if(b.x<=xs) continue; const N=6; for(let m=(prof.length?1:0);m<=N;m++){ const f=m/N, x=lerp(a.x,b.x,f); if(x<xs) continue; prof.push([x,lerp(a.r,b.r,f)+lerp(a.w,b.w,f)*0.5]); } }
+    if(prof.length<3) return; const g=latheGeo(prof,48);
+    const mat=new THREE.ShaderMaterial(Object.assign({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},op:{value:0},col:{value:new THREE.Color(1,0.6,0.3)}}},ADD,{
+      vertexShader:'varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; vN=normalMatrix*normal; vV=-mv.xyz; vUv=uv; }',
+      fragmentShader:'uniform float t; uniform float op; uniform vec3 col; varying vec3 vN; varying vec3 vV; varying vec2 vUv; void main(){ float f=pow(abs(dot(normalize(vN),normalize(vV))),1.6); float s=vUv.y; float st=.72+.28*sin(s*34.-t*9.+sin(vUv.x*50.)*1.5); gl_FragColor=vec4(col*f*op*st*smoothstep(0.,.1,s)*pow(1.-s,1.3),1.); }'}));
+    const mesh=new THREE.Mesh(g,mat); mesh.frustumCulled=false; mesh.raycast=()=>{}; mesh.renderOrder=1; E.root.add(mesh); out.push({S,mesh,mat,iT:n-2}); });
+  return out; }
+
+function colourSection(E){ (E.sec||[]).forEach(q=>{ const S=q.S; q.smp.forEach((m,k)=>{ const T=lerp(S.T[m.i],S.T[m.i+1],m.f), hv=0.16+0.84*clamp((T-310)/420,0,1); tcol(T,_c); for(let v=0;v<4;v++){ q.Hh[k*4+v]=hv; q.C[k*12+v*3]=_c[0]; q.C[k*12+v*3+1]=_c[1]; q.C[k*12+v*3+2]=_c[2]; } }); q.g.attributes.color.needsUpdate=true; q.g.attributes.hh.needsUpdate=true; }); }
 
 /* ======================= building an engine ======================= */
 function builder(key){
@@ -185,7 +265,7 @@ function builder(key){
     const m=(k==='paint'||k==='white')?new THREE.MeshPhysicalMaterial(Object.assign(p,{clearcoat:0.75,clearcoatRoughness:0.2})):new THREE.MeshStandardMaterial(p); m.color.convertSRGBToLinear(); m.envMapIntensity=1.15; if(o.ds) m.side=THREE.DoubleSide;
     if(k==='screen'){ m.alphaMap=gridTex(); m.alphaTest=0.5; m.side=THREE.DoubleSide; }
     if(!cur.noclip){ m.clippingPlanes=R.clip; m.clipIntersection=true; m.clipShadows=true; }
-    m.userData.base={color:m.color.clone(),em:m.emissive.clone()}; cur.mats[key]=m; cur.list.push(m); return m; };
+    m.userData.base={color:m.color.clone(),em:m.emissive.clone()}; m.userData.heat=HEAT[k]||0; cur.mats[key]=m; cur.list.push(m); return m; };
   B.add=(obj,par)=>{ (par||cur.g).add(obj); obj.traverse(o=>{ if(o.isMesh){ o.userData.part=cur.id; o.castShadow=true; o.receiveShadow=true; } }); return obj; };
   B.mesh=(geo,k,o,par)=>{ o=o||{}; const m=new THREE.Mesh(geo,B.mat(k,{vc:!!geo.attributes.color,ds:o.ds})); if(o.pos) m.position.set(...o.pos); if(o.rot) m.rotation.set(...o.rot); B.add(m,par);
     if(o.cap!==false&&!cur.noclip&&!o.ds){ const c=new THREE.Mesh(geo,R.capMat); c.userData.cap=1; c.raycast=()=>{}; m.add(c); } return m; };
@@ -217,7 +297,7 @@ function build(key){ if(R.built[key]) return R.built[key];
   if(def.cut!=='top') for(const id in B.parts){ const p=B.parts[id], pb=new THREE.Box3().setFromObject(p.g); if(pb.isEmpty()) continue; const pc=pb.getCenter(V3()), ps=pb.getSize(V3());
     const r=Math.max(ps.y,ps.z)/2, ax=Math.abs(pc.y)<0.05&&Math.abs(pc.z)<0.05; p.anchor.copy(ax?V3(pc.x,r*0.62,r*0.62):V3(pc.x,pc.y+ps.y*0.3,pc.z+ps.z*0.3)); }
   const E={key,def,root:B.root,parts:B.parts,spin:B.spin,tick:B.tick,center:c,size:sz,box,exBox,streams:compile(def.streams||[])};
-  E.sec=mkSection(E); E.core=def.core??E.streams.findIndex(s=>s.axi&&!(s.alpha<0.5));
+  E.core=def.core??E.streams.findIndex(s=>s.axi&&!(s.alpha<0.5)); E.sec=mkSection(E); E.tubes=mkTubes(E); E.flame=mkFlame(E); E.plume=mkPlume(E);
   /* the gas-path station nearest to each stage label, for its live temperature */
   E.markSt=(def.marks||[]).map(m=>{ if(m[3]<1||m[3]>4||def.cut==='top') return null; const r=Math.hypot(m[1],m[2]); let best=null, bd=0.3; const want=m[3]===1?'in':m[3]===2?'comp':m[3]===3?'burn':null;
     if(want){ const S=E.streams[E.core], i=S?S.pts.findIndex(q=>q.k===want):-1; return i>=0?[E.core,i]:null; }
@@ -242,16 +322,20 @@ const angDiff=(a,b)=>{ let d=a-b; while(d>Math.PI) d-=TAU; while(d<-Math.PI) d+=
 
 let PART=[];
 function seedFlow(E){ PART=[]; const tot=E.streams.reduce((s,x)=>s+(x.n||400),0), f=Math.min(1,R.flowPts.n/Math.max(1,tot))*(R.W&&R.W<640?0.7:1);
-  E.streams.forEach((S,idx)=>{ const m=Math.round((S.n||400)*f); for(let i=0;i<m;i++) PART.push({s:idx,u:Math.random(),th:Math.random()*TAU,j:Math.random()-0.5,k:Math.random()-0.5,sz:0.6+Math.random()*0.7}); });
-  R.flowPts.g.setDrawRange(0,PART.length); R.flowLn.g.setDrawRange(0,PART.length*2); }
+  E.streams.forEach((S,idx)=>{ const m=Math.round((S.n||400)*f); for(let i=0;i<m;i++) { const sec=!!S.axi&&!top(E)&&!S.stacks&&Math.random()<0.72; PART.push({s:idx,u:Math.random(),sec,th:sec?Math.random()*Math.PI/2:Math.random()*TAU,j:Math.random()-0.5,k:Math.random()-0.5,sz:0.6+Math.random()*0.7}); } });
+  R.flowPts.g.setDrawRange(0,PART.length); R.flowLn.g.setDrawRange(0,PART.length*2); seedFire(E); }
 const _p=V3(), _q=V3();
 function stepFlow(E,dt,run){ const F=R.flowPts, LN=R.flowLn, on=R.flow&&R.o.state().mode==='walk'; F.obj.visible=on&&PART.length>0; LN.obj.visible=F.obj.visible&&!reduce;
-  { const son=on&&R.cut, sv=(R.slow?0.16:1)*(0.18+0.82*(run.pwr||0)); R.secT=(R.secT||0)+dt*sv*1.5; (E.sec||[]).forEach(q=>{ q.mesh.visible=son; q.mat.uniforms.t.value=R.secT*(q.S.sp||1.2); }); }
+  { const son=on&&R.cut, sv=(R.slow?0.16:1)*(0.18+0.82*(run.pwr||0)), tr=R.step>=0&&E.def.tour[R.step].trace, kp=tr?tr[0]:-1; R.secT=(R.secT||0)+dt*sv;
+    (E.sec||[]).forEach(q=>{ q.mesh.visible=son; q.mat.uniforms.t.value=R.secT*(q.S.sp||1.2)*q.mat.uniforms.k.value; });
+    (E.tubes||[]).forEach(q=>{ const S=q.S, gate=S.gate?(run.gates[S.gate]??0):1; q.mesh.visible=on&&gate>0.02; q.mat.uniforms.t.value=R.secT*(S.sp||1.2)*q.mat.uniforms.k.value; q.mat.uniforms.op.value=(S.alpha||1)*Math.min(1,gate*1.6)*(kp>=0&&q.si!==kp&&!S.gate?0.4:1); if(q.xr){ q.xr.visible=q.mesh.visible; q.xr.material.uniforms.op.value=q.mat.uniforms.op.value*0.42; } });
+    (E.plume||[]).forEach(q=>{ const T=q.S.T[q.iT]||288, heat=clamp((T-300)/520,0.1,1); tcol(T,_c); q.mat.uniforms.col.value.setRGB(_c[0],_c[1],_c[2]); q.mat.uniforms.op.value=on?0.5*heat*(0.25+0.75*(run.pwr||0)):0; q.mat.uniforms.t.value=R.secT*3; q.mesh.visible=on; });
+    stepFire(E,dt,run,on); }
   if(!F.obj.visible) return;
-  const sp=(R.slow?0.16:1)*(0.18+0.82*run.pwr), base=(E.def.psize||0.028)*1.45, ts=R.step>=0&&E.def.tour[R.step].trace, keep=ts?ts[0]:-1;
+  const sp=(R.slow?0.16:1)*(0.18+0.82*run.pwr), base=(E.def.psize||0.028)*1.35, qc=R.cut&&!top(E), ts=R.step>=0&&E.def.tour[R.step].trace, keep=ts?ts[0]:-1;
   for(let n=0;n<PART.length;n++){ const q=PART[n], S=E.streams[q.s], gate=S.gate?run.gates[S.gate]??0:1;
-    q.u+=dt*sp*(S.sp||1.2)/S.tot*gate; if(q.u>=1){ q.u-=1; q.th=Math.random()*TAU; q.j=Math.random()-0.5; q.k=Math.random()-0.5; }
-    if(S.swirl) q.th+=dt*sp*S.swirl;
+    q.u+=dt*sp*(S.sp||1.2)/S.tot*gate; if(q.u>=1){ q.u-=1; q.th=q.sec?Math.random()*Math.PI/2:Math.random()*TAU; q.j=Math.random()-0.5; q.k=Math.random()-0.5; }
+    if(S.swirl){ q.th+=dt*sp*S.swirl; if(q.sec&&qc&&q.th>Math.PI/2) q.th-=Math.PI/2; }
     const T=place(S,q.u,q.th,q.j,q.k,_p); F.P[n*3]=_p.x; F.P[n*3+1]=_p.y; F.P[n*3+2]=_p.z;
     tcol(T,_c); F.C[n*3]=_c[0]; F.C[n*3+1]=_c[1]; F.C[n*3+2]=_c[2];
     F.S[n]=base*q.sz*(S.size||1); F.A[n]=(S.alpha||0.9)*Math.min(1,q.u*25)*Math.min(1,(1-q.u)*14)*(keep>=0&&q.s!==keep&&!S.gate?0.3:1);
@@ -311,7 +395,7 @@ function orbitInit(cv){ const P=new Map(); let down=null, pinch=null, lastHover=
   cv.addEventListener('keydown',e=>{ const k=e.key; let h=true; if(k==='ArrowLeft') CAM.az-=6; else if(k==='ArrowRight') CAM.az+=6; else if(k==='ArrowUp') CAM.el=clamp(CAM.el+5,-70,80); else if(k==='ArrowDown') CAM.el=clamp(CAM.el-5,-70,80); else if(k==='+'||k==='=') zoom(0.88); else if(k==='-') zoom(1.13); else if(k==='0') camHome(); else h=false; if(h){ e.preventDefault(); CAM.goal=null; R.need=true; } }); }
 function zoom(f){ const E=R.cur; const mx=E?Math.max(E.size.x,E.size.y)*4:20; CAM.dist=clamp(CAM.dist*f,0.25,mx); }
 function pan(dx,dy){ const s=CAM.dist*0.0016*(700/Math.max(300,R.H||500)); const right=V3().setFromMatrixColumn(R.cam.matrix,0), upv=V3().setFromMatrixColumn(R.cam.matrix,1); CAM.tgt.addScaledVector(right,-dx*s).addScaledVector(upv,dy*s); }
-let hintT=0; function showHint(s){ R.hint.textContent=s; R.hint.classList.add('on'); clearTimeout(hintT); hintT=setTimeout(()=>R.hint.classList.remove('on'),1800); }
+let hintT=0; function showHint(s,ms){ R.hint.textContent=s; R.hint.classList.add('on'); clearTimeout(hintT); hintT=setTimeout(()=>R.hint.classList.remove('on'),ms||1800); }
 
 /* ---------- picking (ignores what the cutaway has removed) ---------- */
 const ray=new THREE.Raycaster();
@@ -326,7 +410,8 @@ function show(key){ const E=build(key); if(R.cur&&R.cur!==E) R.cur.root.visible=
   E.root.position.set(-E.center.x,-E.center.y,-E.center.z);
   R.shadow.position.set(0,-E.size.y*0.5-0.081,0); R.shadow.scale.set(E.size.x*1.6,Math.max(E.size.z,E.size.y)*1.6,1); R.shadow.material.opacity=0.38;
   { const d=Math.max(E.exBox.getSize(V3()).length(),E.size.length())*0.62, k=R.key, c=k.shadow.camera; k.position.set(-4,7,6).normalize().multiplyScalar(d*2.4); k.target.position.set(0,0,0);
-    c.left=-d; c.right=d; c.top=d; c.bottom=-d; c.near=0.1; c.far=d*5; c.updateProjectionMatrix(); R.floor.position.set(0,-E.size.y*0.5-0.08,0); R.floor.scale.set(d*6,d*6,1); R.shN=0; }
+    c.left=-d; c.right=d; c.top=d; c.bottom=-d; c.near=0.1; c.far=d*5; c.updateProjectionMatrix(); R.floor.position.set(0,-E.size.y*0.5-0.08,0); R.floor.scale.set(d*6,d*6,1); R.shN=0;
+    if(E.flame) R.fireL.position.copy(E.flame.mid).add(E.root.position); R.fireL.distance=E.size.x*0.42; R.fireL.intensity=0; }
   /* clip planes live in world space: move them with the root so the cut stays on the engine axis */
   setCut(R.cut); seedFlow(E); temps(E,R.o.state().M); R.slowN=0; R.slowT=0; R.settle=1.2; R.step=-1; TRC.hist=[]; camHome(true); R.dirtyUI=true; }
 function clipFollow(){ const E=R.cur; if(!E) return; const o=E.root.position, q=E.def.cut==='top';
@@ -338,13 +423,14 @@ function apply(st,dt){ const E=R.cur; if(!E) return;
   /* explode */
   const e=st.mode==='apart'?st.e:0; for(const id in E.parts){ const p=E.parts[id]; p.g.position.copy(p.ex).multiplyScalar(e); if(p.exf) p.exf(e); if(p.exa) p.exa(e); }
   /* highlight: selection dims the rest; hover glows */
+  const heat=st.mode==='walk'&&st.run?(st.run.fire||0)*(0.4+0.6*(st.run.pwr||0))*0.55:0;
   const sel=st.mode==='apart'?st.sel:null, hov=st.mode==='apart'?st.hov:null, tourIds=st.mode==='walk'&&R.step>=0?(E.def.tour[R.step].p||[]):null, pulse=0.5+0.5*Math.sin(R.t*3.2);
   for(const id in E.parts){ const p=E.parts[id], dim=(sel&&sel!==id)||(tourIds&&tourIds.length&&!tourIds.includes(id)&&E.def.dimTour!==false), hl=sel===id||hov===id||(tourIds&&tourIds.includes(id));
     const col=new THREE.Color(SC[p.st]);
     p.list.forEach(m=>{ const b=m.userData.base; const want=dim?(sel?0.16:0.42):1;
       if(sel){ if(m.transparent!==(want<1)){ m.transparent=want<1; m.depthWrite=want>=1; m.needsUpdate=true; } m.opacity=want; m.color.copy(b.color); }
       else { if(m.transparent){ m.transparent=false; m.depthWrite=true; m.opacity=1; m.needsUpdate=true; } m.color.copy(b.color).multiplyScalar(dim?0.5:1); }
-      m.emissive.copy(b.em); if(hl) m.emissive.copy(col).multiplyScalar(sel===id?0.2:tourIds?0.1+0.12*pulse:0.16); }); }
+      m.emissive.copy(b.em); if(heat&&m.userData.heat) m.emissive.setRGB(0.95,0.2,0.025).multiplyScalar(m.userData.heat*heat); if(hl) m.emissive.copy(col).multiplyScalar(sel===id?0.2:tourIds?0.1+0.12*pulse:0.16); }); }
   /* spin */
   const run=st.run||{};
   const sf=(R.slow?0.12:1)*(st.mode==='walk'&&!reduce?1:0);
@@ -354,9 +440,13 @@ function apply(st,dt){ const E=R.cur; if(!E) return;
 
 /* ======================= labels ======================= */
 const _v=V3();
+/* the callouts of the open step: def.fine rows [x,y,z,stage,name,text,part] whose part belongs to the step */
+function fineOf(E){ const s=R.step>=0?E.def.tour[R.step]:null; if(!s||!E.def.fine) return []; const out=[]; E.def.fine.forEach((f,i)=>{ const at=f[7]!=null?f[7]:E.def.tour.findIndex(t=>(t.p||[]).includes(f[6])); if(at===R.step) out.push({f,i,ch:String.fromCharCode(97+out.length)}); }); return out; }
 function tagsUI(){ const E=R.cur, st=R.o.state(); if(!E) return;
-  let h='';
+  let h=''; const fine=st.mode==='walk'?fineOf(E):[];
   if(st.mode==='apart'){ (E.def.order||Object.keys(E.parts)).forEach(id=>{ const p=E.parts[id], q=R.o.partInfo(id); if(!p||!q) return; h+=`<button type="button" class="e3tag ap${st.sel===id?' on':''}" data-p="${id}" style="--c:${SC[p.st]}"><b>${q.letter||''}</b><span>${L(q.s||q.n)}</span></button>`; }); }
+  else if(R.labels&&fine.length){ fine.forEach(q=>{ h+=`<button type="button" class="e3tag fn" data-f="${q.i}" style="--c:${SC[q.f[3]]}"><b>${q.ch}</b><span>${L(q.f[4])}</span></button>`; });
+    (E.def.live||[]).forEach((m,i)=>{ h+=`<span class="e3tag lv" data-l="${i}" style="--c:${SC[m[3]||3]}"><span></span></span>`; }); }
   else if(R.labels){ (E.def.marks||[]).forEach((m,i)=>{ h+=`<button type="button" class="e3tag mk" data-m="${i}" style="--c:${SC[m[3]]}"><b>${m[3]}</b><span>${L(m[4])}</span><em></em></button>`; });
     (E.def.live||[]).forEach((m,i)=>{ h+=`<span class="e3tag lv" data-l="${i}" style="--c:${SC[m[3]||3]}"><span></span></span>`; }); }
   R.tags.innerHTML=h; R.dirtyUI=false; }
@@ -364,6 +454,7 @@ function tagsPos(){ const E=R.cur, st=R.o.state(); if(!E) return; const W=R.W, H
   R.tags.querySelectorAll('.e3tag').forEach(el=>{ let p;
     if(el.dataset.p){ const P=E.parts[el.dataset.p]; p=_v.copy(P.anchor).add(P.g.position).add(E.root.position); if(P.aoff) p.add(P.aoff); }
     else if(el.dataset.m){ const m=E.def.marks[+el.dataset.m]; p=_v.set(m[0],m[1],m[2]).add(E.root.position); }
+    else if(el.dataset.f){ const m=E.def.fine[+el.dataset.f]; p=_v.set(m[0],m[1],m[2]).add(E.root.position); }
     else { const m=E.def.live[+el.dataset.l]; p=_v.set(m[0],m[1],m[2]).add(E.root.position); const s=m[4](st.run||{},st,R.t); el.firstChild.textContent=s?L(s):''; el.style.display=s&&st.mode==='walk'?'':'none'; if(s&&s.c!=null) el.style.setProperty('--c',SC[s.c]); }
     p.project(R.cam); const x=(p.x+1)/2*W, y=(1-p.y)/2*H, vis=p.z<1&&x>-40&&x<W+40&&y>-20&&y<H+20; el._x=Math.round(x); el._y=Math.round(y); el.style.transform=`translate(${el._x}px,${el._y}px)`; el.style.visibility=vis?'':'hidden'; });
   /* spread apart labels vertically so they do not sit on top of each other */
@@ -393,7 +484,7 @@ function walkUI(){ const st=R.o.state(), E=R.cur; if(!E) return; const w=st.mode
   const rail=T.map((x,k)=>`<button type="button" data-s="${k}" class="${k===i?'on':''}${k<i?' past':''}" style="--c:${SC[x.st]}" aria-label="${L(t2('Step','Steg'))} ${k+1}: ${L(x.t)}"><b>${x.st}</b></button>`).join('');
   let body;
   if(!s) body=`<div class="e3w-h"><span class="e3w-k">${L(t2('Follow the air','Følg luften'))} · ${L(E.def.title)}</span></div><p class="e3w-t">${L(E.def.intro)}</p><div class="e3w-v" id="e3wv"></div>`;
-  else body=`<div class="e3w-h"><span class="e3w-k">${L(t2('Step','Steg'))} ${i+1} ${L(t2('of','av'))} ${n}</span><span class="e3w-st" style="--c:${SC[s.st]}"><b>${s.st}</b>${L(SN[s.st])}</span></div><h4>${L(s.t)}</h4><p class="e3w-t">${L(s.d)}</p>${s.x?`<p class="e3w-x">${L(s.x)}</p>`:''}<div class="e3w-v" id="e3wv"></div>`;
+  else body=`<div class="e3w-h"><span class="e3w-k">${L(t2('Step','Steg'))} ${i+1} ${L(t2('of','av'))} ${n}</span><span class="e3w-st" style="--c:${SC[s.st]}"><b>${s.st}</b>${L(SN[s.st])}</span></div><h4>${L(s.t)}</h4><p class="e3w-t">${L(s.d)}</p>${s.x?`<p class="e3w-x">${L(s.x)}</p>`:''}<div class="e3w-v" id="e3wv"></div>${(q=>q.length?`<dl class="e3w-f" aria-label="${L(t2('Parts in this step','Deler i dette steget'))}">${q.map(o=>`<div data-f="${o.i}" style="--c:${SC[o.f[3]]}"><dt><b>${o.ch}</b>${L(o.f[4])}</dt><dd>${L(o.f[5])}</dd></div>`).join('')}</dl>`:'')(fineOf(E))}`;
   const top=E.def.cut==='top', ck=top?t2('Cylinder 1: pressure through the four strokes','Sylinder 1: trykket gjennom de fire taktene'):t2('Temperature and pressure along the gas path','Temperatur og trykk langs gasstrømmen');
   R.walk.innerHTML=`<div class="e3w-rail" role="tablist" aria-label="${L(t2('Steps along the gas path','Steg langs gasstrømmen'))}">${rail}</div><div class="e3w-g"><div class="e3w-b">${body}</div><figure class="e3w-cw"><figcaption>${L(ck)}</figcaption><canvas id="e3wc" class="e3w-c" role="img" aria-label="${L(ck)}"></canvas><p class="e3w-cn">${L(top?t2('Simplified Otto cycle from the lab model (compression ratio 8.5). The dot is cylinder 1 right now.','Forenklet Otto-syklus fra labmodellen (kompresjonsforhold 8,5). Prikken er sylinder 1 akkurat nå.'):t2('From the lab’s simplified cycle model: it shows the trend, not data for one engine type. Pressure is relative to the inlet.','Fra labens forenklede syklusmodell: den viser trenden, ikke data for én motortype. Trykket er relativt til innløpet.'))}</p></figure></div>
     <div class="e3w-n"><button type="button" class="btn sm" data-a="prev" ${i<0?'disabled':''}>← ${L(t2('Back','Tilbake'))}</button>
@@ -409,7 +500,7 @@ function onWalk(e){ const b=e.target.closest('button'); if(!b) return; const E=R
   else if(a==='play'){ R.play=!R.play; R.playT=0; if(R.play&&(R.step<0||R.step>=n-1)) go(0); else walkUI(); } }
 function go(i){ const E=R.cur; if(!E) return; const n=E.def.tour.length; i=clamp(i,-1,n-1); R.step=i; TRC.u=0; TRC.hist=[]; R.playT=0;
   if(i<0){ camHome(); R.slow=false; } else { const s=E.def.tour[i]; if(s.cam){ const c=s.cam.slice(); c[5]*=E.def.camK||1.85; if(E.def.cut!=='top') c[3]=clamp(c[3],22,66); camGo(c); } if(s.slow!=null) R.slow=s.slow; if(R.o.onStep) R.o.onStep(s); }
-  if(i>=n-1&&R.play){ R.play=false; } walkUI(); toolsUI(); R.need=true; }
+  if(i>=n-1&&R.play){ R.play=false; } R.dirtyUI=true; walkUI(); toolsUI(); R.need=true; }
 
 /* ======================= loop ======================= */
 let uiT=0;
@@ -434,7 +525,7 @@ function loop(ts){ requestAnimationFrame(loop); if(!R.on||document.hidden) { R.l
   uiT+=dt; if(uiT>0.3){ uiT=0; vals(); temps(E,st.M); markVals(E); if(!top(E)) chart(); } }
 const top=E=>E.def.cut==='top';
 function temps(E,M){ const s={}; ((M&&M.stations)||[]).forEach(([k,v])=>{ s[k]=v; }); if(s.fan==null) s.fan=s.in; if(s.hpt==null) s.hpt=s.itt??s.burn; if(s.egt==null) s.egt=s.itt??s.exh; if(s.itt==null) s.itt=s.egt??s.burn;
-  E.streams.forEach(S=>S.pts.forEach((p,i)=>{ S.T[i]=s[p.k]??288; })); E.st=s; colourSection(E); }
+  E.streams.forEach(S=>S.pts.forEach((p,i)=>{ S.T[i]=s[p.k]??288; })); E.st=s; colourSection(E); colourTubes(E); }
 const degC=K=>Math.round(K-273.15).toLocaleString(document.documentElement.lang==='no'?'nb-NO':'en-GB')+' °C';
 function markVals(E){ if(!E.markSt||R.o.state().mode!=='walk') return; R.tags.querySelectorAll('.e3tag.mk').forEach(el=>{ const q=E.markSt[+el.dataset.m], em=el.lastChild; if(!em||em.tagName!=='EM') return; const t=q?degC(E.streams[q[0]].T[q[1]]):''; if(em.textContent!==t) em.textContent=t; }); }
 
@@ -486,23 +577,24 @@ function chartPiston(g,w,h,M,st,F){ const RC=0.11, LR=0.38, CRT=8.5, x0=40, x1=w
   const D=c=>((c-360)%720+720)%720, X=d=>x0+(x1-x0)*d/720; let pk=0; for(let d=0;d<=720;d+=2) pk=Math.max(pk,P(d+360)); const top=Math.max(10,Math.ceil(pk*1.08/10)*10), Y=p=>y1-(y1-y0)*clamp(p/top,0,1);
   const SK=[[1,t2('Intake','Innsug')],[2,t2('Compression','Kompresjon')],[3,t2('Power','Arbeid')],[4,t2('Exhaust','Eksos')]], now=Math.floor(D(cyc)/180);
   g.font='600 10.5px '+F; g.textBaseline='middle';
-  SK.forEach(([c,nm],k)=>{ const xa=X(k*180), xb=X(k*180+180); g.fillStyle=SC[c]; g.globalAlpha=k===now?0.2:0.07; g.fillRect(xa+1,y0,xb-xa-2,y1-y0); g.globalAlpha=1; g.textAlign='center'; g.fillStyle=k===now?SC[c]:'#8E9BA6'; g.fillText(c+' · '+L(nm),(xa+xb)/2,h-9); });
+  SK.forEach(([c,nm],k)=>{ const xa=X(k*180), xb=X(k*180+180); g.fillStyle=SC[c]; g.globalAlpha=k===now?0.2:0.07; g.fillRect(xa+1,y0,xb-xa-2,y1-y0); g.globalAlpha=1; g.textAlign='center'; g.fillStyle=k===now?SC[c]:'#8E9BA6'; const bw=xb-xa-6, lv=SK.every(q=>g.measureText(q[0]+' · '+L(q[1])).width<=bw)?2:SK.every(q=>g.measureText(L(q[1])).width<=bw)?1:0; g.fillText(lv===2?c+' · '+L(nm):lv===1?L(nm):String(c),(xa+xb)/2,h-9); });
   g.font='10px '+F; for(let k=0;k<=2;k++){ const p=top*k/2, y=Y(p); g.strokeStyle='rgba(255,255,255,.08)'; g.lineWidth=1; g.beginPath(); g.moveTo(x0,y+0.5); g.lineTo(x1,y+0.5); g.stroke(); g.fillStyle='#AEB9C2'; g.textAlign='right'; g.fillText(p.toFixed(0),x0-6,y); }
   g.save(); g.translate(10,(y0+y1)/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillStyle='#8E9BA6'; g.fillText('bar',0,0); g.restore();
   /* valves and spark */
   const bar=(a,b,y,col,tx)=>{ const xa=X(D(a)), xb=X(D(b)); g.fillStyle=col; const seg=(p,q)=>{ g.globalAlpha=0.75; g.fillRect(p,y,q-p,3); g.globalAlpha=1; }; if(xb>xa) seg(xa,xb); else { seg(xa,x1); seg(x0,xb); } g.textAlign='left'; g.fillStyle=col; g.fillText(tx,(xb>xa?xa:x0)+2,y-7); };
-  g.font='9.5px '+F; bar(340,580,y1+5,SC[1],''); bar(140,380,y1+11,SC[4],''); g.textAlign='left'; g.fillStyle=SC[1]; g.fillText(L(t2('inlet valve open','innsugsventil åpen')),x0+4,y1-7); g.textAlign='right'; g.fillStyle=SC[4]; g.fillText(L(t2('exhaust valve open','eksosventil åpen')),x1-4,y1-7);
+  g.font='9.5px '+F; bar(340,580,y1+5,SC[1],''); bar(140,380,y1+11,SC[4],''); { const wide=w>430, a=L(wide?t2('inlet valve open','innsugsventil åpen'):t2('inlet valve','innsugsventil')), b=L(wide?t2('exhaust valve open','eksosventil åpen'):t2('exhaust valve','eksosventil')); g.textAlign='right'; g.fillStyle=SC[4]; g.fillText('▬ '+b,x1,10); g.fillStyle=SC[1]; g.fillText('▬ '+a,x1-g.measureText('▬ '+b).width-10,10); }
   { const xs=X(D(695)); g.strokeStyle='#F5B85C'; g.setLineDash([3,3]); g.beginPath(); g.moveTo(xs,y0); g.lineTo(xs,y1); g.stroke(); g.setLineDash([]); g.fillStyle='#F5B85C'; g.textAlign='right'; g.fillText(L(t2('spark','gnist')),xs-4,y0+7); }
   /* the curve */
   g.lineWidth=2.6; g.strokeStyle='#EEF2F5'; g.beginPath(); for(let d=0;d<=720;d+=2){ const x=X(d), y=Y(P(d+360)); d?g.lineTo(x,y):g.moveTo(x,y); } g.stroke();
   const d=D(cyc), px=X(d), p=P(cyc), py=Y(p), col=SC[SK[now][0]]; g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1; g.beginPath(); g.moveTo(px,y0); g.lineTo(px,y1); g.stroke(); g.fillStyle=col; g.beginPath(); g.arc(px,py,5,0,TAU); g.fill(); g.strokeStyle='#0d1318'; g.lineWidth=1.5; g.stroke();
   g.font='600 11px '+F; g.fillStyle='#EEF2F5'; g.textAlign=px>w*0.7?'right':'left'; g.fillText(p.toFixed(p<10?1:0)+' bar',px+(px>w*0.7?-9:9),clamp(py-10,y0+8,y1-8));
-  g.font='10px '+F; g.textAlign='left'; g.fillStyle='#AEB9C2'; g.fillText(L(t2('peak','topp'))+' '+pk.toFixed(0)+' bar · MAP '+(M.map||0).toFixed(1)+' inHg',x0,10); }
+  g.font='10px '+F; g.textAlign='left'; g.fillStyle='#AEB9C2'; g.fillText(L(t2('peak','topp'))+' '+pk.toFixed(0)+' bar'+(w>520?' · MAP '+(M.map||0).toFixed(1)+' inHg':''),x0,10); }
 
 /* ======================= API ======================= */
 window.ENG3D={ok:true,SC,SN,tcol,
   mount(host,o){ R.host=host; R.o=o; init(); toolsUI();
     R.tags.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.p) o.pick&&o.pick(b.dataset.p,'apart',true);
+      if(b.dataset.f!=null){ const E=R.cur, f=E.def.fine[+b.dataset.f]; showHint(L(f[4])+': '+L(f[5]),9000); const dl=R.walk.querySelector('.e3w-f'); if(dl) dl.querySelectorAll('div').forEach(d=>d.classList.toggle('on',d.dataset.f===b.dataset.f)); }
       if(b.dataset.m!=null){ const E=R.cur, m=E.def.marks[+b.dataset.m]; const k=E.def.tour.findIndex(s=>s.mk===+b.dataset.m); if(k>=0) go(k); else camGo([m[0],m[1],m[2],CAM.az,CAM.el,Math.max(1.2,CAM.dist*0.6)]); } }); },
   active(on){ R.on=!!on; if(R.host){ R.host.hidden=!on; if(R.walk) R.walk.hidden=!on||R.o.state().mode!=='walk'; } if(on){ R.last=0; requestAnimationFrame(()=>{ resize(); toolsUI(); walkUI(); R.dirtyUI=true; }); } },
   refresh(){ R.dirtyUI=true; toolsUI(); walkUI(); },
