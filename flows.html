@@ -273,6 +273,42 @@ dialog#down .otx small{color:var(--ink-2)}
 .fh-steps b{display:block;font-size:15px;line-height:1.25}
 .fh-steps small{display:block;font-size:13px;line-height:1.35;color:var(--ink-2)}
 @media (max-width:600px){.fh-head{margin-top:18px}.fh-steps li+li::before{display:none}.fh-steps a{flex-direction:column;align-items:center;gap:5px;padding:10px 4px;text-align:center}.fh-steps a>span{display:block;width:100%}.fh-steps i{width:24px;height:24px;font-size:12px}.fh-steps b{font-size:12.5px}.fh-steps small{display:none}}
+
+/* the start page (flowhome.js) */
+.fhome{--nv:#0B1E34;--disp:var(--f-display,"Archivo","Arial Narrow",system-ui,sans-serif);margin:6px 0 28px}
+body.fh-home .fh-steps,body.fh-home .snav,body.fh-home #app,body.fh-home #how{display:none!important}
+.fhm-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:14px}
+.fhm-feat{position:relative;min-height:380px;border-radius:10px;overflow:hidden;background:#0E1319;color:#fff;isolation:isolate}
+.fhm-feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2}
+.fhm-feat::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(9,16,26,.94) 0%,rgba(9,16,26,.78) 42%,rgba(9,16,26,.15) 100%)}
+.fhm-tx{position:absolute;left:0;bottom:0;top:0;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 30px;max-width:520px}
+.fhm-tx small{align-self:flex-start;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12.5px;font-weight:600}
+.fhm-tx h2{font-family:var(--disp);font-stretch:84%;font-weight:750;font-size:clamp(30px,3.2vw,44px);line-height:1.02;letter-spacing:-.02em;margin:12px 0 10px;color:#fff}
+.fhm-tx p{margin:0 0 20px;color:#D6DFE8;font-size:15px;line-height:1.45}
+.fhm-act{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.fhm-btn{font:700 15px var(--f-body,system-ui);padding:12px 20px;border-radius:6px;border:0;background:#fff;color:#0B1E34;cursor:pointer}.fhm-btn:hover{background:#E8F0F8}
+.fhm-lnk{font:600 15px var(--f-body,system-ui);background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px 0}
+.fhm-side{display:flex;flex-direction:column;gap:14px}
+.fhm-how{border:1px solid var(--rule,#D5DDDF);border-radius:10px;background:var(--sheet,#fff);padding:16px 18px}
+.fhm-how>b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2,#4C5B66);margin-bottom:10px}
+.fhm-how ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.fhm-how li{display:flex;gap:12px;align-items:center}
+.fhm-how li i{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#0B1E34;color:#fff;font-style:normal;font-weight:700;font-size:13px}
+.fhm-how li b{display:block;font-size:14.5px}.fhm-how li small{display:block;font-size:13px;color:var(--ink-2,#4C5B66)}
+.fhm-own,.fhm-lib{position:relative;text-align:left;border-radius:10px;padding:16px 56px 16px 18px;cursor:pointer;font:inherit;color:#fff;background:#0E2340;border:1px solid #0E2340}
+.fhm-own{border:1.5px dashed rgba(255,255,255,.35);background:linear-gradient(135deg,#0E2340,#163250)}
+.fhm-own b,.fhm-lib b{display:block;font-family:var(--disp);font-stretch:88%;font-size:19px;font-weight:700}.fhm-own span,.fhm-lib span{display:block;margin-top:3px;font-size:13.5px;color:#C9D6E3;line-height:1.4}
+.fhm-own em,.fhm-lib em{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;font-size:22px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px dashed rgba(255,255,255,.45)}
+.fhm-lib em{border-style:solid}.fhm-own:hover,.fhm-lib:hover{border-color:#7FB2E5}
+.fhm-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:30px 0 12px}.fhm-h h2{margin:0;font-size:22px}.fhm-h span{color:var(--ink-2,#4C5B66);font-size:14px}
+.fhm-acs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.fhm-ac{position:relative;display:flex;flex-direction:column;padding:0;border-radius:10px;overflow:hidden;border:1px solid #0E1A28;background:#0E1A28;color:#fff;cursor:pointer;text-align:left;font:inherit;min-height:168px}
+.fhm-ac img,.fhm-ac .ph{display:block;width:100%;height:110px;object-fit:cover;object-position:50% 62%;background:#16222f}
+.fhm-ac .nm{display:block;padding:10px 12px 12px}.fhm-ac b{display:block;font-size:15px}.fhm-ac small{display:block;font-size:12.5px;color:#AFC0D0;margin-top:2px}
+.fhm-ac:hover,.fhm-ac:focus-visible{border-color:#7FB2E5;outline:none}.fhm-ac.on{box-shadow:0 0 0 2px #7FB2E5}
+.fhm-req{justify-content:center;border:1.5px dashed #3A5675;background:linear-gradient(135deg,#0E2340,#163250)}.fhm-req em{position:absolute;right:14px;top:14px;font-style:normal;font-size:20px}
+.fhback{font:600 13px var(--f-body,system-ui);padding:7px 11px;border-radius:7px;border:1px solid var(--rule,#D5DDDF);background:var(--sheet,#fff);color:var(--ink,#13202A);cursor:pointer;margin-right:6px}
+@media (max-width:900px){.fhm-grid{grid-template-columns:1fr}.fhm-feat{min-height:340px}.fhm-feat::after{background:linear-gradient(180deg,rgba(9,16,26,.2) 0%,rgba(9,16,26,.75) 45%,rgba(9,16,26,.95) 100%)}.fhm-tx{top:auto;padding:22px 20px}}
+@media (max-width:600px){.fhm-acs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fhm-ac{min-height:150px}.fhm-ac img,.fhm-ac .ph{height:92px}.fhm-ac b{font-size:14px}.fhm-tx h2{font-size:30px}}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
@@ -292,6 +328,7 @@ dialog#down .otx small{color:var(--ink-2)}
     <li><a href="#app" data-fstep="practise"><i>3</i><span><b>Practise</b><small>Tap each step, with hints</small></span></a></li>
     <li><a href="#app" data-fstep="draw"><i>4</i><span><b>From memory</b><small>Alone, or as PF and PM with a partner</small></span></a></li>
   </ol>
+  <section class="fhome" id="fhome" aria-label="Flow trainer start" hidden></section>
   <nav class="snav" aria-label="Sections"><a href="#app">Trainer</a><a href="#how">How it works</a></nav>
 
   <section class="card" id="app" data-mode="view" aria-label="Flow trainer">
@@ -389,7 +426,8 @@ LAB.add({},{
 LAB.start('flows');
 </script>
 <script src="flowwhy.js?v=1"></script>
-<script src="flows.js?v=69"></script>
+<script src="flows.js?v=70"></script>
+<script src="flowhome.js?v=1"></script>
 <script src="flowlib.js?v=6"></script>
 <script src="reqplane.js?v=4"></script>
 <script>

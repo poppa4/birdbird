@@ -97,7 +97,9 @@ function pathD(a, b) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.
   const q = t => [(1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cx + t * t * b.x, (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y];
   const p0 = q(Math.min(.45, ta)), p1 = q(Math.max(.55, tb)); return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`; }
 /* draw(o): o.upto = number of steps shown (watch), o.only = set of step ids shown (practise), o.hideAll, o.lines = draw the lines even in view mode */
-function draw(o) { o = o || {}; marksDraw(); const g = $('ov'); if (!cur) { g.innerHTML = ''; return; } const ls = cur.style.ls, lw = cur.style.lw, out = [];
+/* the cockpit stays clean until you ask for the flow: no numbers or path in 'view' until Play, Practise, a tapped step or See the whole flow */
+let SHOWALL = false;
+function draw(o) { o = o || {}; marksDraw(); const g = $('ov'); if (!cur) { g.innerHTML = ''; return; } if (mode === 'view' && !SHOWALL && !sel && !o.lines) { g.innerHTML = ''; return; } const ls = cur.style.ls, lw = cur.style.lw, out = [];
   const shown = cur.steps.filter((s, i) => (o.upto == null || i < o.upto) && (!o.only || o.only.has(s.id)) && !hidden[s.r] && F.placed(s) && (!o.role || s.r === o.role));
   out.push('<defs>' + cur.roles.map(r => `<marker id="ah-${r}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${3.2}" markerHeight="${3.2}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col(r)}"/></marker>`).join('') + '</defs>');
   if (!o.hideAll) {
@@ -215,7 +217,7 @@ const phIx = p => { const i = F.PHASES.findIndex(x => x[0] === p); return i < 0 
 function starter(acId) { const L_ = F.stdList().filter(y => y.ac === acId); return ['bto', 'bps', 'start', 'ast'].map(k => L_.find(y => y.id.endsWith(':' + k) && y.n <= 12)).find(Boolean) || L_.slice().sort((a, b) => a.n - b.n)[0]; }
 function stdGet(id) { const S = F.stdList().find(x => x.id === id), f = S && F.stdFlow(id, A, document.documentElement.lang === 'nb'); if (!f) return null; f.ex = true; f.std = id; f.stdSrc = S.src; return f; }
 async function quick(f) { if (!f) return; if (f !== cur) await open(f); if (mode !== 'practise') setMode('practise'); let k = 'flow'; try { k = localStorage.getItem('bb-flows-lvl') || 'flow'; } catch (e) {} pStart(['flow', 'draw', 'exam'].includes(k) ? k : 'flow'); toStage(); }
-async function open(f) { stopAll(); W.i = 0; W.done = false; W.cur = null; cur = f; try { if (f && A.get(f.ac)) localStorage.setItem('bb-flows-ac', f.ac); } catch (e) {} UNDO.length = 0; snap(); sel = null; placing = null; hidden = {}; role = f ? f.roles[0] : null; imgFor = null; await bg(); if (f && ac) { const B = JSON.stringify(f.steps.map(s => [s.x, s.y])); snapAll(); if (B !== JSON.stringify(f.steps.map(s => [s.x, s.y]))) save(); } fit(); draw(); flowSel(); panel(); setMode(mode);
+async function open(f) { SHOWALL = false; stopAll(); W.i = 0; W.done = false; W.cur = null; cur = f; try { if (f && A.get(f.ac)) localStorage.setItem('bb-flows-ac', f.ac); } catch (e) {} UNDO.length = 0; snap(); sel = null; placing = null; hidden = {}; role = f ? f.roles[0] : null; imgFor = null; await bg(); if (f && ac) { const B = JSON.stringify(f.steps.map(s => [s.x, s.y])); snapAll(); if (B !== JSON.stringify(f.steps.map(s => [s.x, s.y]))) save(); } fit(); draw(); flowSel(); panel(); setMode(mode);
   try { localStorage.setItem('bb-flows-last', f ? (f.std ? 'std:' + f.std : f.ex ? 'ex:' + f.ac : f.id) : ''); if (f && A.get(f.ac)) localStorage.setItem('bb-flows-ac', f.ac); } catch (e) {} startHint(); }
 function stepRow(s) { const other = cur.steps.filter(x => x.r !== s.r && x.k !== 'event'), i = cur.steps.indexOf(s);
   return `<li class="fs${sel === s.id ? ' on' : ''}${F.placed(s) || s.k !== 'act' ? '' : ' unp'}" data-s="${s.id}" style="--c:${col(s.r)}">` +
@@ -770,7 +772,7 @@ function startHint() { const old = $('fhint0'); if (old) old.remove(); clearTime
     const d = document.createElement('div'); d.id = 'fhint0'; d.className = 'fhint0'; d.setAttribute('role', 'status');
     d.innerHTML = `<span>${esc(cur.name)}</span><button type="button" class="go" data-h="play">▶ ${esc(L({ en: 'Start flow', no: 'Start flow' }))}</button><button type="button" data-h="guide">${esc(L({ en: 'Guide me', no: 'Guide meg' }))}</button><button type="button" data-h="own">📷 ${esc(L({ en: 'Own photo', no: 'Eget bilde' }))}</button><button type="button" class="x" data-h="x" aria-label="${esc(L({ en: 'Close', no: 'Lukk' }))}">×</button>`;
     d.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; d.remove(); if (b.dataset.h === 'play') { setMode('watch'); wPlay(); } else if (b.dataset.h === 'own') ownDialog(); else if (b.dataset.h === 'guide') { if (mode !== 'practise') setMode('practise'); pStart('flow'); toStage(); } });
-    document.querySelector('.fwrap').appendChild(d); requestAnimationFrame(() => d.classList.add('on')); }, 2500); }
+    document.querySelector('.fwrap').appendChild(d); requestAnimationFrame(() => d.classList.add('on')); }, 700); }
 /* ---------- start ---------- */
 function init() { load(); wirePanel(); manWire();
   const svg = $('cv'); svg.addEventListener('pointerdown', onDown); svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', () => { drag = null; }); svg.addEventListener('click', onClick);
@@ -782,7 +784,7 @@ function init() { load(); wirePanel(); manWire();
   pinch(); stickTop(); addEventListener('resize', stickTop, { passive: true }); addEventListener('orientationchange', () => setTimeout(stickTop, 300));
   document.addEventListener('click', e => { if (e.target.closest('.fmode button,#fsel,#fphs,#sac') && $('fhint0')) $('fhint0').remove(); }, true);
   document.querySelectorAll('.fmode button').forEach(b => b.onclick = () => { if (b.dataset.k) { if (mode !== 'practise') setMode('practise'); pStart(b.dataset.k); toStage(); return; } setMode(b.dataset.m); if (b.dataset.m === 'watch' && cur && cur.steps.length) wPlay(); });
-  $('fmenu').addEventListener('click', e => { const b = e.target.closest('button[data-mm]'); if (!b) return; $('fmenu').closest('details').open = false; if (b.dataset.mm === 'new') return newDialog(); if (b.dataset.mm === 'own') return ownDialog(); setMode(b.dataset.mm); });
+  $('fmenu').addEventListener('click', e => { const b = e.target.closest('button[data-mm]'); if (!b) return; $('fmenu').closest('details').open = false; if (b.dataset.mm === 'new') return newDialog(); if (b.dataset.mm === 'own') return ownDialog(); if (b.dataset.mm === 'view') SHOWALL = true; setMode(b.dataset.mm); });
   const openV = v => { if (mode === 'build' || mode === 'together') setMode('view'); if (v.startsWith('std:')) return open(stdGet(v.slice(4))); if (v.startsWith('ex:')) return open(F.example(v.slice(3), A)); return open(FL.find(f => f.id === v)); };
   $('fphs').onchange = e => { const g = (e.target._G || []).find(x => x.k === e.target.value); if (g && g.vals[0]) openV(g.vals[0]); };
   $('fsel').onchange = e => { const v = e.target.value; if (mode === 'build' || mode === 'together') setMode('practise'); if (v.startsWith('std:')) return open(stdGet(v.slice(4))); if (v.startsWith('ex:')) open(F.example(v.slice(3), A)); else open(FL.find(f => f.id === v)); };
@@ -837,7 +839,7 @@ function init() { load(); wirePanel(); manWire();
   document.addEventListener('bb-account-sync', e => { if (!e.detail || !(e.detail.applied || []).includes('progress')) return; const id = cur && !cur.ex ? cur.id : null, before = JSON.stringify(FL); clearTimeout(saveT); load(); if (JSON.stringify(FL) === before) return; e.preventDefault();
     try { localStorage.setItem(KEY, JSON.stringify(FL)); } catch (x) {} const same = id && FL.find(x => x.id === id); if (id) open(same || FL[0] || F.example(myAc(), A)); else flowSel(); msg(L({ en: 'Your flows were updated from your account.', no: 'Flowene dine ble oppdatert fra kontoen din.' }), 'ok'); });
   if (/#lib\b/.test(location.hash)) { history.replaceState(null, '', location.pathname); setTimeout(() => window.BBFLOWLIB && window.BBFLOWLIB.browse(), 600); }   // from the footer
-  window.BBFLOWS = { RM, SZ, pStart, pTap, get P() { return P; }, get cur() { return cur; }, get role() { return role; }, draw, ripple, banner, now, col, open, save, panel, H, get ac() { return ac; }, setMode, get mode() { return mode; }, msg, acOpts, addFlow: async f => { FL.unshift(f); await open(f); save(); } };
+  window.BBFLOWS = { ownDialog, startHint, openAc: id => open((x => x && stdGet(x.id))(starter(id)) || FL.find(f => f.ac === id) || F.example(id, A)).then(startHint), guide: () => { if (mode !== 'practise') setMode('practise'); pStart('flow'); toStage(); }, play: () => { setMode('watch'); if (cur && cur.steps.length) wPlay(); toStage(); }, RM, SZ, pStart, pTap, get P() { return P; }, get cur() { return cur; }, get role() { return role; }, draw, ripple, banner, now, col, open, save, panel, H, get ac() { return ac; }, setMode, get mode() { return mode; }, msg, acOpts, addFlow: async f => { FL.unshift(f); await open(f); save(); } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
