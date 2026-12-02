@@ -19,7 +19,7 @@ test('a refused mail leaves the request waiting', async () => { const mails = []
   const r = await post(env, mk(mails, false), { kind: 'sim', aircraft: 'PC-12' }); assert.deepEqual(r.j, { ok: true, mailed: false }); assert.equal((await env.DB.prepare('SELECT sent FROM plane_requests').first()).sent, 0); });
 test('refusals: foreign origin, no aircraft, pictures without the rights box, too many or bad pictures, robots, five a day', async () => { const mails = [], env = { DB: makeD1(), REQUEST_TO: 'o@example.org', RESEND_API_KEY: 'k' }, d = mk(mails);
   assert.equal((await post(env, d, REQ, 'https://evil.example')).s, 403); assert.equal((await post(env, d, { kind: 'sim', aircraft: ' ' })).s, 400); assert.equal((await post(env, d, { kind: 'x', aircraft: 'A' })).s, 400);
-  assert.equal((await post(env, d, { ...REQ, rights: false })).s, 400); assert.equal((await post(env, d, { ...REQ, images: [1, 2, 3, 4].map(() => ({ data: JPG })) })).s, 413);
+  assert.equal((await post(env, d, { ...REQ, rights: false })).s, 400); assert.equal((await post(env, d, { ...REQ, images: Array.from({ length: 11 }, () => ({ data: JPG })) })).s, 413);
   assert.equal((await post(env, d, { ...REQ, images: [{ data: 'PHN2Zz4=' }] })).s, 413); assert.equal((await post(env, d, { ...REQ, reply: 'not an address' })).s, 400);
   assert.deepEqual((await post(env, d, { ...REQ, website: 'http://spam' })).j, { ok: true, mailed: false }); assert.equal(mails.length, 0);
   for (let i = 0; i < 5; i++) assert.equal((await post(env, d, { kind: 'sim', aircraft: 'PC-12' })).s, 200); assert.equal((await post(env, d, { kind: 'sim', aircraft: 'PC-12' })).s, 429);
@@ -37,3 +37,21 @@ test('the contact form: stored and mailed with topic, page and reply-to; e-mail 
   assert.equal((await post(env, mk([]), { kind: 'contact', reply: 'a@b.no', want: '' }, O, '9.9.9.3')).s, 400);
   assert.match(mailText({ kind: 'contact', topic: 'bogus', reply: 'a@b.no', want: 'x' }, t), /Contact form: General/);
 });
+
+const PDF = 'JVBERi0xLjQK' + 'B'.repeat(2000000); // about 1.5 MB of PDF, stored in three pieces
+test('pictures and PDF documents: stored in pieces, mailed whole as attachments, then deleted', async () => { const mails = [], db = makeD1();
+  const b = { kind: 'sim', aircraft: 'DA62', rights: true, images: [{ name: 'panel.jpg', data: JPG }, { name: 'cabin.jpg', data: JPG }], docs: [{ name: 'checklist.pdf', data: PDF }] };
+  const a = await post({ DB: db }, mk(mails), b, O, '9.9.9.9'); assert.deepEqual(a.j, { ok: true, mailed: false });
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM plane_request_files').first()).n, 5);
+  t += 1000; const c = await post({ DB: db, REQUEST_TO: 'o@example.org', RESEND_API_KEY: 'k' }, mk(mails), { kind: 'sim', aircraft: 'PC-12' }, O, '9.9.9.8'); assert.equal(c.j.mailed, true);
+  const m = mails.find(x => /DA62/.test(x.b.subject)); assert.ok(m);
+  assert.deepEqual(m.b.attachments.map(x => x.filename), ['panel.jpg', 'cabin.jpg', 'checklist.pdf']); assert.equal(m.b.attachments[2].content, PDF);
+  assert.match(m.b.text, /Attached: 2 picture\(s\), 1 document\(s\)/);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM plane_request_files').first()).n, 0); });
+test('documents: PDF only, three at most, 3 MB each, and only with the rights box', async () => { const mails = [], env = { DB: makeD1(), REQUEST_TO: 'o@example.org', RESEND_API_KEY: 'k' }, d = mk(mails);
+  const base = { kind: 'sim', aircraft: 'DA62', rights: true };
+  assert.equal((await post(env, d, { ...base, docs: [{ data: JPG }] })).s, 413);
+  assert.equal((await post(env, d, { ...base, docs: [1, 2, 3, 4].map(() => ({ data: 'JVBERi0x' })) })).s, 413);
+  assert.equal((await post(env, d, { ...base, docs: [{ data: 'JVBERi0x' + 'A'.repeat(4300000) }] })).s, 413);
+  assert.equal((await post(env, d, { ...base, rights: false, docs: [{ data: 'JVBERi0x' }] })).s, 400);
+  assert.equal(mails.length, 0); });

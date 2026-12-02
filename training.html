@@ -419,6 +419,11 @@
 .th-ac3 a:focus-visible{outline:2px solid var(--accent,#1F5A8F);outline-offset:2px}
 @media (max-width:700px){.th-ac.th-ac3{grid-template-columns:minmax(0,1fr)!important}.th-ac3 a{height:130px}.th-ac3 img{max-width:62%;right:-4%}}
 @media (prefers-reduced-motion:reduce){.th-ac3 img,.th-ac3 b::after{transition:none}}
+.th-ac3 a.th-req{border-style:dashed!important;border-color:rgba(160,190,225,.45)!important}
+.th-ac3 a.th-req div{max-width:62%}
+.th-ac3 .th-reqi{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:68px;height:68px;margin:0!important;border-radius:50%;border:1.5px dashed rgba(201,215,230,.65);display:flex!important;align-items:center;justify-content:center;color:#fff!important;font-size:36px!important;font-weight:300;line-height:1;transition:transform .2s,border-color .2s}
+.th-ac3 a.th-req:hover .th-reqi{transform:translateY(-50%) scale(1.06);border-color:#fff}
+@media (max-width:700px){.th-ac3 .th-reqi{width:56px;height:56px;font-size:30px!important;right:20px}}
 
 @media (max-width:600px){.th-t:not(.th-feat):not(.th-flow) img{margin:8px 0 8px 8px;width:112px;flex:0 0 112px;border-radius:5px;height:80px!important}}
 @media (prefers-reduced-motion:reduce){.th-t,.th-t img,.th-tx b::after{transition:none!important}}
@@ -529,6 +534,7 @@
     <nav class="th-ac th-ac3" aria-label="Simulators" data-aria-no="Simulatorer">
       <a href="da42-3d.html"><img src="img/training/ac-da42-c520.webp" srcset="img/training/ac-da42-c520.webp 520w, img/training/ac-da42-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="420" loading="lazy" decoding="async" alt="3D render of a Diamond DA42" data-alt-no="3D-bilde av en Diamond DA42"><div><b>DA42</b><span data-tx="a2">Twin piston, glass</span></div></a>
       <a href="a320-3d.html"><img src="img/training/ac-a320-c520.webp" srcset="img/training/ac-a320-c520.webp 520w, img/training/ac-a320-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="491" loading="lazy" decoding="async" alt="3D render of an Airbus A320" data-alt-no="3D-bilde av en Airbus A320"><div><b>Airbus A320</b><span data-tx="a4">Jet airliner</span></div></a>
+      <a href="#" class="th-req" data-reqplane="sim" data-reqplane-keep><span class="th-reqi" aria-hidden="true">+</span><div><b data-tx="aRq">Request your aircraft</b><span data-tx="aRqs">Send pictures and documents, and we build it</span></div></a>
     </nav>
   </div>
 
@@ -735,6 +741,7 @@
   <p class="tv-note"><span data-tx="note">Teaching models, not certified simulators. No EASA, Luftfartstilsynet or ATO endorsement is implied.</span><a href="sources.html" data-tx="noteGo">Data sources and licences</a></p>
 </main>
 <script src="lab.js?v=73"></script>
+<script src="reqplane.js?v=4"></script>
 <script>
 (function(){
 'use strict';
@@ -753,7 +760,7 @@ LAB.tx({
  q1:'A320 innflygingssjekkliste', q2:'Til stasjonen', q3:'Sett opp MCDU-en', q4:'Gate to gate, IFR', q4s:'Radio', q5:'Flow før avgang',
  rA:'Spør Flight Intelligence', rAgo:'Spør', rT:'Typerating og sjekker',
  m1:'Typerating', m2:'A320 simulatortest', m3:'Kontrollforberedelse', m4:'Radiodriller', m5:'737 FMC',
- a1:'Enmotors stempel', a2:'Tomotors stempel, glass', a3:'Tomotors turboprop', a4:'Jetfly', aAll:'Alle moduler i detalj ↓',
+ a1:'Enmotors stempel', a2:'Tomotors stempel, glass', a3:'Tomotors turboprop', a4:'Jetfly', aRq:'Ønsk deg ditt fly', aRqs:'Send bilder og dokumenter, så bygger vi det', aAll:'Alle moduler i detalj ↓',
  eb:'NORDAP · Trening',
    fA:'Flytyper', fPv:'I nettleseren, uten installasjon', fL:'Språk', fLv:'Engelsk og norsk; typerating på engelsk',
  x1:'Simulatorer', x1s:'6 flytyper, 2D og 3D', x2:'IFR-trener', x2s:'46 øvelser', x3:'Briefing', x3s:'Avganger og innflyginger, med poeng', x4:'Radio', x4s:'Radiodriller og gate to gate', x5:'MCDU-trener', x5s:'A320, 13 oppgaver', x6:'FMC-trener', x6s:'737, 17 oppgaver', fT:'Preflight fra IDENT til TAKEOFF REF, kryssjekken som PM, rullebanebytte og våt rullebane, direct to og intercept course, holding på et fix eller nåværende posisjon, ny marsjhøyde, navaid inhibit, FIX-ringer, nedstigningsprognoser og DES NOW, arrival og innflyging, diskontinuiteter, restriksjoner, diversjon og APPROACH REF. Med ND i MAP og PLAN. Steg for steg, eller bare fra papirene.',

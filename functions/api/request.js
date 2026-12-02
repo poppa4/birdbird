@@ -2,8 +2,10 @@
    No account needed. A visitor says which aircraft they want, with links and up to three small pictures they have the right
    to share. The request is kept in D1 and sent on by e-mail to the address in REQUEST_TO.
 
-   POST /api/request  { kind:'sim'|'flows'|'fix' (fix: a wrong or missing control name in a NORDAP cockpit), aircraft, variant?, want?, links?, name?, reply?, rights:true, images?:[{ name, data }] }
-        -> { ok:true, mailed:true|false }      images: base64 JPEG, each at most 400 kB, three at most
+   POST /api/request  { kind:'sim'|'flows'|'fix' (fix: a wrong or missing control name in a NORDAP cockpit), aircraft, variant?, want?, links?, name?, reply?, rights:true, images?:[{ name, data }], docs?:[{ name, data }] }
+        -> { ok:true, mailed:true|false }      images: base64 JPEG, each at most 400 kB, ten at most · docs: base64 PDF, each at most 3 MB, three at most
+   Pictures and documents are kept in plane_request_files in pieces of at most 900 000 characters (D1 rows are limited to
+   about 2 MB) until the mail has gone out, then deleted.
    errors { ok:false, error, message }: 400 bad_request · 403 bad_origin · 413 too_large · 429 rate_limited · 503 no_db
 
    Settings (Cloudflare Pages → Settings → Variables and secrets); the address is never in the code or sent to the browser:
@@ -18,14 +20,15 @@
    At most 5 requests per IP per day. Rows are deleted 90 days after they were mailed. */
 import { json, checkOrigin } from '../_lib/api.js';
 
-const MAX_BODY = 1500000, MAX_IMG = 400000 * 4 / 3 + 8, MAX_IMGS = 3, PER_DAY = 5, KEEP_SENT = 90 * 864e5, RESEND = 'https://api.resend.com/emails';
+const MAX_BODY = 20000000, MAX_IMG = 400000 * 4 / 3 + 8, MAX_IMGS = 10, MAX_DOC = 3 * 1048576 * 4 / 3 + 8, MAX_DOCS = 3, PART = 900000, PER_DAY = 5, KEEP_SENT = 90 * 864e5, RESEND = 'https://api.resend.com/emails';
 const schemaOk = new WeakMap();
 async function schema(db) {
   if (schemaOk.has(db)) return schemaOk.get(db);
   const p = db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS plane_requests (id TEXT PRIMARY KEY, t INTEGER NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, images TEXT NOT NULL DEFAULT \'[]\', ipk TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0)'),
     db.prepare('CREATE INDEX IF NOT EXISTS plane_requests_ipk ON plane_requests (ipk, t)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS plane_requests_sent ON plane_requests (sent, t)')
+    db.prepare('CREATE INDEX IF NOT EXISTS plane_requests_sent ON plane_requests (sent, t)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS plane_request_files (req TEXT NOT NULL, n INTEGER NOT NULL, part INTEGER NOT NULL, name TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (req, n, part))')
   ]).catch(e => { schemaOk.delete(db); throw e; });
   schemaOk.set(db, p); return p;
 }
@@ -63,11 +66,17 @@ export function clean(b) {
   if (o.aircraft.length < 2) bad(400, 'bad_request', 'Write which aircraft you want.');
   if (o.reply && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.reply)) bad(400, 'bad_request', 'That e-mail address does not look right. Correct it or leave it empty.');
   const imgs = Array.isArray(b.images) ? b.images : [];
-  if (imgs.length > MAX_IMGS) bad(413, 'too_large', 'Send at most three pictures.');
-  if (imgs.length && b.rights !== true) bad(400, 'bad_request', 'Tick the box that says you have the right to share the pictures.');
+  const docs = kind === 'fix' ? [] : Array.isArray(b.docs) ? b.docs : [];
+  if (imgs.length > MAX_IMGS) bad(413, 'too_large', 'Send at most ten pictures.');
+  if (docs.length > MAX_DOCS) bad(413, 'too_large', 'Send at most three documents.');
+  if ((imgs.length || docs.length) && b.rights !== true) bad(400, 'bad_request', 'Tick the box that says you have the right to share the pictures and documents.');
   const images = imgs.map((im, i) => { const data = String((im && im.data) || '').replace(/^data:image\/jpeg;base64,/, '');
     if (!data || data.length > MAX_IMG || !/^[A-Za-z0-9+/]+=*$/.test(data) || !data.startsWith('/9j/')) bad(413, 'too_large', 'A picture is too large or is not a JPEG. Try a smaller one.');
     return { name: (str(im.name, 60).replace(/[^\w.\- ]/g, '_').replace(/\.[^.]*$/, '') || 'picture-' + (i + 1)) + '.jpg', data }; });
+  docs.forEach((d, i) => { const data = String((d && d.data) || '').replace(/^data:application\/pdf;base64,/, '');
+    if (!data || data.length > MAX_DOC || !/^[A-Za-z0-9+/]+=*$/.test(data) || !data.startsWith('JVBER')) bad(413, 'too_large', 'A document is too large or is not a PDF. Send PDFs of at most 3 MB.');
+    images.push({ name: (str(d.name, 60).replace(/[^\w.\- ]/g, '_').replace(/\.[^.]*$/, '') || 'document-' + (i + 1)) + '.pdf', data }); });
+  o.nPics = imgs.length; o.nDocs = docs.length;
   return { o, images };
 }
 export function mailText(o, t) {
@@ -87,6 +96,7 @@ export function mailText(o, t) {
   if (o.variant) L.push(`Variant: ${o.variant}`);
   if (o.want) L.push('', o.kind === 'fix' ? 'What is wrong:' : 'What they want:', o.want);
   if (o.links) L.push('', 'Links (model, pictures, licence):', o.links);
+  if (o.nPics || o.nDocs) L.push('', `Attached: ${o.nPics || 0} picture(s), ${o.nDocs || 0} document(s)`);
   L.push('', `From: ${o.name || 'no name given'}${o.reply ? ' <' + o.reply + '>' : ''}`, `Sent: ${new Date(t).toISOString()}`);
   return L.join('\n');
 }
@@ -99,6 +109,12 @@ export async function send(env, o, images, t, fetcher) {
   try { const r = await (fetcher || fetch)(RESEND, { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) console.error('request mail refused', r.status, (await r.text()).slice(0, 300)); return r.ok; }
   catch (e) { console.error('request mail failed', e && e.message); return false; }
+}
+/* the pictures and documents of a request, put back together from their pieces */
+async function files(db, req) {
+  const rows = (await db.prepare('SELECT n, part, name, data FROM plane_request_files WHERE req = ?1 ORDER BY n, part').bind(req).all()).results || [];
+  const out = []; for (const r of rows) { if (!out[r.n]) out[r.n] = { name: r.name, data: '' }; out[r.n].data += r.data; }
+  return out.filter(Boolean);
 }
 export async function handleRequest(request, env, deps) {
   const now = (deps && deps.now) ? deps.now() : Date.now(), fetcher = deps && deps.fetch;
@@ -117,12 +133,14 @@ export async function handleRequest(request, env, deps) {
     const n = await db.prepare('SELECT COUNT(*) AS n FROM plane_requests WHERE ipk = ?1').bind(ipk).first();
     if (n && n.n >= PER_DAY) bad(429, 'rate_limited', 'You have sent several requests today. Try again tomorrow.');
     const id = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
-    await db.prepare('INSERT INTO plane_requests (id, t, kind, body, images, ipk, sent) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0)').bind(id, now, o.kind, JSON.stringify(o), JSON.stringify(images), ipk).run();
+    await db.prepare('INSERT INTO plane_requests (id, t, kind, body, images, ipk, sent) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0)').bind(id, now, o.kind, JSON.stringify(o), '[]', ipk).run();
+    const parts = []; images.forEach((f, n) => { for (let i = 0, p = 0; i < f.data.length; i += PART, p++) parts.push(db.prepare('INSERT INTO plane_request_files (req, n, part, name, data) VALUES (?1, ?2, ?3, ?4, ?5)').bind(id, n, p, f.name, f.data.slice(i, i + PART))); });
+    for (let i = 0; i < parts.length; i += 20) await db.batch(parts.slice(i, i + 20));
     // this request and any earlier ones that could not be mailed yet
     const rows = await db.prepare('SELECT id, t, body, images FROM plane_requests WHERE sent = 0 ORDER BY t DESC LIMIT 5').all(); let mailed = false;
     for (const r of (rows.results || [])) {
-      const ok = await send(env, JSON.parse(r.body), JSON.parse(r.images), r.t, fetcher); if (!ok) break;
-      await db.prepare('UPDATE plane_requests SET sent = ?2, images = \'[]\' WHERE id = ?1').bind(r.id, now).run(); if (r.id === id) mailed = true;
+      const ok = await send(env, JSON.parse(r.body), JSON.parse(r.images).concat(await files(db, r.id)), r.t, fetcher); if (!ok) break;
+      await db.batch([db.prepare('UPDATE plane_requests SET sent = ?2, images = \'[]\' WHERE id = ?1').bind(r.id, now), db.prepare('DELETE FROM plane_request_files WHERE req = ?1').bind(r.id)]); if (r.id === id) mailed = true;
     }
     await db.prepare('DELETE FROM plane_requests WHERE sent > 0 AND sent < ?1').bind(now - KEEP_SENT).run();
     return json({ ok: true, mailed });

@@ -6,20 +6,24 @@
   const T = {
     btn: ['Request your aircraft', 'Ønsk deg et fly'],
     h: ['Request your aircraft', 'Ønsk deg et fly'],
-    pSim: ['Tell us which aircraft you want as a simulator. We read every request, but cannot promise to build them all.', 'Fortell hvilket fly du ønsker som simulator. Vi leser alle ønsker, men kan ikke love å bygge alle.'],
+    pSim: ['Tell us which aircraft you want in NORDAP. Pictures of the cockpit and cabin, and documents such as checklists, manuals or panel drawings, let us build it faithfully. We read every request, but cannot promise to build them all.', 'Fortell hvilket fly du ønsker i NORDAP. Bilder av cockpit og kabin, og dokumenter som sjekklister, manualer eller paneltegninger, gjør at vi kan bygge det riktig. Vi leser alle ønsker, men kan ikke love å bygge alle.'],
     pFlows: ['Tell us which cockpit you want in the flow trainer. We read every request, but cannot promise to build them all.', 'Fortell hvilken cockpit du ønsker i flow-treneren. Vi leser alle ønsker, men kan ikke love å bygge alle.'],
     ac: ['Aircraft', 'Fly'], acPh: ['e.g. Embraer E190', 'f.eks. Embraer E190'],
     vr: ['Variant (optional)', 'Variant (valgfritt)'], vrPh: ['e.g. E190-E2, G1000, -600', 'f.eks. E190-E2, G1000, -600'],
     want: ['What do you want to train? (optional)', 'Hva vil du trene på? (valgfritt)'],
     links: ['Links to a 3D model, pictures or manuals (optional)', 'Lenker til 3D-modell, bilder eller manualer (valgfritt)'], linksPh: ['One link per line. Say which licence the model has if you know.', 'Én lenke per linje. Skriv gjerne hvilken lisens modellen har.'],
-    pics: ['Pictures of the cockpit (optional, up to 3)', 'Bilder av cockpiten (valgfritt, inntil 3)'],
-    rights: ['I took these pictures myself, or I have permission to share them.', 'Jeg har tatt bildene selv, eller har lov til å dele dem.'],
+    pics: ['Pictures of the cockpit and cabin (optional, up to 10)', 'Bilder av cockpit og kabin (valgfritt, inntil 10)'],
+    picsH: ['Panels straight on, switches readable. Large photos are made smaller before sending.', 'Panelene rett forfra, med lesbare brytere. Store bilder gjøres mindre før de sendes.'],
+    docs: ['Documents (optional, PDF, up to 3, max 3 MB each)', 'Dokumenter (valgfritt, PDF, inntil 3, maks 3 MB hver)'],
+    docsH: ['Checklists, a manual extract, panel drawings or your own SOPs.', 'Sjekklister, utdrag fra manualen, paneltegninger eller egne SOP-er.'],
+    rights: ['I took these pictures myself or have permission to share them and the documents.', 'Jeg har tatt bildene selv, eller har lov til å dele dem og dokumentene.'],
     name: ['Your name (optional)', 'Navnet ditt (valgfritt)'], reply: ['Your e-mail, if you want an answer (optional)', 'E-posten din, om du vil ha svar (valgfritt)'],
-    priv: ['Stored only to handle your request: pictures are removed when it has reached NORDAP, the rest 90 days later. ', 'Lagres bare for å behandle ønsket ditt: bildene fjernes når det har kommet fram til NORDAP, resten 90 dager senere. '], privL: ['Privacy', 'Personvern'],
+    priv: ['Stored only to handle your request: pictures and documents are removed when it has reached NORDAP, the rest 90 days later. ', 'Lagres bare for å behandle ønsket ditt: bilder og dokumenter fjernes når det har kommet fram til NORDAP, resten 90 dager senere. '], privL: ['Privacy', 'Personvern'],
     send: ['Send request', 'Send ønsket'], cancel: ['Cancel', 'Avbryt'], close: ['Close', 'Lukk'], sending: ['Sending…', 'Sender…'],
     done: ['Thank you. Your request has been received.', 'Takk. Ønsket ditt er mottatt.'],
     eAc: ['Write which aircraft you want.', 'Skriv hvilket fly du ønsker.'], eRights: ['Tick the box about the pictures first.', 'Kryss av i boksen om bildene først.'],
-    ePic: ['One of the pictures could not be read. Remove it and try again.', 'Et av bildene kunne ikke leses. Fjern det og prøv igjen.'], eMany: ['Choose at most three pictures.', 'Velg høyst tre bilder.'],
+    ePic: ['One of the pictures could not be read. Remove it and try again.', 'Et av bildene kunne ikke leses. Fjern det og prøv igjen.'], eMany: ['Choose at most ten pictures.', 'Velg høyst ti bilder.'],
+    eDoc: ['Documents must be PDF files of at most 3 MB, three at most.', 'Dokumentene må være PDF-filer på høyst 3 MB, høyst tre.'],
     eNet: ['The request could not be sent. Check your connection and try again.', 'Ønsket kunne ikke sendes. Sjekk nettforbindelsen og prøv igjen.'],
     eSrv: { bad_request: ['Something in the form is not right. Check the fields and try again.', 'Noe i skjemaet stemmer ikke. Sjekk feltene og prøv igjen.'], too_large: ['The pictures are too large. Use fewer or smaller pictures.', 'Bildene er for store. Bruk færre eller mindre bilder.'],
       rate_limited: ['You have sent several requests today. Try again tomorrow.', 'Du har sendt flere ønsker i dag. Prøv igjen i morgen.'], no_db: ['Requests cannot be received right now. Try again later.', 'Ønsker kan ikke tas imot akkurat nå. Prøv igjen senere.'] }
@@ -35,6 +39,7 @@
     + 'dialog.rq input[type=text],dialog.rq input[type=email],dialog.rq textarea{font:inherit;font-weight:400;padding:10px;border:1px solid #B9C4CC;border-radius:6px;background:#fff;color:inherit;min-height:44px;width:100%;box-sizing:border-box}dialog.rq textarea{min-height:70px;resize:vertical}'
     + 'dialog.rq .rq2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}@media(max-width:520px){dialog.rq .rq2{grid-template-columns:1fr}}'
     + 'dialog.rq .rqc{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px}dialog.rq .rqc input{width:22px;height:22px;flex:none;margin:0}'
+    + 'dialog.rq label small{font-weight:400;color:#5A6873;font-size:12.5px}dialog.rq input[type=file]{font:inherit;font-weight:400;font-size:13.5px}'
     + 'dialog.rq .rqh{position:absolute;left:-9999px}dialog.rq .rqm{min-height:20px;margin:0 0 10px;font-size:14px;color:#A32020}dialog.rq .rqm.ok{color:#17603A;font-weight:600}'
     + 'dialog.rq .rqa{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}dialog.rq .rqa button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid #13202A;background:#fff;color:#13202A;cursor:pointer}'
     + 'dialog.rq .rqa button.pri{background:#0B5CAD;border-color:#0B5CAD;color:#fff}dialog.rq .rqa button:disabled{opacity:.55;cursor:default}';
@@ -46,7 +51,8 @@
       + '<div class="rq2"><label><span data-k="ac"></span><input type="text" name="aircraft" maxlength="80" required autocomplete="off"></label><label><span data-k="vr"></span><input type="text" name="variant" maxlength="80" autocomplete="off"></label></div>'
       + '<label><span data-k="want"></span><textarea name="want" maxlength="1500"></textarea></label>'
       + '<label><span data-k="links"></span><textarea name="links" maxlength="1000"></textarea></label>'
-      + '<label><span data-k="pics"></span><input type="file" name="pics" accept="image/*" multiple></label>'
+      + '<label><span data-k="pics"></span><small data-k="picsH"></small><input type="file" name="pics" accept="image/*" multiple></label>'
+      + '<label><span data-k="docs"></span><small data-k="docsH"></small><input type="file" name="docs" accept="application/pdf,.pdf" multiple></label>'
       + '<label class="rqc" hidden><input type="checkbox" name="rights"><span data-k="rights"></span></label>'
       + '<div class="rq2"><label><span data-k="name"></span><input type="text" name="name" maxlength="80" autocomplete="name"></label><label><span data-k="reply"></span><input type="email" name="reply" maxlength="120" autocomplete="email"></label></div>'
       + '<p class="rqpv" style="font-size:12.5px;margin:0 0 12px"><span></span><a href="privacy.html#forms"></a></p>'
@@ -54,7 +60,8 @@
       + '<div class="rqm" role="status" aria-live="polite"></div><div class="rqa"><button type="button" data-x></button><button type="submit" class="pri"></button></div></form>';
     document.body.appendChild(dlg);
     const f = dlg.querySelector('form');
-    f.pics.addEventListener('change', () => { f.rights.closest('label').hidden = !f.pics.files.length; });
+    const rv = () => { f.rights.closest('label').hidden = !(f.pics.files.length || f.docs.files.length); };
+    f.pics.addEventListener('change', rv); f.docs.addEventListener('change', rv);
     dlg.querySelector('[data-x]').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     f.addEventListener('submit', e => { e.preventDefault(); submit(f); });
@@ -73,6 +80,8 @@
     if (preset) f.aircraft.value = preset;
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); f.aircraft.focus();
   }
+  /* any file -> base64 */
+  const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(file); });
   /* a picture file -> base64 JPEG of at most about 380 kB */
   async function shrink(file) {
     const url = URL.createObjectURL(file);
@@ -91,14 +100,17 @@
     } finally { URL.revokeObjectURL(url); }
   }
   async function submit(f) {
-    const sb = f.querySelector('[type=submit]'), files = [...f.pics.files];
+    const sb = f.querySelector('[type=submit]'), files = [...f.pics.files], dfiles = [...f.docs.files];
     if (f.aircraft.value.trim().length < 2) { msg(t('eAc')); f.aircraft.focus(); return; }
-    if (files.length > 3) { msg(t('eMany')); return; }
-    if (files.length && !f.rights.checked) { msg(t('eRights')); f.rights.focus(); return; }
+    if (files.length > 10) { msg(t('eMany')); return; }
+    if (dfiles.length > 3 || dfiles.some(x => x.size > 3 * 1048576 || !/\.pdf$/i.test(x.name) && x.type !== 'application/pdf')) { msg(t('eDoc')); return; }
+    if ((files.length || dfiles.length) && !f.rights.checked) { msg(t('eRights')); f.rights.focus(); return; }
     sb.disabled = true; msg(t('sending'), true);
     let images = [];
     try { for (const fl of files) images.push({ name: fl.name, data: await shrink(fl) }); } catch (e) { msg(t('ePic')); sb.disabled = false; return; }
-    const body = { kind, aircraft: f.aircraft.value, variant: f.variant.value, want: f.want.value, links: f.links.value, name: f.name.value, reply: f.reply.value, rights: f.rights.checked, images, website: f.website.value };
+    const docs = [];
+    try { for (const fl of dfiles) { const d = await b64(fl); if (!d.startsWith('JVBER')) throw new Error('not pdf'); docs.push({ name: fl.name, data: d }); } } catch (e) { msg(t('eDoc')); sb.disabled = false; return; }
+    const body = { kind, aircraft: f.aircraft.value, variant: f.variant.value, want: f.want.value, links: f.links.value, name: f.name.value, reply: f.reply.value, rights: f.rights.checked, images, docs, website: f.website.value };
     try {
       const r = await fetch('/api/request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); let j = null; try { j = await r.json(); } catch (e) {}
       if (r.ok && j && j.ok) { texts(true); msg(t('done'), true); return; }
