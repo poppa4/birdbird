@@ -244,6 +244,7 @@ const CYC={th:0,c:[0,0,0,0]};
 function sidePart(B,id,st,ex,dz,at,nc){ const g=B.part(id,st,ex,{at,noclip:!!nc}), gP=new B.THREE.Group(), gM=new B.THREE.Group(); g.add(gP); g.add(gM); const p=B.parts[id];
   p.exf=e=>{ gP.position.z=dz*e; gM.position.z=-dz*e; }; p.aoff=new B.THREE.Vector3(); p.exa=e=>p.aoff.set(0,0,dz*e); return [gP,gM]; }
 E3M.pist={
+  cyc:CYC,
   title:t2('four-cylinder piston engine','firesylindret stempelmotor'),
   intro:t2('A flat-four, air-cooled aircraft engine with the top half cut away through the cylinders. Each cylinder sucks, squeezes, burns and blows in turn (the label on each cylinder shows which). Press <b>Start the walk-through</b> to follow the mixture through cylinder 1; slow motion helps.',
     'En firesylindret, luftkjølt flymotor med boksermotor-oppsett, der den øvre halvdelen er skåret bort gjennom sylindrene. Hver sylinder suger, klemmer, brenner og blåser etter tur (merket på hver sylinder viser hvilket). Trykk <b>Start gjennomgangen</b> for å følge blandingen gjennom sylinder 1; sakte film hjelper.'),
