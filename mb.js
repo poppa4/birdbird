@@ -19,7 +19,7 @@ const kg=v=>nf(Math.round(v),0)+' kg', tt=v=>nf(v/1000,1)+' t', pc=v=>nf(v,1)+' 
 const thsT=p=>{ const v=M.ths(p); return (v>=0?'UP ':'DN ')+nf(Math.abs(v),1); };
 
 /* ---------------- state ---------------- */
-const S=Object.assign({mode:'mass',cm:600,cl:1.0,cw:0.8},M.DEF);
+const S=Object.assign({mode:'link',cm:600,cl:1.0,cw:0.8},M.DEF);
 const pax=()=>S.A+S.B+S.C, hold=()=>S.fwd+S.aft+S.bulk;
 
 /* ---------------- canvas helpers ---------------- */
@@ -47,8 +47,99 @@ function hatch(g,x,y,w,h,col){ g.save(); g.beginPath(); g.rect(x,y,w,h); g.clip(
 function draw(){ if(!ST.w) return; const g=ST.ctx, W=ST.w, H=ST.h; g.setTransform(ST.dpr,0,0,ST.dpr,0,0); g.clearRect(0,0,W,H);
   FS=depth()==='instructor'?1.12:W<520?0.88:1;
   const chip=el('chip'); let top=12; if(chip&&getComputedStyle(chip).position==='absolute'&&chip.offsetHeight) top=chip.offsetTop+chip.offsetHeight+14;
-  const end=S.mode==='mass'?drawMass(g,W,top):S.mode==='bal'?drawBal(g,W,top):S.mode==='env'?drawEnv(g,W,top):drawCargo(g,W,top);
+  const end=S.mode==='link'?drawLink(g,W,top):S.mode==='mass'?drawMass(g,W,top):S.mode==='bal'?drawBal(g,W,top):S.mode==='env'?drawEnv(g,W,top):drawCargo(g,W,top);
   const want=Math.round(end+10); if(Math.abs(want-H)>3) cv.style.height=want+'px'; }
+
+/* ---- How it connects: one load → mass × arm = moment → CG = Σ moment ÷ Σ mass → one point on the envelope ----
+   The three steps of the method on one figure, all driven by the same load. The row that changed last is lit in every step,
+   and the envelope keeps a ghost of the previous point so the move is visible. */
+const LK={last:null,hi:null,prev:null,dm:0,dmom:0};
+const LROWS=[['dom',t2('Aircraft (DOM)','Flyet (DOM)'),'#9AA8B5'],['A',t2('Cabin zone A','Kabinsone A'),C.blue],['B',t2('Cabin zone B','Kabinsone B'),C.blue],['C',t2('Cabin zone C','Kabinsone C'),C.blue],
+  ['fwd',t2('Forward hold','Fremre lasterom'),C.vio],['aft',t2('Aft hold','Bakre lasterom'),C.vio],['bulk',t2('Bulk hold','Bulkrom'),C.vio],['fuel',t2('Take-off fuel','Avgangsdrivstoff'),C.fuel]];
+function linkRows(){ const R=M.cg(S), rows=R.rows.map(r=>({k:r.k,m:r.m,arm:r.arm,mom:r.mom})); const fm=M.fuelMoment(S.tof);
+  rows.push({k:'fuel',m:S.tof,arm:S.tof?fm/S.tof:A.ARM.wing,mom:fm}); return {R,rows}; }
+function linkTrack(R){ const snap={A:S.A,B:S.B,C:S.C,fwd:S.fwd,aft:S.aft,bulk:S.bulk,tof:S.tof,trip:S.trip};
+  if(!LK.last){ LK.last=snap; LK.lastTo=R.to; return; }
+  const k=Object.keys(snap).find(x=>snap[x]!==LK.last[x]); if(!k) return;
+  const key=k==='tof'?'fuel':k, armK=key==='fuel'?null:A.ARM[key];
+  const dm=key==='trip'?0:(k==='tof'?snap.tof-LK.last.tof:(['A','B','C'].includes(k)?(snap[k]-LK.last[k])*A.PAX:snap[k]-LK.last[k]));
+  const dmom=key==='fuel'?M.fuelMoment(snap.tof)-M.fuelMoment(LK.last.tof):key==='trip'?0:dm*armK, now=performance.now();
+  if(key===LK.hi&&now-(LK.t||0)<2500){ LK.dm+=dm; LK.dmom+=dmom; } else { LK.hi=key; LK.prev=LK.lastTo; LK.dm=dm; LK.dmom=dmom; } LK.t=now;
+  LK.last=snap; LK.lastTo=R.to; }
+function stepH(g,n,title,x,y){ dot(g,x+9,y-4,9.5,'rgba(127,203,232,.16)',C.blue,1.3); txt(g,String(n),x+9,y,C.blue,'center',11,750,SANS); txt(g,title,x+26,y,C.txt,'left',12.5,700,SANS); }
+function drawLink(g,W,top){ const ph=W<560, {R,rows}=linkRows(); linkTrack(R);
+  const padX=ph?10:24, x0=padX, x1=W-padX; let y=top+18;
+  /* ① each load at its arm, on one beam; the beam balances at the CG */
+  stepH(g,1,L(ph?t2('Every load has a mass and an arm','Hver last har masse og arm'):t2('Every load has a mass and an arm: its distance from the datum','Hver last har en masse og en arm: avstanden fra datum')),x0,y);
+  const a0=-1, a1=34, X=a=>x0+(a-a0)/(a1-a0)*(x1-x0), by=y+(ph?96:122), hmax=ph?60:84, hb=m=>m>0?Math.max(3,hmax*Math.sqrt(m/A.DOM)):0, bw=ph?14:22;
+  if(window.CORE){ const s=(x1-x0)/(a1-a0); g.save(); g.globalAlpha=0.13; g.translate(X(A.NOSE+17.2),by+3.6*s); g.scale(-1,1); CORE.U.jet(g,{x:0,y:0,s,gear:0,eng:[1,1],tm:0}); g.restore(); }
+  line(g,X(0),by,X(33),by,'rgba(214,226,236,.55)',2.2);
+  line(g,X(0),y+12,X(0),by+30,C.amb,1.2,[4,3]); txt(g,'datum',X(0)+4,y+22,C.amb,'left',10,600,SANS);
+  for(let a=0;a<=30;a+=5){ line(g,X(a),by+22,X(a),by+27,C.axis,1); txt(g,a+(a===30?' m':''),X(a),by+39,C.dim,'center',9.5); }
+  line(g,X(0),by+22,X(33),by+22,C.axis,1);
+  const NM={dom:'DOM',A:'A',B:'B',C:'C',fwd:'FWD',aft:'AFT',bulk:'BLK'}, placed=[];
+  rows.forEach(r=>{ const row=LROWS.find(x=>x[0]===r.k), col=row[2], h=hb(r.m), cx=X(r.arm), on=LK.hi===r.k; if(!h) return; const w=r.k==='dom'?bw*2.2:bw;
+    if(on){ g.fillStyle='rgba(255,206,64,.22)'; g.fillRect(cx-w/2-4,by-h-5,w+8,h+5); }
+    g.fillStyle=col; g.globalAlpha=r.k==='dom'?0.55:0.95; g.fillRect(cx-w/2,by-h,w,h); g.globalAlpha=1;
+    if(on){ g.strokeStyle='#ffce40'; g.lineWidth=2; g.strokeRect(cx-w/2-2,by-h-2,w+4,h+2); }
+    if(r.k!=='dom') placed.push({l:cx-w/2-2,r:cx+w/2+2,t:by-h-2,b:by}); });
+  /* labels: name and mass above each block, lifted where they would collide */
+  rows.filter(r=>r.m>0).sort((p,q)=>(LK.hi===p.k)-(LK.hi===q.k)).forEach(r=>{ const on=LK.hi===r.k, h=hb(r.m), cx=X(r.arm);
+    const s1=(r.k==='fuel'?L(t2('FUEL','DRIVST.')):NM[r.k])+(ph?'':' '+nf(r.m/1000,1)+' t'), w=tw(g,s1,9.5,650,SANS)+6; let ly=by-h-6;
+    const hit=yy=>placed.some(q=>cx-w/2<q.r&&cx+w/2>q.l&&yy-10<q.b&&yy+2>q.t);
+    for(let n=0;n<10&&hit(ly);n++) ly-=12;
+    placed.push({l:cx-w/2,r:cx+w/2,t:ly-10,b:ly+2}); txt(g,s1,cx,ly,on?'#ffce40':r.k==='dom'?C.txt:C.mut,'center',9.5,650,SANS); });
+  /* the fulcrum: where the beam balances */
+  const xg=X(R.to.arm), okT=M.inEnv(R.to);
+  g.fillStyle=okT?C.ok:C.red; g.beginPath(); g.moveTo(xg,by+2); g.lineTo(xg-9,by+17); g.lineTo(xg+9,by+17); g.closePath(); g.fill();
+  tag(g,L(t2('balances here: CG','balanserer her: CG'))+' '+nf(R.to.arm,2)+' m',xg+14,by+11,okT?C.ok:C.red,'left',10.5);
+  y=by+62;
+  /* ② the load sheet: mass × arm = moment, then the sums */
+  stepH(g,2,L(t2('Mass × arm = moment. Add the masses and the moments','Masse × arm = moment. Summer massene og momentene')),x0,y); y+=14;
+  const cN=x0+(ph?0:8), cM=x0+(ph?W*0.52:W*0.42), cA=x0+(ph?W*0.70:W*0.56), cMo=x1-(ph?2:W*0.22), rh=ph?19:21, sz=ph?10:11.5;
+  txt(g,L(t2('Load','Last')),cN+14,y+12,C.dim,'left',9.5,600,SANS); txt(g,L(t2('mass, kg','masse, kg')),cM,y+12,C.dim,'right',9.5,600,SANS); txt(g,L(t2('arm, m','arm, m')),cA,y+12,C.dim,'right',9.5,600,SANS); txt(g,L(t2('moment, kg·m','moment, kg·m')),cMo,y+12,C.dim,'right',9.5,600,SANS);
+  y+=18; const maxMom=Math.max(...rows.map(r=>r.mom));
+  rows.forEach(r=>{ const row=LROWS.find(x=>x[0]===r.k), on=LK.hi===r.k;
+    if(on){ g.fillStyle='rgba(255,206,64,.13)'; g.fillRect(x0,y,x1-x0,rh); line(g,x0,y,x0,y+rh,'#ffce40',3); }
+    g.fillStyle=row[2]; g.fillRect(cN+2,y+rh/2-4,8,8);
+    txt(g,L(row[1]),cN+14,y+rh*0.68,on?'#fff':C.txt,'left',sz,on?700:500,SANS);
+    txt(g,nf(Math.round(r.m),0),cM,y+rh*0.68,C.txt,'right',sz); if(!ph) txt(g,'×',(cM+cA)/2-6,y+rh*0.68,C.dim,'center',sz);
+    txt(g,nf(r.arm,2),cA,y+rh*0.68,C.txt,'right',sz); if(!ph) txt(g,'=',(cA+cMo)/2-30,y+rh*0.68,C.dim,'center',sz);
+    txt(g,nf(Math.round(r.mom),0),cMo,y+rh*0.68,on?'#ffce40':C.txt,'right',sz,on?700:500);
+    if(!ph){ const bx=cMo+14, bwid=(x1-bx)*r.mom/maxMom; g.fillStyle=row[2]; g.globalAlpha=.55; g.fillRect(bx,y+rh/2-3,bwid,6); g.globalAlpha=1; }
+    y+=rh; });
+  line(g,x0,y+2,x1,y+2,'rgba(214,226,236,.45)',1.2); y+=4;
+  const Mt=R.to.m, Mo=R.to.mom;
+  txt(g,L(t2('Total','Sum'))+' Σ',cN+14,y+rh*0.72,C.txt,'left',sz+0.5,750,SANS); txt(g,nf(Math.round(Mt),0),cM,y+rh*0.72,C.txt,'right',sz+0.5,750); txt(g,nf(Math.round(Mo),0),cMo,y+rh*0.72,C.txt,'right',sz+0.5,750);
+  y+=rh+14;
+  /* the division that gives the CG, and the CG in % MAC */
+  const f1=`CG = ${nf(Math.round(Mo),0)} ÷ ${nf(Math.round(Mt),0)} = ${nf(R.to.arm,2)} m`, f2=`${nf(R.to.pct,1)} % MAC`;
+  g.fillStyle='rgba(127,203,232,.08)'; g.fillRect(x0,y-4,x1-x0,ph?52:40);
+  txt(g,ph?'Σ moment ÷ Σ mass':L(t2('CG = Σ moment ÷ Σ mass','CG = Σ moment ÷ Σ masse')),x0+10,y+12,C.mut,'left',10,600,SANS);
+  txt(g,f1,x0+10,y+(ph?30:30),C.txt,'left',ph?12:14,700);
+  const fx=ph?x0+10:x0+10+tw(g,f1,14,700)+18; txt(g,(ph?'':'→  ')+f2,ph?x1-10:fx,y+(ph?46:30),okT?C.ok:C.red,ph?'right':'left',ph?12:14,750);
+  if(!ph) txt(g,`(${nf(R.to.arm,2)} − ${nf(A.LEMAC,2)}) ÷ ${nf(A.MAC,2)} × 100`,x1-10,y+30,C.dim,'right',10);
+  const resX=ph?x1-60:fx+tw(g,'→  '+f2,14,750)/2, resY=y+(ph?50:36); y+=(ph?52:40)+26;
+  /* ③ the envelope: this mass and this CG is one point */
+  stepH(g,3,L(ph?t2('One CG at one mass = one point','Én CG ved én masse = ett punkt'):t2('That CG, at that mass, is one point on the envelope','Den CG-en, ved den massen, er ett punkt i konvolutten')),x0,y); y+=12;
+  const ex0=x0+(ph?34:52), ex1=x1-(ph?44:70), ey0=y+8, ey1=ey0+(ph?210:250), p0=8, p1=46, m0=40000, m1=80000;
+  const PX=p=>ex0+(clamp(p,p0,p1)-p0)/(p1-p0)*(ex1-ex0), MY=m=>ey1-(clamp(m,m0,m1)-m0)/(m1-m0)*(ey1-ey0);
+  for(let p=10;p<=45;p+=5){ line(g,PX(p),ey0,PX(p),ey1,C.grid,1); txt(g,p+(p===45?' % MAC':''),PX(p),ey1+14,C.dim,'center',9.5); }
+  for(let m=40000;m<=80000;m+=10000){ line(g,ex0,MY(m),ex1,MY(m),C.grid,1); txt(g,m/1000+' t',ex0-6,MY(m)+3,C.dim,'right',9.5); }
+  const env=[]; for(let m=M.MMIN;m<=A.MTOM;m+=500) env.push([PX(M.limits(m).f),MY(m)]); for(let m=A.MTOM;m>=M.MMIN;m-=500) env.push([PX(M.limits(m).a),MY(m)]);
+  g.fillStyle='rgba(113,204,147,.10)'; g.beginPath(); env.forEach(([x,yy],i)=>i?g.lineTo(x,yy):g.moveTo(x,yy)); g.closePath(); g.fill(); g.strokeStyle=C.ok; g.lineWidth=1.6; g.stroke();
+  [['MTOM',A.MTOM],['MLM',A.MLM],['MZFM',A.MZFM]].forEach(([n,m])=>{ line(g,ex0,MY(m),ex1,MY(m),'rgba(236,90,71,.55)',1,[5,4]); txt(g,n,ex1+4,MY(m)+3,C.red,'left',9.5,650); });
+  if(!ph){ txt(g,L(t2('forward limit','fremre grense')),PX(M.limits(50000).f)-6,MY(50000),C.ok,'right',9.5,600,SANS); txt(g,L(t2('aft limit','bakre grense')),PX(M.limits(50000).a)+6,MY(50000),C.ok,'left',9.5,600,SANS); }
+  /* fuel path, previous point, and the three points */
+  poly(g,R.load.map(p=>[PX(p.pct),MY(p.m)]),'rgba(240,180,64,.6)',1.4,[3,3]); poly(g,R.path.map(p=>[PX(p.pct),MY(p.m)]),'rgba(201,182,242,.7)',1.6);
+  if(LK.prev&&(Math.abs(LK.prev.pct-R.to.pct)>0.05||Math.abs(LK.prev.m-R.to.m)>20)){ dot(g,PX(LK.prev.pct),MY(LK.prev.m),6,null,'rgba(255,255,255,.35)',1.4); arrow(g,PX(LK.prev.pct),MY(LK.prev.m),PX(R.to.pct),MY(R.to.m),'#ffce40',1.8); }
+  const okZ=M.inEnv(R.zf), okL=M.inEnv(R.ld);
+  dot(g,PX(R.zf.pct),MY(R.zf.m),4.5,okZ?C.tl:C.red); dot(g,PX(R.ld.pct),MY(R.ld.m),4,okL?C.vio:C.red);
+  if(!ph){ txt(g,'ZFM',PX(R.zf.pct)+8,MY(R.zf.m)+12,okZ?C.tl:C.red,'left',9.5,650); txt(g,'LM',PX(R.ld.pct)+8,MY(R.ld.m)+4,okL?C.vio:C.red,'left',9.5,650); }
+  line(g,resX,resY,PX(R.to.pct),MY(R.to.m)-10,'rgba(255,255,255,.25)',1,[2,3]);
+  cgSym(g,PX(R.to.pct),MY(R.to.m),7.5,okT?'#fff':C.red);
+  tag(g,'TOM '+nf(R.to.m/1000,1)+' t · '+nf(R.to.pct,1)+' %',PX(R.to.pct)+12,MY(R.to.m)-14,okT?C.txt:C.red,'left',10.5);
+  return ey1+26; }
 
 /* ---- Masses: the build-up against the limits, and the traffic load each limit allows ---- */
 const LIMN={zfm:'MZFM',tom:'MTOM',lm:'MLM'};
@@ -210,14 +301,16 @@ function drawCargo(g,W,top){ const ph=W<760, F=M.floor(S.cm,S.cl,S.cw), HL=4.4, 
   return Math.max(leftEnd,y)+6; }
 
 /* ---------------- readout chip, legend, "what you're seeing" ---------------- */
-const VIEWS=[['mass',t2('Masses','Masser')],['bal',t2('Balance','Balanse')],['env',t2('Trim sheet','Trimark')],['cargo',t2('Cargo hold','Lasterom')]];
+const VIEWS=[['link',t2('How it connects','Slik henger det sammen')],['mass',t2('Masses','Masser')],['bal',t2('Balance','Balanse')],['env',t2('Trim sheet','Trimark')],['cargo',t2('Cargo hold','Lasterom')]];
 const ch=(i,b,cls)=>`<span><i>${i}</i><b${cls?` class="${cls}"`:''}>${b}</b></span>`;
 const limName=R=>R.gov.k==='tom'&&R.perf?'PLTOM':LIMN[R.gov.k];
 function status(){ const R=M.cg(S), Rm=M.masses(S), out=[]; if(!M.inEnv(R.zf)) out.push('ZFM'); if(!M.inEnv(R.to)) out.push('TOM'); if(!M.inEnv(R.ld)) out.push('LM');
   const op=[]; if(deepOn()){ if(M.inEnv(R.zf)&&!M.inEnv(R.zf,true)) op.push('ZFM'); if(M.inEnv(R.to)&&!M.inEnv(R.to,true)) op.push('TOM'); if(M.inEnv(R.ld)&&!M.inEnv(R.ld,true)) op.push('LM'); }
   return {R,Rm,out,op,mass:Rm.over.zfm||Rm.over.tom||Rm.over.lm,fwd:out.length&&R.to.pct<M.limits(M.clamp(R.to.m,M.MMIN,A.MTOM)).f||(!M.inEnv(R.zf)&&R.zf.pct<M.limits(R.zf.m).f)}; }
 function readout(){ let h='';
-  if(S.mode==='mass'){ const R=M.masses(S); h=ch(L(t2('Traffic load','Trafikklast')),kg(R.tl))+ch('ZFM',tt(R.zfm),R.over.zfm?'r':'')+ch('TOM',tt(R.tom),R.over.tom?'r':'')+ch('LM',tt(R.lm),R.over.lm?'r':'')
+  if(S.mode==='link'){ const R=M.cg(S), q=status(); h=ch(L(t2('Σ mass','Σ masse')),kg(R.to.m))+ch(L(t2('Σ moment','Σ moment')),nf(Math.round(R.to.mom),0)+' kg·m')
+    +ch('CG',nf(R.to.arm,2)+' m · '+pc(R.to.pct)+' MAC',M.inEnv(R.to)?'g':'r')+ch(L(t2('State','Status')),q.out.length?L(t2('outside','utenfor'))+': '+q.out.join(', '):q.mass?L(t2('mass limit exceeded','massegrense overskredet')):L(t2('inside the envelope','innenfor konvolutten')),q.out.length||q.mass?'r':'g'); }
+  else if(S.mode==='mass'){ const R=M.masses(S); h=ch(L(t2('Traffic load','Trafikklast')),kg(R.tl))+ch('ZFM',tt(R.zfm),R.over.zfm?'r':'')+ch('TOM',tt(R.tom),R.over.tom?'r':'')+ch('LM',tt(R.lm),R.over.lm?'r':'')
     +ch(L(t2('Allowed traffic load','Tillatt trafikklast')),kg(R.allowedTl)+' · '+limName(R),'a')+ch(L(R.under<0?t2('Overload','Overlast'):t2('Underload','Underlast')),kg(Math.abs(R.under)),R.under<0?'r':'g'); }
   else if(S.mode==='bal'){ const R=M.cg(S), F=M.forces(R.to.m,R.to.pct);
     h=ch(L(t2('Take-off CG','CG ved avgang')),pc(R.to.pct)+' MAC · '+nf(R.to.arm,2)+' m',M.inEnv(R.to)?'g':'r')+ch(L(t2('Zero fuel CG','CG uten drivstoff')),pc(R.zf.pct),M.inEnv(R.zf)?'':'r')+ch(L(t2('Landing CG','CG ved landing')),pc(R.ld.pct),M.inEnv(R.ld)?'':'r')
@@ -227,13 +320,22 @@ function readout(){ let h='';
   else { const F=M.floor(S.cm,S.cl,S.cw); h=ch(L(t2('Floor load','Gulvbelastning')),nf(F.fl,0)+' kg/m²',F.okF?'g':'r')+ch(L(t2('Running load','Løpende last')),nf(F.run,0)+' kg/m',F.okR?'g':'r')+ch(L(t2('Contact area','Kontaktflate')),nf(F.area,2)+' m²')+ch(L(t2('Largest mass here','Største masse her')),kg(F.maxMass)); }
   el('chip').innerHTML=h; const v=VIEWS.find(v=>v[0]===S.mode); el('xsv').textContent=v?L(v[1]):''; }
 function legend(){ const lg=(c,t,k)=>`<span><i class="${k||''}" style="--c:${c}"></i>${L(t)}</span>`; let s='';
-  if(S.mode==='mass') s=lg(C.bem,t2('basic empty mass','grunnleggende tommasse'))+lg(C.varc,t2('crew, catering (variable load)','besetning, catering (variabel last)'))+lg(C.tl,t2('traffic load','trafikklast'))+lg(C.fuel,t2('fuel','drivstoff'))+lg(C.red,t2('structural limit','strukturgrense'),'ln');
+  if(S.mode==='link') s=lg(C.bem,t2('the aircraft itself (DOM)','selve flyet (DOM)'))+lg(C.blue,t2('passengers','passasjerer'))+lg(C.vio,t2('holds','lasterom'))+lg(C.fuel,t2('fuel','drivstoff'))+lg('#ffce40',t2('what you changed last','det du endret sist'))+lg(C.ok,t2('certified envelope','sertifisert konvolutt'));
+  else if(S.mode==='mass') s=lg(C.bem,t2('basic empty mass','grunnleggende tommasse'))+lg(C.varc,t2('crew, catering (variable load)','besetning, catering (variabel last)'))+lg(C.tl,t2('traffic load','trafikklast'))+lg(C.fuel,t2('fuel','drivstoff'))+lg(C.red,t2('structural limit','strukturgrense'),'ln');
   else if(S.mode==='bal') s=lg(C.blue,t2('passengers','passasjerer'))+lg(C.vio,t2('hold load, and the tail force','last i rom, og kraften på halen'))+lg(C.fuel,t2('fuel','drivstoff'))+lg(C.ok,t2('allowed CG range at this mass','tillatt CG-område ved denne massen'));
   else if(S.mode==='env') s=lg(C.blue,t2('load ahead of the reference: index down','last foran referansen: indeks ned'),'ln')+lg(C.amb,t2('load behind it: index up; fuel going in','last bak den: indeks opp; drivstoff inn'),'ln')+lg(C.vio,t2('fuel burning off','drivstoff brennes'),'ln')+lg(C.ok,t2('certified envelope','sertifisert konvolutt'),'ln');
   else s=lg(C.ok,t2('within the limit','innenfor grensen'))+lg(C.red,t2('limit exceeded','grensen overskredet'))+lg(C.amb,t2('restraint','sikring'),'ln');
   el('vleg').innerHTML=s; }
 function see(){ let t;
-  if(S.mode==='mass'){ const R=M.masses(S);
+  if(S.mode==='link'){ const R=M.cg(S), row=LK.hi&&LROWS.find(x=>x[0]===LK.hi), pv=LK.prev;
+    if(LK.hi==='trip') t=t2('<b>Trip fuel only moves the landing point.</b> The take-off load is the same, so the sums and the take-off CG do not change. Follow the violet line down to the landing point as the fuel burns.','<b>Turdrivstoff flytter bare landingspunktet.</b> Lasten ved avgang er den samme, så summene og CG ved avgang endrer seg ikke. Følg den fiolette linja ned til landingspunktet mens drivstoffet brennes.');
+    else if(row&&pv&&LK.dm){ const add=LK.dm>0, aft=R.to.pct>pv.pct, arm=LK.hi==='fuel'?(LK.dmom/LK.dm):A.ARM[LK.hi], ahead=arm<pv.arm;
+      const en=`<b>${add?'You added':'You removed'} ${kg(Math.abs(LK.dm))} at ${nf(arm,2)} m.</b> That is ${add?'+':'−'}${nf(Math.round(Math.abs(LK.dmom)),0)} kg·m of moment. The load sits ${ahead?'ahead of':'behind'} the old CG (${nf(pv.arm,2)} m), so ${add===!ahead?'the CG moves aft':'the CG moves forward'}: ${pc(pv.pct)} → ${pc(R.to.pct)} MAC. The point on the envelope moves ${LK.dm>0?'up':'down'} (mass) and ${aft?'right':'left'} (CG).`;
+      const no=`<b>Du ${add?'la til':'fjernet'} ${kg(Math.abs(LK.dm))} ved ${nf(arm,2)} m.</b> Det er ${add?'+':'−'}${nf(Math.round(Math.abs(LK.dmom)),0)} kg·m moment. Lasten ligger ${ahead?'foran':'bak'} den gamle CG-en (${nf(pv.arm,2)} m), så ${add===!ahead?'CG flytter seg bakover':'CG flytter seg fremover'}: ${pc(pv.pct)} → ${pc(R.to.pct)} MAC. Punktet i konvolutten flytter seg ${LK.dm>0?'opp':'ned'} (masse) og ${aft?'til høyre':'til venstre'} (CG).`;
+      t=t2(en,no); }
+    else t=t2('<b>Three steps, one load.</b> ① Every load has a mass and an arm. ② Mass × arm is its moment; add all the masses and all the moments. ③ Σ moment ÷ Σ mass is the CG, and that CG at that mass is one point on the envelope. Move any slider: the same item lights up in all three steps, and the point shows where it moved from.','<b>Tre steg, én last.</b> ① Hver last har en masse og en arm. ② Masse × arm er momentet; summer alle massene og alle momentene. ③ Σ moment ÷ Σ masse er CG, og den CG-en ved den massen er ett punkt i konvolutten. Flytt en glidebryter: den samme lasten lyser opp i alle tre stegene, og punktet viser hvor det flyttet seg fra.');
+    if(!M.inEnv(R.to)) t={en:t.en+(R.to.pct<M.limits(clamp(R.to.m,M.MMIN,A.MTOM)).f?' <b>Now ahead of the forward limit:</b> move load aft.':' <b>Now behind the aft limit:</b> move load forward.'),no:t.no+(R.to.pct<M.limits(clamp(R.to.m,M.MMIN,A.MTOM)).f?' <b>Nå foran fremre grense:</b> flytt last bakover.':' <b>Nå bak bakre grense:</b> flytt last fremover.')}; }
+  else if(S.mode==='mass'){ const R=M.masses(S);
     t= R.over.fuel?t2('<b>More fuel than the tanks hold.</b> Take-off fuel plus taxi fuel cannot exceed the usable capacity of 18 700 kg.','<b>Mer drivstoff enn tankene rommer.</b> Avgangsdrivstoff pluss taksedrivstoff kan ikke overstige den brukbare kapasiteten på 18 700 kg.')
      : R.under<0?t2(`<b>Overloaded by ${kg(-R.under)}.</b> The ${limName(R)} limit is the one that is broken first. Take off traffic load, or, unless it is the MZFM, change the fuel.`,`<b>Overlastet med ${kg(-R.under)}.</b> ${limName(R)}-grensen er den som brytes først. Ta av trafikklast, eller endre drivstoffet, med mindre det er MZFM som begrenser.`)
      : R.gov.k==='zfm'?t2('<b>MZFM decides.</b> The zero fuel mass limit protects the wing root: fuel in the wings relieves the bending from the fuselage load, so above the MZFM any extra mass may only be fuel. More fuel does not cost traffic load here, until the MTOM or the MLM takes over.','<b>MZFM bestemmer.</b> Grensen for masse uten drivstoff beskytter vingeroten: drivstoff i vingene avlaster bøyningen fra lasten i flykroppen, så over MZFM kan ekstra masse bare være drivstoff. Mer drivstoff koster ikke trafikklast her, før MTOM eller MLM tar over.')
@@ -263,7 +365,7 @@ function advRo(){ const ro=(k,v)=>`<div class="rrow"><span>${L(k)}</span><b>${v}
 /* ---------------- views and controls ---------------- */
 function drawTabs(){ el('vtabs').innerHTML=VIEWS.map(([k,t])=>`<button type="button" role="tab" data-v="${k}" class="${k===S.mode?'on':''}" aria-selected="${k===S.mode}">${L(t)}</button>`).join(''); }
 el('vtabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setMode(b.dataset.v); });
-function setMode(m){ if(!VIEWS.some(v=>v[0]===m)) m='mass'; S.mode=m; el('xpanel').querySelectorAll('[data-pv]').forEach(d=>{ d.hidden=!d.dataset.pv.split(' ').includes(m); }); drawTabs(); drawPre(); upd(); }
+function setMode(m){ if(!VIEWS.some(v=>v[0]===m)) m='link'; S.mode=m; el('xpanel').querySelectorAll('[data-pv]').forEach(d=>{ d.hidden=!d.dataset.pv.split(' ').includes(m); }); drawTabs(); drawPre(); upd(); }
 LAB.add({},{'Passengers':'Passasjerer','Baggage and cargo':'Bagasje og frakt','Zone A, rows 1–10':'Sone A, rad 1–10','Zone B, rows 11–20':'Sone B, rad 11–20','Zone C, rows 21–30':'Sone C, rad 21–30',
  'Forward hold':'Fremre lasterom','Aft hold':'Bakre lasterom','Bulk hold':'Bulkrom','Take-off fuel':'Avgangsdrivstoff','Trip fuel':'Turdrivstoff','Taxi fuel':'Taksedrivstoff',
  'Performance-limited take-off mass':'Ytelsesbegrenset avgangsmasse','Mass of the item':'Kolliens masse','Length along the fuselage':'Lengde langs flykroppen','Width across the hold':'Bredde på tvers av rommet'});
@@ -292,6 +394,7 @@ const SCN={mass:[[t2('Typical flight','Vanlig flyging'),D],[t2('Full cabin, shor
    [t2('At the forward limit','Ved fremre grense'),{A:58,B:55,C:42,fwd:1500,aft:1000,bulk:100,tof:12000,trip:9000}],[t2('At the aft limit','Ved bakre grense'),{A:40,B:54,C:60,fwd:700,aft:2200,bulk:500,tof:12000,trip:9000}]],
  cargo:[[t2('Heavy item, small base','Tung kolli, liten flate'),{cm:600,cl:1.0,cw:0.8}],[t2('The same on a pallet','Den samme på pall'),{cm:600,cl:1.2,cw:1.0}],[t2('Long item across the hold','Lang kolli på tvers'),{cm:1500,cl:1.2,cw:2.2}],[t2('Turned lengthwise','Snudd på langs'),{cm:1500,cl:2.2,cw:1.2}]]};
 SCN.bal.forEach(x=>{ if(x[1]!==D) x[1].pl=A.MTOM; });
+SCN.link=[[t2('Balanced','Jevnt lastet'),D],[t2('Nose-heavy','Nesetung'),SCN.bal[1][1]],[t2('Tail-heavy','Haletung'),SCN.bal[2][1]],[t2('Ferry flight, empty cabin','Ferjeflyging, tom kabin'),{A:0,B:0,C:0,fwd:0,aft:0,bulk:0,tof:9000,trip:6000,pl:A.MTOM}]];
 SCN.env=[SCN.bal[0],SCN.bal[1],SCN.bal[2],[t2('Long sector, full tanks','Lang etappe, fulle tanker'),{A:45,B:50,C:45,fwd:1000,aft:1400,bulk:200,tof:18500,trip:15500,pl:A.MTOM}],[t2('Ferry flight, empty cabin','Ferjeflyging, tom kabin'),{A:0,B:0,C:0,fwd:0,aft:0,bulk:0,tof:9000,trip:6000,pl:A.MTOM}]];
 function drawPre(){ el('pre').innerHTML=(SCN[S.mode]||[]).map(([t],i)=>`<button type="button" class="btn" data-s="${i}">${L(t)}</button>`).join(''); }
 el('pre').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setS(SCN[S.mode][+b.dataset.s][1]); });
@@ -617,7 +720,7 @@ LAB.add({},{'Mass and balance':'Masse og balanse','NORDAP Virtual Labs · Mass a
 LAB.tx({lead:'Hvor mye kan flyet bære i dag, og hvor kan lasten ligge? Bygg massene opp fra tomt fly til landingsmasse, finn grensen som bestemmer lasten, og flytt så passasjerer, frakt og drivstoff og se tyngdepunktet vandre. Avslutt på trimarket og i lasterommet.'});
 function texts(){
   el('kin').textContent=L(t2('The ideas behind mass and balance, from the mass ladder to the hold floor.','Ideene bak masse og balanse, fra massestigen til lasteromsgulvet.'));
-  el('xLead').textContent=L(t2('One aircraft, four views. Load it in Masses and see which limit decides. In Balance, move the load and watch the centre of gravity and the force on the tail. Trim sheet shows the same load the way a load sheet does. Cargo hold checks one item against the floor.','Ett fly, fire visninger. Last det i Masser og se hvilken grense som bestemmer. I Balanse flytter du lasten og ser tyngdepunktet og kraften på halen. Trimark viser samme last slik et lasteark gjør. Lasterom sjekker én kolli mot gulvet.'));
+  el('xLead').textContent=L(t2('Start in How it connects: it shows the whole method on one picture. Change one load and follow it through all three steps: its arm, its moment in the sums, and where the point lands on the envelope. The other views go deeper: Masses for the limits, Balance for the forces, Trim sheet for the index, Cargo hold for the floor.','Start i Slik henger det sammen: den viser hele metoden i ett bilde. Endre én last og følg den gjennom alle tre stegene: armen, momentet i summene, og hvor punktet havner i konvolutten. De andre visningene går dypere: Masser for grensene, Balanse for kreftene, Trimark for indeksen, Lasterom for gulvet.'));
   el('tryLead').textContent=L(t2('Work it out first, then check. "Check it in the model" shows you why.','Regn det ut først, og sjekk. «Sjekk i modellen» viser deg hvorfor.'));
   el('foot').innerHTML=L(t2('<b>Model and limitations.</b> Teaching model, not for flight or for load planning. One generic aircraft the size of an A320 with rounded, illustrative values (DOM 42 500 kg, MZFM 61 000 kg, MTOM 78 000 kg, MLM 64 500 kg, 180 seats in three zones, three holds, wing and centre tanks). None of it is flight manual, weight and balance manual or load sheet data for a real aircraft. The CG envelope, the index formula, the trim scale, the fuel arms and the floor limits (730 kg/m², 1 100 kg/m) are simplified. The tail force is a balance of two forces about a fixed centre of lift with a fixed neutral point; it shows the direction and rough size of the effect only. Standard masses, weighing intervals and documentation follow EASA Air Operations (Regulation (EU) No 965/2012, CAT.POL.MAB.100 and CAT.POL.MAB.105 with AMC and GM). The topics follow the EASA syllabus for subject 031, Mass and balance.',
    '<b>Modell og begrensninger.</b> Undervisningsmodell, ikke for flyging eller lasteplanlegging. Ett generisk fly på størrelse med A320 med avrundede, illustrative verdier (DOM 42 500 kg, MZFM 61 000 kg, MTOM 78 000 kg, MLM 64 500 kg, 180 seter i tre soner, tre lasterom, vinge- og sentertanker). Ingenting er data fra flygehåndbok, vekt- og balansehåndbok eller lasteark for et virkelig fly. CG-konvolutten, indeksformelen, trimskalaen, drivstoffarmene og gulvgrensene (730 kg/m², 1 100 kg/m) er forenklet. Kraften på halen er en balanse mellom to krefter om et fast løftsenter med et fast nøytralpunkt; den viser bare retningen og omtrentlig størrelse på effekten. Standardmasser, veieintervaller og dokumentasjon følger EASA Air Operations (forordning (EU) nr. 965/2012, CAT.POL.MAB.100 og CAT.POL.MAB.105 med AMC og GM). Temaene følger EASAs pensum for fag 031, masse og balanse.'));
@@ -626,7 +729,7 @@ function all(){ texts(); drawTabs(); drawPre(); buildCtl(); drawTask(); drawDD()
 LAB.onLang(all);
 document.addEventListener('labdepth',all);
 LAB.start('mb');
-setMode('mass'); all();
+setMode('link'); all();
 /* Reset (the shell's button in the viewport bar): starting values, same view */
 const keepS=LAB.keep(S);
 LAB.reset(()=>{ const m=S.mode; keepS(); S.mode=m; setMode(m); all(); });

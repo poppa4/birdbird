@@ -22,7 +22,7 @@
 
 /* the mass and balance figure: one dark canvas, four views (masses, balance, trim sheet, cargo) */
 .mb-vp{background:radial-gradient(130% 100% at 50% 0%,#1d2832 0%,#121a21 55%,#0c1217 100%)}
-#mbv{display:block;width:100%;aspect-ratio:16/8.8;max-height:820px;touch-action:manipulation}
+#mbv{display:block;width:100%;aspect-ratio:16/8.8;max-height:1150px;touch-action:manipulation}
 .mb-vp .vchip{max-width:calc(100% - 20px);gap:2px 18px}.mb-vp .vchip b{font-size:12px}
 .mb-vp .vchip b.r{color:#FF8A78}.mb-vp .vchip b.a{color:#F0C470}.mb-vp .vchip b.g{color:#8EDDB0}
 .mb-vp .vchip small{color:var(--focus-dark);font-size:9.5px}
@@ -137,9 +137,9 @@ body.depth-instructor .tstep .q{font-size:20px}
       <details class="xpanel" id="xpanel" open aria-label="Controls">
         <summary class="xsum"><span>Controls</span><span class="xsv" id="xsv"></span></summary>
         <details class="xsec" open data-pv="mass"><summary>Load</summary><div id="ldCtl"></div></details>
-        <details class="xsec" open data-pv="bal env"><summary>Cabin</summary><div id="cabCtl"></div></details>
-        <details class="xsec" open data-pv="bal env"><summary>Holds</summary><div id="holdCtl"></div></details>
-        <details class="xsec" open data-pv="mass bal env"><summary>Fuel</summary><div id="fuCtl"></div></details>
+        <details class="xsec" open data-pv="link bal env"><summary>Cabin</summary><div id="cabCtl"></div></details>
+        <details class="xsec" open data-pv="link bal env"><summary>Holds</summary><div id="holdCtl"></div></details>
+        <details class="xsec" open data-pv="link mass bal env"><summary>Fuel</summary><div id="fuCtl"></div></details>
         <details class="xsec" open data-pv="cargo"><summary>Cargo item</summary><div id="cgoCtl"></div></details>
         <details class="xsec" open><summary>Scenarios</summary><div class="pre" id="pre"></div></details>
         <details class="xsec deep" data-pv="mass"><summary>Advanced</summary><div id="advCtl"></div><div class="ro2" id="advRo"></div></details>
@@ -172,7 +172,7 @@ body.depth-instructor .tstep .q{font-size:20px}
 <script src="concepts.js?v=15"></script>
 <script src="corepic.js?v=14"></script>
 <script src="mbcore.js?v=1"></script>
-<script src="mb.js?v=1"></script>
-<script src="pic-mb.js?v=1"></script>
+<script src="mb.js?v=5"></script>
+<script src="pic-mb.js?v=5"></script>
 </body>
 </html>
