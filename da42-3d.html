@@ -239,7 +239,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
       </div>
       <aside class="drawer" id="drawer" aria-label="Procedures"><div class="din">
         <div class="tabs" role="tablist" aria-label="Procedures"><button data-t="ck" class="on" role="tab" aria-selected="true">Checklist</button><button data-t="fl" role="tab" aria-selected="false">Failures</button><button data-t="sp" role="tab" aria-selected="false">Speeds</button></div>
-        <div id="tabCk"><div id="ownck"></div></div>
+        <div id="tabCk"><div id="d4ck"></div><div id="ownck"></div></div>
         <div id="tabFl" hidden></div><div id="tabSp" hidden></div>
       </div></aside>
     </div>
@@ -351,6 +351,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <script src="da42panel.js?v=13"></script>
 <script src="da42procs.js?v=5"></script>
 <script src="ownck.js?v=6"></script>
+<script src="da42ck.js?v=2"></script>
 <script src="otw.js?v=23"></script>
 <script src="fleet.js?v=4"></script>
 <script src="world.js?v=41"></script>
@@ -476,6 +477,9 @@ function pickEx(k){ PR.k=null; UI.scen=k; resetMission(); }
 const EXG={apron:'gnd',takeoff:'gnd'};
 function toggleAuto(){ if(AF.on) AF.off('toggle'); else { if(PR.k||(UI.scen!=='air'&&UI.scen!=='free')) pickProc(AIRK); AF.engage(); } airUI(); }
 let AIRUI=null, DB=null;
+var CK4=null; // the checklist panel (set up further down)
+/* which standard checklist fits the start */
+function ckStart(){ if(UI.scen!=='air') return UI.scen; const D=AF.D||{}; return D.mode==='dep'?'to':D.mode==='free'?'free':'app'; }
 function resetMission(){
   const sc=SCEN.find(x=>x.k===UI.scen);
   AF.off('reset',true); AF.setProc(sc.k==='air'?AIRK:'free',AIRCAPS); F.WORLD.gsOut=false;
@@ -491,7 +495,7 @@ function resetMission(){
   S.autotrim=el('autoTrim').checked; holdPitch=null;
   sysDefault(false); if(sc.post) procSet(sc.post); if(sc.k==='takeoff'){ SYS.pumpL=SYS.pumpR=1; SYS.land=1; SYS.park=0; } if(!S.ground) SYS.pitot=1;
   if(sc.k==='air') airSetup();
-  PR.k=null; fxReset(); hlCtl(null); pill(null); lastO=null; airUI(); if(DB) DB.start();
+  PR.k=null; fxReset(); hlCtl(null); pill(null); lastO=null; airUI(); if(DB) DB.start(); if(CK4) CK4.reset(ckStart());
   if(sc.k!=='air'){ SH.hideCard(); if(sc.brief&&sc.brief.en) SH.say(L(sc.brief),'',8000); }
 }
 
@@ -880,15 +884,19 @@ const ownCtl=k=>{ const c=CKD[k]; if(!c) return null; return String(c.ctl).repla
 /* outcome of a failure scenario: every key has held at least once (any order) */
 const critFn=keys=>{ const got={}, mm={}; return ()=>{ for(const k of keys){ if(!got[k]&&CKD[k]&&CKD[k].f(pctx(),mm[k]||(mm[k]={}))) got[k]=1; } return keys.every(k=>got[k]); }; };
 const OCK=OWNCK.mount({type:'DA42',box:el('ownck'),L,pred:k=>{ const c=CKD[k]; return c?!!c.f(pctx(),ownMemo[k]||(ownMemo[k]={})):false; },ctl:ownCtl,
-  hl:id=>hlCtl(id),clock:()=>DB?DB.t:0,show:showCtl});
+  hl:id=>{ if(!CK4||CK4.src==='own') hlCtl(id); },clock:()=>DB?DB.t:0,show:showCtl});
+/* NORDAP's own DA42 checklist (da42ck.js) beside the student's own: Standard | My own */
+CK4=DA42CK.mount({box:el('d4ck'),own:el('ownck'),ownActive:()=>!!OWNCK.getRec('DA42'),L,ctx:pctx,ck:CKD,ctl:ownCtl,show:showCtl,
+  hl:id=>hlCtl(id),onSrc:s=>{ if(s==='own') OCK.render(); else hlCtl(null); }});
+CK4.reset(ckStart());
 /* "Show me" in the checklist: zoom to the smallest panel area that holds the control, mark it and say what to set */
 function showCtl(id,text){ const c=id==='pwr'?'pwr':id, o=P.byId[c]; let reg=P.REG[id]?id:null;
   if(!reg&&o){ const x=o.c.x, y=o.c.y; let best=null, ba=1e12; for(const k in P.REG){ const r=P.REG[k]; if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]&&r[2]*r[3]<ba){ ba=r[2]*r[3]; best=k; } } reg=best; }
   if(reg) zoomTo(reg); hlCtl(id); if(text) SH.say(text,'',4000); }
-LAB.onLang(()=>OCK.render());
+LAB.onLang(()=>{ OCK.render(); CK4.render(); });
 /* own checklist: which section to open for a failure */
 const ownKinds=(kind,i,air)=>kind==='fire'?(air?'fire_air':'fire_gnd'):kind==='alt'?'alt':kind==='ecuA'?'ecu':kind==='gear'?'gear':kind==='pfd'?'pfd':['eng'];
-function ownFailure(kinds,alert){ if(OCK.failure(kinds,alert)){ setDrawer(true); SH.tab('ck'); } }
+function ownFailure(kinds,alert){ if(OCK.failure(kinds,alert)){ CK4.useOwn(); setDrawer(true); SH.tab('ck'); } }
 function procSet(kind){
   const run=()=>{ SYS.engL=SYS.engR=1; SYS.strobe=1; S.eng.forEach(e=>{ e.run=true; e.off=false; e.feather=false; e.rpm=710; e.oilP=2.5; }); };
   if(kind==='cold'||kind==='powered'||kind==='running'){
@@ -934,7 +942,7 @@ function hlCtl(id){ P.svg.querySelectorAll('g.ctl.hl').forEach(g=>g.classList.re
   if(!id) return; const c=id==='pwr'?'pwr':id; const o=P.byId[c]; if(o) o.g.classList.add('hl'); else if(el(id)) el(id).classList.add('hl'); }
 function pill(t,cls){ if(!t){ SH.step(null); return; } if(cls) SH.say(t,cls); else SH.step(t); }
 function procTick(dt){
-  fxTick(dt); OCK.tick(dt);
+  fxTick(dt); if(CK4&&CK4.src==='std') CK4.tick(dt); else OCK.tick(dt);
   const p=PR.k?PROCS.find(x=>x.k===PR.k):null; if(!p) return; PR.t+=dt; PC.dt=dt;
   if(!PR.failed&&failDue(p.fail)) failNow(p);
 }
