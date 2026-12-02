@@ -72,9 +72,9 @@ into a few materials (five paints, seat fabric, carpet, glareshield leather), sm
 and the material colour times the baked light is written per vertex (`models/a320-shell.bin`, one draw call, no textures).
 The sun patches are gone from the bake (per-vertex shadows read as dents); a soft key from the windshield gives the form.
 
-## Structure from the owner's own model (2026-11-25)
+## Structure from the owner's licensed model (2026-11-25)
 
-The structure comes from Daniel Nilsson's own Blender model of the flight deck (A320neo-cockpit.blend, no materials; the source file is kept by him, not in this repository). It is the same size as
+The structure comes from a 3D model the owner bought: “Airbus A320neo cockpit” by visvakrt, CGTrader Royalty Free License (A320neo-cockpit.blend, no materials). It is not open source and not GPL: the source file is kept by the owner and must never be added to this repository, and the structure made from it may not be copied or taken out of NORDAP. It is the same size as
 the FlightGear deck, so it is used unscaled for everything around the panels: window frames and posts, roof and sun visors,
 side consoles, seats, floor, back wall. The panels, the glareshield hood, the pedestal and the beam over the windshield stay
 FlightGear's (they are what the panel pictures were rendered from).
@@ -85,7 +85,7 @@ FlightGear's (they are what the panel pictures were rendered from).
 page's eye points, turns them towards the eye, bakes the light and gives them four clean materials by where the part lies
 (lining, seat cover, carpet, console slate; hand controls dark).
 
-## The owner's structure becomes the standard (2026-11-25)
+## The licensed structure becomes the standard (2026-11-25)
 
 `a320-3d.html` now loads `models/a320-shell-test.bin` (the structure above) by default; `?old=1` still shows the FlightGear
 structure (`models/a320-shell.bin`). The file is cleaned after `shell.py` by `neo_clean.py` (with `shellbin.py`, which reads
