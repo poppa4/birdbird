@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Virtual Labs · NORDAP</title>
-<meta name="description" content="26 interactive labs in seven subject areas, from aerodynamics and meteorology to engines, performance and air law. Principles for every aircraft; numbers from an illustrative A320 model.">
+<meta name="description" content="26 interactive labs in eight subject areas, from aerodynamics and meteorology to engines, performance and air law. Principles for every aircraft; numbers from an illustrative A320 model.">
 <link rel="canonical" href="https://nordap.eu/lab">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
 <meta property="og:title" content="Virtual Labs · NORDAP">
-<meta property="og:description" content="26 interactive labs in seven subject areas, from aerodynamics and meteorology to engines, performance and air law. Principles for every aircraft; numbers from an illustrative A320 model.">
+<meta property="og:description" content="26 interactive labs in eight subject areas, from aerodynamics and meteorology to engines, performance and air law. Principles for every aircraft; numbers from an illustrative A320 model.">
 <meta property="og:url" content="https://nordap.eu/lab">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
 <meta property="og:image:width" content="1200">
@@ -524,7 +524,7 @@
 .th-find input{flex:1;min-width:0;border:0;padding:9px 10px;font:inherit;font-size:14.5px;background:#fff;color:inherit}
 .th-find input:focus{outline:none}.th-find:focus-within{border-color:var(--accent,#1F5A8F);box-shadow:0 0 0 2px rgba(31,90,143,.15)}
 .th-find button{border:0;padding:0 14px;background:var(--nv);color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
-/* the seven areas in detail: one row each, picture, the labs in order, where to start */
+/* the eight areas in detail: one row each, picture, the labs in order, where to start */
 .ar-l{display:flex;flex-direction:column;gap:14px}
 .lba{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(0,300px);gap:0;background:var(--sheet,#fff);border:1px solid var(--rule-2,#DCE3E4);border-radius:10px;overflow:hidden;scroll-margin-top:24px;transition:border-color .15s,box-shadow .15s}
 .lba:hover{border-color:var(--rule,#C6D0D3);box-shadow:0 14px 30px -26px rgba(19,32,42,.5)}
@@ -601,13 +601,13 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Virtual Labs">
-<script src="site.js?v=158"></script>
+<script src="site.js?v=159"></script>
 <main class="tv pf lb" id="main">
 
   <div class="th">
     <header class="th-head">
       <h1 data-tx="h1">Virtual Labs</h1>
-      <p data-tx="lede">The theory behind flying, as models you can move. Seven subject areas and human factors, every lab built the same way.</p>
+      <p data-tx="lede">The theory behind flying, as models you can move. Eight subject areas and human factors, every lab built the same way.</p>
     </header>
     <ol class="pf-flow" aria-label="How every lab works" data-aria-no="Slik er hver lab bygget">
       <li><a href="tunnel.html#concepts"><i>1</i><span><b data-tx="s1">Key concepts</b><small data-tx="s1s">The basics first, step by step</small></span></a></li>
@@ -619,12 +619,12 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
       <div class="lb-cards">
         <a class="lb-c" href="tunnel.html"><img src="img/front/labs/v2/pof-card-440.webp" srcset="img/front/labs/v2/pof-card-440.webp 440w, img/front/labs/v2/pof-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" fetchpriority="high" decoding="async" alt="A wing section in a CFD-style flow field, blue suction above and red pressure below."><span class="lb-tx"><small>01</small><b data-tx="lA1">Aerodynamics</b><span data-tx="lA1s">Lift, stall, stability and Mach.</span></span></a>
         <a class="lb-c" href="pressure.html"><img src="img/front/labs/v2/met-card-440.webp" srcset="img/front/labs/v2/met-card-440.webp 440w, img/front/labs/v2/met-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" fetchpriority="high" decoding="async" alt="A mature cumulonimbus with its anvil, seen from cruise altitude at dusk."><span class="lb-tx"><small>02</small><b data-tx="lA2">Meteorology</b><span data-tx="lA2s">Pressure, clouds, fronts and storms.</span></span></a>
-        <a class="lb-c" href="gennav.html"><img src="img/front/labs/v2/nav-card-440.webp" srcset="img/front/labs/v2/nav-card-440.webp 440w, img/front/labs/v2/nav-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" fetchpriority="high" decoding="async" alt="An airliner on final approach with the localizer and glide path drawn as beams."><span class="lb-tx"><small>03</small><b data-tx="lA3">Navigation</b><span data-tx="lA3s">Wind triangle to the ILS.</span></span></a>
-        <a class="lb-c" href="airdata.html"><img src="img/front/labs/v2/inst-card-440.webp" srcset="img/front/labs/v2/inst-card-440.webp 440w, img/front/labs/v2/inst-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" fetchpriority="high" decoding="async" alt="The pitot probe and static ports on an airliner nose."><span class="lb-tx"><small>04</small><b data-tx="lA4">Instruments</b><span data-tx="lA4s">Air data, gyros and automation.</span></span></a>
-        <a class="lb-c" href="engines.html"><img src="img/front/labs/v2/sys-card-440.webp" srcset="img/front/labs/v2/sys-card-440.webp 440w, img/front/labs/v2/sys-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="A turbofan engine under an airliner wing, with airflow drawn into the intake."><span class="lb-tx"><small>05</small><b data-tx="lA5">Systems</b><span data-tx="lA5s">Engines, hydraulics, electrics.</span></span></a>
-        <a class="lb-c" href="performance.html"><img src="img/front/labs/v2/perf-card-440.webp" srcset="img/front/labs/v2/perf-card-440.webp 440w, img/front/labs/v2/perf-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="An airliner rotating on take-off at dusk."><span class="lb-tx"><small>06</small><b data-tx="lA6">Performance</b><span data-tx="lA6s">V1, runway, climb and fuel.</span></span></a>
-        <a class="lb-c" href="airspace.html"><img src="img/front/labs/v2/law-card-440.webp" srcset="img/front/labs/v2/law-card-440.webp 440w, img/front/labs/v2/law-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="Stepped airspace volumes over a Nordic fjord landscape."><span class="lb-tx"><small>07</small><b data-tx="lA7">Air law</b><span data-tx="lA7s">Airspace classes and VMC minima.</span></span></a>
-        <a class="lb-c" href="orientation.html"><img src="img/front/labs/v2/hf-card-440.webp" srcset="img/front/labs/v2/hf-card-440.webp 440w, img/front/labs/v2/hf-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="A night approach to a runway beside dark water, seen through the windscreen."><span class="lb-tx"><small>08</small><b data-tx="lA8">Human factors</b><span data-tx="lA8s">Illusions and disorientation.</span></span></a>
+        <a class="lb-c" href="gennav.html"><img src="img/front/labs/v2/gnav-card-440.webp" srcset="img/front/labs/v2/gnav-card-440.webp 440w, img/front/labs/v2/gnav-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" fetchpriority="high" decoding="async" alt="The Earth from space with the great-circle route from Oslo to New York and the rhumb line."><span class="lb-tx"><small>03</small><b data-tx="lA3">General navigation</b><span data-tx="lA3s">The Earth, time, charts and DR.</span></span></a>
+        <a class="lb-c" href="radionav.html"><img src="img/front/labs/v2/rnav-card-440.webp" srcset="img/front/labs/v2/rnav-card-440.webp 440w, img/front/labs/v2/rnav-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="An airliner on final approach with the localizer and glide path drawn as beams."><span class="lb-tx"><small>04</small><b data-tx="lA9">Radio navigation</b><span data-tx="lA9s">NDB and VOR to the ILS.</span></span></a>
+        <a class="lb-c" href="airdata.html"><img src="img/front/labs/v2/inst-card-440.webp" srcset="img/front/labs/v2/inst-card-440.webp 440w, img/front/labs/v2/inst-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" fetchpriority="high" decoding="async" alt="The pitot probe and static ports on an airliner nose."><span class="lb-tx"><small>05</small><b data-tx="lA4">Instruments</b><span data-tx="lA4s">Air data, gyros and automation.</span></span></a>
+        <a class="lb-c" href="engines.html"><img src="img/front/labs/v2/sys-card-440.webp" srcset="img/front/labs/v2/sys-card-440.webp 440w, img/front/labs/v2/sys-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="A turbofan engine under an airliner wing, with airflow drawn into the intake."><span class="lb-tx"><small>06</small><b data-tx="lA5">Systems</b><span data-tx="lA5s">Engines, hydraulics, electrics.</span></span></a>
+        <a class="lb-c" href="performance.html"><img src="img/front/labs/v2/perf-card-440.webp" srcset="img/front/labs/v2/perf-card-440.webp 440w, img/front/labs/v2/perf-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="An airliner rotating on take-off at dusk."><span class="lb-tx"><small>07</small><b data-tx="lA6">Performance</b><span data-tx="lA6s">V1, runway, climb and fuel.</span></span></a>
+        <a class="lb-c" href="airspace.html"><img src="img/front/labs/v2/law-card-440.webp" srcset="img/front/labs/v2/law-card-440.webp 440w, img/front/labs/v2/law-card-688.webp 688w" sizes="(max-width:860px) 50vw, 240px" width="688" height="1024" loading="lazy" decoding="async" alt="Stepped airspace volumes over a Nordic fjord landscape."><span class="lb-tx"><small>08</small><b data-tx="lA7">Air law</b><span data-tx="lA7s">Airspace classes and VMC minima.</span></span></a>
       </div>
       <aside class="th-rail" aria-label="Your labs" data-aria-no="Dine labber">
         <section class="th-cont"><h2 data-tx="cC">Continue</h2><div id="lbCont"><a href="tunnel.html"><img src="img/front/labs/v2/pof-thumb.webp" alt=""><div><b data-tx="cN">Wind tunnel</b><span data-tx="cS">New here? Start with the first lab.</span></div><em data-tx="cGo">Start →</em></a></div></section>
@@ -641,7 +641,7 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
     </div>
   </div>
 
-  <!-- the seven areas -->
+  <!-- the eight areas -->
   <section class="tv-sec" id="areas" aria-labelledby="h-areas">
     <div class="tv-sh">
       <div><span class="n" aria-hidden="true" id="arN">7 · 24</span><h2 id="h-areas" data-tx="aH">Subject areas</h2></div>
@@ -655,31 +655,31 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
   <section class="tv-more" id="more" aria-labelledby="h-more">
     <div class="tv-more-h">
       <h2 id="h-more" data-tx="xH">More</h2>
-      <p data-tx="xP">Outside the seven areas.</p>
+      <p data-tx="xP">Outside the eight areas.</p>
     </div>
     <ul class="tv-more-l" id="moreL"></ul>
   </section>
 
   <p class="tv-note" data-tx="note">Teaching models for understanding, not a question bank. Follow the AIP, the flight manual and your operator’s procedures for numbers you fly with.</p>
 </main>
-<script src="lab.js?v=64"></script>
+<script src="lab.js?v=65"></script>
 <script>
 (function(){
 'use strict';
 LAB.tx({
- h1:'Virtual Labs', lede:'Teorien bak flygingen, som modeller du kan bevege. Sju fagområder og menneskelige faktorer, hver lab bygget på samme måte.',
+ h1:'Virtual Labs', lede:'Teorien bak flygingen, som modeller du kan bevege. Åtte fagområder og menneskelige faktorer, hver lab bygget på samme måte.',
  s1:'Nøkkelbegreper', s1s:'Det grunnleggende først', s2:'Modellen', s2s:'Endre den og se hva som skjer', s3:'Prøv selv', s3s:'Korte oppgaver i modellen', s4:'Test deg selv', s4s:'Det viktigste og en kort quiz',
  fK:'Område 01 · Start her', fH:'Aerodynamikk', fP:'Hvordan vingen lager løft, fra angrepsvinkel til Mach.', fB1:'En 3D-vindtunnel med levende luftstrøm', fB2:'Stall, stabilitet og lastfaktor', fB3:'Motorstans og VMC', fGo:'Åpne vindtunnelen', fAlt:'Alle fem labbene',
  rK:'Område 02', rH:'Meteorologi', rP:'Trykk og vind først, så været som former hver flytur.', rB1:'Et tordenvær bygget i 3D', rB2:'Fly gjennom en front', rB3:'Ising, turbulens og meldingene', rGo:'Åpne stormlabben', rAlt:'Alle seks labbene',
  tNv:'Navigasjon', tNvL:'Vindtrekant til ILS.', tIn:'Instrumenter', tInL:'Hva de måler.', tSy:'Systemer', tSyL:'Motorer og systemer.', tPf:'Ytelse', tPfL:'V1, bane og drivstoff.',
- lA1:'Aerodynamikk', lA1s:'Løft, stall, stabilitet og Mach.', lA2:'Meteorologi', lA2s:'Trykk, skyer, fronter og uvær.', lA3:'Navigasjon', lA3s:'Vindtrekant til ILS.', lA4:'Instrumenter', lA4s:'Lufttrykk, gyroer og automatikk.', lA5:'Systemer', lA5s:'Motorer, hydraulikk, elektrisk.', lA6:'Ytelse', lA6s:'V1, bane, stigning og drivstoff.', lA7:'Luftfartsrett', lA7s:'Luftromsklasser og VMC-minima.', lA8:'Menneskelige faktorer', lA8s:'Illusjoner og desorientering.',
+ lA1:'Aerodynamikk', lA1s:'Løft, stall, stabilitet og Mach.', lA2:'Meteorologi', lA2s:'Trykk, skyer, fronter og uvær.', lA3:'Generell navigasjon', lA3s:'Jorden, tid, kart og dødregning.', lA9:'Radionavigasjon', lA9s:'NDB og VOR til ILS.', lA4:'Instrumenter', lA4s:'Lufttrykk, gyroer og automatikk.', lA5:'Systemer', lA5s:'Motorer, hydraulikk, elektrisk.', lA6:'Ytelse', lA6s:'V1, bane, stigning og drivstoff.', lA7:'Luftfartsrett', lA7s:'Luftromsklasser og VMC-minima.', lA8:'Menneskelige faktorer', lA8s:'Illusjoner og desorientering.',
  cC:'Fortsett', cN:'Vindtunnel', cS:'Ny her? Start med den første labben.', cGo:'Start →',
  sH:'Finn et emne', sL:'Søk i labber og emner', sGo:'Søk',
  qH:'Hurtigstart', q1:'Angrepsvinkel', q2:'V1 og rullebanen', q3:'Høydemålerinnstillinger', q4:'Holding og innflyging', q5:'Tordenværets stadier',
  aL:'Spør Flight Intelligence', aGo:'Spør',
  m1:'Luftfartsrett', m1s:'Luftrom, VMC', m2:'Illusjoner', m2s:'Menneskelige faktorer', m3:'Simsjekk', m3s:'A320', mAll:'Alle områdene i detalj ↓',
  aH:'Fagområder', aP:'Hvert område starter med den mest grunnleggende labben og bygger videre derfra. Tallene kommer fra illustrerende undervisningsmodeller; prinsippene gjelder alle fly.',
- xH:'Mer', xP:'Utenfor de sju områdene.',
+ xH:'Mer', xP:'Utenfor de åtte områdene.',
  note:'Opplæringsmodeller for forståelse, ikke en spørsmålsbank. Følg AIP, flyhåndboken og operatørens prosedyrer for tallene du flyr etter.'
 });
 const {L,el}=LAB, AREAS=LAB.AREAS, MORE=LAB.MORE, TOP=LAB.TOP, LVX=LAB.LVX, LVTIP=LAB.LVTIP;
@@ -691,7 +691,7 @@ const tops=l=>(TOP[l[0]]||[]).map(([a,en,no,ty])=>[a,a==='quiz'?t('Test yourself
 const NTOP=[...AREAS,...MORE].reduce((a,m)=>a+m.labs.reduce((b,l)=>b+tops(l).length,0),0);
 const tag=l=>{ const x=LVX[l[4]]||LVX['']; return `<span class="tag ${x.c}" title="${esc(L(LVTIP[l[4]]||LVTIP['']))}">${esc(L(x))}</span>`; };
 const pad=i=>String(i).padStart(2,'0');
-const IMG={pof:'v2/pof-640',met:'v2/met-640',nav:'v2/nav-640',inst:'v2/inst-640',sys:'v2/sys-640',perf:'v2/perf-640',law:'v2/law-640'}; // pictures from the labs themselves
+const IMG={pof:'v2/pof-640',met:'v2/met-640',gnav:'v2/gnav-640',rnav:'v2/rnav-640',inst:'v2/inst-640',sys:'v2/sys-640',perf:'v2/perf-640',law:'v2/law-640'}; // pictures from the labs themselves
 let q='';
 
 function draw(){

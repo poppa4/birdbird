@@ -67,7 +67,7 @@
   function setLang(l){ lang=l; try{ localStorage.setItem('vlab-lang',l); }catch(e){} apply(); hooks.forEach(f=>f()); eyebrows(); }
 
   // header: lab-navigasjon + språk
-  /* Virtual Labs information architecture ("Atlas"): seven subject areas, then "More" (not an area card).
+  /* Virtual Labs information architecture ("Atlas"): eight subject areas, then "More" (not an area card).
      Lab tuple: [file, page key, EN, NO, level]. level: 'jet' = numbers from the A320 teaching model, 'mix' = A320 + light twin, 'la' = light twin, '' = all aircraft.
      Area meta: d = one-line description, c = 3–4 concepts you learn (EN/NO). The first lab of an area is its recommended start. */
   const t2=(en,no)=>({en,no});
@@ -78,9 +78,12 @@
    {k:'met',en:'Meteorology and the atmosphere',no:'Meteorologi og atmosfæren',d:t2('Pressure and wind first, then clouds, fronts, storms and hazards that shape every flight.','Trykk og vind først, så skyene, uværet og farene som former hver flytur.'),
     c:[t2('Pressure systems and wind','Trykksystemer og vind'),t2('Cloud, stability and fog','Skyer, stabilitet og tåke'),t2('Fronts and air masses','Fronter og luftmasser'),t2('Thunderstorms, icing and turbulence','Tordenvær, ising og turbulens')],
     labs:[['pressure.html','pressure','Pressure and wind','Trykk og vind',''],['clouds.html','clouds','Clouds, stability and fog','Skyer, stabilitet og tåke',''],['fronts.html','fronts','Fronts and air masses','Fronter og luftmasser',''],['storms.html','storms','Thunderstorms and wind shear','Tordenvær og vindskjær',''],['hazards.html','hazards','Icing and turbulence','Ising og turbulens',''],['wxreports.html','wxreports','Reading the weather','Les værmeldingen','']]},
-   {k:'nav',en:'Navigation and instrument procedures',no:'Navigasjon og instrumentprosedyrer',d:t2('From the wind triangle to the ILS: knowing where you are and flying the published procedure.','Fra vindtrekanten til ILS: vite hvor du er og fly den publiserte prosedyren.'),
-    c:[t2('Wind triangle and 1 in 60','Vindtrekanten og 1 av 60'),t2('VOR, DME and radar','VOR, DME og radar'),t2('GNSS and RNAV','GNSS og RNAV'),t2('Holding and approach','Holding og innflyging')],
-    labs:[['gennav.html','gnav','General navigation','Generell navigasjon',''],['radionav.html','radionav','Radio navigation','Radionavigasjon',''],['gnss.html','gnss','GNSS and RNAV','GNSS og RNAV',''],['holding.html','hold','Holding and instrument approach','Holding og instrumentinnflyging','']]},
+   {k:'gnav',en:'General navigation',no:'Generell navigasjon',d:t2('The ATPL general navigation syllabus: the Earth, directions, time, charts and the dead reckoning you do on every flight.','ATPL-pensumet i generell navigasjon: jorden, retninger, tid, kart og dødregningen du gjør på hver tur.'),
+    c:[t2('Latitude, longitude and great circles','Bredde, lengde og storsirkler'),t2('True, magnetic and compass','Rettvisende, magnetisk og kompass'),t2('Time and charts','Tid og kart'),t2('Wind triangle, 1 in 60 and PET','Vindtrekant, 1 av 60 og PET')],
+    labs:[['gennav.html','gnav','General navigation','Generell navigasjon','']]},
+   {k:'rnav',en:'Radio navigation and instrument procedures',no:'Radionavigasjon og instrumentprosedyrer',d:t2('The ATPL radio navigation syllabus: radio aids from the NDB to the ILS, radar and GNSS, then flying the published procedure.','ATPL-pensumet i radionavigasjon: radiohjelpemidler fra NDB til ILS, radar og GNSS, og så å fly den publiserte prosedyren.'),
+    c:[t2('NDB, VOR and DME','NDB, VOR og DME'),t2('ILS and radar','ILS og radar'),t2('GNSS and PBN','GNSS og PBN'),t2('Holding and approach','Holding og innflyging')],
+    labs:[['radionav.html','radionav','Radio navigation','Radionavigasjon',''],['gnss.html','gnss','GNSS and RNAV','GNSS og RNAV',''],['holding.html','hold','Holding and instrument approach','Holding og instrumentinnflyging','']]},
    {k:'inst',en:'Instruments',no:'Instrumenter',d:t2('What the altimeter, airspeed and attitude references really measure, and how they mislead you, plus the automation and warnings built on them.','Hva høydemåler, fartsmåler og attitydereferanser egentlig måler, og hvordan de kan lure deg, pluss automatikken og varslingen bygget på dem.'),
     c:[t2('Altimeter settings and errors','Høydemålerinnstillinger og feil'),t2('Pitot-static faults','Feil i pitot-statisk system'),t2('Compass and gyros','Kompass og gyroer'),t2('Inertial and AHRS','Treghet og AHRS'),t2('Autopilot, TCAS and EGPWS','Autopilot, TCAS og EGPWS')],
     labs:[['airdata.html','air','Air data: pressure, altitude and airspeed','Luftdata: trykk, høyde og fart',''],['gyros.html','gyro','Attitude and heading: compass, gyros and inertial systems','Holdning og kurs: kompass, gyroer og treghetssystemer',''],['autoflight.html','af','Automation and warnings: autopilot, TCAS and EGPWS','Automatikk og varsling: autopilot, TCAS og EGPWS','']]},
@@ -93,7 +96,7 @@
    {k:'law',en:'Air law',no:'Luftfartsrett',d:t2('The rules of the air from EASA SERA: airspace classes, what each asks of IFR and VFR, and the VMC minima.','Lufttrafikkreglene fra EASA SERA: luftromsklasser, hva hver krever av IFR og VFR, og VMC-minima.'),
     c:[t2('Airspace classes A–G','Luftromsklasser A–G'),t2('CTR, TMA and their limits','CTR, TMA og grensene'),t2('VMC minima and special VFR','VMC-minima og spesiell VFR'),t2('RMZ, TMZ and restricted areas','RMZ, TMZ og restriksjonsområder')],
     labs:[['airspace.html','airsp','Airspace and the rules of the air','Luftrom og lufttrafikkregler','']]},
-   /* not one of the seven areas: reachable from "More" at the bottom of lab.html */
+   /* not one of the eight areas: reachable from "More" at the bottom of lab.html */
    {k:'hf',more:true,en:'Human factors',no:'Menneskelige faktorer',d:t2('Spatial disorientation, attention, workload, error, fatigue and hypoxia.','Romlig desorientering, oppmerksomhet, arbeidsbelastning, feil, tretthet og hypoksi.'),c:[],
     labs:[['orientation.html','ori','Spatial orientation and illusions','Romlig orientering og illusjoner',''],['humanperf.html','hp','Human performance: attention, workload, error and fatigue','Menneskelig ytelse: oppmerksomhet, arbeidsbelastning, feil og tretthet','']]}];
   const AREAS=PATH.filter(m=>!m.more), MORE=PATH.filter(m=>m.more);
