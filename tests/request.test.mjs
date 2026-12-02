@@ -55,3 +55,7 @@ test('documents: PDF only, three at most, 3 MB each, and only with the rights bo
   assert.equal((await post(env, d, { ...base, docs: [{ data: 'JVBERi0x' + 'A'.repeat(4300000) }] })).s, 413);
   assert.equal((await post(env, d, { ...base, rights: false, docs: [{ data: 'JVBERi0x' }] })).s, 400);
   assert.equal(mails.length, 0); });
+
+test('without REQUEST_TO the first admin address gets it, sent from the site sender MAIL_FROM', async () => { const mails = [], env = { DB: makeD1(), ADMIN_EMAILS: 'boss@example.org, two@example.org', MAIL_FROM: 'NORDAP <noreply@nordap.eu>', RESEND_API_KEY: 'k' };
+  const r = await post(env, mk(mails), { kind: 'sim', aircraft: 'DA62' }, O, '7.7.7.7'); assert.equal(r.j.mailed, true);
+  assert.deepEqual(mails[0].b.to, ['boss@example.org']); assert.equal(mails[0].b.from, 'NORDAP <noreply@nordap.eu>'); });

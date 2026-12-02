@@ -13,6 +13,8 @@
      RESEND_API_KEY   key for resend.com (free plan: 100 mails a day). With the sender 'onboarding@resend.dev' Resend only
                       delivers to the address the Resend account itself is registered with, so no domain set-up is needed.
      REQUEST_FROM     optional sender, once a domain is verified with Resend, e.g. 'NORDAP <requests@nordap.eu>'
+   Fallbacks: without REQUEST_TO the first address in ADMIN_EMAILS is used; without REQUEST_FROM the site's MAIL_FROM
+   (the verified sender the password mails already use), and only then Resend's test sender.
    Without them the request is still stored; stored requests are mailed as soon as the settings are there (five at a time).
 
    Storage (D1, binding DB; table made here on first use, also in migrations/0005_requests.sql):
@@ -100,10 +102,11 @@ export function mailText(o, t) {
   L.push('', `From: ${o.name || 'no name given'}${o.reply ? ' <' + o.reply + '>' : ''}`, `Sent: ${new Date(t).toISOString()}`);
   return L.join('\n');
 }
+export const recipient = env => (env && (env.REQUEST_TO || String(env.ADMIN_EMAILS || '').split(/[\s,;]+/).filter(x => x.includes('@'))[0])) || '';
 /* returns true when the mail went out */
 export async function send(env, o, images, t, fetcher) {
-  if (!env.REQUEST_TO || !env.RESEND_API_KEY) return false;
-  const body = { from: env.REQUEST_FROM || 'NORDAP <onboarding@resend.dev>', to: [env.REQUEST_TO], subject: o.kind === 'contact' ? `NORDAP contact: ${TOPICS[o.topic] || 'General'}${o.name ? ' from ' + o.name : ''}` : (o.kind === 'school' ? `NORDAP: interest from ${o.org}${o.country ? ' (' + o.country + ')' : ''}` : `NORDAP ${o.kind === 'fix' ? 'correction' : 'request'}: ${o.aircraft}${o.variant ? ' ' + o.variant : ''} (${o.kind === 'sim' ? 'simulator' : 'flow trainer'})`).slice(0, 150), text: mailText(o, t) };
+  const to = recipient(env); if (!to || !env.RESEND_API_KEY) return false;
+  const body = { from: env.REQUEST_FROM || env.MAIL_FROM || 'NORDAP <onboarding@resend.dev>', to: [to], subject: o.kind === 'contact' ? `NORDAP contact: ${TOPICS[o.topic] || 'General'}${o.name ? ' from ' + o.name : ''}` : (o.kind === 'school' ? `NORDAP: interest from ${o.org}${o.country ? ' (' + o.country + ')' : ''}` : `NORDAP ${o.kind === 'fix' ? 'correction' : 'request'}: ${o.aircraft}${o.variant ? ' ' + o.variant : ''} (${o.kind === 'sim' ? 'simulator' : 'flow trainer'})`).slice(0, 150), text: mailText(o, t) };
   if (o.reply) body.reply_to = o.reply;
   if (images.length) body.attachments = images.map(im => ({ filename: im.name, content: im.data }));
   try { const r = await (fetcher || fetch)(RESEND, { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) });
