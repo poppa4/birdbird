@@ -12,11 +12,11 @@ test('a request is stored and mailed to REQUEST_TO with its pictures; the addres
   assert.match(m.b.subject, /Embraer E190 E190-E2 \(flow trainer\)/); assert.match(m.b.text, /The overhead panel/); assert.deepEqual(m.b.attachments, [{ filename: 'ovh.jpg', content: JPG }]);
   const row = await env.DB.prepare('SELECT sent, images FROM plane_requests').first(); assert.ok(row.sent > 0); assert.equal(row.images, '[]'); });
 test('without mail settings the request is kept, and goes out with the next one once they are set', async () => { const mails = [], db = makeD1();
-  const a = await post({ DB: db }, mk(mails), { kind: 'sim', aircraft: 'PC-12' }); assert.deepEqual(a.j, { ok: true, mailed: false }); assert.equal(mails.length, 0);
+  const a = await post({ DB: db }, mk(mails), { kind: 'sim', aircraft: 'PC-12' }); assert.deepEqual(a.j, { ok: true, mailed: false, why: 'no_recipient' }); assert.equal(mails.length, 0);
   t += 1000; const b = await post({ DB: db, REQUEST_TO: 'owner@example.org', RESEND_API_KEY: 'k' }, mk(mails), { kind: 'sim', aircraft: 'TBM 940' }, O, '5.6.7.8'); assert.equal(b.j.mailed, true);
   assert.deepEqual(mails.map(m => m.b.subject).sort(), ['NORDAP request: PC-12 (simulator)', 'NORDAP request: TBM 940 (simulator)']); });
 test('a refused mail leaves the request waiting', async () => { const mails = [], env = { DB: makeD1(), REQUEST_TO: 'o@example.org', RESEND_API_KEY: 'k' };
-  const r = await post(env, mk(mails, false), { kind: 'sim', aircraft: 'PC-12' }); assert.deepEqual(r.j, { ok: true, mailed: false }); assert.equal((await env.DB.prepare('SELECT sent FROM plane_requests').first()).sent, 0); });
+  const r = await post(env, mk(mails, false), { kind: 'sim', aircraft: 'PC-12' }); assert.deepEqual(r.j, { ok: true, mailed: false, why: 'refused_403' }); assert.equal((await env.DB.prepare('SELECT sent FROM plane_requests').first()).sent, 0); });
 test('refusals: foreign origin, no aircraft, pictures without the rights box, too many or bad pictures, robots, five a day', async () => { const mails = [], env = { DB: makeD1(), REQUEST_TO: 'o@example.org', RESEND_API_KEY: 'k' }, d = mk(mails);
   assert.equal((await post(env, d, REQ, 'https://evil.example')).s, 403); assert.equal((await post(env, d, { kind: 'sim', aircraft: ' ' })).s, 400); assert.equal((await post(env, d, { kind: 'x', aircraft: 'A' })).s, 400);
   assert.equal((await post(env, d, { ...REQ, rights: false })).s, 400); assert.equal((await post(env, d, { ...REQ, images: Array.from({ length: 11 }, () => ({ data: JPG })) })).s, 413);
@@ -41,7 +41,7 @@ test('the contact form: stored and mailed with topic, page and reply-to; e-mail 
 const PDF = 'JVBERi0xLjQK' + 'B'.repeat(2000000); // about 1.5 MB of PDF, stored in three pieces
 test('pictures and PDF documents: stored in pieces, mailed whole as attachments, then deleted', async () => { const mails = [], db = makeD1();
   const b = { kind: 'sim', aircraft: 'DA62', rights: true, images: [{ name: 'panel.jpg', data: JPG }, { name: 'cabin.jpg', data: JPG }], docs: [{ name: 'checklist.pdf', data: PDF }] };
-  const a = await post({ DB: db }, mk(mails), b, O, '9.9.9.9'); assert.deepEqual(a.j, { ok: true, mailed: false });
+  const a = await post({ DB: db }, mk(mails), b, O, '9.9.9.9'); assert.deepEqual(a.j, { ok: true, mailed: false, why: 'no_recipient' });
   assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM plane_request_files').first()).n, 5);
   t += 1000; const c = await post({ DB: db, REQUEST_TO: 'o@example.org', RESEND_API_KEY: 'k' }, mk(mails), { kind: 'sim', aircraft: 'PC-12' }, O, '9.9.9.8'); assert.equal(c.j.mailed, true);
   const m = mails.find(x => /DA62/.test(x.b.subject)); assert.ok(m);

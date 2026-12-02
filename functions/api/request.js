@@ -105,13 +105,13 @@ export function mailText(o, t) {
 export const recipient = env => (env && (env.REQUEST_TO || String(env.ADMIN_EMAILS || '').split(/[\s,;]+/).filter(x => x.includes('@'))[0])) || '';
 /* returns true when the mail went out */
 export async function send(env, o, images, t, fetcher) {
-  const to = recipient(env); if (!to || !env.RESEND_API_KEY) return false;
+  const to = recipient(env); if (!to || !env.RESEND_API_KEY) { send.why = !to ? 'no_recipient' : 'no_key'; return false; }
   const body = { from: env.REQUEST_FROM || env.MAIL_FROM || 'NORDAP <onboarding@resend.dev>', to: [to], subject: o.kind === 'contact' ? `NORDAP contact: ${TOPICS[o.topic] || 'General'}${o.name ? ' from ' + o.name : ''}` : (o.kind === 'school' ? `NORDAP: interest from ${o.org}${o.country ? ' (' + o.country + ')' : ''}` : `NORDAP ${o.kind === 'fix' ? 'correction' : 'request'}: ${o.aircraft}${o.variant ? ' ' + o.variant : ''} (${o.kind === 'sim' ? 'simulator' : 'flow trainer'})`).slice(0, 150), text: mailText(o, t) };
   if (o.reply) body.reply_to = o.reply;
   if (images.length) body.attachments = images.map(im => ({ filename: im.name, content: im.data }));
   try { const r = await (fetcher || fetch)(RESEND, { method: 'POST', headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    if (!r.ok) console.error('request mail refused', r.status, (await r.text()).slice(0, 300)); return r.ok; }
-  catch (e) { console.error('request mail failed', e && e.message); return false; }
+    if (!r.ok) { send.why = 'refused_' + r.status; console.error('request mail refused', r.status, (await r.text()).slice(0, 300)); } return r.ok; }
+  catch (e) { send.why = 'network'; console.error('request mail failed', e && e.message); return false; }
 }
 /* the pictures and documents of a request, put back together from their pieces */
 async function files(db, req) {
@@ -140,13 +140,13 @@ export async function handleRequest(request, env, deps) {
     const parts = []; images.forEach((f, n) => { for (let i = 0, p = 0; i < f.data.length; i += PART, p++) parts.push(db.prepare('INSERT INTO plane_request_files (req, n, part, name, data) VALUES (?1, ?2, ?3, ?4, ?5)').bind(id, n, p, f.name, f.data.slice(i, i + PART))); });
     for (let i = 0; i < parts.length; i += 20) await db.batch(parts.slice(i, i + 20));
     // this request and any earlier ones that could not be mailed yet
-    const rows = await db.prepare('SELECT id, t, body, images FROM plane_requests WHERE sent = 0 ORDER BY t DESC LIMIT 5').all(); let mailed = false;
+    const rows = await db.prepare('SELECT id, t, body, images FROM plane_requests WHERE sent = 0 ORDER BY t DESC LIMIT 5').all(); let mailed = false; send.why = '';
     for (const r of (rows.results || [])) {
       const ok = await send(env, JSON.parse(r.body), JSON.parse(r.images).concat(await files(db, r.id)), r.t, fetcher); if (!ok) break;
       await db.batch([db.prepare('UPDATE plane_requests SET sent = ?2, images = \'[]\' WHERE id = ?1').bind(r.id, now), db.prepare('DELETE FROM plane_request_files WHERE req = ?1').bind(r.id)]); if (r.id === id) mailed = true;
     }
     await db.prepare('DELETE FROM plane_requests WHERE sent > 0 AND sent < ?1').bind(now - KEEP_SENT).run();
-    return json({ ok: true, mailed });
+    return json(mailed ? { ok: true, mailed } : { ok: true, mailed, why: send.why || 'waiting' });
   } catch (e) {
     if (e instanceof Err) return json({ ok: false, error: e.c, message: e.message }, e.s);
     if (e && e.status && e.code) return json({ ok: false, error: e.code, message: e.message }, e.status);
