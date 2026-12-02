@@ -350,7 +350,7 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <script src="panellayers.js?v=2"></script>
 <script src="da42panel.js?v=13"></script>
 <script src="da42procs.js?v=5"></script>
-<script src="ownck.js?v=5"></script>
+<script src="ownck.js?v=6"></script>
 <script src="otw.js?v=23"></script>
 <script src="fleet.js?v=4"></script>
 <script src="world.js?v=41"></script>
@@ -880,7 +880,11 @@ const ownCtl=k=>{ const c=CKD[k]; if(!c) return null; return String(c.ctl).repla
 /* outcome of a failure scenario: every key has held at least once (any order) */
 const critFn=keys=>{ const got={}, mm={}; return ()=>{ for(const k of keys){ if(!got[k]&&CKD[k]&&CKD[k].f(pctx(),mm[k]||(mm[k]={}))) got[k]=1; } return keys.every(k=>got[k]); }; };
 const OCK=OWNCK.mount({type:'DA42',box:el('ownck'),L,pred:k=>{ const c=CKD[k]; return c?!!c.f(pctx(),ownMemo[k]||(ownMemo[k]={})):false; },ctl:ownCtl,
-  hl:id=>hlCtl(id),clock:()=>DB?DB.t:0});
+  hl:id=>hlCtl(id),clock:()=>DB?DB.t:0,show:showCtl});
+/* "Show me" in the checklist: zoom to the smallest panel area that holds the control, mark it and say what to set */
+function showCtl(id,text){ const c=id==='pwr'?'pwr':id, o=P.byId[c]; let reg=P.REG[id]?id:null;
+  if(!reg&&o){ const x=o.c.x, y=o.c.y; let best=null, ba=1e12; for(const k in P.REG){ const r=P.REG[k]; if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]&&r[2]*r[3]<ba){ ba=r[2]*r[3]; best=k; } } reg=best; }
+  if(reg) zoomTo(reg); hlCtl(id); if(text) SH.say(text,'',4000); }
 LAB.onLang(()=>OCK.render());
 /* own checklist: which section to open for a failure */
 const ownKinds=(kind,i,air)=>kind==='fire'?(air?'fire_air':'fire_gnd'):kind==='alt'?'alt':kind==='ecuA'?'ecu':kind==='gear'?'gear':kind==='pfd'?'pfd':['eng'];

@@ -156,7 +156,7 @@ function mount(o){
   root.innerHTML=`<div class="seg" role="group"><button type="button" data-src="std"></button><button type="button" data-src="own"></button></div><div class="stdw"></div><div class="ownw"><div id="ownck"></div></div>`;
   const stdW=root.querySelector('.stdw'), ownW=root.querySelector('.ownw');
   let OCK=null;
-  function ensureOwn(){ if(OCK||!G.OWNCK) return; OCK=G.OWNCK.mount({type:'A320',box:ownW.querySelector('#ownck'),L,pred:k=>P[k]?!!P[k](X):false,ctl:k=>CTL[k]||null,hl:()=>{},clock:()=>X.UI.t}); }
+  function ensureOwn(){ if(OCK||!G.OWNCK) return; OCK=G.OWNCK.mount({type:'A320',box:ownW.querySelector('#ownck'),L,pred:k=>P[k]?!!P[k](X):false,ctl:k=>CTL[k]||null,hl:()=>{},clock:()=>X.UI.t,show:o.show}); }
   const kk=(s,i)=>s+':'+i;
   const cur=()=>{ const s=CK[st.sec]; return s?s.it.findIndex((x,i)=>!st.ticks[kk(st.sec,i)]):-1; };
   const showIdx=()=>{ const s=CK[st.sec]; if(!s) return -1; const c=cur(); if(c>=0&&ctlOf(s.it[c])) return c; return s.it.findIndex((x,i)=>!st.ticks[kk(st.sec,i)]&&ctlOf(x)); };

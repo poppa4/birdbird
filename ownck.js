@@ -249,6 +249,7 @@ const TX={
   normal:T('Normal','Normal'),emer:T('Emergency and abnormal','Nød og unormalt'),
   reset:T('Clear ticks','Fjern kryss'),score:T('Score against my checklist','Vurder etter min sjekkliste'),big:T('Large text','Stor tekst'),
   hint:T('Ticks itself when the trainer sees the control set; tap any item to tick it. Any order.','Krysses av når treneren ser at bryteren er satt; trykk på et punkt for å krysse av. Valgfri rekkefølge.'),
+  show:T('Show me','Vis meg'),next:T('Next checklist','Neste sjekkliste'),done:T('completed','fullført'),
   auto:T('auto','auto'),note:T('note','notat'),doc:T('document','dokument')
 };
 const CSS=`
@@ -272,11 +273,12 @@ const CSS=`
 .ock ul.it li .a{font:700 9px var(--f-body);letter-spacing:.05em;color:#7fcbe8;margin-left:6px;vertical-align:1px;text-transform:uppercase}
 .ock ul.it li.mem{border-left:3px solid #ff5a47}
 .ock .ft{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:#9aa7b2}.ock .ft label{display:flex;gap:5px;align-items:center}
+.ock .acts{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}.ock .acts .cnt{font-size:12px;color:#9aa7b2}
 .ock.big{font-size:15px}.ock.big ul.it li{padding:9px 9px;font-size:15px}.ock.big ul.it li>i{flex-basis:22px;height:22px;font-size:12px;line-height:19px}
 `;
 let cssOn=false; function css(){ if(cssOn||typeof document==='undefined') return; cssOn=true; const s=document.createElement('style'); s.textContent=CSS; document.head.appendChild(s); }
 
-/* o: {type, box, L, pred(key)->bool, ctl(key)->id, hl(id|null), clock()->sim s, onChange()} */
+/* o: {type, box, L, pred(key)->bool, ctl(key)->id, hl(id|null), clock()->sim s, onChange(), show(id,text) (optional: turn the view to a control)} */
 function mount(o){
   css(); const L=o.L, type=o.type, box=o.box;
   const st={rec:getRec(type),P:null,sec:0,open:true,ui:'',ticks:{},acc:0,alert:'',list:null,big:lsGet(BIG,0)===1,lastHl:null,err:''};
@@ -296,8 +298,14 @@ function mount(o){
   const curIdx=()=>{ const s=sections()[st.sec]; if(!s) return -1; return s.items.findIndex((x,i)=>!st.ticks[k(st.sec,i)]); };
   function hl(){ if(!o.hl) return; let id=null; const s=sections()[st.sec], i=curIdx(); if(st.open&&s&&i>=0&&s.items[i].m&&o.ctl){ const kk=s.items[i].m.key; id=o.ctl(Array.isArray(kk)?kk[0]:kk)||null; }
     if(id!==st.lastHl){ st.lastHl=id; o.hl(id); } }
+  /* "Show me": the first unticked item the trainer can point at; "Next checklist": the next list of the same kind */
+  const ctlOfItem=it=>{ if(!it||!it.m||!o.ctl) return null; const kk=it.m.key; return o.ctl(Array.isArray(kk)?kk[0]:kk)||null; };
+  const showIdx=()=>{ const s=sections()[st.sec]; if(!s||!o.show) return -1; return s.items.findIndex((x,i)=>!st.ticks[k(st.sec,i)]&&ctlOfItem(x)); };
+  const nextSec=()=>{ const S=sections(), s=S[st.sec]; if(!s) return -1; for(let i=st.sec+1;i<S.length;i++) if(!!S[i].emer===!!s.emer) return i; return -1; };
+  function actsHTML(){ const s=sections()[st.sec]; if(!s) return ''; const n=s.items.filter((x,i)=>st.ticks[k(st.sec,i)]).length, dn=s.items.length>0&&n===s.items.length, nx=nextSec();
+    return `<div class="acts"><span class="cnt">${dn?'✓ '+esc(s.t)+' '+esc(L(TX.done)):n+' / '+s.items.length}</span><span class="row2" style="margin:0">${showIdx()>=0?`<button type="button" class="b" data-oshow>${esc(L(TX.show))}</button>`:''}${dn&&nx>=0?`<button type="button" class="b pri" data-onext title="${esc(L(TX.next))}">${esc(sections()[nx].t)} ›</button>`:''}</span></div>`; }
   function itemsHTML(){ const s=sections()[st.sec]; if(!s) return ''; const ci=curIdx();
-    return `<ul class="it">${s.items.map((it,i)=>{ const d=st.ticks[k(st.sec,i)]; return `<li data-oi="${i}" class="${d?'ok':''}${i===ci?' now':''}${it.mem?' mem':''}"><i>${d?'✓':i+1}</i><span>${esc(it.c)}${it.r?` — <span class="r">${esc(it.r)}</span>`:''}${it.m?`<span class="a" title="${esc(L(TX.hint))}">${esc(L(TX.auto))}</span>`:''}</span></li>`; }).join('')}</ul>`; }
+    return `<ul class="it">${s.items.map((it,i)=>{ const d=st.ticks[k(st.sec,i)]; return `<li data-oi="${i}" class="${d?'ok':''}${i===ci?' now':''}${it.mem?' mem':''}"><i>${d?'✓':i+1}</i><span>${esc(it.c)}${it.r?` — <span class="r">${esc(it.r)}</span>`:''}${it.m?`<span class="a" title="${esc(L(TX.hint))}">${esc(L(TX.auto))}</span>`:''}</span></li>`; }).join('')}</ul>${actsHTML()}`; }
   function render(){
     const ta=root.querySelector('[data-opaste]'), nm=root.querySelector('[data-oname]'), keep=ta?[ta.value,nm?nm.value:'']:null;
     draw(); if(keep&&st.ui==='pick'){ const t=root.querySelector('[data-opaste]'), n=root.querySelector('[data-oname]'); if(t) t.value=keep[0]; if(n) n.value=keep[1]; } } // text being pasted survives a redraw (list loaded, language)
@@ -340,6 +348,8 @@ function mount(o){
     if(d.ows!=null){ const w=st.list&&st.list[+d.ows]; if(!w) return; choose({src:w.src,id:w.id,name:w.name||L(TX.title),score:st.rec&&st.rec.score?1:0}); return; }
     if('ouse' in d){ const tx=root.querySelector('[data-opaste]').value; if(!tx.trim()) return; const nm=root.querySelector('[data-oname]').value.trim()||(parse(tx).sections[0]||{}).t||L(TX.title);
       choose({src:'paste',id:'',name:nm.slice(0,80),score:st.rec&&st.rec.score?1:0},tx.slice(0,MAXC)); return; }
+    if('oshow' in d){ const s=sections()[st.sec], it=s&&s.items[showIdx()], id=ctlOfItem(it); if(id) o.show(id,it.c+(it.r?' — '+it.r:'')); return; }
+    if('onext' in d){ const n=nextSec(); if(n>=0){ st.sec=n; st.alert=''; render(); } return; }
     if('oreset' in d){ Object.keys(st.ticks).forEach(x=>{ if(x.split(':')[0]==String(st.sec)) delete st.ticks[x]; }); redrawItems(); return; }
     if('obig' in d){ st.big=!st.big; lsSet(BIG,st.big?1:0); render(); return; } });
   root.addEventListener('change',e=>{ const t=e.target;
