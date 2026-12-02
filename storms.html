@@ -120,6 +120,35 @@ body.depth-instructor .maid b{font-size:24px}
 body.depth-instructor .xsee{font-size:16px}
 body.depth-instructor .lbl{font-size:14px}
 body.depth-instructor .tstep .q{font-size:20px}
+/* "The real thing": photo stages with physics layers (stormphoto.js) */
+.cbreal{margin-top:34px;padding-top:26px;border-top:1px solid var(--rule)}
+.cbreal h3{margin:0 0 6px}
+.cbreal .lead{margin:0 0 14px}
+.cbp-stage{margin-bottom:10px}
+.cbp-wrap{position:relative}
+.cbp-vp{position:relative;border-radius:var(--radius-lg);overflow:hidden;background:#3d6fa8;aspect-ratio:2688/1520}
+.cbp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s ease}
+.cbp-img.on{opacity:1}
+#cbpCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cbp-ro{position:absolute;left:10px;top:10px;max-width:min(78%,420px);background:rgba(10,14,18,.78);color:#E2E8EE;font-size:12.5px;line-height:1.45;padding:7px 10px;border-radius:6px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.cbp-ro[hidden]{display:none}
+.cbp-ro .r{color:#ff8a78;font-weight:600}.cbp-ro .a{color:#F0B440;font-weight:600}
+.cbp-card{margin:12px 0 4px}
+.cbp-h{display:flex;align-items:baseline;gap:10px}.cbp-h b{font-size:17px}.cbp-h span{font-size:12.5px;color:var(--ink-3)}
+.cbp-card p{margin:4px 0 8px;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+.cbp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cbp-chip{font-size:12.5px;border:1px solid var(--rule);border-radius:999px;padding:3px 10px;background:var(--sheet)}
+.cbp-chip i{font-style:normal;color:var(--ink-3);margin-right:6px}
+.cbp-chip.r{border-color:#e7a59b;background:#fdf1ef}.cbp-chip.a{border-color:#ecd09a;background:#fdf7ea}
+.cbp-g{margin-top:14px}
+.xtog.off{opacity:.45}
+.cbp-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+@media (max-width:600px){.cbp-vp{border-radius:var(--radius)}.cbp-ro{position:static;max-width:none;margin:0;border-radius:0 0 var(--radius) var(--radius);font-size:12px}}
+.cbp-not{min-height:1em;margin:6px 0 0}
+.cbp-fly{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-top:12px}.cbp-fly>div{flex:1 1 240px}
+.cbp-log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.cbp-log li{font-size:12.5px;border-radius:4px;padding:4px 9px;background:var(--wash);color:var(--ink-2)}
+.cbp-log li.r{background:#fdf1ef;color:#a3382a}.cbp-log li.a{background:#fdf7ea;color:#8a5a00}.cbp-log li.ok{background:#eef8f1;color:#2b7a46}.cbp-log li.mute{background:none;padding-left:0}
 </style>
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Thunderstorms and wind shear","description":"A cumulonimbus holds almost every hazard in aviation at once. Grow a 3D thunderstorm from a cumulus to a mature cell and watch it die, see its updrafts, hail, gust front and microburst, fly an approach through the microburst, and aim the weather radar beam at the storm.","url":"https://nordap.eu/storms","learningResourceType":"Interactive simulation","educationalLevel":"Professional pilot training (EASA ATPL theory)","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"CollectionPage","name":"NORDAP Virtual Labs","url":"https://nordap.eu/lab"},"publisher":{"@id":"https://nordap.eu/#org","@type":"Organization","name":"NORDAP","url":"https://nordap.eu/"}}</script>
@@ -205,6 +234,11 @@ body.depth-instructor .tstep .q{font-size:20px}
         <div class="tstep" id="tstep"></div>
       </div>
     </div>
+    <div class="cbreal" id="cbReal">
+      <h3 id="cbpH"></h3>
+      <p class="lead" id="cbpLead"></p>
+      <div id="cbPhoto"></div>
+    </div>
   </section>
 
   <section class="card" id="debrief" data-step="debrief">
@@ -229,5 +263,6 @@ body.depth-instructor .tstep .q{font-size:20px}
 <script src="storms.js?v=11"></script>
 <script src="corepic.js?v=14"></script>
 <script src="pic-storms.js?v=1"></script>
+<script src="stormphoto.js?v=1"></script>
 </body>
 </html>
