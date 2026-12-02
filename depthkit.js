@@ -46,6 +46,7 @@ body:not(.depth-deep) .dk-deep{display:none!important}
 .dk-teach .dk-top{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .dk-teach .dk-top span{font-size:12.5px;border-radius:999px;padding:4px 11px;background:var(--wash,#eef1f4);color:var(--ink-2)}
 .dk-teach .dk-top span b{color:var(--ink)}
+.dk-note{margin:-2px 0 12px;font-size:13px;line-height:1.5;color:var(--ink-3)}
 .dk-obj{font-size:15px;line-height:1.5;margin:8px 0 0;color:var(--ink)}
 .dk-flow{list-style:none;margin:0;padding:0;counter-reset:dk;display:flex;flex-direction:column;gap:10px}
 .dk-flow>li{counter-increment:dk;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:4px 14px;align-items:start;border:1px solid var(--rule);border-radius:var(--radius-lg,10px);background:var(--sheet);padding:12px 14px}
@@ -96,10 +97,10 @@ function teachHTML(){ const g=D.teach; if(!g) return '';
   const tot=g.flow.reduce((a,f)=>a+(f.min||0),0);
   return `<div class="dk-k" style="margin-top:0">${esc(L(t2('Instructor · lesson plan','Instruktør · undervisningsopplegg')))}</div>
   <h2 style="margin:0">${esc(X(g.h))}</h2>
-  <div class="dk-top"><span><b>${tot} min</b></span><span>${esc(L(t2('Level','Nivå')))}: <b>${esc(X(g.lvl))}</b></span>${g.need?`<span>${esc(L(t2('You need','Du trenger')))}: <b>${esc(X(g.need))}</b></span>`:''}<button type="button" class="btn sm dk-present" id="dkPres">⛶ ${esc(L(t2('Present the model full screen','Vis modellen i fullskjerm')))}</button></div>
+  <div class="dk-top"><span>${esc(L(t2('Suggested length','Foreslått lengde')))}: <b>≈ ${tot} min</b></span><span>${esc(L(t2('Level','Nivå')))}: <b>${esc(X(g.lvl))}</b></span>${g.need?`<span>${esc(L(t2('You need','Du trenger')))}: <b>${esc(X(g.need))}</b></span>`:''}<button type="button" class="btn sm dk-present" id="dkPres">⛶ ${esc(L(t2('Present the model full screen','Vis modellen i fullskjerm')))}</button></div>
   <div class="dk-obj"><b>${esc(L(t2('By the end the class can','Etter timen kan klassen')))}:</b> ${X(g.obj)}</div>
-  <div class="dk-k">${esc(L(t2('Run of the lesson','Gjennomføring')))}</div>
-  <ol class="dk-flow">${g.flow.map((f,i)=>`<li><h4>${X(f.h)}</h4><span class="dk-min">${f.min} min</span>${f.say?`<p class="dk-say"><i>${esc(L(t2('Say','Si')))}</i>${X(f.say)}</p>`:''}${f.ask?`<p class="dk-ask"><i>${esc(L(t2('Ask','Spør')))}</i>${X(f.ask)}</p>`:''}${f.go?`<button type="button" class="btn sm dk-go" data-i="${i}">▶ ${esc(L(f.gol||t2('Show it in the model','Vis det i modellen')))}</button>`:''}</li>`).join('')}</ol>
+  <div class="dk-k">${esc(L(t2('Run of the lesson','Gjennomføring')))}</div><div class="dk-note">${esc(L(t2('You teach, the lab shows. "Say" is what you tell the class, "Ask" is the question you put to them, and the minutes are a suggested time for each step, not a timer. The button sets up the model for you.','Du underviser, labben viser. «Si» er det du forteller klassen, «Spør» er spørsmålet du stiller dem, og minuttene er en foreslått tid per steg, ikke en tidtaker. Knappen stiller inn modellen for deg.')))}</div>
+  <ol class="dk-flow">${g.flow.map((f,i)=>`<li><h4>${X(f.h)}</h4><span class="dk-min" title="${esc(L(t2('Suggested time for this step','Foreslått tid for dette steget')))}">≈ ${f.min} min</span>${f.say?`<p class="dk-say"><i>${esc(L(t2('Say','Si')))}</i>${X(f.say)}</p>`:''}${f.ask?`<p class="dk-ask"><i>${esc(L(t2('Ask','Spør')))}</i>${X(f.ask)}</p>`:''}${f.go?`<button type="button" class="btn sm dk-go" data-i="${i}">▶ ${esc(L(f.gol||t2('Show it in the model','Vis det i modellen')))}</button>`:''}</li>`).join('')}</ol>
   <div class="dk-two" style="margin-top:22px">
    <div><div class="dk-k" style="margin-top:0">${esc(L(t2('Misconceptions to expect','Misforståelser du vil møte')))}</div><ul class="dk-myth">${g.myth.map(([w,r])=>`<li><span class="w">${X(w)}</span><span class="r">${X(r)}</span></li>`).join('')}</ul></div>
    <div><div class="dk-k" style="margin-top:0">${esc(L(t2('Check questions (tap for the answer)','Kontrollspørsmål (trykk for svaret)')))}</div><div class="dk-q">${g.q.map(([q,a])=>`<details><summary>${X(q)}</summary><p>${X(a)}</p></details>`).join('')}</div></div>
