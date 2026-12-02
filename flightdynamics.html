@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Integrated Flight Dynamics Lab: one A320-size aeroplane as a connected physical system. Change the temperature, load ice on the wing, block a pitot probe, fail an engine or move the centre of gravity, and follow the effect through aerodynamics, engines, systems, instruments, flight controls and performance in a six-degree-of-freedom simulation.">
+<link rel="canonical" href="https://nordap.eu/flightdynamics">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NORDAP">
+<meta property="og:title" content="Integrated Flight Dynamics Lab · NORDAP">
+<meta property="og:description" content="One A320-size aeroplane as a connected physical system: atmosphere, aerodynamics, engines, mass and balance, systems, sensors, flight controls and performance in one six-degree-of-freedom simulation.">
+<meta property="og:url" content="https://nordap.eu/flightdynamics">
+<meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integrated Flight Dynamics Lab · NORDAP</title>
+<link rel="stylesheet" href="lab.css?v=16">
+<link rel="stylesheet" href="site.css?v=45">
+<style>
+/* the viewport: a stage (3D aeroplane, or one of the 2D views), the timeline, and the flight deck strip that is always there */
+.ifd-vp{background:#0f161c;border-color:#0a1015}
+.ifd-stage{position:relative;aspect-ratio:16/8.4;max-height:760px;min-height:300px;overflow:hidden;background:#131c24}
+.ifd-stage>.pane{position:absolute;inset:0;display:none}
+.ifd-stage>.pane.on{display:block}
+.ifd3d{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.ifd3d:active{cursor:grabbing}
+.ifd3d-lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ifd3d-lab .t{position:absolute;left:0;top:0;margin:-7px 0 0 9px;font:500 11.5px/1 var(--f-mono);white-space:nowrap;text-shadow:0 0 3px #0b1116,0 0 3px #0b1116,0 0 6px #0b1116;will-change:transform}
+.ifd3d-lab .t-cg{margin-top:-19px}.ifd3d-lab .t-np{margin-top:6px}
+.ifd-stage canvas.flat{display:block;width:100%;height:100%;touch-action:manipulation}
+.ifd-vp .vchip{top:8px;left:10px;gap:2px 16px;max-width:calc(100% - 20px)}
+.ifd-vp .vchip b{font-size:12.5px}
+.ifd-vp .vchip b.a{color:#F0C470}.ifd-vp .vchip b.g{color:#8EDDB0}
+.ifd-note{flex:1 1 100%;order:9;min-height:19px;font-size:13.5px;line-height:1.4;color:#F3E6C8;border-left:3px solid transparent;padding:0 0 0 9px}
+.ifd-note.on{border-left-color:#F0B440}
+.ifd-note small{font-family:var(--f-mono);font-size:11.5px;color:#C9B27A;margin-right:4px}
+.ifd-cam{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}
+.ifd-cam button{font:500 11.5px/1.2 var(--f-body);background:rgba(18,22,26,.62);color:#AEB8C1;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:5px 8px;cursor:pointer;min-height:0}
+.ifd-cam button:hover{color:#E2E8EE;border-color:rgba(255,255,255,.28)}
+.ifd-cam button.on{background:#E6EBEF;color:#13181D;border-color:#E6EBEF}
+.ifd-range{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(180,35,24,.9);color:#fff;border-radius:4px;padding:4px 8px;font-size:11.5px;display:none}
+.ifd-range.on{display:block}
+/* timeline */
+.ifd-time{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0c1217;border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.ifd-time button{font:600 12.5px/1.2 var(--f-body);background:#E6EBEF;color:#13181D;border:1px solid #E6EBEF;border-radius:4px;padding:6px 12px;cursor:pointer;min-width:74px}
+.ifd-time button.sec{background:rgba(18,22,26,.62);color:#AEB8C1;border-color:rgba(255,255,255,.14);font-weight:500;min-width:0}
+.ifd-time button.sec:hover{color:#E2E8EE;border-color:rgba(255,255,255,.3)}
+.ifd-time button.sec.on{background:#33414d;color:#EEF3F7;border-color:#5b6b78}
+.ifd-time button:focus-visible,.ifd-cam button:focus-visible{outline:2px solid var(--focus-dark);outline-offset:2px}
+.ifd-time .clk{font:500 12.5px/1 var(--f-mono);color:#D7E1E6;min-width:92px;font-variant-numeric:tabular-nums}
+.ifd-time input[type=range]{flex:1 1 160px;min-width:120px;accent-color:#7FCBE8}
+.ifd-time .rate{display:flex;gap:3px}
+.ifd-time .live{font:600 10.5px/1 var(--f-mono);letter-spacing:.06em;color:#0e1418;background:#F0B440;border-radius:3px;padding:4px 6px;display:none}
+.ifd-time .live.on{display:inline-block}
+/* the flight deck strip */
+#ifdInst{display:block;width:100%;height:212px;background:#0a0f13;border-top:1px solid rgba(255,255,255,.07)}
+/* systems view */
+.ifd-sys{position:absolute;inset:0;overflow:auto;padding:54px 16px 14px;color:#D7E1E6;font-size:13px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 22px;align-content:start}
+.ifd-sys h4{margin:0 0 6px;font:650 13px/1.2 var(--f-display);letter-spacing:.02em;color:#EEF3F7}
+.ifd-sys table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ifd-sys th,.ifd-sys td{padding:4px 6px;border-bottom:1px solid rgba(255,255,255,.07);text-align:center;font-weight:400}
+.ifd-sys th:first-child,.ifd-sys td:first-child{text-align:left;color:#AEB8C1}
+.ifd-sys thead th{font:500 11px/1 var(--f-mono);color:#8B99A7;letter-spacing:.04em}
+.ifd-sys .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid #5E6D7C;vertical-align:middle}
+.ifd-sys .dot.on{border-color:transparent}
+.ifd-sys .dot.G.on{background:#4FB37A}.ifd-sys .dot.B.on{background:#5AA2E6}.ifd-sys .dot.Y.on{background:#E4C04A}.ifd-sys .dot.E.on{background:#7FCBE8}
+.ifd-sys tr.lost td:first-child{color:#EC5A47;font-weight:600}
+.ifd-sys .src{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ifd-sys .src span{font:500 11.5px/1 var(--f-mono);padding:5px 7px;border-radius:3px;border:1px solid rgba(255,255,255,.14);color:#8B99A7}
+.ifd-sys .src span.on{color:#0e1418;background:#8EDDB0;border-color:#8EDDB0}
+.ifd-sys .src span.bad{color:#fff;background:#B42318;border-color:#B42318}
+.ifd-sys p{margin:8px 0 0;color:#8B99A7;font-size:12px;line-height:1.45}
+/* cards under the model */
+.ifd-chain{list-style:none;margin:0;padding:0;counter-reset:c}
+.ifd-chain li{position:relative;padding:7px 0 7px 30px;border-bottom:1px solid var(--rule-2);font-size:14px;line-height:1.45;color:var(--ink-2);counter-increment:c}
+.ifd-chain li:last-child{border-bottom:0}
+.ifd-chain li::before{content:counter(c);position:absolute;left:0;top:7px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--rule);font:600 11px/17px var(--f-mono);text-align:center;color:var(--ink-3);background:var(--sheet)}
+.ifd-chain li.on{color:var(--ink)}
+.ifd-chain li.on::before{background:var(--accent);border-color:var(--accent);color:#fff}
+.ifd-chain li b.v{font-family:var(--f-mono);font-weight:500;font-size:12.5px;color:var(--accent);white-space:nowrap}
+.ifd-chain li.ev{padding-left:30px;color:var(--ink-3);font-size:13px}
+.ifd-chain li.ev::before{content:"";border-style:dashed}
+.ifd-ordd{margin-top:8px;font-size:13px}
+.ifd-ordd>summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+.ifd-ord{list-style:none;margin:6px 0 0;padding:0}
+.ifd-ord li{padding:4px 0;border-bottom:1px solid var(--rule-2);color:var(--ink-2);line-height:1.4}
+.ifd-ord li:last-child{border-bottom:0}
+.ifd-ord small{font-family:var(--f-mono);color:var(--ink-3);margin-right:6px}
+.xsec .ifd-fail+.sub,.xsec .seg+.sub,.xsec .xtogs+.sub{margin-top:12px}
+.ifd-do{margin:8px 0 0;padding:8px 10px;border-left:3px solid var(--accent);background:var(--wash);font-size:13.5px;line-height:1.45;color:var(--ink)}
+.ifd-num{width:100%;border-collapse:collapse;font-size:13.5px}
+.ifd-num th,.ifd-num td{padding:5px 4px;border-bottom:1px solid var(--rule-2);text-align:right;font-variant-numeric:tabular-nums}
+.ifd-num th:first-child,.ifd-num td:first-child{text-align:left;color:var(--ink-2);font-weight:400}
+.ifd-num thead th{font:500 11px/1.2 var(--f-mono);color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.ifd-num td.d{color:var(--ink-3);font-family:var(--f-mono);font-size:12px}
+.ifd-num td.d.up{color:var(--warning)}.ifd-num td.d.dn{color:var(--accent)}
+.ifd-num td b{font-weight:600;color:var(--ink)}
+.ifd-num tr.grp td{font:650 12px/1.2 var(--f-display);color:var(--ink);padding-top:10px;border-bottom:1px solid var(--rule)}
+#ifdGraph{display:block;width:100%;height:330px;background:#10171D;border-radius:var(--radius)}
+.ifd-gsel{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.ifd-reg{width:100%;border-collapse:collapse;font-size:12.5px}
+.ifd-reg td,.ifd-reg th{padding:5px 6px;border-bottom:1px solid var(--rule-2);text-align:left;vertical-align:top}
+.ifd-reg th{font:500 11px/1.2 var(--f-mono);color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em}
+.ifd-reg .st{font:600 10.5px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 5px;border-radius:3px;white-space:nowrap}
+.ifd-reg .st.validated{background:#DDEFE4;color:#1F5C39}.ifd-reg .st.approximate{background:#F4EBD3;color:#7A5410}.ifd-reg .st.illustrative{background:#E6EAEE;color:#4C5B66}
+.ifd-eq{font:500 12.5px/1.6 var(--f-mono);color:var(--ink);background:var(--wash);border:1px solid var(--rule-2);border-radius:var(--radius);padding:8px 10px;overflow:auto}
+.ifd-bars{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:12.5px}
+.ifd-bars i{display:block;height:9px;border-radius:2px;background:var(--accent);min-width:1px}
+.ifd-bars span{color:var(--ink-2)}.ifd-bars b{font:500 12px/1 var(--f-mono);color:var(--ink)}
+.ifd-mode{display:flex;gap:0;margin:0 0 4px}
+.ifd-fail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ifd-fail .xtog.on{background:var(--warning);border-color:var(--warning)}
+.xsec .sub{font:500 11px/1.2 var(--f-mono);color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;margin:10px 0 4px}
+@media (max-width:900px){.ifd-stage{aspect-ratio:4/3.3}}
+@media (max-width:640px){.ifd-stage{aspect-ratio:1/1.02;min-height:340px}.ifd-vp .vchip{position:static;margin:0;border-radius:0;max-width:none;border-left:0;border-right:0}.ifd-sys{padding-top:14px;position:static}.ifd-stage>.pane.sysp.on{position:relative;inset:auto}.ifd-stage.sys{aspect-ratio:auto;max-height:none}.ifd-time .clk{min-width:78px}#ifdGraph{height:420px}}
+</style>
+</head>
+<body data-title="Integrated Flight Dynamics Lab">
+<script src="site.js?v=170"></script>
+<div class="page">
+  <nav class="labnav" aria-label="Virtual Labs"></nav>
+  <header class="lhead">
+    <div class="brand">
+      <div class="eyebrow">NORDAP Virtual Labs · Integrated lab</div>
+      <h1>Integrated Flight Dynamics Lab</h1>
+      <p data-tx="lead">One aeroplane, all the subjects at once. The other labs take the aircraft apart: lift here, engines there, air data somewhere else. This one puts it back together. Change one thing, such as the temperature, ice on the wing, a blocked probe, a failed engine or the centre of gravity, and follow what it does to everything else.</p>
+    </div>
+    <div class="hright"></div>
+  </header>
+  <nav class="snav" aria-label="Sections"><a href="#understand">Key concepts</a><a href="#explore">The integrated lab</a><a href="#try">Try it</a><a href="#debrief">Key points</a><a href="#quiz">Test yourself</a></nav>
+
+  <section class="card" id="understand" data-step="understand">
+    <div class="eyebrow">1 · Understand</div>
+    <h2>Key concepts</h2>
+    <p class="kintro" id="kin"></p>
+    <div id="kcGrid"></div>
+  </section>
+
+  <section class="card" id="explore" data-step="explore">
+    <div class="eyebrow">2 · Explore · A320-size model, six degrees of freedom</div>
+    <h2>The integrated lab</h2>
+    <p class="lead" id="xLead"></p>
+    <div class="xapp" id="xapp">
+      <div class="xvp ifd-vp" id="ifdVp" data-lab-model>
+        <div class="vbar"><div class="vtabs" id="vtabs" role="tablist" aria-label="View"></div></div>
+        <div class="ifd-stage" id="stage">
+          <div class="pane on" id="p3d" role="tabpanel"></div>
+          <div class="pane" id="pMap" role="tabpanel"><canvas class="flat" id="cvMap" aria-label="The subsystems of the aeroplane as boxes, joined by arrows that show which feeds which. An arrow lights up when what it carries has changed from the reference state."></canvas></div>
+          <div class="pane" id="pPerf" role="tabpanel"><canvas class="flat" id="cvPerf" aria-label="Thrust required and thrust available against airspeed with the present speed marked, and the lift curve with the present angle of attack, the protection angles and the stall."></canvas></div>
+          <div class="pane sysp" id="pSys" role="tabpanel"><div class="ifd-sys" id="sysBox"></div></div>
+          <div class="vchip" id="chip" aria-live="off"></div>
+          <div class="ifd-cam" id="camBar" role="group" aria-label="Camera"></div>
+          <div class="ifd-range" id="rangeFlag"></div>
+        </div>
+        <div class="ifd-time" id="timeBar">
+          <button type="button" id="bRun"></button>
+          <span class="clk" id="clk">0:00</span>
+          <input type="range" id="scrub" min="0" max="0" step="0.05" value="0" aria-label="Recording">
+          <span class="live" id="liveFlag"></span>
+          <button type="button" class="sec" id="bLive"></button>
+          <div class="rate" id="rateBar" role="group" aria-label="Speed"></div>
+          <div class="ifd-note" id="note" role="status" aria-live="polite"></div>
+        </div>
+        <canvas id="ifdInst" aria-label="Flight deck strip: the captain's primary flight display with airspeed, attitude, altitude and vertical speed; the three airspeed and altitude sources side by side; engine indications; and the messages."></canvas>
+      </div>
+      <p class="xsee" id="xsee"></p>
+      <details class="xpanel" id="xpanel" open aria-label="Controls">
+        <summary class="xsum"><span>Controls</span><span class="xsv" id="xsv"></span></summary>
+        <div class="tbox" id="tbox" hidden></div>
+        <div class="xsec"><div class="ifd-mode" id="modeSeg" role="group" aria-label="Level"></div><div class="hint" id="modeHint"></div></div>
+        <details class="xsec" open><summary>Scenario</summary><div class="pre" id="pre"></div></details>
+        <details class="xsec" open><summary>Flight condition</summary><div id="fcCtl"></div></details>
+        <details class="xsec" open><summary>Automation and controls</summary><div id="auCtl"></div></details>
+        <details class="xsec"><summary>Atmosphere</summary><div id="atCtl"></div></details>
+        <details class="xsec"><summary>Aircraft</summary><div id="acCtl"></div></details>
+        <details class="xsec"><summary>Failures</summary><div id="flCtl"></div></details>
+        <details class="xsec" open><summary>Show</summary><div class="xtogs" id="layCtl"></div></details>
+        <details class="xsec deep"><summary>Advanced</summary><div id="advCtl"></div></details>
+      </details>
+      <div class="xbench" id="bench">
+        <div class="xcard" id="cChain"><h3 id="hChain"></h3><ol class="ifd-chain" id="chain"></ol><div class="ifd-do" id="doBox" hidden></div><details class="ifd-ordd" id="ordD" open><summary id="ordS"></summary><ol class="ifd-ord" id="ord"></ol></details></div>
+        <div class="xcard" id="cNum"><h3 id="hNum"></h3><table class="ifd-num" id="num"></table><div class="btns" style="display:flex;gap:6px;margin-top:8px"><button type="button" class="btn sm" id="bRef"></button></div></div>
+        <div class="xcard wide" id="cGraph"><h3 id="hGraph"></h3><div class="ifd-gsel xtogs" id="gsel"></div><canvas id="ifdGraph" aria-label="Recorded values against time."></canvas></div>
+        <div class="xcard wide deep" id="cAdv"><h3 id="hAdv"></h3><div id="advBox"></div></div>
+        <div class="xcard wide deep" id="cReg"><h3 id="hReg"></h3><p class="note" id="regLead" style="margin:0 0 8px;font-size:13px;color:var(--ink-2)"></p><div style="overflow:auto"><table class="ifd-reg" id="reg"></table></div></div>
+      </div>
+      <div class="tryblk" id="try" data-step="try">
+        <h3>Try it</h3>
+        <p class="note" id="tryLead"></p>
+        <ol class="tasks" id="tasks"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="debrief" data-step="debrief">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Key points</h2>
+    <ul class="take" id="take"></ul>
+  </section>
+
+  <section class="card" id="quiz" data-step="check">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Test yourself</h2>
+    <div id="qbox"></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</div>
+<script src="lab.js?v=77"></script>
+<script src="concepts.js?v=15"></script>
+<script src="three.min.js?v=128"></script>
+<script src="airdatacore.js?v=2"></script>
+<script src="enginecore.js?v=2"></script>
+<script src="stab.js?v=3"></script>
+<script src="mbcore.js?v=1"></script>
+<script src="physics.js?v=14"></script>
+<script src="section.js?v=12"></script>
+<script src="ifdcore.js?v=1"></script>
+<script src="ifd3d.js?v=1"></script>
+<script src="ifd.js?v=1"></script>
+</body>
+</html>

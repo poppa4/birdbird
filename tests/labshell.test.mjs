@@ -12,8 +12,8 @@ const LABS=[...lab.matchAll(/\['([a-z0-9-]+\.html)','([a-z0-9]+)','[^']+','[^']+
 const goalSrc=lab.slice(lab.indexOf('const GOAL={')), goalKeys=new Set([...goalSrc.slice(0,goalSrc.indexOf('};')).matchAll(/^\s{3}([a-z]+):t2\(/gm)].map(m=>m[1]));
 const scriptsOf=html=>[...html.matchAll(/<script src="([A-Za-z0-9.-]+\.js)(?:\?v=\d+)?"/g)].map(m=>m[1]);
 
-test('the lab list is complete (46 listed labs and the two unlisted operational procedures labs)', ()=>{
-  assert.equal(new Set(LABS.map(l=>l[0])).size,48);
+test('the lab list is complete (47 listed labs and the two unlisted operational procedures labs)', ()=>{
+  assert.equal(new Set(LABS.map(l=>l[0])).size,49);
   for(const [f] of LABS) assert.ok(fs.existsSync(path.join(root,f)), f+' exists');
 });
 test('every lab has a learning goal in English and Norwegian: its own p.goal or an entry in GOAL', ()=>{
