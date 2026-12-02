@@ -94,7 +94,7 @@ function lab(cfg){
   function setS(o){ if(!o) return; o=Object.assign({},o); const m=o.mode; delete o.mode; Object.assign(S,o); if(cfg.fix) cfg.fix(S); buildCtl(); if(m&&m!==S.mode) setMode(m); else upd(); }
 
   let raf=0, ddT=0;
-  function upd(){ if(cfg.fix) cfg.fix(S); readout(); legend(); adv(); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(); see(); readout(); });
+  function upd(){ if(cfg.fix) cfg.fix(S); readout(); legend(); adv(); if(cfg.after) cfg.after(S,K); if(!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(); see(); readout(); });
     clearTimeout(ddT); ddT=setTimeout(()=>{ if(deepOn()) drawDD(); },300); }
 
   /* Try it */

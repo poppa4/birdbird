@@ -144,37 +144,123 @@ function drawMon(g,W,top,S,K){ const {C}=K, ph=K.ph, R=mon(S); const x0=ph?50:70
   y=K.para(g,L(msg),x0,y,x1-x0,col,ph?10.5:11.5,600);
   return y; }
 
+
+/* ---------- fill in the whole plan yourself: an IFR and a VFR flight, checked item by item ---------- */
+const FITEMS=['7','8','9','10','13','15','16','18','19'];
+const FC={
+ ifr:{t:t2('IFR: Oslo to Bergen in an A320','IFR: Oslo til Bergen i en A320'),
+  facts:[t2('Operator NORDAP Air, ICAO designator NDP. Flight 123, flown with its call sign.','Operatør NORDAP Air, ICAO-kode NDP. Flight 123, flys med kallesignal.'),
+   t2('A scheduled passenger flight, IFR all the way.','En ruteflyging med passasjerer, IFR hele veien.'),
+   t2('Airbus A320 (ICAO type A320), wake turbulence category medium.','Airbus A320 (ICAO-type A320), turbulenskategori middels.'),
+   t2('Equipment: standard VHF, VOR and ILS; DME; GNSS; PBN approved; RVSM approved; 8.33 kHz radios. Transponder mode S with enhanced surveillance and ADS-B out on 1090 MHz.','Utstyr: standard VHF, VOR og ILS; DME; GNSS; PBN-godkjent; RVSM-godkjent; 8,33 kHz-radioer. Transponder mode S med enhanced surveillance og ADS-B ut på 1090 MHz.'),
+   t2('PBN: RNAV 10, RNAV 5 and RNAV 1 (all sensors), RNP APCH.','PBN: RNAV 10, RNAV 5 og RNAV 1 (alle sensorer), RNP APCH.'),
+   t2('Departure Oslo Gardermoen (ENGM), off blocks 08:15 local time on 3 December 2026. Norway is UTC+1 in winter.','Avgang Oslo Gardermoen (ENGM), off blocks 08:15 lokal tid 3. desember 2026. Norge er UTC+1 om vinteren.'),
+   t2('Cruise 450 kt TAS at FL240. The SID ends at TORVO; then airway N873 to FONNA, where the STAR begins.','Marsj 450 kt TAS i FL240. SID-en ender i TORVO; så luftvei N873 til FONNA, der STAR-en begynner.'),
+   t2('Destination Bergen Flesland (ENBR), estimated elapsed time 40 minutes. Alternate Stavanger Sola (ENZV).','Destinasjon Bergen Flesland (ENBR), estimert flytid 40 minutter. Alternativ Stavanger Sola (ENZV).'),
+   t2('Endurance 2 h 30 min. 150 persons on board.','Utholdenhet 2 t 30 min. 150 personer om bord.')],
+  ans:{'7':'NDP123','8':'I S','9':'A320/M','10':'SDGRWY/LB1','13':'ENGM 0715','15':'N0450F240 TORVO N873 FONNA','16':'ENBR 0040 ENZV','18':'PBN/A1B1D1S1 DOF/261203','19':'E/0230 P/150'},
+  hint:{'7':t2('The operator’s ICAO designator and the flight number, no space.','Operatørens ICAO-kode og flightnummeret, uten mellomrom.'),
+   '8':t2('Flight rules first (I = IFR), then the type of flight (S = scheduled).','Flygeregler først (I = IFR), så type flyging (S = rute).'),
+   '9':t2('The ICAO type designator, a slash and the wake category (M = medium).','ICAO-typebetegnelsen, skråstrek og turbulenskategorien (M = middels).'),
+   '10':t2('Before the slash: S covers VHF, VOR and ILS; add D (DME), G (GNSS), R (PBN), W (RVSM), Y (8.33 kHz). After it: L (mode S with enhanced surveillance and ADS-B) and B1 (ADS-B out on 1090 MHz).','Før skråstreken: S dekker VHF, VOR og ILS; legg til D (DME), G (GNSS), R (PBN), W (RVSM), Y (8,33 kHz). Etter den: L (mode S med enhanced surveillance og ADS-B) og B1 (ADS-B ut på 1090 MHz).'),
+   '13':t2('The departure aerodrome and the EOBT in UTC: 08:15 local is 07:15 UTC.','Avgangsflyplassen og EOBT i UTC: 08:15 lokal er 07:15 UTC.'),
+   '15':t2('N + four figures for knots, F + three for the flight level, then the SID end point, the airway and the point where you leave it.','N + fire siffer for knop, F + tre for flygenivået, så SID-ens endepunkt, luftveien og punktet der du forlater den.'),
+   '16':t2('The destination, the EET as hhmm, then the alternate.','Destinasjonen, EET som ttmm, så alternativet.'),
+   '18':t2('R in item 10 needs PBN/ with the codes: A1 RNAV 10, B1 RNAV 5, D1 RNAV 1, S1 RNP APCH. Then DOF/ with the date as YYMMDD.','R i felt 10 krever PBN/ med kodene: A1 RNAV 10, B1 RNAV 5, D1 RNAV 1, S1 RNP APCH. Så DOF/ med datoen som ÅÅMMDD.'),
+   '19':t2('E/ the endurance as hhmm, P/ the persons on board.','E/ utholdenheten som ttmm, P/ personer om bord.')}},
+ vfr:{t:t2('VFR: Tønsberg to Geilo in a C172','VFR: Tønsberg til Geilo i en C172'),
+  facts:[t2('A private flight in a Cessna 172, registration LN-ABC, flown without a call sign.','En privat flyging i en Cessna 172, registrering LN-ABC, flys uten kallesignal.'),
+   t2('VFR all the way, general aviation.','VFR hele veien, allmennflyging.'),
+   t2('Cessna 172 (ICAO type C172), wake turbulence category light.','Cessna 172 (ICAO-type C172), turbulenskategori lett.'),
+   t2('Equipment: VHF radio with 8.33 kHz spacing, VOR and GNSS. No ILS, no DME. Transponder mode S with aircraft identification and pressure altitude, no ADS-B.','Utstyr: VHF-radio med 8,33 kHz-kanaler, VOR og GNSS. Ingen ILS, ingen DME. Transponder mode S med kjennetegn og trykkhøyde, ingen ADS-B.'),
+   t2('Departure Tønsberg Jarlsberg (ENTO), off blocks 11:30 local time on 3 December 2026. Norway is UTC+1 in winter.','Avgang Tønsberg Jarlsberg (ENTO), off blocks 11:30 lokal tid 3. desember 2026. Norge er UTC+1 om vinteren.'),
+   t2('Cruise 110 kt TAS, VFR, direct.','Marsj 110 kt TAS, VFR, direkte.'),
+   t2('Destination Geilo Dagali (ENDI), estimated elapsed time 1 h 10 min. Alternate Notodden (ENNO).','Destinasjon Geilo Dagali (ENDI), estimert flytid 1 t 10 min. Alternativ Notodden (ENNO).'),
+   t2('Endurance 3 h 20 min. 2 persons on board.','Utholdenhet 3 t 20 min. 2 personer om bord.')],
+  ans:{'7':'LNABC','8':'V G','9':'C172/L','10':'VOGY/S','13':'ENTO 1030','15':'N0110VFR DCT','16':'ENDI 0110 ENNO','18':'DOF/261203','19':'E/0320 P/2'},
+  hint:{'7':t2('Without a call sign, the registration without the hyphen.','Uten kallesignal: registreringen uten bindestrek.'),
+   '8':t2('Flight rules first (V = VFR), then the type of flight (G = general aviation).','Flygeregler først (V = VFR), så type flyging (G = allmennflyging).'),
+   '9':t2('The ICAO type designator, a slash and the wake category (L = light).','ICAO-typebetegnelsen, skråstrek og turbulenskategorien (L = lett).'),
+   '10':t2('No ILS, so not S: list V (VHF), O (VOR), G (GNSS) and Y (8.33 kHz). After the slash S: mode S with identification and pressure altitude.','Ingen ILS, så ikke S: før opp V (VHF), O (VOR), G (GNSS) og Y (8,33 kHz). Etter skråstreken S: mode S med kjennetegn og trykkhøyde.'),
+   '13':t2('The departure aerodrome and the EOBT in UTC: 11:30 local is 10:30 UTC.','Avgangsflyplassen og EOBT i UTC: 11:30 lokal er 10:30 UTC.'),
+   '15':t2('N + four figures for knots, then VFR in place of a level, then the route: DCT for direct.','N + fire siffer for knop, så VFR i stedet for nivå, så ruten: DCT for direkte.'),
+   '16':t2('The destination, the EET as hhmm, then the alternate.','Destinasjonen, EET som ttmm, så alternativet.'),
+   '18':t2('DOF/ with the date of flight as YYMMDD.','DOF/ med datoen for flygingen som ÅÅMMDD.'),
+   '19':t2('E/ the endurance as hhmm, P/ the persons on board.','E/ utholdenheten som ttmm, P/ personer om bord.')}}};
+const FHOLD={'7':'ABC123','8':'X X','9':'TYPE/W','10':'…/…','13':'ICAO hhmm','15':'N0000F000 …','16':'ICAO hhmm ICAO','18':'XXX/…','19':'E/hhmm P/…'};
+const FV={ifr:{},vfr:{}}, FR={ifr:{},vfr:{}};
+const fnorm=s=>String(s||'').toUpperCase().replace(/\s+/g,' ').trim();
+const fcodes=s=>(String(s).match(/[A-Z][0-9]?/g)||[]).sort().join(',');
+function fillOk(cs,it,v){ const a=FC[cs].ans[it], n=fnorm(v); if(!n) return false;
+  if(it==='10'){ const [p,q]=n.replace(/ /g,'').split('/'), [ap,aq]=a.split('/'); return q!=null&&fcodes(p)===fcodes(ap)&&fcodes(q)===fcodes(aq); }
+  if(it==='15') return n===a;
+  if(it==='18'){ const tok=n.split(' '); return a.split(' ').every(x=>{ if(x.startsWith('PBN/')){ const t=tok.find(y=>y.startsWith('PBN/')); return !!t&&fcodes(t.slice(4))===fcodes(x.slice(4)); } return tok.includes(x); }); }
+  if(it==='19'){ const tok=n.split(' '); return a.split(' ').every(x=>tok.includes(x)); }
+  return n.replace(/ /g,'')===a.replace(/ /g,''); }
+let fKey='';
+function renderFill(S,force){ let host=document.getElementById('fpfill');
+  if(!host){ const vcv=document.getElementById('vcv'); if(!vcv) return; host=document.createElement('div'); host.id='fpfill'; host.className='fpfill'; vcv.after(host);
+    host.addEventListener('input',e=>{ const i=e.target.closest('input'); if(!i) return; const cs=host.dataset.cs; FV[cs][i.dataset.it]=i.value; if(FR[cs][i.dataset.it]!=null){ delete FR[cs][i.dataset.it]; const r=i.closest('.fr'); r.classList.remove('right','wrong'); r.querySelector('.fs').textContent=''; r.querySelector('.fx').textContent=''; } });
+    host.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.closest('input')){ e.preventDefault(); host.querySelector('[data-f="chk"]').click(); } });
+    host.addEventListener('click',e=>{ const b=e.target.closest('button[data-f]'); if(!b) return; const cs=host.dataset.cs, f=b.dataset.f;
+      if(f==='chk') FITEMS.forEach(it=>{ FR[cs][it]=fillOk(cs,it,FV[cs][it])?1:2; });
+      if(f==='ans') FITEMS.forEach(it=>{ if(FR[cs][it]!==1){ FV[cs][it]=FC[cs].ans[it]; FR[cs][it]=3; } });
+      if(f==='clr'){ FV[cs]={}; FR[cs]={}; }
+      renderFill(S,true); }); }
+  host.hidden=S.mode!=='fill'; const cs=S.fcase==='vfr'?'vfr':'ifr', key=cs+L(t2('e','n'));
+  if(host.hidden||(!force&&key===fKey)) return; fKey=key; host.dataset.cs=cs; const R=FR[cs], c=FC[cs];
+  const nOk=FITEMS.filter(it=>R[it]===1).length, checked=FITEMS.some(it=>R[it]!=null);
+  host.innerHTML=`<div class="fh"><b>${L(t2('ICAO flight plan','ICAO-flightplan'))}</b><span>${L(c.t)}</span></div><div class="fgrid">${FITEMS.map(it=>{ const f=FPL.find(x=>x[0]===it), r=R[it];
+    return `<div class="fr${r===1?' right':r===2?' wrong':r===3?' shown':''}"><span class="fn">${it}</span><span class="ft">${L(t2(f[2],f[3]))}</span><input data-it="${it}" value="${(FV[cs][it]||'').replace(/"/g,'&quot;')}" placeholder="${FHOLD[it]}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="${L(t2('Item','Felt'))} ${it}"><span class="fs">${r===1?'✓':r===2?'✗':''}</span><p class="fx">${r===2||r===3?L(c.hint[it])+(r===2?' <b>'+c.ans[it]+'</b>':''):''}</p></div>`; }).join('')}</div>
+   <div class="fbar"><button type="button" data-f="chk" class="pri">${L(t2('Check','Sjekk'))}</button><button type="button" data-f="ans">${L(t2('Show the answer','Vis fasit'))}</button><button type="button" data-f="clr">${L(t2('Clear','Tøm'))}</button>
+   <span class="fres${checked&&nOk===FITEMS.length?' ok':''}">${checked?nOk+' '+L(t2('of','av'))+' '+FITEMS.length+' '+L(t2('right','riktige'))+(nOk===FITEMS.length?L(t2(': ready to file.',': klar til innsending.')):''):''}</span></div>`; }
+function drawFill(g,W,top,S,K){ const {C}=K, ph=K.ph, x=ph?12:24, w=W-(ph?24:48), c=FC[S.fcase==='vfr'?'vfr':'ifr'];
+  let y=top+14; K.txt(g,L(t2('The brief','Briefen'))+' · '+L(c.t),x,y,C.amb,'left',ph?12:13.5,700,K.SANS); y+=12;
+  const lines=c.facts.map(f=>L(f)); const sz=ph?10.5:11.5;
+  const h0=y; let yy=y+22; g.save(); const tmp=[]; lines.forEach(s=>{ tmp.push(yy); yy=K.para(g,s,x+30,yy,w-44,C.txt,sz,500)+6; }); g.restore();
+  g.clearRect(x,h0,w,yy-h0+10);
+  K.panel(g,x,h0,w,yy-h0+4,'rgba(240,180,64,.45)','rgba(5,9,13,.86)');
+  lines.forEach((s,i)=>{ K.txt(g,String(i+1),x+12,tmp[i],C.amb,'left',sz,700); K.para(g,s,x+30,tmp[i],w-44,C.txt,sz,500); });
+  y=yy+18; y=K.para(g,L(t2('Fill in each item below from the brief, then check. Times are UTC.','Fyll ut hvert felt under fra briefen, og sjekk. Tider er UTC.')),x,y,w,C.mut,sz,500);
+  return y; }
+
 FPK.lab({key:'fpbrief',
- views:[['notam',t2('NOTAM','NOTAM')],['wx',t2('Weather','Vær')],['pet',t2('PET and PSR','PET og PSR')],['fpl',t2('Flight plan','Flightplan')],['mon',t2('In flight','Underveis')]],
- S:{field:'q',neta:9,eta:13,mvis:1500,mcb:500,dist:600,tas:450,wc:40,endur:2.5,item:'15',delay:0,xb:0,at:60,ev:200,evkg:0},
- draw:{notam:drawNotam,wx:drawWx,pet:drawPet,fpl:drawFpl,mon:drawMon},
+ views:[['notam',t2('NOTAM','NOTAM')],['wx',t2('Weather','Vær')],['pet',t2('PET and PSR','PET og PSR')],['fpl',t2('Flight plan','Flightplan')],['fill',t2('Fill in a plan','Fyll ut en plan')],['mon',t2('In flight','Underveis')]],
+ S:{fcase:'ifr',field:'q',neta:9,eta:13,mvis:1500,mcb:500,dist:600,tas:450,wc:40,endur:2.5,item:'15',delay:0,xb:0,at:60,ev:200,evkg:0},
+ draw:{notam:drawNotam,wx:drawWx,pet:drawPet,fpl:drawFpl,fill:drawFill,mon:drawMon},
+ after:S=>renderFill(S),
  chip(S){ if(S.mode==='notam'){ const act=S.neta>=6&&S.neta<14; return [['NOTAM','A1234/26'],['Q-code','QMRLC'],[t2('In force','I kraft'),'0600–1400Z'],['ETA',F.hhmm(S.neta*60)+'Z'],[t2('At ETA','Ved ETA'),act?L(t2('active','aktiv')):L(t2('not active','ikke aktiv')),act?'r':'g']]; }
   if(S.mode==='wx'){ const wn=wxWindow(S); return [['ETA',F.hhmm(S.eta*60)+'Z'],[t2('Window','Vindu'),F.hhmm(wn.a*60)+'–'+F.hhmm(wn.b*60)+'Z'],[t2('Worst that counts','Verste som teller'),nf(wn.vis,0)+' m · '+nf(wn.cb,0)+' ft'],[t2('Planning','Planlegging'),wn.ok?'OK':L(t2('below minima','under minima')),wn.ok?'g':'r']]; }
   if(S.mode==='pet'){ const P=petpsr(S); return [['GS out / home',nf(P.gso,0)+' / '+nf(P.gsh,0)+' kt'],['PET',nf(P.pet,0)+' NM','a'],['PSR',nf(P.psr,0)+' NM','r']]; }
   if(S.mode==='fpl'){ const it=FPL.find(f=>f[0]===S.item); return [[t2('Item','Felt'),it[0]],[t2('Entry','Innhold'),it[1],'a'],[t2('Delay','Forsinkelse'),'+'+S.delay+' min',S.delay>15?'a':'']]; }
+  if(S.mode==='fill'){ const cs=S.fcase==='vfr'?'vfr':'ifr', n=FITEMS.filter(it=>FR[cs][it]===1).length; return [[t2('Flight','Flyging'),cs.toUpperCase()],[t2('Items','Felt'),FITEMS.length],[t2('Right','Riktige'),FITEMS.some(it=>FR[cs][it]!=null)?n+' / '+FITEMS.length:'–',n===FITEMS.length?'g':'']]; }
   const R=mon(S); return [[t2('Time','Tid'),'+'+R.tnow+' min'],[t2('Fuel now','Drivstoff nå'),nf(R.actual(R.tnow),0)+' kg'],[t2('Against plan','Mot plan'),F.sg(R.actual(R.tnow)-R.planned(R.tnow),0)+' kg',R.actual(R.tnow)<R.planned(R.tnow)?'a':'g'],[t2('At destination','På destinasjonen'),nf(R.atDest,0)+' kg',R.state==='mayday'?'r':R.state==='min'?'a':'g']]; },
  legend(S,K){ const C=K.C;
   if(S.mode==='notam') return [['#F0C470',t2('selected field','valgt felt')],[C.red,t2('closed','stengt')],[C.blue,'ETA','ln']];
   if(S.mode==='wx') return [[C.txt,t2('prevailing visibility','fremherskende sikt'),'ln'],[C.amb,'TEMPO','ln'],[C.vio,'PROB30 TEMPO','ln'],[C.red,t2('planning minimum','planleggingsminimum'),'ln']];
   if(S.mode==='pet') return [[C.amb,t2('point of equal time','punkt med lik tid'),'ln'],[C.red,t2('point of safe return','punkt for sikker retur'),'ln'],[C.blue,t2('wind','vind'),'ln']];
   if(S.mode==='fpl') return [['#F0C470',t2('selected item','valgt felt')]];
+  if(S.mode==='fill') return [[C.ok,t2('right','riktig')],[C.red,t2('wrong','feil')]];
   return [['rgba(255,255,255,.5)',t2('planned','planlagt'),'ln'],[C.blue,t2('actual','faktisk'),'ln'],[C.ok,t2('trend to destination','trend til destinasjonen'),'ln'],[C.red,t2('final reserve','endelig reserve'),'ln']]; },
  see(S){ if(S.mode==='notam') return t2('<b>Read the Q line first.</b> It says what the NOTAM is about and where, so you can sort the relevant ones from the hundreds on a route. Then B), C) and D) for when, and E) for what. Check every aerodrome you may use: departure, destination, alternates and en-route alternates.','<b>Les Q-linjen først.</b> Den sier hva NOTAM-en gjelder og hvor, så du kan sortere ut de relevante blant hundrevis langs en rute. Så B), C) og D) for når, og E) for hva. Sjekk hver flyplass du kan bruke: avgang, destinasjon, alternativer og en-route-alternativer.');
   if(S.mode==='wx') return t2('<b>The weather must be at or above the planning minima from one hour before to one hour after the ETA.</b> A deterioration in a BECMG group counts from the start of the change; a TEMPO deterioration counts (short-lived showers and thunderstorms may be disregarded); a PROB30 or PROB40 TEMPO deterioration may be disregarded. The rules are simplified here.','<b>Været må være på eller over planleggingsminima fra en time før til en time etter ETA.</b> En forverring i en BECMG-gruppe teller fra starten av endringen; en TEMPO-forverring teller (kortvarige byger og tordenvær kan ses bort fra); en PROB30- eller PROB40 TEMPO-forverring kan ses bort fra. Reglene er forenklet her.');
   if(S.mode==='pet') return t2('<b>The PET moves into the wind.</b> With a headwind out, the trip home is faster, so the point where both take the same time lies beyond halfway. The PSR depends on the fuel: the safe endurance, without the reserves, split between out and back.','<b>PET flytter seg mot vinden.</b> Med motvind ut går turen hjem fortere, så punktet der begge tar like lang tid ligger forbi halvveis. PSR avhenger av drivstoffet: sikker utholdenhet, uten reservene, delt mellom ut og tilbake.');
   if(S.mode==='fpl') return t2('<b>The ICAO flight plan tells every ATC unit on the route who you are, what you fly, where and when.</b> Each item has a fixed format so it can be read by machine. File at least 60 minutes before the off-block time, and keep it up to date if you are late.','<b>ICAO-flightplanen forteller hver ATC-enhet langs ruten hvem du er, hva du flyr, hvor og når.</b> Hvert felt har et fast format så det kan leses maskinelt. Send den inn minst 60 minutter før off-block-tid, og hold den oppdatert hvis du blir forsinket.');
+  if(S.mode==='fill') return t2('<b>Now write the plan yourself.</b> Read the brief, fill in items 7 to 19 in the form under the picture, and press Check: each item turns green or red, and a wrong one tells you why. Choose IFR or VFR under Controls.','<b>Nå skriver du planen selv.</b> Les briefen, fyll ut felt 7 til 19 i skjemaet under bildet, og trykk Sjekk: hvert felt blir grønt eller rødt, og et feil felt forteller deg hvorfor. Velg IFR eller VFR under Kontroller.');
   return t2('<b>Check the fuel at each waypoint against the plan, and project the trend.</b> A steady extra burn grows with time, so the difference at the destination is larger than the difference now. Decide early: the options shrink with every minute.','<b>Sjekk drivstoffet ved hvert veipunkt mot planen, og fremskriv trenden.</b> Et jevnt ekstra forbruk vokser med tiden, så forskjellen på destinasjonen blir større enn forskjellen nå. Bestem deg tidlig: valgene blir færre for hvert minutt.'); },
  ctl:[
   {h:t2('NOTAM','NOTAM'),pv:'notam',items:[{k:'field',label:t2('Field','Felt'),seg:NOTAM.map(([k,s])=>[k,k==='id'?'No.':k.toUpperCase()+')'])},{k:'neta',label:t2('Your ETA at Bergen','Din ETA i Bergen'),min:0,max:23.75,step:0.25,f:v=>F.hhmm(v*60)+'Z'}]},
   {h:t2('Weather','Vær'),pv:'wx',items:[{k:'eta',label:'ETA',min:7,max:28,step:0.25,f:v=>F.hhmm(v*60)+'Z'},{k:'mvis',label:t2('Minimum visibility / RVR','Minste sikt / RVR'),min:300,max:5000,step:50,f:v=>nf(v,0)+' m'},{k:'mcb',label:t2('Minimum ceiling','Minste skydekke'),min:100,max:1500,step:50,f:v=>nf(v,0)+' ft'}]},
   {h:t2('The route','Ruten'),pv:'pet',items:[{k:'dist',label:t2('Distance A to B','Distanse A til B'),min:200,max:1500,step:10,f:v=>v+' NM'},{k:'tas',label:'TAS',min:200,max:500,step:5,f:v=>v+' kt'},{k:'wc',label:t2('Wind component out','Vindkomponent ut'),min:-80,max:80,step:5,f:v=>v>0?L(t2('headwind ','motvind '))+v+' kt':v<0?L(t2('tailwind ','medvind '))+(-v)+' kt':L(t2('calm','stille'))},{k:'endur',label:t2('Safe endurance','Sikker utholdenhet'),min:0.5,max:6,step:0.1,f:v=>nf(v,1)+' h'}]},
   {h:t2('Flight plan','Flightplan'),pv:'fpl',items:[{k:'item',label:t2('Item','Felt'),seg:FPL.map(f=>[f[0],f[0]])},{k:'delay',label:t2('Delay after EOBT','Forsinkelse etter EOBT'),min:0,max:90,step:5,f:v=>'+'+v+' min'}]},
+  {h:t2('Fill in a plan','Fyll ut en plan'),pv:'fill',items:[{k:'fcase',label:t2('Flight','Flyging'),seg:[['ifr',t2('IFR, A320','IFR, A320')],['vfr',t2('VFR, C172','VFR, C172')]]}]},
   {h:t2('In flight','Underveis'),pv:'mon',items:[{k:'at',label:t2('Time now','Tid nå'),min:10,max:140,step:5,f:v=>'+'+v+' min'},{k:'xb',label:t2('Extra fuel burn','Ekstra forbruk'),min:0,max:20,step:0.5,f:v=>'+'+nf(v,1)+' %'},{k:'evkg',label:t2('Sudden loss (e.g. a leak or a long hold)','Plutselig tap (f.eks. lekkasje eller lang venting)'),min:0,max:2500,step:50,f:v=>nf(v,0)+' kg'}]}],
  fix(S){ if(S.evkg>0&&S.ev>S.at) S.ev=Math.max(10,S.at-5); },
  scn:{notam:[[t2('Arrive at 09Z','Ankomst 09Z'),{field:'e',neta:9}],[t2('Arrive at 15Z','Ankomst 15Z'),{field:'d',neta:15}],[t2('The Q line','Q-linjen'),{field:'q'}]],
   wx:[[t2('ETA 08Z','ETA 08Z'),{eta:8}],[t2('ETA 11Z: BECMG','ETA 11Z: BECMG'),{eta:11}],[t2('ETA 14Z: TEMPO','ETA 14Z: TEMPO'),{eta:14}],[t2('ETA 20Z: PROB30 TEMPO','ETA 20Z: PROB30 TEMPO'),{eta:20}],[t2('ETA 01Z next day','ETA 01Z neste dag'),{eta:25}]],
   pet:[[t2('No wind','Ingen vind'),{wc:0,dist:600,endur:2.5}],[t2('Headwind out','Motvind ut'),{wc:60,dist:600,endur:2.5}],[t2('Long sea crossing','Lang havkryssing'),{wc:30,dist:1200,endur:2.2}]],
   fpl:[[t2('Item 15','Felt 15'),{item:'15',delay:0}],[t2('Late by 20 min','20 min forsinket'),{item:'13',delay:20}],[t2('Late by 40 min','40 min forsinket'),{item:'13',delay:40}],[t2('Item 19','Felt 19'),{item:'19'}]],
+  fill:[[t2('IFR to Bergen','IFR til Bergen'),{fcase:'ifr'}],[t2('VFR to Geilo','VFR til Geilo'),{fcase:'vfr'}]],
   mon:[[t2('On plan','Etter planen'),{xb:0,evkg:0,at:60}],[t2('Stronger headwind','Sterkere motvind'),{xb:8,evkg:0,at:60}],[t2('A long hold','Lang venting'),{xb:2,evkg:1300,ev:80,at:100}],[t2('A leak','En lekkasje'),{xb:15,evkg:600,ev:50,at:70}]]},
  tasks:[
   {k:'qcode',q:t2('In the Q-code QMRLC, what do the letters MR stand for?','I Q-koden QMRLC, hva står bokstavene MR for?'),opts:[t2('Runway','Rullebane'),t2('Radar','Radar'),t2('Military restricted area','Militært restriksjonsområde'),t2('Missed approach','Avbrutt innflyging')],c:0,pre:{mode:'notam',field:'q'},
@@ -231,6 +317,9 @@ FPK.lab({key:'fpbrief',
   Object.assign({k:'file',t:t2('Filing and delays','Innsending og forsinkelser'),d:t2('File at least <b>60 minutes</b> before the EOBT. In the IFPS zone, a change of more than <b>15 minutes</b> is sent as a delay or change message.','Send inn minst <b>60 minutter</b> før EOBT. I IFPS-området sendes en endring på mer enn <b>15 minutter</b> som forsinkelses- eller endringsmelding.'),
    dd:t2('After 30 minutes’ delay on a controlled flight (an hour uncontrolled), amend the plan or file a new one and cancel the old.','Etter 30 minutters forsinkelse på en kontrollert flyging (en time ukontrollert), endre planen eller send en ny og kanseller den gamle.'),see:t2('Move the delay past 15 and past 30 minutes.','Flytt forsinkelsen forbi 15 og forbi 30 minutter.'),
    ill:()=>sv(`<path d="M10,32 h180" stroke="rgba(255,255,255,.4)" stroke-width="2"/><rect x="10" y="26" width="40" height="12" fill="rgba(113,204,147,.4)"/><circle cx="90" cy="32" r="4" fill="#eef2f5"/><path d="M120,20 v24" stroke="#f0b440" stroke-width="2.4"/>${tx(90,20,'EOBT','#eef2f5','middle',8)}`)},g({mode:'fpl',item:'13',delay:20})),
+  Object.assign({k:'fill',t:t2('Fill in a whole plan','Fyll ut en hel plan'),d:t2('Turn a brief into items <b>7 to 19</b> yourself, for an IFR airliner and a VFR light aircraft. Each item is checked on its own.','Gjør en brief om til felt <b>7 til 19</b> selv, for et IFR-trafikkfly og et VFR-småfly. Hvert felt sjekkes for seg.'),
+   dd:t2('The commonest mistakes: local time in item 13, S in item 10 without an ILS, a hyphen in the registration, and a missing PBN/ in item 18 when item 10 has R.','De vanligste feilene: lokal tid i felt 13, S i felt 10 uten ILS, bindestrek i registreringen, og manglende PBN/ i felt 18 når felt 10 har R.'),see:t2('The brief, and the form under it.','Briefen, og skjemaet under den.'),
+   ill:()=>sv(`<rect x="10" y="10" width="180" height="20" rx="3" fill="#05090d" stroke="#71cc93"/>${tx(18,24,'13  ENGM 0715','#eef2f5','start',9)}${tx(180,24,'✓','#71cc93','end',10)}<rect x="10" y="36" width="180" height="20" rx="3" fill="#05090d" stroke="#ec5a47"/>${tx(18,50,'10  SDGRW/L','#eef2f5','start',9)}${tx(180,50,'✗','#ec5a47','end',10)}`)},g({mode:'fill'})),
   {grp:t2('In flight','Underveis'),sub:t2('Checking the plan as you fly it','Å sjekke planen mens du flyr den')},
   Object.assign({k:'fcheck',t:t2('The fuel check','Drivstoffkontrollen'),d:t2('At each waypoint compare the <b>actual fuel with the plan</b>, and project the difference to the destination: a steady extra burn keeps growing.','Ved hvert veipunkt sammenligner du <b>faktisk drivstoff med planen</b>, og fremskriver forskjellen til destinasjonen: et jevnt ekstra forbruk fortsetter å vokse.'),
    dd:t2('Also check the fuel used against the fuel on board: if they do not add up, suspect a leak.','Sjekk også brukt drivstoff mot drivstoff om bord: hvis det ikke stemmer, mistenk lekkasje.'),see:t2('Blue the actual fuel, the dashed line its trend to the destination.','Blått er faktisk drivstoff, den stiplede linjen trenden til destinasjonen.'),
