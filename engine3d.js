@@ -488,16 +488,25 @@ function snap(){ const rd=R.rd, E=R.cur; if(!rd||!E||R.snapBusy) return; R.snapB
     const fail=()=>{ R.snapBusy=false; if(out){ out.width=out.height=0; } showHint(L(t2('Could not make the image on this device','Kunne ikke lage bildet på denne enheten')),4000); };
     if(!ok) return fail();
     try{ out.toBlob(b=>{ out.width=out.height=0; R.snapBusy=false; if(!b) return fail(); deliver(b,name,W,H); },'image/png'); }catch(e){ fail(); } })); }
-function closeSave(){ if(R.saveBox){ R.saveBox.remove(); R.saveBox=null; } if(R.saveUrl){ const u=R.saveUrl; R.saveUrl=null; setTimeout(()=>URL.revokeObjectURL(u),4000); } }
-function deliver(blob,name,W,H){ const url=URL.createObjectURL(blob); let file=null; try{ file=new File([blob],name,{type:'image/png'}); }catch(e){}
-  const touch=matchMedia('(pointer:coarse)').matches, share=!!(file&&navigator.canShare&&navigator.canShare({files:[file]}));
+function closeSave(){ if(R.saveBox){ R.saveBox.remove(); R.saveBox=null; document.documentElement.style.overflow=R.saveOv||''; } if(R.saveUrl){ const u=R.saveUrl; R.saveUrl=null; setTimeout(()=>URL.revokeObjectURL(u),4000); } }
+/* the finished image opens in a viewer over the page: look at it, zoom in, then save, share or download it */
+function deliver(blob,name,W,H){ closeSave(); const url=URL.createObjectURL(blob); R.saveUrl=url; let file=null; try{ file=new File([blob],name,{type:'image/png'}); }catch(e){}
+  const touch=matchMedia('(pointer:coarse)').matches, share=!!(file&&navigator.canShare&&navigator.canShare({files:[file]})), ttl=L(t2('4K image','4K-bilde'));
   R.hint.classList.remove('on');
-  if(!touch){ const a=document.createElement('a'); a.download=name; a.href=url; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); showHint(L(t2('4K image saved','4K-bildet er lagret')),2500); return; }
-  /* on a phone or tablet saving needs a tap of its own: show the finished image as a small bar with Save */
-  closeSave(); R.saveUrl=url; const box=document.createElement('div'); box.className='e3save'; box.setAttribute('role','status');
-  box.innerHTML=`<div><b>${L(Math.max(W,H)>=3840?t2('4K image ready','4K-bildet er klart'):t2('Image ready','Bildet er klart'))}</b><span>${W} × ${H}</span></div>${share?`<button type="button" class="btn sm pri" data-a="share">${L(t2('Save or share','Lagre eller del'))}</button>`:''}<a class="btn sm${share?'':' pri'}" href="${url}" download="${name}">${L(t2('Download','Last ned'))}</a><button type="button" class="e3save-x" data-a="x" aria-label="${L(t2('Close','Lukk'))}">×</button>`;
-  box.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; if(b.dataset.a==='x') closeSave(); else if(b.dataset.a==='share') navigator.share({files:[file]}).catch(()=>{}); });
-  R.host.appendChild(box); R.saveBox=box; }
+  const box=document.createElement('div'); box.className='e3view'; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-label',ttl);
+  box.innerHTML=`<div class="e3view-bar"><div class="e3view-t"><b>${ttl}</b><span>${W} × ${H}</span></div>
+      ${share?`<button type="button" class="btn sm pri" data-a="share">${L(t2('Save or share','Lagre eller del'))}</button>`:''}
+      <a class="btn sm${share?'':' pri'}" href="${url}" download="${name}">${L(t2('Download','Last ned'))}</a>
+      ${touch?'':`<a class="btn sm" href="${url}" target="_blank" rel="noopener">${L(t2('Open in new tab','Åpne i ny fane'))}</a>`}
+      <button type="button" class="btn sm" data-a="x">${L(t2('Close','Lukk'))}</button></div>
+    <div class="e3view-im" data-a="bg"><img src="${url}" alt="${L(t2('The 3D model of the engine as a still image','3D-modellen av motoren som stillbilde'))}" data-a="zoom"></div>
+    <p class="e3view-tip">${L(touch?t2('Tap the image for full size. Hold a finger on it to save it to Photos.','Trykk på bildet for full størrelse. Hold fingeren på det for å lagre det i Bilder.'):t2('Click the image to see it at full size.','Klikk på bildet for å se det i full størrelse.'))}</p>`;
+  box.addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
+    if(a==='x') closeSave(); else if(a==='share') navigator.share({files:[file]}).catch(()=>{});
+    else if(a==='zoom'){ const im=box.querySelector('.e3view-im'), on=im.classList.toggle('z'); if(on){ const r=e.target.getBoundingClientRect(), fx=(e.clientX-r.left)/Math.max(1,r.width), fy=(e.clientY-r.top)/Math.max(1,r.height); requestAnimationFrame(()=>{ im.scrollLeft=fx*im.scrollWidth-im.clientWidth/2; im.scrollTop=fy*im.scrollHeight-im.clientHeight/2; }); } } });
+  R.saveOv=document.documentElement.style.overflow; document.documentElement.style.overflow='hidden';
+  (document.fullscreenElement||document.body).appendChild(box); R.saveBox=box; const x=box.querySelector('[data-a="x"]'); if(x) x.focus({preventScroll:true}); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&R.saveBox){ e.preventDefault(); closeSave(); } });
 document.addEventListener('fullscreenchange',()=>{ if(R.rd){ setTimeout(resize,60); toolsUI(); } });
 
 function walkUI(){ const st=R.o.state(), E=R.cur; if(!E) return; const w=st.mode==='walk'; R.walk.hidden=!w; if(!w) return;
