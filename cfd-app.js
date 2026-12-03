@@ -260,7 +260,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     if (kind === 'le') { x0 = -0.06; x1 = 0.22; }
     if (kind === 'te') { x0 = 0.8; x1 = 1.2; }
     const sc = Math.max((x1 - x0) / w, 0.9 / h);
-    S.view = { cx: 0.5 * (x0 + x1), cy: kind === 'le' ? 0.02 : cy, s: sc };
+    S.view = { cx: 0.5 * (x0 + x1), cy: kind === 'le' ? 0.02 : cy, s: sc }; if (!kind) S.fitS = sc;
     if (kind === 'le' || kind === 'te') { const a = frameAngle(); const bx = kind === 'le' ? 0.02 : 1.0; const r = [bx - PIV[0], 0]; S.view.cx = PIV[0] + Math.cos(a) * r[0]; S.view.cy = -Math.sin(a) * r[0]; }
     streams = null; dirty();
   }
@@ -428,9 +428,16 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       ln(sF0, sF1, BLU, 2.6, [8, 5]);
       { const ux = sF1[0] - sF0[0], uy = sF1[1] - sF0[1], mm = Math.hypot(ux, uy), ex = sF0[0] + ux * .3, ey = sF0[1] + uy * .3, nx = ux / mm, ny = uy / mm; x.fillStyle = BLU; x.beginPath(); x.moveTo(ex + nx * 14, ey + ny * 14); x.lineTo(ex - ny * 7, ey + nx * 7); x.lineTo(ex + ny * 7, ey - nx * 7); x.closePath(); x.fill(); }
       ln(sCe, sCt, AMB, 3);
-      const aC = Math.atan2(sT[1] - sL[1], sT[0] - sL[0]), aF = Math.atan2(sF1[1] - sL[1], sF1[0] - sL[0]), R = Math.hypot(sT[0] - sL[0], sT[1] - sL[1]) * .6;
+      const aC = Math.atan2(sT[1] - sL[1], sT[0] - sL[0]), aF = Math.atan2(sF1[1] - sL[1], sF1[0] - sL[0]), R = Math.hypot(sT[0] - sL[0], sT[1] - sL[1]) * .34;
       x.save(); x.fillStyle = 'rgba(240,180,64,.25)'; x.beginPath(); x.moveTo(sL[0], sL[1]); x.arc(sL[0], sL[1], R, Math.min(aC, aF), Math.max(aC, aF)); x.closePath(); x.fill(); x.strokeStyle = AMB; x.lineWidth = 2.6; x.beginPath(); x.arc(sL[0], sL[1], R, Math.min(aC, aF), Math.max(aC, aF)); x.stroke(); x.restore();
-      const am = (aC + aF) / 2; pill('α ' + (S.alpha).toFixed(1).replace('.', t('.', ',')) + '°', sL[0] + Math.cos(am) * (R + 30), sL[1] + Math.sin(am) * (R + 30), AMB);
+      const am = (aC + aF) / 2; pill('α ' + (S.alpha).toFixed(1).replace('.', t('.', ',')) + '°', sL[0] + Math.cos(am) * (R + 34), sL[1] + Math.sin(am) * (R + 34) - 14, AMB);
+      // pitch attitude is not angle of attack: a horizon below a climbing flight path (relative airflow along the path)
+      if (S.show.att) { const g = 5 * Math.PI / 180, ah = Math.atan2(fd[1], fd[0]) - g, hd = [Math.cos(ah), Math.sin(ah)];
+        const sH0 = b2s(LE[0] - hd[0] * cl * 1.4, LE[1] - hd[1] * cl * 1.4), sH1 = b2s(LE[0] + hd[0] * cl * 1.3, LE[1] + hd[1] * cl * 1.3); ln(sH0, sH1, '#E9EEF2', 2.2, [10, 6]);
+        pill(t('horizon', 'horisont'), sH1[0] - 4, sH1[1] + 18, '#E9EEF2', 'right');
+        const aH = Math.atan2(sH1[1] - sL[1], sH1[0] - sL[0]), R2 = R * 1.9; x.save(); x.strokeStyle = '#7FD39B'; x.lineWidth = 2.4; x.beginPath(); x.arc(sL[0], sL[1], R2, Math.min(aH, aC), Math.max(aH, aC)); x.stroke(); x.restore();
+        const am2 = (aH + aC) / 2; pill(t('pitch θ = γ + α = ', 'pitch θ = γ + α = ') + (5 + S.alpha).toFixed(0) + '°', sL[0] + Math.cos(am2) * (R2 + 40), sL[1] + Math.sin(am2) * (R2 + 40) + 16, '#7FD39B', 'left');
+        pill(t('flight path γ 5°', 'flygebane γ 5°'), sF1[0], sF1[1] - 18, BLU, 'right'); }
       pill(t('chord line', 'kordelinje'), sCt[0], sCt[1] - 18, AMB, 'right');
       { const lx = Math.max(14, sL[0] - 260), ly = sF0[1] + (sL[1] - sF0[1]) * ((lx - sF0[0]) / ((sL[0] - sF0[0]) || 1)); pill(t('relative airflow →', 'relativ luftstrøm →'), lx, ly - 20, BLU, 'left'); }
       pill(t('leading edge', 'forkant'), sL[0] - 10, sL[1] + 26, '#E9EEF2', 'right'); pill(t('trailing edge', 'bakkant'), sT[0] + 10, sT[1] + 26, '#E9EEF2', 'left');
@@ -450,6 +457,9 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       const mloc = cp => { const M = S.M, r = 1 + 0.7 * M * M * cp; if (r <= 0) return 2; return Math.sqrt(Math.max(0, 5 * ((1 + 0.2 * M * M) * Math.pow(r, -2 / 7) - 1))); };
       const T = (en, no) => t(en, no), RED = '#E0533F', BLU = '#3E8ED0', AMB = '#E09A1E', GRN = '#2E9E5B';
       switch (S.show.hl) {
+        case 'ld': { const lp = SP(up, near(up, .3)); callout(lp, 70, -80, T('Lift: at right angles to the airflow', 'Løft: vinkelrett på luftstrømmen'), T('not straight up — it tilts with the airflow', 'ikke rett opp – det følger luftstrømmen'), AMB);
+          callout(SP(up, near(up, .85)), 30, 70, T('Drag: along the airflow, backwards', 'Motstand: langs luftstrømmen, bakover'), T('drawn ten times longer so you can see it', 'tegnet ti ganger lengre så den synes'), RED); break; }
+        case 'eq': case 'clpt': { const cl = COEF ? COEF.cl : 0; callout(SP(up, near(up, .3)), 70, -80, T('CL ', 'CL ') + cl.toFixed(2).replace('.', t('.', ',')) + T(' at α ', ' ved α ') + S.alpha.toFixed(1).replace('.', t('.', ',')) + '°', S.show.hl === 'eq' ? T('Lift = ½ρV²·S·CL: the angle of attack sets CL', 'Løft = ½ρV²·S·CL: angrepsvinkelen bestemmer CL') : T('this point is marked on the lift curve below (Polars)', 'dette punktet er merket på løftekurven under (Polarer)'), AMB); break; }
         case 'pressure': { const i = minI(up); callout(SP(up, i), 60, -70, T('Suction peak', 'Sugtoppen'), T('lowest pressure: most of the lift comes from here', 'lavest trykk: mesteparten av løftet kommer herfra'), BLU);
           callout(SP(lo, near(lo, .35)), 40, 70, T('Lower surface', 'Undersiden'), T('only a little above ambient pressure', 'bare litt over omgivelsestrykket'), RED); break; }
         case 'stall': { const sp = (L0.sep || []).find(q => q.side === up) || (L0.sep || [])[0]; if (sp) callout(SP(sp.side, sp.i0), 30, -80, T('Flow separates here', 'Strømmen løsner her'), T('behind this point the wing has lost its lift', 'bak dette punktet har vingen mistet løftet'), RED);
@@ -1210,8 +1220,8 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     { en: 'Mach number and compressibility', no: 'Machtall og kompressibilitet', why: ['As Mach rises the pressure changes grow (Prandtl–Glauert: about 1/√(1−M²)), and the flow over the upper surface reaches M = 1 before the aircraft does (critical Mach number).', 'Når Mach øker, blir trykkendringene større (Prandtl–Glauert: omtrent 1/√(1−M²)), og strømmen over oversiden når M = 1 før flyet gjør det (kritisk machtall).'], op: ['Above the critical Mach number buffet and Mach tuck can start: respect MMO.', 'Over kritisk machtall kan buffeting og Mach tuck begynne: respekter MMO.'], go: () => preset('rae2822@6.5', 0.66, 2, 'mach', { stream: 1, sonic: 1 }, 'surface') },
     { en: 'Transonic flow and the shock wave', no: 'Transonisk strømning og sjokkbølgen', why: ['A pocket of supersonic flow forms on the upper surface and ends in a shock. The shock costs total pressure (wave drag) and can make the boundary layer separate behind it.', 'En lomme med overlydsstrøm dannes på oversiden og ender i et sjokk. Sjokket koster totaltrykk (bølgemotstand) og kan få grensesjiktet til å løsne bak seg.'], op: ['Drag rises steeply past the drag-divergence Mach number; that is why airliners cruise just below it.', 'Motstanden stiger bratt forbi motstandsdivergens-machtallet; derfor cruiser trafikkfly like under det.'], go: () => preset('rae2822@6.5', 0.75, 3, 'sch', { stream: 0, sonic: 1 }, 'polar') },
     { en: 'Slats and flaps', no: 'Slats og klaffer', why: ['The slat feeds high-energy air through the gap onto the main element and delays leading-edge separation; the flap adds camber and area. Together they raise CLmax a lot.', 'Slaten leder energirik luft gjennom spalten inn på hovedelementet og utsetter avløsning ved forkanten; klaffen øker krumning og areal. Sammen øker de CLmax kraftig.'], op: ['With slats and flaps out, the stall speed falls and the critical angle of attack changes – the pitch attitude at the stall is different.', 'Med slats og klaffer ute faller stallfarten, og kritisk angrepsvinkel endres – nesestillingen ved stall er annerledes.'], go: () => preset('hl30p30n@1.71', 0.17, 8, 'vel', { stream: 1 }, 'surface') },
-    { en: 'Wingtip vortices and induced drag', no: 'Vingetippvirvler og indusert motstand', why: ['On a finite wing the high pressure below spills round the tips. The trailing vortices tilt the lift backwards: induced drag, proportional to CL² / (π·AR·e).', 'På en endelig vinge strømmer høytrykket under rundt tippene. De bakre virvlene vipper løftet bakover: indusert motstand, proporsjonal med CL² / (π·AR·e).'], op: ['Induced drag is largest when slow and heavy – take-off, landing and holding – and so are the wake vortices.', 'Indusert motstand er størst når du er sakte og tung – avgang, landing og venting – og det er vakevirvlene også.'], go: () => { preset('n0012@6', 0.15, 4, 'cp', {}, null); Object.assign(S.wing, { ground: 0, alpha: 6 }); setNode('wing'); } },
-    { en: 'Ground effect', no: 'Bakkeeffekt', why: ['Close to the ground the vortex system cannot develop fully, so downwash and induced drag fall: within about one wingspan of the ground, and strongly below a tenth of it.', 'Nær bakken kan ikke virvelsystemet utvikle seg fullt, så nedvask og indusert motstand avtar: innenfor omtrent ett vingespenn fra bakken, og sterkt under en tidel av det.'], op: ['Floating in the flare and an aircraft that lifts off below the normal speed, then sinks as it climbs out of ground effect.', 'Flyting i utflatingen, og et fly som løfter av under normal fart og så synker når det stiger ut av bakkeeffekten.'], go: () => { preset('n0012@6', 0.15, 4, 'cp', {}, null); Object.assign(S.wing, { ground: 1, h: 0.1, alpha: 6 }); setNode('wing'); } },
+    { en: 'Wingtip vortices and induced drag', no: 'Vingetippvirvler og indusert motstand', why: ['On a finite wing the high pressure below spills round the tips. The trailing vortices tilt the lift backwards: induced drag, proportional to CL² / (π·AR·e).', 'På en endelig vinge strømmer høytrykket under rundt tippene. De bakre virvlene vipper løftet bakover: indusert motstand, proporsjonal med CL² / (π·AR·e).'], op: ['Induced drag is largest when slow and heavy – take-off, landing and holding – and so are the wake vortices.', 'Indusert motstand er størst når du er sakte og tung – avgang, landing og venting – og det er vakevirvlene også.'], go: async () => { await preset('n0012@6', 0.15, 4, 'cp', {}, null); Object.assign(S.wing, { ground: 0, alpha: 6 }); setNode('wing'); } },
+    { en: 'Ground effect', no: 'Bakkeeffekt', why: ['Close to the ground the vortex system cannot develop fully, so downwash and induced drag fall: within about one wingspan of the ground, and strongly below a tenth of it.', 'Nær bakken kan ikke virvelsystemet utvikle seg fullt, så nedvask og indusert motstand avtar: innenfor omtrent ett vingespenn fra bakken, og sterkt under en tidel av det.'], op: ['Floating in the flare and an aircraft that lifts off below the normal speed, then sinks as it climbs out of ground effect.', 'Flyting i utflatingen, og et fly som løfter av under normal fart og så synker når det stiger ut av bakkeeffekten.'], go: async () => { await preset('n0012@6', 0.15, 4, 'cp', {}, null); Object.assign(S.wing, { ground: 1, h: 0.1, alpha: 6 }); setNode('wing'); } },
     { en: 'Aerofoil shape matters', no: 'Profilformen betyr noe', why: ['Symmetric, cambered, supercritical and multi-element sections give different zero-lift angles, CLmax, stall behaviour and high-speed drag.', 'Symmetriske, krummede, superkritiske og flerelementprofiler gir ulike nulløftvinkler, CLmax, stalloppførsel og høyfartsmotstand.'], op: ['The wing is designed for its job: thick and cambered for low speed, supercritical for high cruise Mach, slats and flaps for approach.', 'Vingen er laget for jobben sin: tykk og krummet for lav fart, superkritisk for høyt cruise-Mach, slats og klaffer for innflyging.'], go: () => { preset('rae2822@6.5', 0.30, 2, 'cp', { stream: 1 }, 'surface'); setNode('geometry'); } }
   ];
   async function preset(dsId, M, a, qty, show, dock, extra) {
@@ -1219,7 +1229,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     if (!def || !INDEX.sweeps.includes(def.sweeps[0])) return;
     if (!S.ds || S.ds.def.id !== dsId) await selectDataset(def);
     S.qty = qty; S.cmap = null; S.auto = true; $('sQty').value = qty;
-    Object.assign(S.show, { stream: 1, vec: 0, part: 0, cparrow: 0, forces: 1, sep: 1, sonic: 1, geo: 0, hl: '' }, show || {});
+    Object.assign(S.show, { stream: 1, vec: 0, part: 0, cparrow: 0, forces: 1, sep: 1, sonic: 1, geo: 0, hl: '', att: 0 }, show || {});
     S.swall = extra && extra.swall ? 1 : 0;
     if (dock) S.dock = dock;
     if (S.node === 'wing' || S.node === 'learn' || S.node === 'mesh') { S.node = 'results'; }
@@ -1330,6 +1340,10 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     $('bFit').onclick = () => fit(); $('bZoomLE').onclick = () => fit('le'); $('bZoomTE').onclick = () => fit('te');
     $('bFull').onclick = () => { const a = $('app'); if (document.fullscreenElement) document.exitFullscreen(); else if (a.requestFullscreen) a.requestFullscreen(); };
     document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
+    // zoom out no further than about twice the fitted view, and keep the section in sight (owner, Dec 2026)
+    const maxS = () => (S.fitS || 0.003) * 2.2;
+    const clampView = () => { const [w, h] = vpSize(), hw = w * S.view.s / 2, hh = h * S.view.s / 2, mx = Math.max(.4, 1.6 - hw), my = Math.max(.3, 1.0 - hh);
+      S.view.cx = Math.max(.5 - mx - .3, Math.min(.5 + mx + .3, S.view.cx)); S.view.cy = Math.max(-my, Math.min(my, S.view.cy)); };
     // viewport navigation: drag to pan, wheel/pinch to zoom, hover/tap to probe
     const vp = $('vp'), ptr = new Map(); let pinch = null, moved = false;
     vp.addEventListener('pointerdown', e => { vp.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = false; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: S.view.s }; } });
@@ -1339,9 +1353,9 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       const p = ptr.get(e.pointerId), dx = e.clientX - p[0], dy = e.clientY - p[1];
       if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
       ptr.set(e.pointerId, [e.clientX, e.clientY]);
-      if (ptr.size === 2 && pinch) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); S.view.s = Math.max(2e-5, Math.min(0.05, pinch.s * pinch.d / d)); streams = null; dirty(); return; }
+      if (ptr.size === 2 && pinch) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); S.view.s = Math.max(2e-5, Math.min(maxS(), pinch.s * pinch.d / d)); clampView(); streams = null; dirty(); return; }
       if (S.node === 'wing') return;
-      S.view.cx -= dx * S.view.s; S.view.cy += dy * S.view.s; streams = null; $('probe').hidden = true; dirty();
+      S.view.cx -= dx * S.view.s; S.view.cy += dy * S.view.s; clampView(); streams = null; $('probe').hidden = true; dirty();
     });
     const up = e => { const r = vp.getBoundingClientRect(); if (ptr.size === 1 && !moved && S.node !== 'wing') probeAt(e.clientX - r.left, e.clientY - r.top, true); ptr.delete(e.pointerId); if (ptr.size < 2) pinch = null; };
     vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); pinch = null; });
@@ -1349,8 +1363,8 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     vp.addEventListener('wheel', e => {
       if (S.node === 'wing') return; e.preventDefault();
       const r = vp.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, before = s2w(px, py);
-      S.view.s = Math.max(2e-5, Math.min(0.05, S.view.s * Math.exp(e.deltaY * 0.0015)));
-      const after = s2w(px, py); S.view.cx += before[0] - after[0]; S.view.cy += before[1] - after[1]; streams = null; dirty();
+      S.view.s = Math.max(2e-5, Math.min(maxS(), S.view.s * Math.exp(e.deltaY * 0.0015)));
+      const after = s2w(px, py); S.view.cx += before[0] - after[0]; S.view.cy += before[1] - after[1]; clampView(); streams = null; dirty();
     }, { passive: false });
     vp.addEventListener('dblclick', () => fit());
     window.addEventListener('resize', () => { resize(); dockDirty(); });
@@ -1399,7 +1413,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       const keys = ['pressure', 'aoa', 'stall', 'bl', 'lamturb', 're', 'camber', 'mach', 'shock', 'highlift', 'vortex', 'ground', 'shape'];
       const pic = k => () => `<svg viewBox="0 0 200 64" aria-hidden="true"><image href="img/cfd/kc-${k}.webp?v=3" width="200" height="64" preserveAspectRatio="xMidYMid slice"/></svg>`;
       const avail = c => { const m = c.go.toString().match(/preset\('([^']+)'/); const d = m && DATASETS.find(x => x.id === m[1]); return !d || INDEX.sweeps.includes(d.sweeps[0]); };
-      const card = (c, k, ill) => ({ k, ill, t: { en: c.en, no: c.no }, d: { en: c.why[0], no: c.why[1] }, dd: { en: 'On the flight deck: ' + c.op[0], no: 'I cockpit: ' + c.op[1] }, click: () => Promise.resolve(c.go()).then(() => { if (['pressure', 'stall', 'bl', 'lamturb', 're', 'camber', 'mach', 'shock', 'highlift'].includes(k)) { S.show.hl = k; if (k === 'stall') S.show.geo = 1; dirty(); } }), to: '#app' });
+      const card = (c, k, ill) => ({ k, ill, t: { en: c.en, no: c.no }, d: { en: c.why[0], no: c.why[1] }, dd: { en: 'On the flight deck: ' + c.op[0], no: 'I cockpit: ' + c.op[1] }, click: () => Promise.resolve(c.go()).then(() => { const HL = { 'b-ld': 'ld', 'b-eq': 'eq', aoa: 'clpt' }; const h = HL[k] || k; if (['pressure', 'stall', 'bl', 'lamturb', 're', 'camber', 'mach', 'shock', 'highlift', 'ld', 'eq', 'clpt'].includes(h)) { S.show.hl = h; if (k === 'stall' || k === 'aoa') S.show.geo = 1; } if (k === 'b-att') S.show.att = 1; dirty(); }), to: '#app' });
       KCS.render($('kcGrid'), [
         { grp: { en: 'The basics', no: 'Det grunnleggende' }, sub: { en: 'the words every later idea uses', no: 'ordene alt det andre bygger på' } },
         ...BASICS.filter(avail).map(c => card(c, c.k, () => basicPic(c.k))),
