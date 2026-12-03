@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const K=window.AEROKIT; if(!K) return;
-const {U,C,D2R,R2D,G0,L,nf,t2,kt,ms,bg,tape,chart,curve,vec,note,arc,mark,fmtKt}=K;
+const {U,C,D2R,R2D,G0,L,nf,t2,kt,ms,bg,tape,bar,chart,curve,vec,note,arc,mark,fmtKt}=K;
 const seg=U.seg;
 const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
 
@@ -59,6 +59,10 @@ const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||
 const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
 const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
 const sway=(X,amp)=>Math.sin(X.tm*.25)*(amp||14)*D2R;
+
+
+/* the light twin in 3D: nacelle centres (fwd, up, right) */
+const NACL=[3.0,.1,-2.65], NACR=[3.0,.1,2.65], FIN=[-6.2,2.2,0];
 
 /* =====================================================================================
    CHAPTER 1 · THE PROPELLER  (081 07 01–03)
@@ -135,22 +139,19 @@ const ch1={k:'prop',lo:'081 07',t:t2('The propeller','Propellen'),
   d:t2('When the engine stops, the airflow meets the blade at a negative angle of attack and <em>drives the propeller round</em>: it windmills, and the whole disc acts like a large air brake. A stopped propeller drags less. <em>Feathering</em> turns the blades edge-on to the airflow (β about 85–90°), so they stop turning and the drag becomes very small.',
        'Når motoren stopper, møter luftstrømmen bladet med negativ angrepsvinkel og <em>driver propellen rundt</em>: den vindmøller, og hele skiven virker som en stor luftbrems. En stanset propell gir mindre motstand. <em>Fløying</em> vrir bladene med kanten mot luftstrømmen (β omtrent 85–90°), så de slutter å rotere og motstanden blir svært liten.'),
   fx:t2('Drag: windmilling > stopped > feathered   ·   feathered β ≈ 85–90°','Motstand: vindmølle > stanset > fløyet   ·   fløyet β ≈ 85–90°'),
-  look:t2('The blade section in each state and the drag of the dead propeller at 100 kt. Choose the state.','Bladsnittet i hver tilstand og motstanden fra den døde propellen ved 100 kt. Velg tilstand.'),
+  look:t2('A light twin with the left engine dead. Choose what its propeller does: windmilling (turned by the air, most drag), stopped, or feathered (least drag). The bars compare the drag at 100 kt.','Et lett tomotorsfly med venstre motor død. Velg hva propellen gjør: vindmølle (drevet rundt av luften, mest motstand), stanset, eller fløyet (minst motstand). Søylene sammenligner motstanden ved 100 kt.'),
+
   seg:[{k:'pr',label:t2('Dead propeller','Død propell'),items:[['wm',t2('Windmilling','Vindmølle')],['stop',t2('Stopped','Stanset')],['fe',t2('Feathered','Fløyet')]]}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, ph=X.ph, cx=ph?W*.5:W*.3, cy=ph?H*.32:H*.5, bl=Math.min(W*.3,H*.4);
-    const beta={wm:20,stop:20,fe:88}[S.pr];
-    for(let i=0;i<5;i++) U.arrow(g,cx-bl*.2+(i-2)*bl*.22,cy-bl*.9,cx-bl*.2+(i-2)*bl*.22,cy-bl*.6,'rgba(127,198,238,.5)',{lw:1.5,head:7});
-    U.txt(g,L(t2('airflow','luftstrøm')),cx+bl*.42,cy-bl*.75,{size:10.5,col:C.blue});
-    const rot=S.pr==='wm'?(X.tm*2.2)%1:0;
-    g.save(); g.translate(cx,cy); g.rotate(beta*D2R); g.fillStyle='#D8E0E6'; g.beginPath(); g.ellipse(0,0,bl*.5,bl*.07,0,0,7); g.fill(); g.restore();
-    if(S.pr==='wm'){ U.arrow(g,cx+bl*.55,cy+bl*.35,cx-bl*.35,cy+bl*.35,C.amber,{lw:2,head:9}); U.txt(g,L(t2('driven round by the air','drevet rundt av luften')),cx,cy+bl*.52,{al:'center',size:11,col:C.amber}); }
-    U.txt(g,'β '+nf(beta)+'°',cx-bl*.55,cy+6,{al:'right',size:12,col:C.amber,mono:true,w:700});
-    /* drag bars */
-    const bx=ph?W*.12:W*.56, bw=ph?W*.7:W*.36, by=ph?H*.62:H*.3, dmax=wmDrag(100,'wm');
-    [['wm',t2('windmilling','vindmølle')],['stop',t2('stopped','stanset')],['fe',t2('feathered','fløyet')]].forEach(([k,lab],i)=>{ const y=by+i*36*U.fs, d=wmDrag(100,k);
-      U.txt(g,L(lab),bx,y-4,{size:11.5,col:k===S.pr?C.white:C.dim,w:k===S.pr?700:500});
-      g.fillStyle='rgba(255,255,255,.06)'; g.fillRect(bx,y,bw,12); g.fillStyle=k===S.pr?C.red:'rgba(236,90,71,.35)'; g.fillRect(bx,y,bw*d/dmax*seg(a,.2,.8),12);
-      U.txt(g,nf(d)+' N',bx+bw+6,y+10,{size:10.5,col:C.dim,mono:true}); }); },
+
+  draw(g,W,H,S,X){ if(!begin(g,W)) return no3d(g,W,H); const a=X.a, ph=X.ph;
+    const ac=A.plane('twin','b200'); A.pose(ac,0,ALT,0,2,0,0); A.spin(ac,X.tm,[S.pr==='wm'?4:null,30]);
+    const pl=A.local(ac,...NACL), back=V3(-1,0,0), d=wmDrag(100,S.pr), e=A.vec('D',0xEC5A47,pl.clone().add(V3(-2.5,0,0)),back,d/2400*10*seg(a,0,.6),.3);
+    A.camera(V3(14,ALT+5,-17),V3(0,ALT,-1),36); A.draw(g,W,H);
+    tag(pl.clone().add(V3(1,2.2,0)),L(S.pr==='wm'?t2('windmilling: driven round by the air','vindmølle: drevet rundt av luften'):S.pr==='stop'?t2('stopped','stanset'):t2('feathered: blades edge-on','fløyet: bladene med kanten mot luften')),C.amber,{dy:-12});
+    if(e) tag(e,L(t2('drag ','motstand '))+nf(d)+' N',C.red,{dy:16});
+    
+    const bx=ph?16:W*.06, bw=ph?W-32:W*.34, by=H*.7, dmax=wmDrag(100,'wm'); U.panel(g,bx-12,by-28*U.fs,bw+24,H-by+16*U.fs,{r:8});
+    [['wm',t2('windmilling','vindmølle')],['stop',t2('stopped','stanset')],['fe',t2('feathered','fløyet')]].forEach(([k,lab],i)=>bar(g,bx,by+i*32*U.fs,bw,wmDrag(100,k),dmax,k===S.pr?C.red:'rgba(236,90,71,.35)',L(lab),nf(wmDrag(100,k))+' N')); },
   chip:S=>[[t2('Drag at 100 kt','Motstand ved 100 kt'),nf(wmDrag(100,S.pr))+' N']]}
  ]};
 
@@ -217,20 +218,21 @@ const ch3={k:'oei',lo:'081 08',t:t2('Engine failure on a twin','Motorstans på t
   d:t2('When one engine fails, the live engine’s thrust on one side and the dead propeller’s drag on the other both <em>yaw the aircraft towards the dead engine</em>, and the yaw causes a roll the same way. The rudder must hold it. Its force grows with the <em>square of the speed</em>, while the yawing moment stays roughly the same: the slower you fly, the less rudder you have in hand.',
        'Når én motor stanser, girer både skyvekraften fra den levende motoren på den ene siden og motstanden fra den døde propellen på den andre <em>flyet mot den døde motoren</em>, og giringen gir rulling samme vei. Sideroret må holde det. Kraften øker med <em>farten i annen</em>, mens girmomentet holder seg omtrent likt: jo langsommere du flyr, jo mindre sideror har du til rådighet.'),
   fx:t2('Yawing moment = (T_live + D_dead) × arm   ·   rudder moment ∝ ½ρV²','Girmoment = (T_levende + D_død) × arm   ·   sidermoment ∝ ½ρV²'),
-  look:t2('The twin from above with the left engine failed: thrust (green), windmilling drag (red), and the rudder’s side force at the fin (blue). Slow down and the rudder force shrinks until it cannot hold the yaw.','Tomotorsflyet ovenfra med venstre motor stanset: skyvekraft (grønt), vindmøllemotstand (rødt) og sidekraften fra sideroret ved finnen (blått). Senk farten, og ror-kraften krymper til den ikke klarer å holde giringen.'),
+  look:t2('The twin from above and behind, left engine failed. Green: thrust from the live engine; red: drag from the dead one; blue: the rudder’s side force at the fin. Below VMCA (the red band) the rudder cannot hold the yaw.','Tomotorsflyet ovenfra og bakfra, venstre motor stanset. Grønt: skyvekraft fra den levende motoren; rødt: motstand fra den døde; blått: sidekraften fra sideroret ved finnen. Under VMCA (det røde båndet) klarer ikke sideroret å holde giringen.'),
+
   ctl:[{k:'v',label:t2('Indicated airspeed','Indikert fart'),min:60,max:160,step:1,f:v=>fmtKt(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, cx=W*.46, cy=H*.52, s=Math.min(W*.6,H*.95)/1.3, ny=Nyaw(S.v,S), nr=Nrud(S.v,S), ok=nr>=ny;
-    const yaw=ok?0:-Math.min(25,(ny-nr)/ny*60*((X.tm%4)/4));
-    twinTop(g,cx,cy,yaw,s,{dead:'L',prop:S.pr});
-    const ca=Math.cos(yaw*D2R), sa=Math.sin(yaw*D2R), P=(x,y)=>[cx+(x*ca-y*sa)*s,cy+(x*sa+y*ca)*s];
-    const sc=H*.25/ (TW.T0+wmDrag(160,'wm'));
-    const [rx,ry]=P(.26,-.32), [lx,ly]=P(-.26,-.32), [fx,fy]=P(0,.48);
-    vec(g,rx,ry,-90+yaw,thrust(S.v,S.tf)*sc*seg(a,0,.5),C.green,'T',{off:12});
-    vec(g,lx,ly+s*.04,90+yaw,wmDrag(S.v,S.pr)*sc*seg(a,.2,.6),C.red,'D',{off:12});
-    const rf=Math.min(nr,ny)/TW.l[S.cgp]; vec(g,fx,fy,180+yaw,rf*sc*.9*seg(a,.4,.9),C.blue,L(t2('rudder','sideror')),{off:12,al:'right'});
-    U.pill(g,ok?L(t2('rudder holds it','sideroret holder')):L(t2('not enough rudder: yaws towards the dead engine','ikke nok sideror: girer mot den døde motoren')),cx,H*.1+24,{al:'center',col:ok?C.green:C.red,size:12,fit:W});
-    const bx=W-14, by=H*.62; U.txt(g,L(t2('yaw from the engines','giring fra motorene')),bx,by,{al:'right',size:11,col:C.red}); U.txt(g,nf(ny/1000,1)+' kNm',bx,by+16,{al:'right',size:12,col:C.red,mono:true,w:700});
-    U.txt(g,L(t2('rudder available','tilgjengelig sideror')),bx,by+40,{al:'right',size:11,col:C.blue}); U.txt(g,nf(nr/1000,1)+' kNm',bx,by+56,{al:'right',size:12,col:C.blue,mono:true,w:700}); },
+
+  draw(g,W,H,S,X){ if(!begin(g,W)) return no3d(g,W,H); const a=X.a, ph=X.ph, ny=Nyaw(S.v,S), nr=Nrud(S.v,S), ok=nr>=ny;
+    const yaw=ok?0:Math.min(25,(ny-nr)/ny*60*((X.tm%4)/4));
+    const ac=A.plane('twin','b200'); A.pose(ac,0,ALT,0,2,0,yaw); A.spin(ac,X.tm,[S.pr==='wm'?4:null,30]);
+    const fwd=A.local(ac,1,0,0).sub(A.local(ac,0,0,0)), side=A.local(ac,0,0,-1).sub(A.local(ac,0,0,0)), sc=10/TW.T0;
+    const eT=A.vec('T',0x71CC93,A.local(ac,...NACR).add(fwd.clone().multiplyScalar(1.5)),fwd,thrust(S.v,S.tf)*sc*seg(a,0,.5),.3);
+    const eD=A.vec('D',0xEC5A47,A.local(ac,...NACL).sub(fwd.clone().multiplyScalar(1.5)),fwd.clone().negate(),wmDrag(S.v,S.pr)*sc*seg(a,.2,.6),.3);
+    const eR=A.vec('R',0x7FC6EE,A.local(ac,...FIN),side,Math.min(nr,ny)/TW.l[S.cgp]*sc*.9*seg(a,.4,.9),.3);
+    A.camera(V3(-28,ALT+30,-4),V3(.5,ALT,0),38); A.draw(g,W,H);
+    if(eT) tag(eT,L(t2('thrust','skyvekraft')),C.green,{dy:-12}); if(eD) tag(eD,L(t2('dead engine drag','motstand død motor')),C.red,{dy:14}); if(eR) tag(eR,L(t2('rudder','sideror')),C.blue,{al:'right',dx:-8});
+    U.pill(g,ok?L(t2('rudder holds it','sideroret holder')):L(t2('not enough rudder: yaws towards the dead engine','ikke nok sideror: girer mot den døde motoren')),W*.42,H*.1,{al:'center',col:ok?C.green:C.red,size:12,fit:W});
+    tape(g,ph?W-64*U.fs:W-100*U.fs,H*.12,ph?52*U.fs:72*U.fs,H*.74,S.v,{red:vmc(S),span:40,title:'IAS',warn:!ok}); },
   chip:S=>[[t2('Yawing moment','Girmoment'),nf(Nyaw(S.v,S)/1000,1)+' kNm'],[t2('Max rudder moment','Maks sidermoment'),nf(Nrud(S.v,S)/1000,1)+' kNm',Nrud(S.v,S)>=Nyaw(S.v,S)?'g':'r'],['VMCA',fmtKt(vmc(S))]]},
 
  {k:'p-vmc',t:t2('VMCA and what moves it','VMCA og hva som flytter den'),
@@ -242,18 +244,18 @@ const ch3={k:'oei',lo:'081 08',t:t2('Engine failure on a twin','Motorstans på t
   seg:[{k:'pr',label:t2('Dead propeller','Død propell'),items:[['wm',t2('Windmilling','Vindmølle')],['fe',t2('Feathered','Fløyet')]]},{k:'cgp',label:t2('CG','CG'),items:[['aft',t2('Aft limit','Bakre grense')],['fwd',t2('Forward limit','Fremre grense')]]}],
   ctl:[{k:'v',label:t2('Indicated airspeed','Indikert fart'),min:60,max:140,step:1,f:v=>fmtKt(v)},{k:'tf',label:t2('Live engine thrust (density)','Skyvekraft levende motor (tetthet)'),min:.6,max:1.1,step:.05,f:v=>nf(v*100)+' %'},{k:'bank',label:t2('Bank towards the live engine','Krengning mot levende motor'),min:-5,max:5,step:1,f:v=>(v>0?'+':'')+nf(v)+'°'}],
 
-  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, v0=vmc(S), v=S.v, ny=Nyaw(v,S), nr=Nrud(v,S), ok=nr>=ny;
-    const cx=ph?W*.42:W*.4, cy=H*.52, s=(ph?W*.62:Math.min(W*.5,H*.85))/1.3;
-    const yaw=ok?0:-Math.min(25,(ny-nr)/ny*60*((X.tm%4)/4));
-    twinTop(g,cx,cy,yaw,s,{dead:'L',prop:S.pr});
-    const ca=Math.cos(yaw*D2R), sa=Math.sin(yaw*D2R), P=(x,y)=>[cx+(x*ca-y*sa)*s,cy+(x*sa+y*ca)*s], sc=H*.25/(TW.T0+wmDrag(160,'wm'));
-    const [rx,ry]=P(.26,-.32), [lx,ly]=P(-.26,-.32), [fx,fy]=P(0,.48);
-    vec(g,rx,ry,-90+yaw,thrust(v,S.tf)*sc,C.green,'T',{off:12}); vec(g,lx,ly+s*.04,90+yaw,wmDrag(v,S.pr)*sc,C.red,'D',{off:12});
-    vec(g,fx,fy,180+yaw,Math.min(nr,ny)/TW.l[S.cgp]*sc*.9,C.blue,L(t2('rudder','sideror')),{off:12,al:'right'});
-    if(S.bank) U.pill(g,L(t2('bank ','krengning '))+(S.bank>0?'+':'')+S.bank+'°',cx,H*.1+40,{al:'center',col:C.amber,size:11});
-    U.pill(g,ok?L(t2('controllable','kontrollerbart')):L(t2('below VMCA: yaws away','under VMCA: girer unna')),cx,H*.1+14,{al:'center',col:ok?C.green:C.red,size:12,fit:W});
-    tape(g,ph?W-64*U.fs:W*.8,H*.1,ph?52*U.fs:76*U.fs,H*.76,v,{red:v0,marks:[{v:vmc({tf:1,pr:'wm',cgp:'aft',bank:0}),label:L(t2('certified','sertif.')),col:C.dim}],span:40,title:'IAS',warn:!ok});
-    U.txt(g,'VMCA '+nf(v0)+' kt',ph?W-64*U.fs:W*.8,H*.93,{size:12,col:C.red,mono:true,w:700}); },
+
+  draw(g,W,H,S,X){ if(!begin(g,W)) return no3d(g,W,H); const a=X.a, ph=X.ph, v0=vmc(S), v=S.v, ny=Nyaw(v,S), nr=Nrud(v,S), ok=nr>=ny;
+    const yaw=ok?0:Math.min(25,(ny-nr)/ny*60*((X.tm%4)/4));
+    const ac=A.plane('twin','b200'); A.pose(ac,0,ALT,0,2,S.bank,yaw); A.spin(ac,X.tm,[S.pr==='wm'?4:null,30*S.tf]);
+    const fwd=A.local(ac,1,0,0).sub(A.local(ac,0,0,0)), side=A.local(ac,0,0,-1).sub(A.local(ac,0,0,0)), sc=10/TW.T0;
+    A.vec('T',0x71CC93,A.local(ac,...NACR).add(fwd.clone().multiplyScalar(1.5)),fwd,thrust(v,S.tf)*sc,.3);
+    A.vec('D',0xEC5A47,A.local(ac,...NACL).sub(fwd.clone().multiplyScalar(1.5)),fwd.clone().negate(),wmDrag(v,S.pr)*sc,.3);
+    A.vec('R',0x7FC6EE,A.local(ac,...FIN),side,Math.min(nr,ny)/TW.l[S.cgp]*sc*.9,.3);
+    A.camera(V3(-30,ALT+12,-20),V3(1,ALT,0),36); A.draw(g,W,H);
+    U.pill(g,ok?L(t2('controllable','kontrollerbart')):L(t2('below VMCA: yaws away','under VMCA: girer unna')),W*.42,H*.1,{al:'center',col:ok?C.green:C.red,size:12,fit:W});
+    tape(g,ph?W-64*U.fs:W-100*U.fs,H*.12,ph?52*U.fs:72*U.fs,H*.7,v,{red:v0,marks:[{v:vmc({tf:1,pr:'wm',cgp:'aft',bank:0}),label:L(t2('certified','sertif.')),col:'#8E99A4'}],span:40,title:'IAS',warn:!ok});
+    U.txt(g,'VMCA '+nf(v0)+' kt',ph?W-64*U.fs:W-100*U.fs,H*.9,{size:12.5,col:C.red,mono:true,w:700}); },
   chip:S=>{ const v0=vmc(S), vb=vmc({tf:1,pr:'wm',cgp:'aft',bank:0}); return [['VMCA',fmtKt(v0)],[t2('Certified case','Sertifisert tilfelle'),fmtKt(vb)],[t2('Change','Endring'),(v0>vb?'+':'')+nf(v0-vb,1)+' kt',v0>vb+.5?'r':v0<vb-.5?'g':'']]; }},
 
  {k:'p-critical',t:t2('The critical engine','Den kritiske motoren'),
@@ -261,18 +263,24 @@ const ch3={k:'oei',lo:'081 08',t:t2('Engine failure on a twin','Motorstans på t
        'Når begge propellene går med klokka (sett bakfra), er det nedadgående bladet på høyre side av hver. Ved høy effekt og lav fart (P-faktor) virker skyvekraften fra høyre motor <em>lenger fra senterlinjen</em> enn fra venstre. Mister du <em>venstre</em> motor, står høyre igjen med lengst arm, størst girmoment og høyest VMCA: venstre motor er den <em>kritiske motoren</em>. Husk <em>PAST</em>: P-faktor, Akselerert propellstrøm, Spiralformet propellstrøm, Torque (dreiemoment).'),
   fx:t2('Both clockwise: left engine critical   ·   counter-rotating propellers: no critical engine','Begge med klokka: venstre motor kritisk   ·   motroterende propeller: ingen kritisk motor'),
   look:t2('The twin from above at high power. The amber dots are each engine’s centre of thrust, shifted right by P-factor. Compare the arms to the centreline.','Tomotorsflyet ovenfra ved høy effekt. De gule prikkene er skyvesenteret for hver motor, flyttet mot høyre av P-faktor. Sammenlign armene til senterlinjen.'),
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, cx=W*.5, cy=H*.56, s=Math.min(W*.66,H)/1.3;
-    twinTop(g,cx,cy,0,s,{});
-    U.line(g,cx,cy-s*.7,cx,cy+s*.5,'rgba(255,255,255,.25)',1,[4,4]);
-    const off=.045, ys=cy-s*.32;
-    [[-.26,t2('left','venstre')],[.26,t2('right','høyre')]].forEach(([ex,lab],i)=>{ const x=cx+(ex+off)*s; U.dot(g,x,ys,6,C.amber); vec(g,x,ys,-90,H*.18*seg(a,0,.5),C.green,'',{lw:2.6});
-      const yy=cy+s*.28+i*34*U.fs; U.line(g,cx,yy,x,yy,i?C.red:C.green,2.4); U.line(g,x,ys,x,yy,'rgba(255,255,255,.2)',1,[3,3]);
-      U.txt(g,L(lab)+' '+L(t2('arm','arm'))+' '+nf(Math.abs(ex+off)*10,2)+' m',x+(i?10:-10),yy+4,{al:i?'left':'right',size:10.5,col:i?C.red:C.green,mono:true,halo:true}); });
-    U.pill(g,L(t2('lose the LEFT engine: the right one yaws hardest','mist VENSTRE motor: høyre gir mest giring')),cx,H-24,{al:'center',col:C.red,size:12,fit:W}); },
+
+  draw(g,W,H,S,X){ if(!begin(g,W)) return no3d(g,W,H); const a=X.a, ph=X.ph, off=.45;
+    const ac=A.plane('twin','b200'); A.pose(ac,0,ALT,0,8,0,0); A.spin(ac,X.tm,[30,30]);
+    const pL=A.local(ac,NACL[0]+1,NACL[1],NACL[2]+off), pR=A.local(ac,NACR[0]+1,NACR[1],NACR[2]+off), up=V3(1,0,0);
+    A.vec('TL',0x71CC93,pL,up,9*seg(a,0,.5),.25); A.vec('TR',0x71CC93,pR,up,9*seg(a,0,.5),.25);
+    A.camera(V3(-6,ALT+34,0),V3(.5,ALT,0),40); A.draw(g,W,H);
+    const c=A.P(A.local(ac,4,0,0)), qL=A.P(pL), qR=A.P(pR), c2=A.P(A.local(ac,-6,0,0));
+    if(c&&qL&&qR&&c2){ U.line(g,c[0],c[1]-200,c2[0],c2[1]+200,'rgba(255,255,255,.5)',1.2,[5,5]);
+      U.dot(g,qL[0],qL[1],6,C.amber); U.dot(g,qR[0],qR[1],6,C.amber);
+      const yL=qL[1]+34, yR=qR[1]+56; U.line(g,c[0],yL,qL[0],yL,C.green,2.4); U.line(g,c[0],yR,qR[0],yR,C.red,2.4);
+      U.pill(g,L(t2('left arm ','venstre arm '))+nf(TW.y-off,2)+' m',qL[0]-8,yL,{al:'right',col:C.green,size:11}); U.pill(g,L(t2('right arm ','høyre arm '))+nf(TW.y+off,2)+' m',qR[0]+8,yR,{al:'left',col:C.red,size:11}); }
+    U.pill(g,L(t2('both propellers turn clockwise: thrust shifts right (P-factor)','begge propellene går med klokka: skyvekraften flyttes mot høyre (P-faktor)')),W/2,H*.1,{al:'center',col:C.amber,size:12,fit:W});
+    U.pill(g,L(t2('lose the LEFT engine: the right one has the longer arm → left is critical','mist VENSTRE motor: høyre har lengst arm → venstre er kritisk')),W/2,H-24,{al:'center',col:C.red,size:12,fit:W}); },
   chip:()=>[[t2('Critical engine','Kritisk motor'),L(t2('left','venstre')),'r']]}
  ]};
 
 const spec={
+ kmap:{wing:['prop','p-blade'],blade:['prop','p-blade'],fpcs:['prop','p-cs'],wm:['prop','p-wm',{pr:'wm'}],feather:['prop','p-wm',{pr:'fe'}],tend:['single','p-pfactor'],pf:['single','p-pfactor'],gyro:['single','p-gyro'],crit:['oei','p-critical'],past:['oei','p-critical'],vmca:['oei','p-vmc'],dead:['oei','p-asym']},
  model:t2('Three chapters in EASA 081 order: the propeller, propeller effects and engine failure on a twin. Each step shows one principle.','Tre kapitler i EASA 081-rekkefølge: propellen, propelleffekter og motorstans på tomotors. Hvert steg viser ett prinsipp.'),
  theory:{
   'p-blade':{more:[t2('The blade angle is measured between the chord of the blade section and the plane of rotation. The geometric pitch is the distance the propeller would move forward in one turn if it moved like a screw in a solid; the effective pitch is the distance it really moves, and the difference is the slip.','Bladvinkelen måles mellom korden i bladsnittet og rotasjonsplanet. Geometrisk stigning er distansen propellen ville gått framover på én omdreining hvis den gikk som en skrue i et fast stoff; effektiv stigning er distansen den faktisk går, og forskjellen er slippet.')],tip:t2('Same blade angle, higher speed → larger helix angle → smaller angle of attack and less thrust.','Samme bladvinkel, høyere fart → større spiralvinkel → mindre angrepsvinkel og mindre skyvekraft.')},
