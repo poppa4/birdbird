@@ -213,11 +213,36 @@
     pageHeader(page,me);
     if(me) atlas(me); else inPageNav();
     pathbar(page);
-    if(me){ practise(me); glossary(me); a11y(); requestAnimationFrame(eyebrows); calm(me); }
+    if(me){ practise(me); glossary(me); a11y(); requestAnimationFrame(eyebrows); foldLimits(); calm(me); }
     const hr=document.querySelector('.hright');
     if(hr && !hr.querySelector('.langseg')) hr.insertAdjacentHTML('afterbegin','<div class="seg langseg" aria-label="Språk"><button data-v="en">EN</button><button data-v="no">NO</button></div>');
     document.querySelectorAll('.langseg').forEach(s=>s.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setLang(b.dataset.v); }));
   }
+  /* Method, sources and limitations: one closed line at the bottom of every lab (owner, Dec 2026: the full text
+     open at the end of a lab looked unprofessional). The text is unchanged inside; links to #limits open it. */
+  function foldLimits(){
+    const main=document.querySelector('.atl-main')||document.querySelector('.page'); if(!main||main.querySelector('details.lim-fold')) return;
+    const about=main.querySelector('section.cx-about,section#about'), foot=main.querySelector('p.foot#limits')||main.querySelector('p.foot');
+    const host=about||foot; if(!host) return;
+    const d=document.createElement('details'); d.className='lim-fold'; d.id=about?(about.id||'about'):'limits-fold';
+    const sm=document.createElement('summary'); d.appendChild(sm);
+    const draw=()=>{ sm.textContent=Lx(t2('Method, sources and limitations','Metode, kilder og begrensninger')); }; draw(); hooks.push(draw);
+    host.before(d);
+    if(about){ const h=about.querySelector(':scope>h2'); if(h) h.hidden=true; about.classList.add('lim-in'); d.appendChild(about); if(about.id===d.id) about.removeAttribute('id'); }
+    else d.appendChild(foot);
+    const st=document.createElement('style'); st.textContent=`details.lim-fold{margin:28px 0 8px;border-top:1px solid var(--rule-2,#DCE3E6);padding-top:4px}
+details.lim-fold>summary{cursor:pointer;list-style:none;padding:12px 0;font-size:14px;color:var(--ink-2,#4C5B66)}
+details.lim-fold>summary::-webkit-details-marker{display:none}
+details.lim-fold>summary::before{content:"+";display:inline-block;width:1.1em;color:var(--accent,#1F5A8F)}
+details.lim-fold[open]>summary::before{content:"–"}
+details.lim-fold>section.lim-in{border:0;box-shadow:none;background:transparent;padding:0;margin:0;font-size:14px}
+details.lim-fold>section.lim-in li,details.lim-fold>section.lim-in p{font-size:14px;line-height:1.55}
+details.lim-fold>p.foot{margin:0 0 8px}`; document.head.appendChild(st);
+    const open=()=>{ if(location.hash==='#limits'||location.hash==='#'+d.id) d.open=true; };
+    addEventListener('hashchange',open); open();
+    document.addEventListener('click',e=>{ const a=e.target.closest('a[href="#limits"]'); if(a){ d.open=true; } },true);
+  }
+
   /* calm layout (trial, Dec 2026): areas listed here get calm.js. Remove an area to switch it off. */
   const CALM=['pof'];
   function calm(me){
