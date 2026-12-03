@@ -203,11 +203,12 @@ function qdBar() { let b = $('fqdbar'); const w = document.querySelector('.fwrap
       else if (t.dataset.q === 'undo') { undo(); qdPop(); }
       else if (t.dataset.q === 'done') qdDone();
       else if (t.dataset.q === 'write') qdWrite();
+      else if (t.dataset.q === 'set') qdSet();
       else if (t.dataset.q === 'auto') { qdAuto(!qdAuto()); qdBar(); msg(qdAuto() ? L({ en: 'NORDAP now names each control you tap. You only pick the action.', no: 'NORDAP navngir nå hver bryter du trykker på. Du velger bare handlingen.' }) : L({ en: 'You name the controls yourself: the best way to learn them. NORDAP tells you what it calls each one.', no: 'Du navngir bryterne selv: den beste måten å lære dem på. NORDAP forteller hva den kaller hver av dem.' })); } }); }
   const n = cur ? cur.steps.length : 0, un = qdUnnamed().length;
   b.innerHTML = `<div class="qr">${(cur ? cur.roles : []).map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === role}" style="--c:${col(r)}"><i></i>${esc(r)}</button>`).join('')}</div>
     <span class="qh">${n ? esc(L({ en: `${n} step${n === 1 ? '' : 's'}${un ? ` · ${un} without a name` : ''}`, no: `${n} steg${un ? ` · ${un} uten navn` : ''}` })) : esc(L({ en: 'Tap the controls in order, or draw across them.', no: 'Trykk på bryterne i rekkefølge, eller tegn over dem.' }))}</span>
-    ${n ? `<button type="button" data-q="write" class="qb qwrite">✎ ${esc(un ? L({ en: `Write names (${un})`, no: `Skriv navn (${un})` }) : L({ en: 'Names', no: 'Navn' }))}</button>` : ''}<button type="button" data-q="auto" class="qb qauto" role="switch" aria-checked="${qdAuto()}" aria-pressed="${qdAuto()}" title="${esc(L({ en: 'Let NORDAP name the controls you tap', no: 'La NORDAP navngi bryterne du trykker på' }))}"><i></i>${esc(L({ en: 'Auto names', no: 'Autonavn' }))}</button><button type="button" data-q="undo" class="qb">↶ ${esc(L({ en: 'Undo', no: 'Angre' }))}</button><button type="button" data-q="done" class="qb qdone">✓ ${esc(L({ en: 'Done', no: 'Ferdig' }))}</button>`; }
+    ${n ? `<button type="button" data-q="write" class="qb qwrite">✎ ${esc(un ? L({ en: `Write names (${un})`, no: `Skriv navn (${un})` }) : L({ en: 'Names', no: 'Navn' }))}</button>` : ''}<button type="button" data-q="auto" class="qb qauto" role="switch" aria-checked="${qdAuto()}" aria-pressed="${qdAuto()}" title="${esc(L({ en: 'Let NORDAP name the controls you tap', no: 'La NORDAP navngi bryterne du trykker på' }))}"><i></i>${esc(L({ en: 'Auto names', no: 'Autonavn' }))}</button><button type="button" data-q="set" class="qb">⚙ ${esc(L({ en: 'Flow settings', no: 'Innstillinger' }))}</button><button type="button" data-q="undo" class="qb">↶ ${esc(L({ en: 'Undo', no: 'Angre' }))}</button><button type="button" data-q="done" class="qb qdone">✓ ${esc(L({ en: 'Done', no: 'Ferdig' }))}</button>`; }
 async function qdStart() { if (!cur) return; stopAll();
   if (cur.ex || cur.tmp) { const acv = cur.ac, nm = cur.name ? L({ en: `My ${cur.name}`, no: `Min ${cur.name}` }) : L({ en: 'My flow', no: 'Min flow' });
     const f = F.newFlow(acv, { roles: cur.rs || 'pfpm', name: nm.slice(0, 80) }); if (cur.phase) f.phase = cur.phase; if (cur.img) f.img = cur.img;
@@ -218,6 +219,17 @@ document.addEventListener('keydown', e => { if (!QD.on) return; const typing = /
   if (!typing && (e.key === 'q' || e.key === 'Q') && cur && cur.roles.length > 1) { const i = cur.roles.indexOf(role); role = cur.roles[(i + 1) % cur.roles.length]; qdBar(); panel(); e.preventDefault(); }
   else if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && !typing) { e.preventDefault(); undo(); qdBar(); qdPop(); }
   else if (e.key === 'Escape' && !typing) { qdPop(); } });
+function qdSet() { qdPop(); let d = $('dqset'); if (!d) { d = document.createElement('dialog'); d.className = 'fd'; d.id = 'dqset'; document.body.appendChild(d); }
+  const ph = F.PHASES.map(p => `<option value="${p[0]}"${cur.phase === p[0] ? ' selected' : ''}>${esc(LAB.lang === 'no' ? p[2] : p[1])}</option>`).join('');
+  d.innerHTML = `<form method="dialog"><h3>${esc(L({ en: 'Flow settings', no: 'Innstillinger for flowen' }))}</h3>
+    <label>${esc(L({ en: 'Name', no: 'Navn' }))}<input id="qsn" maxlength="80" value="${esc(cur.name)}"></label>
+    <label>${esc(L({ en: 'Phase of flight', no: 'Flyfase' }))}<select id="qsp"><option value="">${esc(L({ en: 'Not set', no: 'Ikke satt' }))}</option>${ph}</select></label>
+    <label>${esc(L({ en: 'Roles', no: 'Roller' }))}<select id="qsr"><option value="pfpm"${cur.rs === 'pfpm' ? ' selected' : ''}>PF / PM</option><option value="cm"${cur.rs === 'cm' ? ' selected' : ''}>CM1 / CM2</option><option value="one"${cur.rs === 'one' ? ' selected' : ''}>${esc(L({ en: 'One pilot', no: 'Én pilot' }))}</option></select></label>
+    <p class="note" style="margin:0">${esc(L({ en: 'Cockpit, line style and more are in the panel beside the cockpit.', no: 'Cockpit, linjestil og mer finner du i panelet ved siden av cockpiten.' }))}</p>
+    <div class="acts"><button class="btn" value="cancel">${esc(L({ en: 'Cancel', no: 'Avbryt' }))}</button><button class="btn pri" value="ok">${esc(L({ en: 'Save', no: 'Lagre' }))}</button></div></form>`;
+  d.onclose = () => { if (d.returnValue !== 'ok') return; const set = (id, v, ev) => { const el = $(id); if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event(ev, { bubbles: true })); } };
+    set('fname', $('qsn').value.trim() || cur.name, 'input'); set('fph', $('qsp').value, 'change'); set('frs', $('qsr').value, 'change'); setTimeout(() => { qdBar(); draw(); }, 50); };
+  d.returnValue = ''; d.showModal(); }
 function qdStop() { QD.on = false; QD.stroke = null; QD.pend = []; const c = $('cv'); if (c) c.classList.remove('qd'); const g = $('qdfx'); if (g) g.remove(); qdHi(); qdBar(); }
 function qdDone() { const n = cur ? cur.steps.length : 0; qdStop(); setMode('view'); msg(n ? L({ en: `Saved: ${n} steps. Press Play flow to watch it, then Practise.`, no: `Lagret: ${n} steg. Trykk Play flow for å se den, og så Øv.` }) : ''); }
 function qdHi(s) { let c = $('qdhi'); if (!s) { if (c) c.remove(); return; } if (!c) { c = document.createElementNS(NS, 'circle'); c.id = 'qdhi'; c.setAttribute('class', 'qdhi'); $('fx').appendChild(c); }
@@ -270,6 +282,9 @@ function qdPop(id) { let e = $('fqdpop'); const s = id && cur && cur.steps.find(
       if (b.dataset.act) { st.t = (qdBase(st) || st.t || '').trim() + ' – ' + b.dataset.act; }
       else if (b.dataset.q === 'txt') { const v = prompt(L({ en: 'What you do here (e.g. BEACON – ON):', no: 'Hva du gjør her (f.eks. BEACON – ON):' }), st.t || ''); if (v === null) return; st.t = v.trim().slice(0, 120); }
       else if (b.dataset.q === 'del') { cur.steps = cur.steps.filter(x => x !== st); QD.pend = QD.pend.filter(x => x !== st.id); save(); draw(); panel(); qdBar(); qdPop(QD.pend[QD.pi] || null); return; }
+      else if (b.dataset.q === 'more') { const inp = e.querySelector('.qin'); if (inp && inp.value.trim()) { st.t = inp.value.trim().slice(0, 120); save(); }
+        qdPop(); sel = st.id; draw(); panel(true); const li = document.querySelector(`#fpanel li[data-s="${st.id}"]`) || $('fpanel'); li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        msg(L({ en: 'Kind, layer (PF/PM), badge text, wait for and a note are in the list beside the cockpit.', no: 'Type, lag (PF/PM), merketekst, vent på og notat finner du i listen ved siden av cockpiten.' })); return; }
       else if (b.dataset.q === 'skip') {}
       save(); draw(); panel(); const i = QD.pend.indexOf(st.id); QD.pi = i + 1; qdPop(QD.pend[QD.pi] || null); }); }
   const auto = qdAuto(), nm = qdBase(s), more = QD.pend.length > 1 ? `<span class="qn">${QD.pend.indexOf(s.id) + 1}/${QD.pend.length}</span>` : '';
@@ -280,7 +295,7 @@ function qdPop(id) { let e = $('fqdpop'); const s = id && cur && cur.steps.find(
     : `<div class="qt">${more}<b>${esc(L({ en: 'Which control, and what do you do?', no: 'Hvilken bryter, og hva gjør du?' }))}</b></div>
        <form class="qf"><input type="text" class="qin" maxlength="120" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${esc(L({ en: 'e.g. BEACON – ON', no: 'f.eks. BEACON – ON' }))}" value="${esc(s.t || '')}"><button type="submit" class="qok">${esc(L({ en: 'Save', no: 'Lagre' }))}</button></form>
        <div class="qa qa2"><span>${esc(L({ en: 'Add:', no: 'Legg til:' }))}</span>${acts.map(a => `<button type="button" data-add="${esc(a)}">– ${esc(a)}</button>`).join('')}</div>`;
-  e.innerHTML += `<div class="qx"><button type="button" data-q="skip">${esc(QD.pend.length > 1 ? L({ en: 'Next ›', no: 'Neste ›' }) : (auto && nm ? L({ en: 'Name only', no: 'Bare navnet' }) : L({ en: 'Later', no: 'Senere' })))}</button><button type="button" data-q="del">✕ ${esc(L({ en: 'Remove', no: 'Fjern' }))}</button></div>`;
+  e.innerHTML += `<div class="qx"><button type="button" data-q="skip">${esc(QD.pend.length > 1 ? L({ en: 'Next ›', no: 'Neste ›' }) : (auto && nm ? L({ en: 'Name only', no: 'Bare navnet' }) : L({ en: 'Later', no: 'Senere' })))}</button><button type="button" data-q="more">⚙ ${esc(L({ en: 'More for this step', no: 'Mer for dette steget' }))}</button><button type="button" data-q="del">✕ ${esc(L({ en: 'Remove', no: 'Fjern' }))}</button></div>`;
   const inp = e.querySelector('.qin'); if (inp) setTimeout(() => { try { inp.focus({ preventScroll: true }); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (x) {} }, 30);
   const w = document.querySelector('.fwrap').getBoundingClientRect(), sp = qdScr(s.x, s.y), pw = Math.min(330, w.width - 16);
   e.style.width = pw + 'px'; let x = Math.max(8, Math.min(w.width - pw - 8, sp.x - pw / 2)), y = sp.y + 26; const ph = e.offsetHeight || 120;
