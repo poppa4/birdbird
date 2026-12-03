@@ -202,4 +202,5 @@ LAB.quiz(el('qbox'),'avionics',()=>LAB.shuffle([
 ]),10);
 LAB.onLang&&LAB.onLang(()=>{ texts(); bar(); draw(); see(); });
 texts(); bar(); draw(); see();
+if(LAB.start) LAB.start('avio');   /* the shared lab shell: sidebar, step bar, depth, Next (Dec 2026 review) */
 })();

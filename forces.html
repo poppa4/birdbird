@@ -26,7 +26,7 @@
 </style>
 </head>
 <body data-title="Forces in flight" class="cfdpage">
-<script src="site.js?v=173"></script>
+<script src="site.js?v=174"></script>
 <div class="page cfdwrap">
   <header class="lhead">
     <div class="brand">
@@ -68,6 +68,13 @@
   </div>
   </section>
 
+  <section class="card" id="debrief" data-step="debrief">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Key points</h2>
+    <ul class="take" id="take"></ul>
+    <div class="maid" id="maid"><span class="k"></span><b></b><p></p></div>
+  </section>
+
   <section class="card cx-quiz" id="quiz" data-step="check">
     <div class="eyebrow">Test yourself</div>
     <h2 data-tx="qzH">Test yourself</h2>
@@ -79,8 +86,15 @@
     <p class="foot" data-tx="foot">Teaching model of an A320-class jet (S 122.6 m², CD0 0.024, k 0.043, CLmax 1.45 clean; 2 × 120 kN, ISA). IAS is treated as EAS. Not AFM, FCOM or performance data.</p>
   </section>
 </div>
-<script src="lab.js?v=91"></script>
-<script src="concepts.js?v=15"></script>
-<script src="fl-app.js?v=9"></script>
+<script src="lab.js?v=95"></script>
+<script src="concepts.js?v=18"></script>
+<script src="fl-app.js?v=12"></script>
+<script>(function(){ /* Key points (Dec 2026 review): the same closing step as every other lab */
+ const TK=[{"en": "<b>Steady flight means balanced forces.</b> Level: lift = weight and thrust = drag. The aircraft keeps its speed and path because nothing is left over.", "no": "<b>Jevn flyging betyr krefter i balanse.</b> Vannrett: løft = vekt og skyvekraft = motstand. Flyet holder fart og bane fordi ingenting er til overs."}, {"en": "<b>In a climb, thrust carries part of the weight.</b> T = D + W sin γ, and lift is slightly less than weight: L = W cos γ.", "no": "<b>I stigning bærer skyvekraften en del av vekten.</b> T = D + W sin γ, og løftet er litt mindre enn vekten: L = W cos γ."}, {"en": "<b>Vx for the angle, Vy for the rate.</b> The climb angle comes from excess thrust, the rate of climb from excess power. Vx is always slower than Vy; they meet at the absolute ceiling.", "no": "<b>Vx for vinkelen, Vy for raten.</b> Stigevinkelen kommer av overskuddsskyv, stigehastigheten av overskuddseffekt. Vx er alltid lavere enn Vy; de møtes ved absolutt tak."}, {"en": "<b>Two drags, one minimum.</b> Parasite drag grows with speed, induced drag falls with it. They are equal at V<sub>MD</sub>, where L/D is best. Below V<sub>MD</sub>, slowing down costs more thrust.", "no": "<b>To typer motstand, ett minimum.</b> Parasittmotstand øker med farten, indusert motstand avtar. De er like ved V<sub>MD</sub>, der L/D er best. Under V<sub>MD</sub> koster det mer skyvekraft å fly saktere."}, {"en": "<b>The glide angle is set by L/D alone.</b> Best glide is at V<sub>MD</sub>. More mass glides faster at the same angle; a headwind shortens the distance over the ground, not through the air.", "no": "<b>Glidevinkelen bestemmes bare av L/D.</b> Beste glid er ved V<sub>MD</sub>. Mer masse glir fortere med samme vinkel; motvind korter ned distansen over bakken, ikke gjennom luften."}, {"en": "<b>A turn needs more lift.</b> n = 1 / cos φ: 2 g at 60° of bank, and the stall speed rises with √n (×1.41 at 60°). The radius grows with V².", "no": "<b>En sving krever mer løft.</b> n = 1 / cos φ: 2 g ved 60° krengning, og stallfarten øker med √n (×1,41 ved 60°). Radiusen øker med V²."}],M={"h": {"en": "Vx clears it, Vy climbs it", "no": "Vx klarer den, Vy stiger"}, "p": {"en": "Obstacle close ahead: fly Vx for the most height per mile. Nothing in the way: fly Vy for the most height per minute.", "no": "Hindring like foran: fly Vx for mest høyde per distanse. Ingenting i veien: fly Vy for mest høyde per minutt."}};
+ const go=()=>{ if(!window.LAB) return; const L=o=>LAB.L(o), t=document.getElementById('take'), m=document.getElementById('maid'); if(!t||!m) return;
+  t.innerHTML=TK.map(x=>'<li>'+L(x)+'</li>').join(''); m.querySelector('.k').textContent=L({en:'Memory aid',no:'Huskeregel'}); m.querySelector('b').textContent=L(M.h); m.querySelector('p').textContent=L(M.p);
+  const h=document.querySelector('#debrief h2'); if(h) h.textContent=L({en:'Key points',no:'Det viktigste'}); };
+ go(); if(window.LAB&&LAB.onLang) LAB.onLang(go);
+})();</script>
 </body>
 </html>

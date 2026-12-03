@@ -217,37 +217,66 @@
     ch.v0 = v0; ch.v1 = v1; LAST.ch = ch;
   }
 
+  /* Climb: two aircraft lift off together from the same runway, one flown at Vx and one at Vy (owner, Dec 2026:
+     no graph for Vx/Vy). An obstacle ahead is placed so that only the steeper path clears it; the clock runs, and the
+     scene ends with the two comparisons that define the speeds: higher over the obstacle (Vx), higher after the same time (Vy). */
+  const CLB = { t0: 0, run: true };
   function drawClimb(r) {
-    const P0 = P(), R = refs(P0), at = v => solve(P0, { ias: v });
-    const half = narrow() ? H * .52 : H * .56;
-    // top: the three climbs from the same point, over the ground
-    const rx = at(R.vx), ry = at(R.vy), ru = at(S.ias), tsec = 120;
-    const pts = rr => { const gs = rr.V * Math.cos(rr.g), vz = rr.V * Math.sin(rr.g); return [gs * tsec / 1852, vz * tsec / FT]; };
-    const px = pts(rx), py = pts(ry), pu = pts(ru), dmax = Math.max(px[0], py[0], pu[0]) * 1.12, hmax = Math.max(px[1], py[1], pu[1], 500) * 1.25;
-    const ch = chart(narrow() ? [44, 52, W - 58, half - 82] : [64, 66, W - 90, half - 98], [0, dmax], [0, hmax], { xs: dmax > 8 ? 2 : 1, ys: hmax > 6000 ? 2000 : hmax > 3000 ? 1000 : 500, xl: t('distance over the ground (NM), 2 minutes of climb', 'distanse over bakken (NM), 2 minutter stigning'), yl: t('height gained (ft)', 'høyde vunnet (ft)') });
-    // obstacle at the distance the Vx climb reaches 1000 ft... a simple hill
-    const ox = px[0] * 0.35, oh = Math.min(hmax * .6, px[1] * 0.35 * 0.92); x.save(); x.fillStyle = 'rgba(140,154,168,.35)'; x.beginPath(); x.moveTo(ch.X(ox - dmax * .06), ch.Y(0)); x.lineTo(ch.X(ox), ch.Y(oh)); x.lineTo(ch.X(ox + dmax * .06), ch.Y(0)); x.closePath(); x.fill(); x.restore();
-    txt(t('obstacle', 'hindring'), ch.X(ox), ch.Y(oh) - 10, { size: 11, col: C.dim, al: 'center' });
-    const path = (rr, p, col, w, k, s, row) => { const on = lit(k); line([ch.X(0), ch.Y(0)], [ch.X(p[0]), ch.Y(p[1])], col, on ? w * 1.7 : w);
-      for (let i = 1; i <= 4; i++) { const f = i / 4; x.save(); x.fillStyle = col; x.strokeStyle = '#0E151C'; x.lineWidth = 1.5; x.beginPath(); x.arc(ch.X(p[0] * f), ch.Y(p[1] * f), i === 4 ? 6 : 4, 0, 7); x.fill(); x.stroke(); x.restore(); }
-      pill(s, ch.r[0] + 10, ch.r[1] + 16 + row * 28, col, k, 'left'); };
-    path(rx, px, C.L, 2.6, 'vx', 'Vx ' + nf(R.vx) + ' kt: ' + nf(rx.gd, 1) + '°, ' + nf(px[1], -2) + ' ft ' + t('in 2 min', 'på 2 min'), 0);
-    path(ry, py, C.cyan, 2.6, 'vy', 'Vy ' + nf(R.vy) + ' kt: ' + nf(ry.gd, 1) + '°, ' + nf(py[1], -2) + ' ft ' + t('in 2 min', 'på 2 min'), 1);
-    if (Math.abs(S.ias - R.vx) > 3 && Math.abs(S.ias - R.vy) > 3) path(ru, pu, C.amb, 2.2, 'you', t('you', 'du') + ' ' + nf(S.ias) + ' kt: ' + nf(ru.gd, 1) + '°, ' + nf(pu[1], -2) + ' ft', 2);
-    txt(t('dots every 30 s', 'prikker hvert 30. s'), ch.r[0] + ch.r[2] - 6, ch.r[1] + ch.r[3] - 12, { al: 'right', size: 11, col: C.dim });
-    // bottom: excess thrust (gradient) and excess power (rate) against speed
-    const v0 = Math.ceil(R.vs * 1.1), v1 = vmo(P0), cb = narrow() ? [44, half + 30, W - 58, H - half - 64] : [64, half + 30, W - 90, H - half - 64];
-    let gmax = 0.01, rmax = 100; for (let v = v0; v <= v1; v += 4) { const q = at(v); gmax = Math.max(gmax, Math.sin(q.g) * 100); rmax = Math.max(rmax, q.roc); }
-    const cc = chart(cb, [v0, v1], [0, 1.15], { xs: 50, xl: t('indicated airspeed (kt)', 'indikert fart (kt)') });
-    curve(cc, v => Math.max(0, Math.sin(at(v).g) * 100) / gmax, v0, v1, C.L, 2.6); curve(cc, v => Math.max(0, at(v).roc) / rmax, v0, v1, C.cyan, 2.6);
-    txt(t('climb gradient (excess thrust)', 'stigegradient (overskuddsskyv)'), cb[0] + 8, cb[1] + 12, { size: 11.5, col: C.L, w: 700 });
-    txt(t('rate of climb (excess power)', 'stigehastighet (overskuddseffekt)'), cb[0] + 8, cb[1] + 28, { size: 11.5, col: C.cyan, w: 700 });
-    const mk = (v, s, col, k) => { line([cc.X(v), cb[1]], [cc.X(v), cb[1] + cb[3]], col, lit(k) ? 2.4 : 1.3, [4, 4]); pill(s, cc.X(v), cb[1] + cb[3] - 13, col, k); };
-    mk(R.vx, 'Vx', C.L, 'vx'); mk(R.vy, 'Vy', C.cyan, 'vy');
-    if (S.ias >= v0) { x.save(); x.fillStyle = C.amb; x.beginPath(); x.arc(cc.X(S.ias), cc.Y(Math.max(0, ru.roc) / rmax), 6, 0, 7); x.fill(); x.restore(); }
-    if (S.hl === 'vx') callout([ch.X(px[0]), ch.Y(px[1])], ch.X(px[0]) - 40, ch.Y(px[1]) + 60, t('Vx: most height per distance', 'Vx: mest høyde per distanse'), t('steepest angle: clears the obstacle', 'brattest vinkel: klarer hindringen'), C.L);
-    if (S.hl === 'vy') callout([ch.X(py[0]), ch.Y(py[1])], ch.X(py[0]) - 40, ch.Y(py[1]) + 60, t('Vy: most height per minute', 'Vy: mest høyde per minutt'), t('highest after 2 minutes, but further away', 'høyest etter 2 minutter, men lenger unna'), C.cyan);
-    LAST.cc = cc; LAST.cc.v0 = v0; LAST.cc.v1 = v1;
+    const P0 = P(), R = refs(P0), at = v => solve(P0, { ias: v }), n = narrow();
+    const ax = at(R.vx), ay = at(R.vy), au = at(S.ias), showU = CLB.own && Math.abs(S.ias - R.vx) > 4 && Math.abs(S.ias - R.vy) > 4 && au.g > 0, low = S.alt <= 5000;
+    const T = 75, reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    if (!CLB.t0) CLB.t0 = performance.now();
+    const cyc = (T / 6.5 + 3.2) * 1000, el = (performance.now() - CLB.t0) % cyc, tt = reduce ? T : Math.min(T, el / 1000 * 6.5);
+    const pos = (q, s) => [q.V * Math.cos(q.g) * s, q.V * Math.sin(q.g) * s];        // metres along the ground, metres up
+    const Dm = Math.max(pos(ay, T)[0], pos(ax, T)[0], showU ? pos(au, T)[0] : 0), Hm = Math.max(pos(ay, T)[1], pos(ax, T)[1], 30);
+    const gy = H * (n ? .8 : .78), x0 = W * (n ? .14 : .16), xs = (W * (n ? .8 : .78)) / Dm;
+    const k = Math.max(1, Math.min(Math.round(((gy - (n ? 120 : 130)) / Hm) / xs), Math.floor(Math.tan(32 * D2R) / Math.tan(Math.max(ax.g, ay.g, .01)))));   // vertical exaggeration, whole number, paths no steeper than about 32°
+    const X = d => x0 + d * xs, Y = h => gy - h * xs * k;
+    // sky and ground
+    const sky = x.createLinearGradient(0, 0, 0, gy); sky.addColorStop(0, '#0E1C2B'); sky.addColorStop(1, '#1D3346'); x.fillStyle = sky; x.fillRect(0, 0, W, gy);
+    x.fillStyle = '#17241B'; x.fillRect(0, gy, W, H - gy); x.fillStyle = '#2A3A2E'; x.fillRect(0, gy, W, 3);
+    if (low) { x.fillStyle = '#3A444D'; x.fillRect(W * .02, gy - 2, x0 - W * .02, 6); x.fillStyle = '#E9EEF2'; for (let i = W * .03; i < x0 - 10; i += 18) x.fillRect(i, gy, 9, 1.5);
+      txt(t('runway', 'rullebane'), (W * .02 + x0) / 2, gy + 18, { size: 11, col: C.dim, al: 'center' }); }
+    else txt(t('same start point at ', 'samme startpunkt i ') + nf(S.alt, -2) + ' ft', x0, gy + 18, { size: 11, col: C.dim, al: 'center' });
+    // obstacle: between the two paths at its distance, so only the steeper climb clears it
+    const dO = Dm * .34, hx = dO * Math.tan(ax.g), hy = dO * Math.tan(ay.g), hO = Math.max(8, hy + (hx - hy) * .5);
+    if (low) { x.save(); x.fillStyle = '#2B3A30'; x.beginPath(); x.moveTo(X(dO) - 70, gy); x.quadraticCurveTo(X(dO) - 20, Y(hO * .55), X(dO) - 6, Y(hO * .62)); x.lineTo(X(dO) + 6, Y(hO * .62)); x.quadraticCurveTo(X(dO) + 26, Y(hO * .5), X(dO) + 80, gy); x.closePath(); x.fill();
+    x.strokeStyle = '#AEB9C3'; x.lineWidth = 2; x.beginPath(); x.moveTo(X(dO), Y(hO * .62)); x.lineTo(X(dO), Y(hO)); x.stroke();
+    x.fillStyle = '#EC6A57'; x.beginPath(); x.arc(X(dO), Y(hO), 3.5, 0, 7); x.fill(); x.restore();
+    txt(t('obstacle', 'hindring'), X(dO) - 10, Y(hO) - 4, { size: 12, col: C.ink, al: 'right' }); }
+    // the paths (planned, faint) and the flown part (bright)
+    const fly = (q, col, k2, lab) => {
+      const e = pos(q, T), c = pos(q, tt);
+      line([X(0), Y(0)], [X(e[0]), Y(e[1])], col + '55', 1.5, [5, 6]);
+      line([X(0), Y(0)], [X(c[0]), Y(c[1])], col, lit(k2) ? 4 : 2.6);
+      for (let s = 15; s <= tt; s += 15) { const m = pos(q, s); x.save(); x.fillStyle = col; x.beginPath(); x.arc(X(m[0]), Y(m[1]), 3, 0, 7); x.fill(); x.restore(); }
+      const ang = Math.atan2(Y(0) - Y(e[1]), X(e[0]) - X(0));
+      plane([X(c[0]), Y(c[1])], n ? 40 : 54, ang + 3 * D2R, 1);
+      pill(lab, X(c[0]) + (n ? 0 : 6), Y(c[1]) + (k2 === 'vx' ? 34 : -32), col, k2);
+      return c; };
+    if (showU) fly(au, C.amb, 'you', t('you ', 'du ') + nf(S.ias) + ' kt');
+    const cx = fly(ax, C.L, 'vx', 'Vx ' + nf(R.vx) + ' kt'), cy = fly(ay, C.cyan, 'vy', 'Vy ' + nf(R.vy) + ' kt');
+    // clock
+    pill((n ? '' : t('time since lift-off ', 'tid siden løft ')) + nf(tt) + ' s', W - 12, n ? 74 : 26, C.ink, null, 'right');
+    txt(t('heights drawn ×', 'høyder tegnet ×') + k, W - 14, gy + 18, { size: 11, col: C.dim, al: 'right' });
+    // comparison 1: over the obstacle (angle)
+    if (low && pos(ax, tt)[0] >= dO) {
+      const yX = Y(hx), yY = Y(hy), xo = X(dO) + 12;
+      line([xo, yX], [xo, Math.max(yY, Y(hO))], C.L, 2); line([xo - 5, yX], [xo + 5, yX], C.L, 2);
+      pill(t('over the obstacle: Vx is higher', 'over hindringen: Vx er høyere'), xo + 14, Math.max(yX, Y(hO)) + 30, C.L, 'vx', 'left');
+    }
+    // comparison 2: after the same time (rate)
+    if (tt >= T - .01) {
+      const xr = Math.max(X(pos(ay, T)[0]), X(pos(ax, T)[0])) + 26;
+      line([X(pos(ax, T)[0]) + 8, Y(pos(ax, T)[1])], [xr, Y(pos(ax, T)[1])], C.L + '99', 1.2, [3, 4]);
+      line([X(pos(ay, T)[0]) + 8, Y(pos(ay, T)[1])], [xr, Y(pos(ay, T)[1])], C.cyan + '99', 1.2, [3, 4]);
+      line([xr, Y(pos(ay, T)[1])], [xr, Y(pos(ax, T)[1])], C.cyan, 2.4);
+      pill(t('after ', 'etter ') + T + ' s: ' + t('Vy is higher', 'Vy er høyere'), Math.min(W - 8, xr + 8), (Y(pos(ay, T)[1]) + Y(pos(ax, T)[1])) / 2, C.cyan, 'vy', 'right');
+    }
+    if (S.hl === 'vx') callout([X(dO), Y(hx)], X(dO) + 90, Y(hx) - 70, t('Vx: most height per distance', 'Vx: mest høyde per distanse'), t('steepest path: clears the obstacle', 'brattest bane: klarer hindringen'), C.L);
+    if (S.hl === 'vy' && tt >= T - .01) callout([X(pos(ay, T)[0]), Y(pos(ay, T)[1])], X(pos(ay, T)[0]) - 120, Y(pos(ay, T)[1]) + 70, t('Vy: most height per minute', 'Vy: mest høyde per minutt'), t('higher after the same time, further away', 'høyere etter samme tid, lenger unna'), C.cyan);
+    LAST.cc = null;
+    if (!reduce || S.hl) dirty();
   }
 
   function drawGlide(r) {
@@ -326,7 +355,7 @@
     { k: 'turn', n: 5, en: 'The turn', no: 'Svingen', lo: '081.08.01 · 081.03' }
   ];
   function renderTree() { $('fltree').innerHTML = NODES.map(n => n.grp ? `<div class="tg">${L(n.grp)}</div>` : `<button type="button" data-k="${n.k}" class="${S.node === n.k ? 'on' : ''}"><i>${n.n}</i>${L(n)}</button>`).join(''); }
-  function setNode(k) { const was = S.node; S.node = k; if (k === 'glide' && was !== 'glide') { S.ias = Math.round(refs(P()).vmd); } if (k === 'climb' && was !== 'climb') S.lev = 100; if (k === 'turn' && was !== 'turn' && !S.bank) S.bank = 30; if (k === 'forces' && was === 'climb') S.lev = levelThrust(); renderTree(); renderProp(); syncBar(); dirty(); }
+  function setNode(k) { const was = S.node; S.node = k; if (k === 'climb') { CLB.t0 = 0; CLB.own = false; if (was !== 'climb' && S.alt > 5000) S.alt = 1000; } if (k === 'glide' && was !== 'glide') { S.ias = Math.round(refs(P()).vmd); } if (k === 'climb' && was !== 'climb') S.lev = 100; if (k === 'turn' && was !== 'turn' && !S.bank) S.bank = 30; if (k === 'forces' && was === 'climb') S.lev = levelThrust(); renderTree(); renderProp(); syncBar(); dirty(); }
 
   const TXT = {
     forces: { see: { en: 'The aircraft from the side, at the speed and thrust you set. The forces are drawn from the centre of gravity to scale; the flight path is where the thrust leaves it. Set more thrust than the drag and the path tilts up into a climb; less, and it tilts down.', no: 'Flyet fra siden, med farten og skyvekraften du stiller. Kreftene er tegnet fra tyngdepunktet i skala; flygebanen er der skyvekraften setter den. Mer skyv enn motstand, så vipper banen opp i stigning; mindre, så vipper den ned.' },
@@ -335,7 +364,7 @@
     drag: { see: { en: 'Drag against indicated airspeed for your mass and configuration. Parasite drag (blue) rises with speed, induced drag (violet) falls with it; the white total has its minimum at VMD. Drag the amber point or the speed slider.', no: 'Motstand mot indikert fart for din masse og konfigurasjon. Parasittmotstanden (blå) øker med farten, den induserte (fiolett) faller; den hvite summen har sitt minimum ved VMD. Dra det gule punktet eller fartsglideren.' },
       rel: [['D = Dp + Di', ''], ['Dp ∝ V²,  Di ∝ W² / V²', ''], ['VMD: Dp = Di, (L/D)max', '']],
       op: { en: 'Against IAS the drag curve does not move with altitude (until Mach effects): it moves with mass and configuration. On the approach you fly on the back side, so thrust must be managed actively.', no: 'Mot IAS flytter ikke motstandskurven seg med høyden (før Mach-effekter): den flytter seg med masse og konfigurasjon. På innflyging er du på baksiden, så skyvekraften må styres aktivt.' } },
-    climb: { see: { en: 'Top: three climbs from the same point for two minutes at maximum climb thrust: Vx (green), Vy (cyan) and your speed (amber). Bottom: the climb gradient and the rate of climb against speed; their peaks are Vx and Vy.', no: 'Øverst: tre stigninger fra samme punkt i to minutter med maks stigeskyv: Vx (grønn), Vy (cyan) og din fart (gul). Nederst: stigegradient og stigehastighet mot fart; toppene er Vx og Vy.' },
+    climb: { see: { en: 'Two aircraft lift off together at maximum climb thrust, one at Vx (green) and one at Vy (cyan). Watch the obstacle: only the steeper Vx path clears it. Then wait for the clock: after the same time the Vy aircraft is higher, though further away. Set your own speed with IAS to fly a third (amber).', no: 'To fly letter samtidig med maks stigeskyv, ett med Vx (grønn) og ett med Vy (cyan). Se på hindringen: bare den brattere Vx-banen klarer den. Vent så på klokken: etter samme tid er Vy-flyet høyere, men lenger unna. Velg din egen fart med IAS for å fly et tredje (gult).' },
       rel: [['sin γ = (T − D) / W', { en: 'gradient: excess thrust', no: 'gradient: overskuddsskyv' }], ['ROC = V · (T − D) / W', { en: 'rate: excess power', no: 'rate: overskuddseffekt' }], ['Vx < Vy', '']],
       op: { en: 'Vx clears an obstacle close ahead; Vy gets you to height soonest. Higher, heavier or with flaps out, both climb figures fall; at the absolute ceiling Vx = Vy and the climb is zero.', no: 'Vx klarer en hindring like foran; Vy gir høyde raskest. Høyere, tyngre eller med flaps ute faller begge stigetallene; ved absolutt tak er Vx = Vy og stigningen null.' } },
     glide: { see: { en: 'Engines at zero thrust from the altitude you set. Each line is a glide at a different speed; the green one at best glide speed reaches furthest. Add wind to see the ground distance change.', no: 'Motorene på null skyvekraft fra høyden du stiller. Hver linje er et glid med forskjellig fart; den grønne med beste glidefart kommer lengst. Legg på vind og se distansen over bakken endre seg.' },
@@ -398,7 +427,7 @@
     $('flCfg').addEventListener('change', e => { S.cfg = e.target.value; clampSpeed(); syncBar(); dirty(); });
     $('flM').addEventListener('input', e => { S.m = +e.target.value; clampSpeed(); syncBar(); dirty(); });
     $('flH').addEventListener('input', e => { S.alt = +e.target.value; clampSpeed(); syncBar(); dirty(); });
-    ['flV', 'flV2'].forEach(id => $(id).addEventListener('input', e => { S.ias = +e.target.value; syncBar(); dirty(); }));
+    ['flV', 'flV2'].forEach(id => $(id).addEventListener('input', e => { S.ias = +e.target.value; if (S.node === 'climb') CLB.own = true; syncBar(); dirty(); }));
     $('flaq').addEventListener('pointerdown', e => e.stopPropagation());
     // drag the point on the drag chart (or the speed on the climb chart)
     const pick = e => { const ch = S.node === 'drag' ? LAST.ch : S.node === 'climb' ? LAST.cc : null; if (!ch) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left; const [x0, , w] = ch.r; if (px < x0 || px > x0 + w) return; const v = ch.v0 + (px - x0) / w * (ch.v1 - ch.v0); S.ias = Math.round(v); clampSpeed(); syncBar(); dirty(); };

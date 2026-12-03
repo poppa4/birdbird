@@ -24,5 +24,5 @@ test('every indexed card key is still a card in its lab (a renamed or removed ca
 });
 test('the search bar reads the index and opens cards by #kc-<key>', () => {
   const s = rd('search.js'), k = rd('concepts.js');
-  assert.match(s, /data\/labindex\.json/); assert.match(s, /'#kc-'/); assert.match(k, /function kcHash\(\)/); assert.match(k, /addEventListener\('hashchange',kcHash\)/);
+  assert.match(s, /data\/labindex\.json/); assert.match(s, /'#kc-'/); assert.match(k, /function kcHash\(\)/); assert.match(k, /addEventListener\('hashchange',(kcHash|onHash)\)/); assert.match(k, /onHash=\(\)=>\{ kcHash\(\)/);
 });

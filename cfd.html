@@ -15,10 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=45">
-<link rel="stylesheet" href="cfd.css?v=3">
+<link rel="stylesheet" href="cfd.css?v=4">
 </head>
 <body data-title="CFD wind tunnel" class="cfdpage">
-<script src="site.js?v=173"></script>
+<script src="site.js?v=174"></script>
 <div class="page cfdwrap">
   <header class="lhead">
     <div class="brand">
@@ -92,6 +92,13 @@
 
   <section class="card" id="ground" data-step="explore"></section>
 
+  <section class="card" id="debrief" data-step="debrief">
+    <div class="eyebrow">3 · Test yourself</div>
+    <h2>Key points</h2>
+    <ul class="take" id="take"></ul>
+    <div class="maid" id="maid"><span class="k"></span><b></b><p></p></div>
+  </section>
+
   <section class="card cx-quiz" id="quiz" data-step="check">
     <div class="eyebrow">Test yourself</div>
     <h2 data-tx="qzH">Test yourself</h2>
@@ -104,11 +111,18 @@
     <div id="aboutBody"></div>
   </section>
 </div>
-<script src="lab.js?v=91"></script>
-<script src="concepts.js?v=15"></script>
+<script src="lab.js?v=95"></script>
+<script src="concepts.js?v=18"></script>
 <script src="cfd-core.js?v=2"></script>
 <script src="cfd-app.js?v=17"></script>
 <script src="physics.js?v=14"></script>
 <script src="groundfx.js?v=18"></script>
+<script>(function(){ /* Key points (Dec 2026 review): the same closing step as every other lab */
+ const TK=[{"en": "<b>The wing only knows angle of attack.</b> α is measured from the chord line to the relative airflow, not to the horizon: pitch = flight path + α.", "no": "<b>Vingen kjenner bare innfallsvinkelen.</b> α måles fra kordelinjen til den relative luftstrømmen, ikke til horisonten: pitch = flygebane + α."}, {"en": "<b>Lift is a pressure difference.</b> The air speeds up over the upper surface and its pressure falls; L = ½ ρ V² S C<sub>L</sub>, and α sets C<sub>L</sub>.", "no": "<b>Løft er en trykkforskjell.</b> Luften øker farten over oversiden og trykket faller; L = ½ ρ V² S C<sub>L</sub>, og α bestemmer C<sub>L</sub>."}, {"en": "<b>Past the critical angle the wing stalls, at any speed.</b> C<sub>L</sub> rises almost linearly with α until the boundary layer can no longer follow the upper surface and separates.", "no": "<b>Forbi den kritiske vinkelen staller vingen, uansett fart.</b> C<sub>L</sub> stiger nesten lineært med α til grensesjiktet ikke lenger klarer å følge oversiden og løsner."}, {"en": "<b>The boundary layer decides the stall.</b> Laminar flow has little friction but separates easily; turbulent flow sticks longer. Ice, frost or dirt on the leading edge trips it early.", "no": "<b>Grensesjiktet bestemmer stallen.</b> Laminær strømning har lite friksjon men løsner lett; turbulent strømning henger lenger på. Is, rim eller smuss på forkanten får den til å løsne tidlig."}, {"en": "<b>Camber, slats and flaps raise C<sub>L</sub>max.</b> Trailing-edge flaps add camber and lower the stall angle; slats feed energy into the boundary layer and raise it.", "no": "<b>Krumning, slats og flaps øker C<sub>L</sub>max.</b> Bakkantflaps gir mer krumning og senker stallvinkelen; slats gir energi til grensesjiktet og øker den."}, {"en": "<b>Near the speed of sound the upper surface goes supersonic first.</b> Above the critical Mach number a shock forms, drag rises steeply and the flow behind it can separate.", "no": "<b>Nær lydfarten blir oversiden supersonisk først.</b> Over kritisk Mach-tall dannes et sjokk, motstanden stiger bratt og strømningen bak det kan løsne."}, {"en": "<b>Wingtip vortices are strongest heavy, clean and slow.</b> They sink below the flight path and drift with the wind; near the ground they stop sinking and spread sideways.", "no": "<b>Vingetippvirvlene er sterkest tungt, rent og sakte.</b> De synker under flygebanen og driver med vinden; nær bakken slutter de å synke og sprer seg sidelengs."}],M={"h": {"en": "The wing only knows angle of attack", "no": "Vingen kjenner bare innfallsvinkelen"}, "p": {"en": "It stalls at the same critical angle whatever the speed, the attitude or the weight. Speed only tells you how close you are, and only in steady 1 g flight.", "no": "Den staller ved samme kritiske vinkel uansett fart, holdning eller vekt. Farten sier bare hvor nær du er, og bare i jevn flyging med 1 g."}};
+ const go=()=>{ if(!window.LAB) return; const L=o=>LAB.L(o), t=document.getElementById('take'), m=document.getElementById('maid'); if(!t||!m) return;
+  t.innerHTML=TK.map(x=>'<li>'+L(x)+'</li>').join(''); m.querySelector('.k').textContent=L({en:'Memory aid',no:'Huskeregel'}); m.querySelector('b').textContent=L(M.h); m.querySelector('p').textContent=L(M.p);
+  const h=document.querySelector('#debrief h2'); if(h) h.textContent=L({en:'Key points',no:'Det viktigste'}); };
+ go(); if(window.LAB&&LAB.onLang) LAB.onLang(go);
+})();</script>
 </body>
 </html>
