@@ -198,3 +198,5 @@ textures `img/cockpits/a320-3d-*.webp`) and `regrade_sheet.py <in> <out>` (the s
 painted surface to one target colour per area (a small lighting difference is kept); legends, lights, screens, black knobs and
 white text are left alone (weight by the paint's chroma signature). Run them on the output of `compose.py`. `a320-3d.js` also
 makes the structure's lining a neutral light grey and the seat fabric and carpet a dark blue-grey (material 0 and 1 colours).
+`armrests.py ../../models/a320-shell.bin` then darkens the two seat armrests (they came out in the lining colour), and the
+panel pictures get a mild unsharp mask (radius 1.4 px, 45 %, threshold 3) after `regrade.py` so the legends read crisply.
