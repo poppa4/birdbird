@@ -1,0 +1,8315 @@
+{
+ "ok": true,
+ "sources": {
+  "MET Norway": "api.met.no (CC BY 4.0), Norway: SIGMET and AIRMET",
+  "aviationweather.gov": "NOAA Aviation Weather Center: international and US SIGMETs"
+ },
+ "metOk": true,
+ "fetched": "2026-12-03T08:41:09.143Z",
+ "items": [
+  {
+   "id": "BIRD:SIGMET:M01:2026-12-03T06:16:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "BIRD",
+   "firName": "BIRD REYKJAVIK",
+   "mwo": "BICC",
+   "series": "M01",
+   "hazard": "MTW",
+   "qual": "SEV",
+   "label": "Severe mountain wave",
+   "cat": "mtw",
+   "from": "2026-12-03T06:16:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 28000,
+   "top": 40000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSIL31 BICC 030600 BIRD SIGMET M01 VALID 030616/030900 BIRK- BIRD REYKJAVIK CTA SEV MTW FCST WI N6530 W01350 - N6420 W01500 - N6440 W02050 - N6530 W02030 - N6530 W01350 FL280/400 STNR NC=",
+   "poly": [
+    [
+     -13.833,
+     65.5
+    ],
+    [
+     -15,
+     64.333
+    ],
+    [
+     -20.833,
+     64.667
+    ],
+    [
+     -20.5,
+     65.5
+    ],
+    [
+     -13.833,
+     65.5
+    ]
+   ]
+  },
+  {
+   "id": "BIRD:SIGMET:U01:2026-12-03T06:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "BIRD",
+   "firName": "BIRD REYKJAVIK",
+   "mwo": "BICC",
+   "series": "U01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T06:30:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 8000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSIL31 BICC 030601 BIRD SIGMET U01 VALID 030630/030900 BIRK- BIRD REYKJAVIK CTA SEV TURB FCST WI N6500 W01510 - N6420 W01550 - N6430 W02120 - N6530 W01950 - N6500 W01510 SFC/FL080 STNR NC=",
+   "poly": [
+    [
+     -15.167,
+     65
+    ],
+    [
+     -15.833,
+     64.333
+    ],
+    [
+     -21.333,
+     64.5
+    ],
+    [
+     -19.833,
+     65.5
+    ],
+    [
+     -15.167,
+     65
+    ]
+   ]
+  },
+  {
+   "id": "ENOB:AIRMET:I02:2026-12-03T08:00:00.000Z",
+   "source": "MET Norway",
+   "type": "AIRMET",
+   "fir": "ENOB",
+   "firName": "BODO OCEANIC",
+   "mwo": "ENMI",
+   "series": "I02",
+   "hazard": null,
+   "qual": null,
+   "label": "Moderate icing",
+   "cat": "ice",
+   "from": "2026-12-03T08:00:00.000Z",
+   "to": "2026-12-03T12:00:00.000Z",
+   "base": 1000,
+   "top": 8000,
+   "dir": "STNR",
+   "spd": null,
+   "raw": "ZCZC WANO36 ENMI 030743 ENOB AIRMET I02 VALID 030800/031200 ENMI- ENOB BODO OCEANIC FIR MOD ICE FCST WI N7829 E01301 - N7944 E01624 - N7952 E02244 - N8034 E02616 - N7849 E02959 - N7655 E02318 - N7829 E01301 1000FT/FL080 STNR WKN",
+   "poly": [
+    [
+     13.0167,
+     78.4833
+    ],
+    [
+     16.4,
+     79.7333
+    ],
+    [
+     22.7333,
+     79.8667
+    ],
+    [
+     26.2667,
+     80.5667
+    ],
+    [
+     29.9833,
+     78.8167
+    ],
+    [
+     23.3,
+     76.9167
+    ],
+    [
+     13.0167,
+     78.4833
+    ]
+   ]
+  },
+  {
+   "id": "ENOB:SIGMET:M02:2026-12-03T06:00:00.000Z",
+   "source": "MET Norway",
+   "type": "SIGMET",
+   "fir": "ENOB",
+   "firName": "BODO OCEANIC",
+   "mwo": "ENMI",
+   "series": "M02",
+   "hazard": null,
+   "qual": null,
+   "label": "Severe mountain wave",
+   "cat": "mtw",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "NE",
+   "spd": 15,
+   "raw": "ZCZC WSNO36 ENMI 030525 ENOB SIGMET M02 VALID 030600/031000 ENMI- ENOB BODO OCEANIC FIR SEV MTW FCST WI N7853 E00950 - N7948 E01007 - N8034 E01812 - N8028 E02608 - N7910 E02625 - N7806 E01204 - N7853 E00950 SFC/FL100 MOV NE 15KT NC",
+   "poly": [
+    [
+     9.8333,
+     78.8833
+    ],
+    [
+     10.1167,
+     79.8
+    ],
+    [
+     18.2,
+     80.5667
+    ],
+    [
+     26.1333,
+     80.4667
+    ],
+    [
+     26.4167,
+     79.1667
+    ],
+    [
+     12.0667,
+     78.1
+    ],
+    [
+     9.8333,
+     78.8833
+    ]
+   ]
+  },
+  {
+   "id": "ENOR:SIGMET:F04:2026-12-03T08:30:00.000Z",
+   "source": "MET Norway",
+   "type": "SIGMET",
+   "fir": "ENOR",
+   "firName": "POLARIS",
+   "mwo": "ENMI",
+   "series": "F04",
+   "hazard": null,
+   "qual": null,
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T08:30:00.000Z",
+   "to": "2026-12-03T10:30:00.000Z",
+   "base": 0,
+   "top": 1500,
+   "dir": "STNR",
+   "spd": null,
+   "raw": "ZCZC WSNO31 ENMI 030823 ENOR SIGMET F04 VALID 030830/031030 ENMI- ENOR POLARIS FIR SEV ICE (FZRA) OBS WI N6858 E01804 - N6908 E01812 - N6912 E01923 - N6855 E02012 - N6839 E01940 - N6858 E01804 SFC/1500FT STNR NC",
+   "poly": [
+    [
+     18.0667,
+     68.9667
+    ],
+    [
+     18.2,
+     69.1333
+    ],
+    [
+     19.3833,
+     69.2
+    ],
+    [
+     20.2,
+     68.9167
+    ],
+    [
+     19.6667,
+     68.65
+    ],
+    [
+     18.0667,
+     68.9667
+    ]
+   ]
+  },
+  {
+   "id": "EPWW:SIGMET:F06:2026-12-03T08:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "EPWW",
+   "firName": "EPWW WARSZAWA",
+   "mwo": "EPWA",
+   "series": "F06",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T08:30:00.000Z",
+   "to": "2026-12-03T10:30:00.000Z",
+   "base": 0,
+   "top": 2000,
+   "dir": "SE",
+   "spd": 0,
+   "raw": "WSPL31 EPWA 030828 EPWW SIGMET F06 VALID 030830/031030 EPWA- EPWW WARSZAWA FIR SEV ICE (FZRA) OBS WI N5116 E01503 - N5055 E01450 - N5003 E01642 - N5120 E02339 - N5144 E02332 - N5244 E02358 - N5415 E02320 - N5116 E01503 SFC/2000FT MOV SE NC=",
+   "poly": [
+    [
+     23.587,
+     51.55
+    ],
+    [
+     23.54,
+     51.61
+    ],
+    [
+     23.55,
+     51.677
+    ],
+    [
+     23.533,
+     51.733
+    ],
+    [
+     23.676,
+     52.062
+    ],
+    [
+     23.46,
+     52.18
+    ],
+    [
+     23.19,
+     52.24
+    ],
+    [
+     23.17,
+     52.29
+    ],
+    [
+     23.39,
+     52.51
+    ],
+    [
+     23.54,
+     52.58
+    ],
+    [
+     23.76,
+     52.62
+    ],
+    [
+     23.93,
+     52.72
+    ],
+    [
+     23.918,
+     52.85
+    ],
+    [
+     23.63,
+     53.539
+    ],
+    [
+     23.59,
+     53.61
+    ],
+    [
+     23.562,
+     53.702
+    ],
+    [
+     23.345,
+     54.222
+    ],
+    [
+     23.303,
+     54.239
+    ],
+    [
+     15.05,
+     51.267
+    ],
+    [
+     14.996,
+     51.179
+    ],
+    [
+     14.96,
+     51.06
+    ],
+    [
+     14.848,
+     50.91
+    ],
+    [
+     14.955,
+     50.86
+    ],
+    [
+     14.98,
+     50.86
+    ],
+    [
+     15,
+     51.02
+    ],
+    [
+     15.23,
+     50.98
+    ],
+    [
+     15.29,
+     50.85
+    ],
+    [
+     15.68,
+     50.73
+    ],
+    [
+     15.79,
+     50.74
+    ],
+    [
+     15.85,
+     50.67
+    ],
+    [
+     15.96,
+     50.69
+    ],
+    [
+     16.1,
+     50.65
+    ],
+    [
+     16.32,
+     50.65
+    ],
+    [
+     16.43,
+     50.57
+    ],
+    [
+     16.35,
+     50.49
+    ],
+    [
+     16.19,
+     50.43
+    ],
+    [
+     16.47,
+     50.27
+    ],
+    [
+     16.66,
+     50.09
+    ],
+    [
+     17.01,
+     50.21
+    ],
+    [
+     16.87,
+     50.42
+    ],
+    [
+     17.19,
+     50.38
+    ],
+    [
+     17.36,
+     50.28
+    ],
+    [
+     17.63,
+     50.27
+    ],
+    [
+     17.697,
+     50.234
+    ],
+    [
+     23.65,
+     51.333
+    ],
+    [
+     23.587,
+     51.55
+    ]
+   ]
+  },
+  {
+   "id": "EVRR:SIGMET:F04:2026-12-03T07:35:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "EVRR",
+   "firName": "EVRR RIGA",
+   "mwo": "EVRA",
+   "series": "F04",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T07:35:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 2000,
+   "dir": "ESE",
+   "spd": 10,
+   "raw": "WSLV31 EVRA 030735 EVRR SIGMET F04 VALID 030735/030900 EVRA- EVRR RIGA FIR SEV ICE (FZRA) FCST WI N5731 E02732 - N5617 E02814 - N5541 E02636 - N5604 E02543 - N5731 E02732 SFC/FL020 MOV ESE 10KT WKN=",
+   "poly": [
+    [
+     25.944,
+     55.968
+    ],
+    [
+     25.728,
+     56.076
+    ],
+    [
+     27.526,
+     57.511
+    ],
+    [
+     27.51,
+     57.43
+    ],
+    [
+     27.604,
+     57.392
+    ],
+    [
+     27.757,
+     57.122
+    ],
+    [
+     27.73,
+     57.11
+    ],
+    [
+     27.75,
+     57.04
+    ],
+    [
+     27.63,
+     56.84
+    ],
+    [
+     27.8,
+     56.87
+    ],
+    [
+     27.92,
+     56.81
+    ],
+    [
+     27.87,
+     56.74
+    ],
+    [
+     27.98,
+     56.69
+    ],
+    [
+     28.01,
+     56.59
+    ],
+    [
+     28.071,
+     56.57
+    ],
+    [
+     28.193,
+     56.355
+    ],
+    [
+     28.218,
+     56.278
+    ],
+    [
+     27.004,
+     55.832
+    ],
+    [
+     26.98,
+     55.83
+    ],
+    [
+     26.963,
+     55.817
+    ],
+    [
+     26.6,
+     55.683
+    ],
+    [
+     25.944,
+     55.968
+    ]
+   ]
+  },
+  {
+   "id": "EYVL:SIGMET:F02:2026-12-03T06:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "EYVL",
+   "firName": "EYVL VILNIUS",
+   "mwo": "EYVI",
+   "series": "F02",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 0,
+   "top": 2000,
+   "dir": "ESE",
+   "spd": 10,
+   "raw": "WSLT31 EYVI 030550 EYVL SIGMET F02 VALID 030600/031000 EYVI- EYVL VILNIUS FIR SEV ICE (FZRA) FCST E OF LINE N5620 E02353 - N5459 E02238 SFC/FL020 MOV ESE 10KT NC=",
+   "poly": [
+    [
+     26.13,
+     54.983
+    ],
+    [
+     26.17,
+     54.99
+    ],
+    [
+     26.26,
+     55.14
+    ],
+    [
+     26.6,
+     55.12
+    ],
+    [
+     26.77,
+     55.3
+    ],
+    [
+     26.45,
+     55.34
+    ],
+    [
+     26.6,
+     55.57
+    ],
+    [
+     26.59,
+     55.67
+    ],
+    [
+     26.28,
+     55.74
+    ],
+    [
+     26.18,
+     55.85
+    ],
+    [
+     25.7,
+     56.09
+    ],
+    [
+     25.66,
+     56.13
+    ],
+    [
+     25.07,
+     56.2
+    ],
+    [
+     24.973,
+     56.333
+    ],
+    [
+     24.587,
+     56.333
+    ],
+    [
+     24.44,
+     56.26
+    ],
+    [
+     24.32,
+     56.3
+    ],
+    [
+     24.14,
+     56.26
+    ],
+    [
+     23.98,
+     56.31
+    ],
+    [
+     23.876,
+     56.325
+    ],
+    [
+     22.633,
+     54.983
+    ],
+    [
+     26.13,
+     54.983
+    ]
+   ]
+  },
+  {
+   "id": "FAJA:SIGMET:B01:2026-12-03T06:35:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FAJA",
+   "firName": "FAJA JOHANNESBURG",
+   "mwo": "FAOR",
+   "series": "B01",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:35:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": null,
+   "top": 38000,
+   "dir": null,
+   "spd": null,
+   "raw": "WSZA21 FAOR 030642 FAJA SIGMET B01 VALID 030635/031000 FAOR- FAJA JOHANNESBURG FIR EMBD TS FCST WI S2216 E02902 - S2236 E03000 - S2305 E03130 - S2310 E03132 - S2329 E03132 - S2400 E03154 - S2420 E03200 - S2502 E03203 - S2528 E03200 - S2536 E03200 - S2548 E03155 - S2557 E03158 - S2600 E03205 - S2619 E03204 - S2630 E03207 - S2643 E03207 - S2700 E03200 - S2650 E03253 - S2657 E03307 - S2710 E03312 - S2741 E03217 - S2800 E03045 - S2625 E02949 - S2511 E02840 - S2355 E02655 - S2338 E02700 - S2324 E02732 - S2300 E02800 - S2250 E02802 - S2234 E02819 - S2227 E02855 TOP FL380=",
+   "poly": [
+    [
+     33.119,
+     -26.957
+    ],
+    [
+     32.89,
+     -26.85
+    ],
+    [
+     32.785,
+     -26.852
+    ],
+    [
+     32,
+     -27
+    ],
+    [
+     32.115,
+     -26.722
+    ],
+    [
+     32.117,
+     -26.667
+    ],
+    [
+     32.117,
+     -26.571
+    ],
+    [
+     32.06,
+     -26.41
+    ],
+    [
+     32.04,
+     -26.28
+    ],
+    [
+     32.074,
+     -26.168
+    ],
+    [
+     32.077,
+     -26.113
+    ],
+    [
+     32.07,
+     -26.01
+    ],
+    [
+     31.95,
+     -25.96
+    ],
+    [
+     31.91,
+     -25.81
+    ],
+    [
+     31.933,
+     -25.76
+    ],
+    [
+     31.98,
+     -25.648
+    ],
+    [
+     31.99,
+     -24.46
+    ],
+    [
+     31.85,
+     -23.93
+    ],
+    [
+     31.847,
+     -23.925
+    ],
+    [
+     31.533,
+     -23.483
+    ],
+    [
+     31.533,
+     -23.441
+    ],
+    [
+     31.52,
+     -23.42
+    ],
+    [
+     31.533,
+     -23.267
+    ],
+    [
+     31.533,
+     -23.17
+    ],
+    [
+     31.526,
+     -23.147
+    ],
+    [
+     31.5,
+     -23.083
+    ],
+    [
+     30,
+     -22.6
+    ],
+    [
+     29.033,
+     -22.267
+    ],
+    [
+     28.941,
+     -22.412
+    ],
+    [
+     28.93,
+     -22.47
+    ],
+    [
+     28.6,
+     -22.59
+    ],
+    [
+     28.292,
+     -22.59
+    ],
+    [
+     28.033,
+     -22.833
+    ],
+    [
+     28,
+     -23
+    ],
+    [
+     27.777,
+     -23.191
+    ],
+    [
+     27.75,
+     -23.23
+    ],
+    [
+     27.735,
+     -23.228
+    ],
+    [
+     27.533,
+     -23.4
+    ],
+    [
+     27.143,
+     -23.571
+    ],
+    [
+     27.02,
+     -23.67
+    ],
+    [
+     26.942,
+     -23.935
+    ],
+    [
+     28.667,
+     -25.183
+    ],
+    [
+     29.817,
+     -26.417
+    ],
+    [
+     30.75,
+     -28
+    ],
+    [
+     32.283,
+     -27.683
+    ],
+    [
+     33.2,
+     -27.167
+    ],
+    [
+     33.119,
+     -26.957
+    ]
+   ]
+  },
+  {
+   "id": "FAJO:SIGMET:B01:2026-12-03T06:39:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FAJO",
+   "firName": "FAJO JOHANNESBURG OCEANIC",
+   "mwo": "FAOR",
+   "series": "B01",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:39:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": null,
+   "top": 38000,
+   "dir": null,
+   "spd": null,
+   "raw": "WSZA21 FAOR 030646 FAJO SIGMET B01 VALID 030639/031000 FAOR- FAJO JOHANNESBURG OCEANIC FIR EMBD TS FCST WI S3019 W00059 - S3158 W00018 - S3238 W00202 - S3203 W00335 - S3048 W00303 TOP FL380=",
+   "poly": [
+    [
+     -0.983,
+     -30.317
+    ],
+    [
+     -0.3,
+     -31.967
+    ],
+    [
+     -2.033,
+     -32.633
+    ],
+    [
+     -3.583,
+     -32.05
+    ],
+    [
+     -3.05,
+     -30.8
+    ],
+    [
+     -0.983,
+     -30.317
+    ]
+   ]
+  },
+  {
+   "id": "FAJO:SIGMET:D01:2026-12-03T06:47:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FAJO",
+   "firName": "FAJO JOHANNESBURG OCEANIC",
+   "mwo": "FAOR",
+   "series": "D01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T06:47:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 34000,
+   "top": 39000,
+   "dir": null,
+   "spd": null,
+   "raw": "WSZA21 FAOR 030655 FAJO SIGMET D01 VALID 030647/031000 FAOR- FAJO JOHANNESBURG OCEANIC FIR SEV TURB FCST WI S3158 W00847 - S3450 W00440 - S3710 W00137 - S3902 E00331 - S4727 E00445 - S5028 E00304 - S4948 W00105 - S4009 W00105 - S3733 W00737 - S3215 W00932 FL340/390=",
+   "poly": [
+    [
+     -8.783,
+     -31.967
+    ],
+    [
+     -4.667,
+     -34.833
+    ],
+    [
+     -1.617,
+     -37.167
+    ],
+    [
+     3.517,
+     -39.033
+    ],
+    [
+     4.75,
+     -47.45
+    ],
+    [
+     3.067,
+     -50.467
+    ],
+    [
+     -1.083,
+     -49.8
+    ],
+    [
+     -1.083,
+     -40.15
+    ],
+    [
+     -7.617,
+     -37.55
+    ],
+    [
+     -9.533,
+     -32.25
+    ],
+    [
+     -8.783,
+     -31.967
+    ]
+   ]
+  },
+  {
+   "id": "FAJO:SIGMET:C01:2026-12-03T06:47:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FAJO",
+   "firName": "FAJO JOHANNESBURG OCEANIC",
+   "mwo": "FAOR",
+   "series": "C01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T06:47:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 24000,
+   "top": 34000,
+   "dir": null,
+   "spd": null,
+   "raw": "WSZA21 FAOR 030654 FAJO SIGMET C01 VALID 030647/031000 FAOR- FAJO JOHANNESBURG OCEANIC FIR SEV TURB FCST WI S3357 E00033 - S3851 E00950 - S4000 E01634 - S3836 E02103 - S3955 E02223 - S4112 E01640 - S3917 E00440 - S3653 W00144 - S3435 W00219 FL240/340=",
+   "poly": [
+    [
+     0.55,
+     -33.95
+    ],
+    [
+     9.833,
+     -38.85
+    ],
+    [
+     16.567,
+     -40
+    ],
+    [
+     21.05,
+     -38.6
+    ],
+    [
+     22.383,
+     -39.917
+    ],
+    [
+     16.667,
+     -41.2
+    ],
+    [
+     4.667,
+     -39.283
+    ],
+    [
+     -1.733,
+     -36.883
+    ],
+    [
+     -2.317,
+     -34.583
+    ],
+    [
+     0.55,
+     -33.95
+    ]
+   ]
+  },
+  {
+   "id": "FIMM:SIGMET:E02:2026-12-03T05:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FIMM",
+   "firName": "FIMM MAURITIUS",
+   "mwo": "FIMP",
+   "series": "E02",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:30:00.000Z",
+   "to": "2026-12-03T09:30:00.000Z",
+   "base": null,
+   "top": 50000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSMA31 FIMP 030610 FIMM SIGMET E02 VALID 030530/030930 FIMP- FIMM MAURITIUS FIR EMBD TS OBS AT 0500Z WI S0600 E07500 - S0700 E07500 - S0800 E07200 - S0600 E07130 - S0600 E07500 TOP ABV FL500 STNR NC=",
+   "poly": [
+    [
+     75,
+     -6
+    ],
+    [
+     75,
+     -7
+    ],
+    [
+     72,
+     -8
+    ],
+    [
+     71.5,
+     -6
+    ],
+    [
+     75,
+     -6
+    ]
+   ]
+  },
+  {
+   "id": "FMMM:SIGMET:A2:2026-12-03T06:15:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FMMM",
+   "firName": "FMMM ANTANANARIVO",
+   "mwo": "FMMI",
+   "series": "A2",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:15:00.000Z",
+   "to": "2026-12-03T10:15:00.000Z",
+   "base": null,
+   "top": 42000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSMG31 FMMI 030615 FMMM SIGMET A2 VALID 030615/031015 FMMI- FMMM ANTANANARIVO FIR/UIR EMBD TS FCST WI S1154 E04622 - S1242 E04840 - S1342 E04818 - S1306 E04610 TOP ABV FL420 STNR NC=",
+   "poly": [
+    [
+     46.367,
+     -11.9
+    ],
+    [
+     48.667,
+     -12.7
+    ],
+    [
+     48.3,
+     -13.7
+    ],
+    [
+     46.167,
+     -13.1
+    ],
+    [
+     46.367,
+     -11.9
+    ]
+   ]
+  },
+  {
+   "id": "FMMM:SIGMET:B1:2026-12-03T08:40:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "FMMM",
+   "firName": "FMMM ANTANANARIVO",
+   "mwo": "FMMI",
+   "series": "B1",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:40:00.000Z",
+   "to": "2026-12-03T12:40:00.000Z",
+   "base": null,
+   "top": 42000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSMG31 FMMI 030840 FMMM SIGMET B1 VALID 030840/031240 FMMI- FMMM ANTANANARIVO FIR/UIR EMBD TS FCST WI S1152 E05008 - S1326 E05230 - S1556 E05210 - S1434 E04914 TOP ABV FL420 STNR INTSF=",
+   "poly": [
+    [
+     50.133,
+     -11.867
+    ],
+    [
+     52.5,
+     -13.433
+    ],
+    [
+     52.167,
+     -15.933
+    ],
+    [
+     49.233,
+     -14.567
+    ],
+    [
+     50.133,
+     -11.867
+    ]
+   ]
+  },
+  {
+   "id": "GCCC:SIGMET:2:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "GCCC",
+   "firName": "GCCC CANARIAS",
+   "mwo": "LEMM",
+   "series": "2",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 30000,
+   "top": 39000,
+   "dir": "E",
+   "spd": 0,
+   "raw": "WSCR31 LEMM 030337 GCCC SIGMET 2 VALID 030500/030900 GCGC- GCCC CANARIAS UIR SEV TURB FCST WI N2225 W02257 - N2347 W01156 - N2246 W01305 - N2117 W01301 - N2116 W01653 - N1902 W01852 - N2225 W02257 FL300/390 MOV E NC=",
+   "poly": [
+    [
+     -20.598,
+     20.468
+    ],
+    [
+     -19.99,
+     19.98
+    ],
+    [
+     -19.891,
+     19.882
+    ],
+    [
+     -18.912,
+     19.071
+    ],
+    [
+     -17.787,
+     20.249
+    ],
+    [
+     -16.93,
+     21.214
+    ],
+    [
+     -16.85,
+     21.34
+    ],
+    [
+     -13.02,
+     21.33
+    ],
+    [
+     -13.09,
+     22.5
+    ],
+    [
+     -13.15,
+     22.69
+    ],
+    [
+     -13.15,
+     22.82
+    ],
+    [
+     -13.03,
+     23
+    ],
+    [
+     -12.62,
+     23.27
+    ],
+    [
+     -12.486,
+     23.295
+    ],
+    [
+     -12.018,
+     23.708
+    ],
+    [
+     -12.018,
+     23.773
+    ],
+    [
+     -22.95,
+     22.417
+    ],
+    [
+     -20.598,
+     20.468
+    ]
+   ]
+  },
+  {
+   "id": "GOOO:SIGMET:A01:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "GOOO",
+   "firName": "GOOO DAKAR TERRESTRE",
+   "mwo": "GOOY",
+   "series": "A01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 22000,
+   "top": 40000,
+   "dir": "NE",
+   "spd": 15,
+   "raw": "WSSG31 GOOY 030457 GOOO SIGMET A01 VALID 030500/030900 GOBD- GOOO DAKAR TERRESTRE UIR SEV TURB FCST W OF LINE N2243 W01020 - N1530 W01020 FL220/400 MOV NE 15KT NC=",
+   "poly": [
+    [
+     -13.15,
+     22.717
+    ],
+    [
+     -13.15,
+     22.69
+    ],
+    [
+     -13.09,
+     22.5
+    ],
+    [
+     -13.02,
+     21.33
+    ],
+    [
+     -16.85,
+     21.34
+    ],
+    [
+     -17.06,
+     21.01
+    ],
+    [
+     -18.99,
+     18.99
+    ],
+    [
+     -19.99,
+     19.98
+    ],
+    [
+     -20.026,
+     15.5
+    ],
+    [
+     -10.333,
+     15.5
+    ],
+    [
+     -10.333,
+     22.717
+    ],
+    [
+     -13.15,
+     22.717
+    ]
+   ]
+  },
+  {
+   "id": "KUSC:SIGMET:9C:2026-12-03T07:55:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "KUSC",
+   "firName": "United States (domestic)",
+   "mwo": "KKCI",
+   "series": "9C",
+   "hazard": "CONVECTIVE",
+   "qual": "5",
+   "label": "Convective SIGMET (thunderstorms)",
+   "cat": "ts",
+   "from": "2026-12-03T07:55:00.000Z",
+   "to": "2026-12-03T08:55:00.000Z",
+   "base": null,
+   "top": 33000,
+   "dir": "210",
+   "spd": 55,
+   "raw": "WSUS32 KKCI 030755 MKCC WST 030755 CONVECTIVE SIGMET 9C VALID UNTIL 0855Z TX OK FROM 50ENE MMB-40ENE ABI-40WSW JCT-30WNW SJT-30NW MMB-50ENE MMB AREA EMBD TS MOV FROM 21055KT. TOPS TO FL330.",
+   "poly": [
+    [
+     -98.925,
+     36.661
+    ],
+    [
+     -99.132,
+     32.738
+    ],
+    [
+     -100.53,
+     30.338
+    ],
+    [
+     -101.003,
+     31.566
+    ],
+    [
+     -100.32,
+     36.692
+    ],
+    [
+     -98.925,
+     36.661
+    ]
+   ]
+  },
+  {
+   "id": "KUSC:SIGMET:C:2026-12-03T07:55:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "KUSC",
+   "firName": "United States (domestic)",
+   "mwo": "KKCI",
+   "series": "C",
+   "hazard": "CONVECTIVE",
+   "qual": "5",
+   "label": "Convective SIGMET (thunderstorms)",
+   "cat": "ts",
+   "from": "2026-12-03T07:55:00.000Z",
+   "to": "2026-12-03T08:55:00.000Z",
+   "base": null,
+   "top": 44000,
+   "dir": "200",
+   "spd": 25,
+   "raw": "WSUS32 KKCI 030755 MKCC WST 030755 CONVECTIVE SIGMET 10C VALID UNTIL 0855Z LA TX AND CSTL WTRS FROM 50W LCH-50S LCH-90SE IAH-40SSE IAH-50W LCH AREA TS MOV FROM 20025KT. TOPS TO FL440.",
+   "poly": [
+    [
+     -94.072,
+     30.136
+    ],
+    [
+     -93.11,
+     29.308
+    ],
+    [
+     -94.141,
+     28.896
+    ],
+    [
+     -95.052,
+     29.347
+    ],
+    [
+     -94.072,
+     30.136
+    ]
+   ]
+  },
+  {
+   "id": "KZAK:SIGMET:ECHO 2:2026-12-03T06:05:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "KZAK",
+   "firName": "OAKLAND OCEANIC",
+   "mwo": "KKCI",
+   "series": "ECHO 2",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T06:05:00.000Z",
+   "to": "2026-12-03T10:05:00.000Z",
+   "base": 27000,
+   "top": 35000,
+   "dir": "E",
+   "spd": 10,
+   "raw": "WSPN05 KKCI 030605 KZAK SIGMET ECHO 2 VALID 030605/031005 KKCI- OAKLAND OCEANIC FIR SEV TURB FCST WI N4229 W13337 - N3956 W13101 - N3711 W13446 - N3956 W13911 - N4229 W13337. FL270/350. MOV E 10KT. NC.",
+   "poly": [
+    [
+     -133.617,
+     42.483
+    ],
+    [
+     -131.017,
+     39.933
+    ],
+    [
+     -134.767,
+     37.183
+    ],
+    [
+     -139.183,
+     39.933
+    ],
+    [
+     -133.617,
+     42.483
+    ]
+   ]
+  },
+  {
+   "id": "LPPO:SIGMET:U01:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "LPPO",
+   "firName": "LPPO SANTA MARIA OCEANIC",
+   "mwo": "LPMG",
+   "series": "U01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 32000,
+   "top": 46000,
+   "dir": "NE",
+   "spd": 25,
+   "raw": "WSAZ31 LPMG 030445 LPPO SIGMET U01 VALID 030500/030900 LPPT- LPPO SANTA MARIA OCEANIC FIR SEV TURB FCST WI N3735 W03002 - N3932 W03211 - N4246 W02952 - N4222 W02840 - N3735 W03002 FL320/460 MOV NE 25KT NC=",
+   "poly": [
+    [
+     -30.033,
+     37.583
+    ],
+    [
+     -32.183,
+     39.533
+    ],
+    [
+     -29.867,
+     42.767
+    ],
+    [
+     -28.667,
+     42.367
+    ],
+    [
+     -30.033,
+     37.583
+    ]
+   ]
+  },
+  {
+   "id": "LTAA:SIGMET:2:2026-12-03T08:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "LTAA",
+   "firName": "LTAA ANKARA",
+   "mwo": "LTAC",
+   "series": "2",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:30:00.000Z",
+   "to": "2026-12-03T12:30:00.000Z",
+   "base": null,
+   "top": 30000,
+   "dir": "N",
+   "spd": 12,
+   "raw": "WSTU31 LTAC 030828 LTAA SIGMET 2 VALID 030830/031230 LTAC- LTAA ANKARA FIR EMBD TS FCST S OF LINE N3555 E03521 - N3837 E03538 - N3827 E03926 - N3645 E03946 TOP FL300 MOV N 12KT NC=",
+   "poly": [
+    [
+     39.766,
+     36.754
+    ],
+    [
+     39.49,
+     36.69
+    ],
+    [
+     39.2,
+     36.65
+    ],
+    [
+     39.03,
+     36.7
+    ],
+    [
+     38.66,
+     36.72
+    ],
+    [
+     38.53,
+     36.83
+    ],
+    [
+     38.29,
+     36.9
+    ],
+    [
+     38.19,
+     36.91
+    ],
+    [
+     37.84,
+     36.77
+    ],
+    [
+     37.65,
+     36.73
+    ],
+    [
+     37.45,
+     36.63
+    ],
+    [
+     37.19,
+     36.69
+    ],
+    [
+     37.05,
+     36.62
+    ],
+    [
+     36.98,
+     36.74
+    ],
+    [
+     36.64,
+     36.83
+    ],
+    [
+     36.53,
+     36.48
+    ],
+    [
+     36.64,
+     36.32
+    ],
+    [
+     36.66,
+     36.23
+    ],
+    [
+     36.36,
+     36.22
+    ],
+    [
+     36.36,
+     35.99
+    ],
+    [
+     36.17,
+     35.92
+    ],
+    [
+     36.16,
+     35.82
+    ],
+    [
+     35.91,
+     35.92
+    ],
+    [
+     35.67,
+     35.92
+    ],
+    [
+     35.351,
+     35.921
+    ],
+    [
+     35.633,
+     38.617
+    ],
+    [
+     39.433,
+     38.45
+    ],
+    [
+     39.766,
+     36.754
+    ]
+   ]
+  },
+  {
+   "id": "MHTG:SIGMET:A1:2026-12-03T04:05:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MHTG",
+   "firName": "MHCC CENTRAL AMERICAN",
+   "mwo": "MHTG",
+   "series": "A1",
+   "hazard": "VA",
+   "qual": "SANTA MARIA",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T04:05:00.000Z",
+   "to": "2026-12-03T10:05:00.000Z",
+   "base": 0,
+   "top": 13000,
+   "dir": "W",
+   "spd": 10,
+   "raw": "WVHO31 MHTG 030405 MHTG SIGMET A1 VALID 030405/031005 MHTG- MHCC CENTRAL AMERICAN FIR VA SANTA MARIA PSN N1445 W09133 VA CLD OBS AT 0320Z SFC/FL130 N1447 W09140 - N1446 W09133 - N1445 W09133 - N1444 W09140 - N1447 W09140 MOV W 10KT FCST 0930Z VA CLD SFC/FL130 N1449 W09144 - N1446 W09133 - N1444 W09132 - N1445 W09144 - N1449 W09144=",
+   "poly": [
+    [
+     -91.667,
+     14.783
+    ],
+    [
+     -91.55,
+     14.767
+    ],
+    [
+     -91.55,
+     14.75
+    ],
+    [
+     -91.667,
+     14.733
+    ],
+    [
+     -91.667,
+     14.783
+    ]
+   ]
+  },
+  {
+   "id": "MHTG:SIGMET:A1F:2026-12-03T04:05:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MHTG",
+   "firName": "MHCC CENTRAL AMERICAN",
+   "mwo": "MHTG",
+   "series": "A1F",
+   "hazard": "VA",
+   "qual": "SANTA MARIA",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T04:05:00.000Z",
+   "to": "2026-12-03T10:05:00.000Z",
+   "base": 0,
+   "top": 13000,
+   "dir": "W",
+   "spd": 10,
+   "raw": "WVHO31 MHTG 030405 MHTG SIGMET A1 VALID 030405/031005 MHTG- MHCC CENTRAL AMERICAN FIR VA SANTA MARIA PSN N1445 W09133 VA CLD OBS AT 0320Z SFC/FL130 N1447 W09140 - N1446 W09133 - N1445 W09133 - N1444 W09140 - N1447 W09140 MOV W 10KT FCST 0930Z VA CLD SFC/FL130 N1449 W09144 - N1446 W09133 - N1444 W09132 - N1445 W09144 - N1449 W09144=",
+   "poly": [
+    [
+     -91.733,
+     14.817
+    ],
+    [
+     -91.55,
+     14.767
+    ],
+    [
+     -91.533,
+     14.733
+    ],
+    [
+     -91.733,
+     14.75
+    ],
+    [
+     -91.733,
+     14.817
+    ]
+   ]
+  },
+  {
+   "id": "MHTG:SIGMET:1:2026-12-03T04:50:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MHTG",
+   "firName": "MHCC CENTRAL AMERICAN",
+   "mwo": "MHTG",
+   "series": "1",
+   "hazard": "VA",
+   "qual": "FUEGO",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T04:50:00.000Z",
+   "to": "2026-12-03T10:50:00.000Z",
+   "base": 0,
+   "top": 13000,
+   "dir": "W",
+   "spd": 10,
+   "raw": "WVHO31 MHTG 030450 MHTG SIGMET 1 VALID 030450/031050 MHTG- MHCC CENTRAL AMERICAN FIR VA FUEGO PSN N1428 W09052 VA CLD OBS AT 0410Z SFC/FL130 N1429 W09059 - N1428 W09053 - N1426 W09052 - N1426 W09058 - N1429 W09059 MOV W 10KT FCST 1000Z VA CLD SFC/FL130 N1431 W09104 - N1428 W09052 - N1426 W09052 - N1427 W09104 - N1431 W09104=",
+   "poly": [
+    [
+     -90.983,
+     14.483
+    ],
+    [
+     -90.883,
+     14.467
+    ],
+    [
+     -90.867,
+     14.433
+    ],
+    [
+     -90.967,
+     14.433
+    ],
+    [
+     -90.983,
+     14.483
+    ]
+   ]
+  },
+  {
+   "id": "MHTG:SIGMET:1F:2026-12-03T04:50:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MHTG",
+   "firName": "MHCC CENTRAL AMERICAN",
+   "mwo": "MHTG",
+   "series": "1F",
+   "hazard": "VA",
+   "qual": "FUEGO",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T04:50:00.000Z",
+   "to": "2026-12-03T10:50:00.000Z",
+   "base": 0,
+   "top": 13000,
+   "dir": "W",
+   "spd": 10,
+   "raw": "WVHO31 MHTG 030450 MHTG SIGMET 1 VALID 030450/031050 MHTG- MHCC CENTRAL AMERICAN FIR VA FUEGO PSN N1428 W09052 VA CLD OBS AT 0410Z SFC/FL130 N1429 W09059 - N1428 W09053 - N1426 W09052 - N1426 W09058 - N1429 W09059 MOV W 10KT FCST 1000Z VA CLD SFC/FL130 N1431 W09104 - N1428 W09052 - N1426 W09052 - N1427 W09104 - N1431 W09104=",
+   "poly": [
+    [
+     -91.067,
+     14.517
+    ],
+    [
+     -90.867,
+     14.467
+    ],
+    [
+     -90.867,
+     14.433
+    ],
+    [
+     -91.067,
+     14.45
+    ],
+    [
+     -91.067,
+     14.517
+    ]
+   ]
+  },
+  {
+   "id": "MHTG:SIGMET:B1:2026-12-03T05:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MHTG",
+   "firName": "MHCC CENTRAL AMERICAN",
+   "mwo": "MHTG",
+   "series": "B1",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:10:00.000Z",
+   "to": "2026-12-03T09:10:00.000Z",
+   "base": null,
+   "top": 52000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSCA31 MHTG 030520 CCB MHTG SIGMET B1 VALID 030510/030910 MHTG- MHCC CENTRAL AMERICAN FIR EMBD TS OBS AT 0500Z WI N0130 W09158 - N0333 W08841 - N0613 W09102 - N0422 W09605 TOP FL520 STNR INTSF=",
+   "poly": [
+    [
+     -91.967,
+     1.5
+    ],
+    [
+     -88.683,
+     3.55
+    ],
+    [
+     -91.033,
+     6.217
+    ],
+    [
+     -96.083,
+     4.367
+    ],
+    [
+     -91.967,
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "MMFR:SIGMET:B2:2026-12-03T05:09:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MMFR",
+   "firName": "MMFO MAZATLAN OCEANICA",
+   "mwo": "MMMX",
+   "series": "B2",
+   "hazard": "TS",
+   "qual": "OCNL",
+   "label": "Occasional thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:09:00.000Z",
+   "to": "2026-12-03T09:09:00.000Z",
+   "base": null,
+   "top": 46000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSMX31 MMMX 030509 MMID SIGMET B2 VALID 030509/030909 MMMX- MMFO MAZATLAN OCEANICA FIR OCNL TS OBS AT 0509Z WI N1355W11947 - N0827W11946 - N1157W11742 - N1049W11408 - N1239W10949 - N1347W11119 - N1243W11415 - N1524W11319 - N1617W11619 - N1502W11655 CB TOP FL460 MOV STNRY . =",
+   "poly": [
+    [
+     -119.783,
+     13.917
+    ],
+    [
+     -119.767,
+     8.45
+    ],
+    [
+     -117.7,
+     11.95
+    ],
+    [
+     -114.133,
+     10.817
+    ],
+    [
+     -109.817,
+     12.65
+    ],
+    [
+     -111.317,
+     13.783
+    ],
+    [
+     -114.25,
+     12.717
+    ],
+    [
+     -113.317,
+     15.4
+    ],
+    [
+     -116.317,
+     16.283
+    ],
+    [
+     -116.917,
+     15.033
+    ],
+    [
+     -119.783,
+     13.917
+    ]
+   ]
+  },
+  {
+   "id": "MMFR:SIGMET:D1:2026-12-03T05:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MMFR",
+   "firName": "MMFO MAZATLAN OCEANICA",
+   "mwo": "MMMX",
+   "series": "D1",
+   "hazard": "TS",
+   "qual": "OCNL",
+   "label": "Occasional thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:10:00.000Z",
+   "to": "2026-12-03T09:10:00.000Z",
+   "base": null,
+   "top": 46000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSMX31 MMMX 030510 MMID SIGMET D1 VALID 030510/030910 MMMX- MMFO MAZATLAN OCEANICA FIR OCNL TS OBS AT 0510Z WI N0633W11957 - N0502W11958 - N0600W11707 - N0657W11919 CB TOP FL460 MOV STNRY . =",
+   "poly": [
+    [
+     -119.95,
+     6.55
+    ],
+    [
+     -119.967,
+     5.033
+    ],
+    [
+     -117.117,
+     6
+    ],
+    [
+     -119.317,
+     6.95
+    ],
+    [
+     -119.95,
+     6.55
+    ]
+   ]
+  },
+  {
+   "id": "MPZL:SIGMET:02:2026-12-03T07:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "MPZL",
+   "firName": "MPZL PANAMA",
+   "mwo": "MPTO",
+   "series": "02",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:00:00.000Z",
+   "to": "2026-12-03T11:00:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSPM31 MPTO 030700 MPZL SIGMET 02 VALID 030700/031100 MPTO- MPZL PANAMA FIR EMBD TS OBS AT 0640Z E OF LINE N0841 W07920 - N0533 W08232 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -77.35,
+     8.683
+    ],
+    [
+     -77.35,
+     8.67
+    ],
+    [
+     -77.43,
+     8.63
+    ],
+    [
+     -77.49,
+     8.47
+    ],
+    [
+     -77.43,
+     8.47
+    ],
+    [
+     -77.37,
+     8.29
+    ],
+    [
+     -77.32,
+     8.25
+    ],
+    [
+     -77.23,
+     8.1
+    ],
+    [
+     -77.21,
+     8
+    ],
+    [
+     -77.16,
+     7.94
+    ],
+    [
+     -77.3,
+     7.9
+    ],
+    [
+     -77.38,
+     7.77
+    ],
+    [
+     -77.37,
+     7.68
+    ],
+    [
+     -77.6,
+     7.53
+    ],
+    [
+     -77.67,
+     7.66
+    ],
+    [
+     -77.77,
+     7.67
+    ],
+    [
+     -77.73,
+     7.55
+    ],
+    [
+     -77.82,
+     7.48
+    ],
+    [
+     -77.9,
+     7.24
+    ],
+    [
+     -78.3,
+     6.78
+    ],
+    [
+     -79.05,
+     6.27
+    ],
+    [
+     -79.436,
+     5.55
+    ],
+    [
+     -82.533,
+     5.55
+    ],
+    [
+     -79.333,
+     8.683
+    ],
+    [
+     -77.35,
+     8.683
+    ]
+   ]
+  },
+  {
+   "id": "NFFF:SIGMET:09:2026-12-03T07:25:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "NFFF",
+   "firName": "NFFF NADI",
+   "mwo": "NFFN",
+   "series": "09",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:25:00.000Z",
+   "to": "2026-12-03T11:25:00.000Z",
+   "base": null,
+   "top": 53000,
+   "dir": "SW",
+   "spd": 5,
+   "raw": "WSFJ01 NFFN 030600 NFFF SIGMET 09 VALID 030725/031125 NFFN- NFFF NADI FIR EMBD TS OBS WI S0954 E17418 - S0900 E17548 - S1012 E17818 - S1300 E17642 - S1142 E17430 - S0954 E17418 TOP FL530 MOV SW 05KT NC=",
+   "poly": [
+    [
+     174.3,
+     -9.9
+    ],
+    [
+     175.8,
+     -9
+    ],
+    [
+     178.3,
+     -10.2
+    ],
+    [
+     176.7,
+     -13
+    ],
+    [
+     174.5,
+     -11.7
+    ],
+    [
+     174.3,
+     -9.9
+    ]
+   ]
+  },
+  {
+   "id": "NZZC:SIGMET:12:2026-12-03T05:53:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "NZZC",
+   "firName": "NZZC NEW ZEALAND",
+   "mwo": "NZKL",
+   "series": "12",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T05:53:00.000Z",
+   "to": "2026-12-03T09:53:00.000Z",
+   "base": 8000,
+   "top": 20000,
+   "dir": "NE",
+   "spd": 10,
+   "raw": "WSNZ21 NZKL 030549 NZZC SIGMET 12 VALID 030553/030953 NZKL- NZZC NEW ZEALAND FIR SEV ICE FCST WI S4410 E17050 - S4500 E17220 - S4550 E17120 - S4510 E17040 - S4410 E17050 8000FT/FL200 MOV NE 10KT NC=",
+   "poly": [
+    [
+     170.833,
+     -44.167
+    ],
+    [
+     172.333,
+     -45
+    ],
+    [
+     171.333,
+     -45.833
+    ],
+    [
+     170.667,
+     -45.167
+    ],
+    [
+     170.833,
+     -44.167
+    ]
+   ]
+  },
+  {
+   "id": "NZZC:SIGMET:14:2026-12-03T08:07:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "NZZC",
+   "firName": "NZZC NEW ZEALAND",
+   "mwo": "NZKL",
+   "series": "14",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T08:07:00.000Z",
+   "to": "2026-12-03T12:07:00.000Z",
+   "base": 0,
+   "top": 15000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSNZ21 NZKL 030807 NZZC SIGMET 14 VALID 030807/031207 NZKL- NZZC NEW ZEALAND FIR SEV TURB FCST WI S4620 E16940 - S4610 E16640 - S4510 E16650 - S4250 E17110 - S4100 E17230 - S4150 E17410 - S4400 E17130 - S4620 E16940 SFC/FL150 STNR NC=",
+   "poly": [
+    [
+     169.667,
+     -46.333
+    ],
+    [
+     166.667,
+     -46.167
+    ],
+    [
+     166.833,
+     -45.167
+    ],
+    [
+     171.167,
+     -42.833
+    ],
+    [
+     172.5,
+     -41
+    ],
+    [
+     174.167,
+     -41.833
+    ],
+    [
+     171.5,
+     -44
+    ],
+    [
+     169.667,
+     -46.333
+    ]
+   ]
+  },
+  {
+   "id": "NZZC:SIGMET:16:2026-12-03T08:23:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "NZZC",
+   "firName": "NZZC NEW ZEALAND",
+   "mwo": "NZKL",
+   "series": "16",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T08:23:00.000Z",
+   "to": "2026-12-03T12:23:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSNZ21 NZKL 030819 NZZC SIGMET 16 VALID 030823/031223 NZKL- NZZC NEW ZEALAND FIR SEV TURB FCST WI S4150 E17520 - S4120 E17430 - S4010 E17550 - S3910 E17510 - S3850 E17620 - S4010 E17700 - S4150 E17520 SFC/FL100 STNR NC=",
+   "poly": [
+    [
+     175.333,
+     -41.833
+    ],
+    [
+     174.5,
+     -41.333
+    ],
+    [
+     175.833,
+     -40.167
+    ],
+    [
+     175.167,
+     -39.167
+    ],
+    [
+     176.333,
+     -38.833
+    ],
+    [
+     177,
+     -40.167
+    ],
+    [
+     175.333,
+     -41.833
+    ]
+   ]
+  },
+  {
+   "id": "NZZO:SIGMET:7:2026-12-03T06:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "NZZO",
+   "firName": "NZZO AUCKLAND OCEANIC",
+   "mwo": "NZKL",
+   "series": "7",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:10:00.000Z",
+   "to": "2026-12-03T10:10:00.000Z",
+   "base": null,
+   "top": 54000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSPS21 NZKL 030608 NZZO SIGMET 7 VALID 030610/031010 NZKL- NZZO AUCKLAND OCEANIC FIR EMBD TS OBS WI S0840 W16620 - S0500 W16500 - S0500 W16100 - S1020 W16130 - S0840 W16620 TOP FL540 STNR NC=",
+   "poly": [
+    [
+     -166.333,
+     -8.667
+    ],
+    [
+     -165,
+     -5
+    ],
+    [
+     -161,
+     -5
+    ],
+    [
+     -161.5,
+     -10.333
+    ],
+    [
+     -166.333,
+     -8.667
+    ]
+   ]
+  },
+  {
+   "id": "NZZO:SIGMET:9:2026-12-03T08:25:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "NZZO",
+   "firName": "NZZO AUCKLAND OCEANIC",
+   "mwo": "NZKL",
+   "series": "9",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T08:25:00.000Z",
+   "to": "2026-12-03T12:25:00.000Z",
+   "base": 27000,
+   "top": 45000,
+   "dir": "E",
+   "spd": 25,
+   "raw": "WSPS21 NZKL 030823 NZZO SIGMET 9 VALID 030825/031225 NZKL- NZZO AUCKLAND OCEANIC FIR SEV TURB FCST WI S3500 W14510 - S3140 W14150 - S3000 W13810 - S3000 W13540 - S3500 W14020 - S3500 W14510 FL270/450 MOV E 25KT NC=",
+   "poly": [
+    [
+     -145.167,
+     -35
+    ],
+    [
+     -141.833,
+     -31.667
+    ],
+    [
+     -138.167,
+     -30
+    ],
+    [
+     -135.667,
+     -30
+    ],
+    [
+     -140.333,
+     -35
+    ],
+    [
+     -145.167,
+     -35
+    ]
+   ]
+  },
+  {
+   "id": "RJJJ:SIGMET:W01:2026-12-03T05:01:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "RJJJ",
+   "firName": "RJJJ FUKUOKA",
+   "mwo": "RJTD",
+   "series": "W01",
+   "hazard": "TS",
+   "qual": "FRQ",
+   "label": "Frequent thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:01:00.000Z",
+   "to": "2026-12-03T09:01:00.000Z",
+   "base": null,
+   "top": 26000,
+   "dir": "ENE",
+   "spd": 15,
+   "raw": "WSJP31 RJTD 030501 RJJJ SIGMET W01 VALID 030501/030901 RJTD- RJJJ FUKUOKA FIR FRQ TS FCST WI N3825 E13815 - N3837 E13434 - N4209 E14128 - N4211 E14507 - N3825 E13815 TOP FL260 MOV ENE 15KT INTSF=",
+   "poly": [
+    [
+     138.25,
+     38.417
+    ],
+    [
+     134.567,
+     38.617
+    ],
+    [
+     141.467,
+     42.15
+    ],
+    [
+     145.117,
+     42.183
+    ],
+    [
+     138.25,
+     38.417
+    ]
+   ]
+  },
+  {
+   "id": "RJJJ:SIGMET:W02:2026-12-03T08:23:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "RJJJ",
+   "firName": "RJJJ FUKUOKA",
+   "mwo": "RJTD",
+   "series": "W02",
+   "hazard": "TS",
+   "qual": "FRQ",
+   "label": "Frequent thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:23:00.000Z",
+   "to": "2026-12-03T11:23:00.000Z",
+   "base": null,
+   "top": 26000,
+   "dir": "ENE",
+   "spd": 15,
+   "raw": "WSJP31 RJTD 030823 RJJJ SIGMET W02 VALID 030823/031123 RJTD- RJJJ FUKUOKA FIR FRQ TS FCST WI N3730 E13927 - N3809 E13728 - N4105 E14005 - N4025 E14210 - N3730 E13927 TOP FL260 MOV ENE 15KT WKN=",
+   "poly": [
+    [
+     139.45,
+     37.5
+    ],
+    [
+     137.467,
+     38.15
+    ],
+    [
+     140.083,
+     41.083
+    ],
+    [
+     142.167,
+     40.417
+    ],
+    [
+     139.45,
+     37.5
+    ]
+   ]
+  },
+  {
+   "id": "RPHI:SIGMET:B02:2026-12-03T08:37:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "RPHI",
+   "firName": "RPHI MANILA",
+   "mwo": "RPLL",
+   "series": "B02",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:37:00.000Z",
+   "to": "2026-12-03T12:37:00.000Z",
+   "base": null,
+   "top": 53000,
+   "dir": "WNW",
+   "spd": 15,
+   "raw": "WSPH31 RPLL 030837 RPHI SIGMET B02 VALID 030837/031237 RPLL- RPHI MANILA FIR EMBD TS OBS WI N1054 E12217 - N1218 E12430 - N0941 E12707 - N0711 E12810 - N0752 E12434 - N0709 E12115 - N1054 E12217 TOP FL530 MOV WNW 15KT INTSF=",
+   "poly": [
+    [
+     122.283,
+     10.9
+    ],
+    [
+     124.5,
+     12.3
+    ],
+    [
+     127.117,
+     9.683
+    ],
+    [
+     128.167,
+     7.183
+    ],
+    [
+     124.567,
+     7.867
+    ],
+    [
+     121.25,
+     7.15
+    ],
+    [
+     122.283,
+     10.9
+    ]
+   ]
+  },
+  {
+   "id": "SAMF:SIGMET:2:2026-12-03T05:50:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SAMF",
+   "firName": "SAMF MENDOZA",
+   "mwo": "SACO",
+   "series": "2",
+   "hazard": "VA",
+   "qual": "ERUPTION MT NEVADOS DE CHILLAN",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T05:50:00.000Z",
+   "to": "2026-12-03T11:50:00.000Z",
+   "base": 0,
+   "top": 12000,
+   "dir": "SE",
+   "spd": 15,
+   "raw": "WVAG31 SACO 030550 SAMF SIGMET 2 VALID 030550/031150 SACO- SAMF MENDOZA FIR VA ERUPTION MT NEVADOS DE CHILLAN PSN S3651 W07122 VA CLD OBS AT 0530Z WI S3650 W07117 - S3651 W07109 - S3655 W07102 - S3701 W07104 - S3703 W07111 - S3702 W07117 - S3656 W07123 - S3650 W07122 - S3650 W07117 SFC/FL120 MOV SE 15KT FCST AT 1130Z VA CLD WI S3651 W07114 - S3656 W07102 - S3701 W07059 - S3705 W07103 - S3705 W07110 - S3702 W07118 - S3656 W07123 - S3652 W07123 - S3651 W07114=",
+   "poly": [
+    [
+     -71.197,
+     -36.844
+    ],
+    [
+     -71.2,
+     -36.85
+    ],
+    [
+     -71.19,
+     -36.97
+    ],
+    [
+     -71.138,
+     -37.037
+    ],
+    [
+     -71.067,
+     -37.017
+    ],
+    [
+     -71.033,
+     -36.917
+    ],
+    [
+     -71.15,
+     -36.85
+    ],
+    [
+     -71.197,
+     -36.844
+    ]
+   ]
+  },
+  {
+   "id": "SAMF:SIGMET:2F:2026-12-03T05:50:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SAMF",
+   "firName": "SAMF MENDOZA",
+   "mwo": "SACO",
+   "series": "2F",
+   "hazard": "VA",
+   "qual": "ERUPTION MT NEVADOS DE CHILLAN",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T05:50:00.000Z",
+   "to": "2026-12-03T11:50:00.000Z",
+   "base": 0,
+   "top": 12000,
+   "dir": "SE",
+   "spd": 15,
+   "raw": "WVAG31 SACO 030550 SAMF SIGMET 2 VALID 030550/031150 SACO- SAMF MENDOZA FIR VA ERUPTION MT NEVADOS DE CHILLAN PSN S3651 W07122 VA CLD OBS AT 0530Z WI S3650 W07117 - S3651 W07109 - S3655 W07102 - S3701 W07104 - S3703 W07111 - S3702 W07117 - S3656 W07123 - S3650 W07122 - S3650 W07117 SFC/FL120 MOV SE 15KT FCST AT 1130Z VA CLD WI S3651 W07114 - S3656 W07102 - S3701 W07059 - S3705 W07103 - S3705 W07110 - S3702 W07118 - S3656 W07123 - S3652 W07123 - S3651 W07114=",
+   "poly": [
+    [
+     -71.233,
+     -36.85
+    ],
+    [
+     -71.033,
+     -36.933
+    ],
+    [
+     -70.983,
+     -37.017
+    ],
+    [
+     -71.05,
+     -37.083
+    ],
+    [
+     -71.167,
+     -37.083
+    ],
+    [
+     -71.3,
+     -37.033
+    ],
+    [
+     -71.383,
+     -36.933
+    ],
+    [
+     -71.383,
+     -36.867
+    ],
+    [
+     -71.233,
+     -36.85
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:13:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "13",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 13 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S0347 W06216 - S0315 W05956 - S0555 W05930 - S0806 W05835 - S0858 W06015 - S0616 W06153 - S0347 W06216 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -62.267,
+     -3.783
+    ],
+    [
+     -59.933,
+     -3.25
+    ],
+    [
+     -59.5,
+     -5.917
+    ],
+    [
+     -58.583,
+     -8.1
+    ],
+    [
+     -60.25,
+     -8.967
+    ],
+    [
+     -61.883,
+     -6.267
+    ],
+    [
+     -62.267,
+     -3.783
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:14:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "14",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 14 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S0853 W05814 - S1244 W05705 - S1502 W05655 - S1614 W05516 - S1524 W05326 - S1434 W05338 - S1258 W05330 - S1211 W05303 - S1040 W05335 - S1004 W05301 - S0750 W05306 - S0724 W05335 - S0902 W05517 - S0736 W05653 - S0853 W05814 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -53.44,
+     -15.403
+    ],
+    [
+     -53.65,
+     -14.57
+    ],
+    [
+     -53.5,
+     -12.95
+    ],
+    [
+     -53.06,
+     -12.19
+    ],
+    [
+     -53.05,
+     -12.182
+    ],
+    [
+     -53.583,
+     -10.667
+    ],
+    [
+     -53.017,
+     -10.067
+    ],
+    [
+     -53.1,
+     -7.833
+    ],
+    [
+     -53.583,
+     -7.4
+    ],
+    [
+     -55.283,
+     -9.033
+    ],
+    [
+     -56.883,
+     -7.6
+    ],
+    [
+     -58.233,
+     -8.883
+    ],
+    [
+     -57.083,
+     -12.733
+    ],
+    [
+     -56.917,
+     -15.033
+    ],
+    [
+     -55.267,
+     -16.233
+    ],
+    [
+     -53.44,
+     -15.403
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:16:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "16",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 16 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S0619 W04630 - S0655 W04507 - S0618 W04448 - S0607 W04414 - S0421 W04336 - S0352 W04545 - S0619 W04630 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -45.126,
+     -6.912
+    ],
+    [
+     -44.943,
+     -6.578
+    ],
+    [
+     -44.8,
+     -6.3
+    ],
+    [
+     -44.732,
+     -6.278
+    ],
+    [
+     -44.222,
+     -6.084
+    ],
+    [
+     -43.6,
+     -4.35
+    ],
+    [
+     -45.75,
+     -3.867
+    ],
+    [
+     -46.5,
+     -6.317
+    ],
+    [
+     -45.126,
+     -6.912
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:10:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "10",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 10 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S0640 W07056 - S0553 W06921 - S0727 W06820 - S0817 W06955 - S0640 W07056 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -70.933,
+     -6.667
+    ],
+    [
+     -69.35,
+     -5.883
+    ],
+    [
+     -68.333,
+     -7.45
+    ],
+    [
+     -69.917,
+     -8.283
+    ],
+    [
+     -70.933,
+     -6.667
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:11:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "11",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 11 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S0352 W06923 - S0545 W06839 - S0740 W06656 - S1027 W06341 - S1129 W06518 - S1150 W06511 - S1232 W06419 - S1228 W06340 - S1334 W06152 - S1400 W06023 - S1426 W06028 - S1450 W05916 - S1016 W05951 - S0450 W06325 - S0220 W06658 - S0209 W06844 - S0352 W06923 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -65.294,
+     -11.502
+    ],
+    [
+     -65.23,
+     -11.52
+    ],
+    [
+     -65.22,
+     -11.722
+    ],
+    [
+     -65.217,
+     -11.732
+    ],
+    [
+     -65.15,
+     -11.78
+    ],
+    [
+     -65.11,
+     -11.7
+    ],
+    [
+     -65.01,
+     -11.974
+    ],
+    [
+     -64.971,
+     -12.005
+    ],
+    [
+     -64.81,
+     -12.03
+    ],
+    [
+     -64.73,
+     -12.15
+    ],
+    [
+     -64.48,
+     -12.24
+    ],
+    [
+     -64.5,
+     -12.36
+    ],
+    [
+     -64.38,
+     -12.47
+    ],
+    [
+     -64.109,
+     -12.512
+    ],
+    [
+     -63.87,
+     -12.488
+    ],
+    [
+     -63.85,
+     -12.47
+    ],
+    [
+     -63.7,
+     -12.46
+    ],
+    [
+     -63.687,
+     -12.469
+    ],
+    [
+     -63.667,
+     -12.467
+    ],
+    [
+     -63.273,
+     -12.707
+    ],
+    [
+     -63.26,
+     -12.71
+    ],
+    [
+     -63.12,
+     -12.64
+    ],
+    [
+     -63.07,
+     -12.65
+    ],
+    [
+     -63.01,
+     -12.83
+    ],
+    [
+     -62.78,
+     -13
+    ],
+    [
+     -62.7,
+     -12.97
+    ],
+    [
+     -62.6,
+     -13.05
+    ],
+    [
+     -62.37,
+     -13.15
+    ],
+    [
+     -62.15,
+     -13.11
+    ],
+    [
+     -62.11,
+     -13.23
+    ],
+    [
+     -61.89,
+     -13.45
+    ],
+    [
+     -61.84,
+     -13.54
+    ],
+    [
+     -61.6,
+     -13.5
+    ],
+    [
+     -61.48,
+     -13.56
+    ],
+    [
+     -61.34,
+     -13.49
+    ],
+    [
+     -61.21,
+     -13.53
+    ],
+    [
+     -61.06,
+     -13.48
+    ],
+    [
+     -61.02,
+     -13.54
+    ],
+    [
+     -60.8,
+     -13.6
+    ],
+    [
+     -60.65,
+     -13.72
+    ],
+    [
+     -60.46,
+     -13.81
+    ],
+    [
+     -60.402,
+     -13.995
+    ],
+    [
+     -60.383,
+     -14
+    ],
+    [
+     -60.441,
+     -14.301
+    ],
+    [
+     -60.39,
+     -14.36
+    ],
+    [
+     -60.348,
+     -14.473
+    ],
+    [
+     -59.267,
+     -14.833
+    ],
+    [
+     -59.85,
+     -10.267
+    ],
+    [
+     -63.417,
+     -4.833
+    ],
+    [
+     -66.967,
+     -2.333
+    ],
+    [
+     -68.733,
+     -2.15
+    ],
+    [
+     -69.383,
+     -3.867
+    ],
+    [
+     -68.65,
+     -5.75
+    ],
+    [
+     -66.933,
+     -7.667
+    ],
+    [
+     -63.683,
+     -10.45
+    ],
+    [
+     -65.3,
+     -11.483
+    ],
+    [
+     -65.294,
+     -11.502
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:12:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "12",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 12 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S1506 W06036 - S1616 W06010 - S1619 W05827 - S1711 W05825 - S1750 W05743 - S1743 W05611 - S1735 W05455 - S1731 W05459 - S1553 W05626 - S1504 W05827 - S1449 W05916 - S1450 W05916 - S1445 W05932 - S1428 W06029 - S1506 W06036 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -60.334,
+     -14.511
+    ],
+    [
+     -60.29,
+     -14.63
+    ],
+    [
+     -60.27,
+     -15.1
+    ],
+    [
+     -60.53,
+     -15.14
+    ],
+    [
+     -60.26,
+     -15.46
+    ],
+    [
+     -60.24,
+     -15.5
+    ],
+    [
+     -60.18,
+     -16.22
+    ],
+    [
+     -60.16,
+     -16.26
+    ],
+    [
+     -59.591,
+     -16.283
+    ],
+    [
+     -58.45,
+     -16.317
+    ],
+    [
+     -58.45,
+     -16.326
+    ],
+    [
+     -58.32,
+     -16.28
+    ],
+    [
+     -58.35,
+     -16.52
+    ],
+    [
+     -58.439,
+     -16.615
+    ],
+    [
+     -58.417,
+     -17.183
+    ],
+    [
+     -58.248,
+     -17.34
+    ],
+    [
+     -58.14,
+     -17.4
+    ],
+    [
+     -58.01,
+     -17.51
+    ],
+    [
+     -57.88,
+     -17.46
+    ],
+    [
+     -57.78,
+     -17.55
+    ],
+    [
+     -57.79,
+     -17.6
+    ],
+    [
+     -57.684,
+     -17.831
+    ],
+    [
+     -56.279,
+     -17.724
+    ],
+    [
+     -55.972,
+     -17.694
+    ],
+    [
+     -54.917,
+     -17.583
+    ],
+    [
+     -54.983,
+     -17.517
+    ],
+    [
+     -56.433,
+     -15.883
+    ],
+    [
+     -58.45,
+     -15.067
+    ],
+    [
+     -59.267,
+     -14.817
+    ],
+    [
+     -59.267,
+     -14.833
+    ],
+    [
+     -59.533,
+     -14.75
+    ],
+    [
+     -60.334,
+     -14.511
+    ]
+   ]
+  },
+  {
+   "id": "SBAZ:SIGMET:15:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBAZ",
+   "firName": "SBAZ AMAZONICA",
+   "mwo": "SBGL",
+   "series": "15",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBAZ SIGMET 15 VALID 030730/031130 SBAZ - SBAZ AMAZONICA FIR EMBD TS FCST WI S0304 W05008 - S0450 W05157 - S0727 W04921 - S0542 W04720 - S0304 W05008 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -50.133,
+     -3.067
+    ],
+    [
+     -51.95,
+     -4.833
+    ],
+    [
+     -49.35,
+     -7.45
+    ],
+    [
+     -47.333,
+     -5.7
+    ],
+    [
+     -50.133,
+     -3.067
+    ]
+   ]
+  },
+  {
+   "id": "SBBS:SIGMET:6:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBBS",
+   "firName": "SBBS BRASILIA",
+   "mwo": "SBGL",
+   "series": "6",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBBS SIGMET 6 VALID 030730/031130 SBBS - SBBS BRASILIA FIR EMBD TS FCST WI S1414 W05336 - S1555 W05228 - S1643 W05040 - S1530 W04950 - S1322 W05114 - S1211 W05303 - S1258 W05330 - S1414 W05336 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -53.6,
+     -14.233
+    ],
+    [
+     -52.467,
+     -15.917
+    ],
+    [
+     -50.667,
+     -16.717
+    ],
+    [
+     -49.833,
+     -15.5
+    ],
+    [
+     -51.233,
+     -13.367
+    ],
+    [
+     -53.05,
+     -12.183
+    ],
+    [
+     -53.5,
+     -12.967
+    ],
+    [
+     -53.6,
+     -14.233
+    ]
+   ]
+  },
+  {
+   "id": "SBCW:SIGMET:6:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBCW",
+   "firName": "SBCW CURITIBA",
+   "mwo": "SBGL",
+   "series": "6",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBCW SIGMET 6 VALID 030730/031130 SBCW - SBCW CURITIBA FIR EMBD TS FCST WI S1856 W05750 - S2103 W05514 - S2108 W05329 - S1929 W05257 - S1735 W05455 - S1743 W05611 - S1750 W05743 - S1812 W05733 - S1856 W05750 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     -57.707,
+     -17.854
+    ],
+    [
+     -57.68,
+     -17.84
+    ],
+    [
+     -57.07,
+     -17.8
+    ],
+    [
+     -56.279,
+     -17.724
+    ],
+    [
+     -56.183,
+     -17.717
+    ],
+    [
+     -55.972,
+     -17.694
+    ],
+    [
+     -55.51,
+     -17.65
+    ],
+    [
+     -54.914,
+     -17.585
+    ],
+    [
+     -52.95,
+     -19.483
+    ],
+    [
+     -53.483,
+     -21.133
+    ],
+    [
+     -55.233,
+     -21.05
+    ],
+    [
+     -57.701,
+     -19.041
+    ],
+    [
+     -57.72,
+     -18.92
+    ],
+    [
+     -57.77,
+     -18.91
+    ],
+    [
+     -57.55,
+     -18.24
+    ],
+    [
+     -57.53,
+     -18.21
+    ],
+    [
+     -57.625,
+     -18.035
+    ],
+    [
+     -57.707,
+     -17.854
+    ]
+   ]
+  },
+  {
+   "id": "SBRE:SIGMET:6:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBRE",
+   "firName": "SBRE RECIFE",
+   "mwo": "SBGL",
+   "series": "6",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 45000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBRE SIGMET 6 VALID 030730/031130 SBRE - SBRE RECIFE FIR EMBD TS FCST WI S0606 W03930 - S0658 W03801 - S0901 W03920 - S0745 W04055 - S0606 W03930 TOP FL450 STNR NC=",
+   "poly": [
+    [
+     -39.5,
+     -6.1
+    ],
+    [
+     -38.017,
+     -6.967
+    ],
+    [
+     -39.333,
+     -9.017
+    ],
+    [
+     -40.917,
+     -7.75
+    ],
+    [
+     -39.5,
+     -6.1
+    ]
+   ]
+  },
+  {
+   "id": "SBRE:SIGMET:5:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SBRE",
+   "firName": "SBRE RECIFE",
+   "mwo": "SBGL",
+   "series": "5",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": null,
+   "top": 45000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBZ23 SBGL 030725 SBRE SIGMET 5 VALID 030730/031130 SBRE - SBRE RECIFE FIR EMBD TS FCST WI S0924 W04703 - S1134 W04632 - S1103 W04307 - S0827 W04346 - S0857 W04643 - S0924 W04703 TOP FL450 STNR NC=",
+   "poly": [
+    [
+     -47.05,
+     -9.4
+    ],
+    [
+     -46.533,
+     -11.567
+    ],
+    [
+     -43.117,
+     -11.05
+    ],
+    [
+     -43.767,
+     -8.45
+    ],
+    [
+     -46.717,
+     -8.95
+    ],
+    [
+     -47.05,
+     -9.4
+    ]
+   ]
+  },
+  {
+   "id": "SCCZ:SIGMET:A2:2026-12-03T05:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SCCZ",
+   "firName": "SCCZ PUNTA ARENAS",
+   "mwo": "SCCI",
+   "series": "A2",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T05:10:00.000Z",
+   "to": "2026-12-03T09:10:00.000Z",
+   "base": 6000,
+   "top": 20000,
+   "dir": "E",
+   "spd": 20,
+   "raw": "WSCH31 SCCI 030445 SCCZ SIGMET A2 VALID 030510/030910 SCCI- SCCZ PUNTA ARENAS FIR SEV ICE FCST WI S5200 W07500 - S5220 W06900 - S6000 W07100 - S6000 W07600 FL060/200 MOV E 20KT NC=",
+   "poly": [
+    [
+     -75,
+     -52
+    ],
+    [
+     -69,
+     -52.333
+    ],
+    [
+     -71,
+     -60
+    ],
+    [
+     -76,
+     -60
+    ],
+    [
+     -75,
+     -52
+    ]
+   ]
+  },
+  {
+   "id": "SCCZ:SIGMET:B2:2026-12-03T05:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SCCZ",
+   "firName": "SCCZ PUNTA ARENAS",
+   "mwo": "SCCI",
+   "series": "B2",
+   "hazard": "MTW",
+   "qual": "SEV",
+   "label": "Severe mountain wave",
+   "cat": "mtw",
+   "from": "2026-12-03T05:30:00.000Z",
+   "to": "2026-12-03T09:30:00.000Z",
+   "base": null,
+   "top": 12000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSCH31 SCCI 030520 SCCZ SIGMET B2 VALID 030530/030930 SCCI- SCCZ PUNTA ARENAS FIR SEV MTW FCST E OF LINE S4900 W07600 - S5300 W07350 - S5600 W06900 BLW FL120 STNR NC=",
+   "poly": [
+    [
+     -66,
+     -56
+    ],
+    [
+     -66,
+     -55.36
+    ],
+    [
+     -66.14,
+     -55.17
+    ],
+    [
+     -66.59,
+     -55.15
+    ],
+    [
+     -66.84,
+     -55
+    ],
+    [
+     -67.17,
+     -54.92
+    ],
+    [
+     -68.64,
+     -54.94
+    ],
+    [
+     -68.64,
+     -53.98
+    ],
+    [
+     -68.63,
+     -53.44
+    ],
+    [
+     -68.63,
+     -52.64
+    ],
+    [
+     -68.45,
+     -52.35
+    ],
+    [
+     -68.45,
+     -52.3
+    ],
+    [
+     -68.82,
+     -52.24
+    ],
+    [
+     -69.21,
+     -52.14
+    ],
+    [
+     -69.49,
+     -52.13
+    ],
+    [
+     -69.95,
+     -52.01
+    ],
+    [
+     -70.63,
+     -52
+    ],
+    [
+     -71.92,
+     -51.99
+    ],
+    [
+     -71.96,
+     -51.87
+    ],
+    [
+     -72.05,
+     -51.79
+    ],
+    [
+     -72.28,
+     -51.7
+    ],
+    [
+     -72.35,
+     -51.58
+    ],
+    [
+     -72.35,
+     -51.47
+    ],
+    [
+     -72.27,
+     -51.22
+    ],
+    [
+     -72.41,
+     -51.1
+    ],
+    [
+     -72.28,
+     -51.01
+    ],
+    [
+     -72.26,
+     -50.84
+    ],
+    [
+     -72.35,
+     -50.73
+    ],
+    [
+     -72.3,
+     -50.65
+    ],
+    [
+     -72.51,
+     -50.6
+    ],
+    [
+     -72.62,
+     -50.67
+    ],
+    [
+     -72.76,
+     -50.62
+    ],
+    [
+     -73.09,
+     -50.77
+    ],
+    [
+     -73.18,
+     -50.75
+    ],
+    [
+     -73.19,
+     -50.64
+    ],
+    [
+     -73.26,
+     -50.57
+    ],
+    [
+     -73.27,
+     -50.36
+    ],
+    [
+     -73.37,
+     -50.23
+    ],
+    [
+     -73.53,
+     -50.14
+    ],
+    [
+     -73.48,
+     -50.01
+    ],
+    [
+     -73.57,
+     -49.92
+    ],
+    [
+     -73.47,
+     -49.76
+    ],
+    [
+     -73.55,
+     -49.68
+    ],
+    [
+     -73.52,
+     -49.61
+    ],
+    [
+     -73.59,
+     -49.53
+    ],
+    [
+     -73.46,
+     -49.31
+    ],
+    [
+     -73.15,
+     -49.3
+    ],
+    [
+     -73.18,
+     -49.21
+    ],
+    [
+     -73.08,
+     -49.06
+    ],
+    [
+     -73.002,
+     -49
+    ],
+    [
+     -76,
+     -49
+    ],
+    [
+     -73.833,
+     -53
+    ],
+    [
+     -69,
+     -56
+    ],
+    [
+     -66,
+     -56
+    ]
+   ]
+  },
+  {
+   "id": "SCEZ:SIGMET:02:2026-12-03T06:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SCEZ",
+   "firName": "SCEZ SANTIAGO",
+   "mwo": "SCEL",
+   "series": "02",
+   "hazard": "VA",
+   "qual": "ERUPTION MT NEVADOS DE CHILLAN",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T06:10:00.000Z",
+   "to": "2026-12-03T12:10:00.000Z",
+   "base": 0,
+   "top": 12000,
+   "dir": "SE",
+   "spd": 15,
+   "raw": "WVCH31 SCEL 030558 SCEZ SIGMET 02 VALID 030610/031210 SCEL- SCEZ SANTIAGO FIR VA ERUPTION MT NEVADOS DE CHILLAN PSN S3651 W07122 VA CLD OBS AT 0530Z WI S3650 W07117 - S3651 W07109 - S3655 W07102 - S3701 W07104 - S3703 W07111 - S3702 W07117 - S3656 W07123 - S3650 W07122 - S3650 W07117 TOP FL120 MOV SE 15KT NC FCST 1130Z VA CLD APRX SFC/FL120 S3651 W07114 - S3656 W07102 - S3701 W07059 - S3705 W07103 - S3705 W07110 - S3702 W07118 - S3656 W07123 - S3652 W07123 - S3651 W07114=",
+   "poly": [
+    [
+     -71.138,
+     -37.037
+    ],
+    [
+     -71.19,
+     -36.97
+    ],
+    [
+     -71.2,
+     -36.85
+    ],
+    [
+     -71.197,
+     -36.844
+    ],
+    [
+     -71.283,
+     -36.833
+    ],
+    [
+     -71.367,
+     -36.833
+    ],
+    [
+     -71.383,
+     -36.933
+    ],
+    [
+     -71.283,
+     -37.033
+    ],
+    [
+     -71.183,
+     -37.05
+    ],
+    [
+     -71.138,
+     -37.037
+    ]
+   ]
+  },
+  {
+   "id": "SCEZ:SIGMET:02F:2026-12-03T06:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SCEZ",
+   "firName": "SCEZ SANTIAGO",
+   "mwo": "SCEL",
+   "series": "02F",
+   "hazard": "VA",
+   "qual": "ERUPTION MT NEVADOS DE CHILLAN",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T06:10:00.000Z",
+   "to": "2026-12-03T12:10:00.000Z",
+   "base": 0,
+   "top": 12000,
+   "dir": "SE",
+   "spd": 15,
+   "raw": "WVCH31 SCEL 030558 SCEZ SIGMET 02 VALID 030610/031210 SCEL- SCEZ SANTIAGO FIR VA ERUPTION MT NEVADOS DE CHILLAN PSN S3651 W07122 VA CLD OBS AT 0530Z WI S3650 W07117 - S3651 W07109 - S3655 W07102 - S3701 W07104 - S3703 W07111 - S3702 W07117 - S3656 W07123 - S3650 W07122 - S3650 W07117 TOP FL120 MOV SE 15KT NC FCST 1130Z VA CLD APRX SFC/FL120 S3651 W07114 - S3656 W07102 - S3701 W07059 - S3705 W07103 - S3705 W07110 - S3702 W07118 - S3656 W07123 - S3652 W07123 - S3651 W07114=",
+   "poly": [
+    [
+     -71.367,
+     -36.017
+    ],
+    [
+     -71.186,
+     -36.029
+    ],
+    [
+     -71.01,
+     -36.067
+    ],
+    [
+     -70.846,
+     -36.128
+    ],
+    [
+     -70.697,
+     -36.212
+    ],
+    [
+     -70.569,
+     -36.314
+    ],
+    [
+     -70.465,
+     -36.433
+    ],
+    [
+     -70.388,
+     -36.565
+    ],
+    [
+     -70.341,
+     -36.705
+    ],
+    [
+     -70.325,
+     -36.85
+    ],
+    [
+     -70.341,
+     -36.995
+    ],
+    [
+     -70.388,
+     -37.135
+    ],
+    [
+     -70.465,
+     -37.267
+    ],
+    [
+     -70.569,
+     -37.386
+    ],
+    [
+     -70.697,
+     -37.488
+    ],
+    [
+     -70.846,
+     -37.572
+    ],
+    [
+     -71.01,
+     -37.633
+    ],
+    [
+     -71.186,
+     -37.671
+    ],
+    [
+     -71.367,
+     -37.683
+    ],
+    [
+     -71.548,
+     -37.671
+    ],
+    [
+     -71.723,
+     -37.633
+    ],
+    [
+     -71.887,
+     -37.572
+    ],
+    [
+     -72.036,
+     -37.488
+    ],
+    [
+     -72.164,
+     -37.386
+    ],
+    [
+     -72.269,
+     -37.267
+    ],
+    [
+     -72.345,
+     -37.135
+    ],
+    [
+     -72.392,
+     -36.995
+    ],
+    [
+     -72.408,
+     -36.85
+    ],
+    [
+     -72.392,
+     -36.705
+    ],
+    [
+     -72.345,
+     -36.565
+    ],
+    [
+     -72.269,
+     -36.433
+    ],
+    [
+     -72.164,
+     -36.314
+    ],
+    [
+     -72.036,
+     -36.212
+    ],
+    [
+     -71.887,
+     -36.128
+    ],
+    [
+     -71.723,
+     -36.067
+    ],
+    [
+     -71.548,
+     -36.029
+    ],
+    [
+     -71.367,
+     -36.017
+    ]
+   ]
+  },
+  {
+   "id": "SEFG:SIGMET:2:2026-12-03T07:18:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SEFG",
+   "firName": "SEFG GUAYAQUIL",
+   "mwo": "SEQU",
+   "series": "2",
+   "hazard": "VA",
+   "qual": "ERUPTION MT REVENTADOR",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T07:18:00.000Z",
+   "to": "2026-12-03T13:18:00.000Z",
+   "base": 0,
+   "top": 14000,
+   "dir": "SW",
+   "spd": 5,
+   "raw": "WVEQ31 SEQU 030718 SEFG SIGMET 2 VALID 030718/031318 SEGU- SEFG GUAYAQUIL FIR VA ERUPTION MT REVENTADOR PSN S0004 W07739 VA CLD OBS AT 0640Z WI S0004 W07740 - S0005 W07739 - S0006 W07741 - S0004 W07742 - S0004 W07740 SFC/FL140 MOV SW 5KT FCST AT 1230Z WI S0004 W07739 - S0005 W07739 - S0007 W07745 - S0004 W07746 - S0004 W07739=",
+   "poly": [
+    [
+     -77.667,
+     -0.067
+    ],
+    [
+     -77.65,
+     -0.083
+    ],
+    [
+     -77.683,
+     -0.1
+    ],
+    [
+     -77.7,
+     -0.067
+    ],
+    [
+     -77.667,
+     -0.067
+    ]
+   ]
+  },
+  {
+   "id": "SEFG:SIGMET:2F:2026-12-03T07:18:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SEFG",
+   "firName": "SEFG GUAYAQUIL",
+   "mwo": "SEQU",
+   "series": "2F",
+   "hazard": "VA",
+   "qual": "ERUPTION MT REVENTADOR",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T07:18:00.000Z",
+   "to": "2026-12-03T13:18:00.000Z",
+   "base": 0,
+   "top": 14000,
+   "dir": "SW",
+   "spd": 5,
+   "raw": "WVEQ31 SEQU 030718 SEFG SIGMET 2 VALID 030718/031318 SEGU- SEFG GUAYAQUIL FIR VA ERUPTION MT REVENTADOR PSN S0004 W07739 VA CLD OBS AT 0640Z WI S0004 W07740 - S0005 W07739 - S0006 W07741 - S0004 W07742 - S0004 W07740 SFC/FL140 MOV SW 5KT FCST AT 1230Z WI S0004 W07739 - S0005 W07739 - S0007 W07745 - S0004 W07746 - S0004 W07739=",
+   "poly": [
+    [
+     -77.65,
+     -0.067
+    ],
+    [
+     -77.65,
+     -0.083
+    ],
+    [
+     -77.75,
+     -0.117
+    ],
+    [
+     -77.767,
+     -0.067
+    ],
+    [
+     -77.65,
+     -0.067
+    ]
+   ]
+  },
+  {
+   "id": "SKED:SIGMET:A1:2026-12-03T06:40:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SKED",
+   "firName": "SKED BOGOTA",
+   "mwo": "SKBO",
+   "series": "A1",
+   "hazard": "VA",
+   "qual": "CLD MT VOLCAN PURACE",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T06:40:00.000Z",
+   "to": "2026-12-03T12:40:00.000Z",
+   "base": 0,
+   "top": 20000,
+   "dir": "N",
+   "spd": 5,
+   "raw": "WVCO31 SKBO 030640 SKED SIGMET A1 VALID 030640/031240 SKBO- SKED BOGOTA FIR VA CLD MT VOLCAN PURACE PSN N0219 W07624 VA CLD OBS AT 0543Z WI N0217 W07625 N0227 W07628 N0227 W07620 N0217 W07623 N0217 W07625 SFC/FL200 MOV N 05KT =",
+   "poly": [
+    [
+     -76.417,
+     2.283
+    ],
+    [
+     -76.467,
+     2.45
+    ],
+    [
+     -76.333,
+     2.45
+    ],
+    [
+     -76.383,
+     2.283
+    ],
+    [
+     -76.417,
+     2.283
+    ]
+   ]
+  },
+  {
+   "id": "SLLF:SIGMET:2:2026-12-03T05:20:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SLLF",
+   "firName": "SLLF LA PAZ",
+   "mwo": "SLLP",
+   "series": "2",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:20:00.000Z",
+   "to": "2026-12-03T09:20:00.000Z",
+   "base": null,
+   "top": 45000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSBO31 SLLP 030520 SLLF SIGMET 2 VALID 030520/030920 SLLP- SLLF LA PAZ FIR EMBD TS OBS AT 0520Z WI S1212 W06450 - S1229 W06414 - S1229 W06333 - S1244 W06304 - S1307 W06235 - S1332 W06201 - S1340 W06051 - S1350 W06036 - S1502 W06017 - S1502 W06027 - S1520 W06012 - S1602 W06010 - S1615 W05826 - S1640 W05830 - S1715 W05811 - S1722 W05747 - S1800 W05730 - S1930 W05811 - S1913 W05902 - S1910 W06000 - S1923 W06139 - S1705 W06934 - S1637 W06912 - S1610 W06850 - S1600 W06910 - S1527 W06917 - S1515 W06910 - S1445 W06917 - S1410 W06857 - S1212 W06450 - TOP FL450 STNR NC=",
+   "poly": [
+    [
+     -58.445,
+     -16.325
+    ],
+    [
+     -58.46,
+     -16.33
+    ],
+    [
+     -60.16,
+     -16.26
+    ],
+    [
+     -60.18,
+     -16.22
+    ],
+    [
+     -60.24,
+     -15.5
+    ],
+    [
+     -60.26,
+     -15.46
+    ],
+    [
+     -60.53,
+     -15.14
+    ],
+    [
+     -60.38,
+     -15.117
+    ],
+    [
+     -60.45,
+     -15.033
+    ],
+    [
+     -60.283,
+     -15.033
+    ],
+    [
+     -60.6,
+     -13.833
+    ],
+    [
+     -60.85,
+     -13.667
+    ],
+    [
+     -62.017,
+     -13.533
+    ],
+    [
+     -62.583,
+     -13.117
+    ],
+    [
+     -62.746,
+     -12.987
+    ],
+    [
+     -62.78,
+     -13
+    ],
+    [
+     -63.01,
+     -12.83
+    ],
+    [
+     -63.033,
+     -12.76
+    ],
+    [
+     -63.067,
+     -12.733
+    ],
+    [
+     -63.185,
+     -12.672
+    ],
+    [
+     -63.26,
+     -12.71
+    ],
+    [
+     -63.36,
+     -12.69
+    ],
+    [
+     -63.666,
+     -12.483
+    ],
+    [
+     -63.865,
+     -12.483
+    ],
+    [
+     -63.93,
+     -12.54
+    ],
+    [
+     -64.38,
+     -12.47
+    ],
+    [
+     -64.5,
+     -12.36
+    ],
+    [
+     -64.5,
+     -12.358
+    ],
+    [
+     -64.833,
+     -12.2
+    ],
+    [
+     -68.877,
+     -14.132
+    ],
+    [
+     -68.86,
+     -14.19
+    ],
+    [
+     -68.988,
+     -14.233
+    ],
+    [
+     -69.006,
+     -14.265
+    ],
+    [
+     -68.99,
+     -14.38
+    ],
+    [
+     -69.127,
+     -14.477
+    ],
+    [
+     -69.16,
+     -14.534
+    ],
+    [
+     -69.16,
+     -14.58
+    ],
+    [
+     -69.188,
+     -14.583
+    ],
+    [
+     -69.25,
+     -14.692
+    ],
+    [
+     -69.25,
+     -14.72
+    ],
+    [
+     -69.276,
+     -14.737
+    ],
+    [
+     -69.283,
+     -14.75
+    ],
+    [
+     -69.179,
+     -15.199
+    ],
+    [
+     -69.15,
+     -15.23
+    ],
+    [
+     -69.175,
+     -15.264
+    ],
+    [
+     -69.283,
+     -15.45
+    ],
+    [
+     -69.167,
+     -16
+    ],
+    [
+     -68.833,
+     -16.167
+    ],
+    [
+     -68.907,
+     -16.257
+    ],
+    [
+     -68.84,
+     -16.3
+    ],
+    [
+     -68.86,
+     -16.36
+    ],
+    [
+     -69,
+     -16.42
+    ],
+    [
+     -69.04,
+     -16.47
+    ],
+    [
+     -69.02,
+     -16.66
+    ],
+    [
+     -69.19,
+     -16.73
+    ],
+    [
+     -69.21,
+     -16.8
+    ],
+    [
+     -69.41,
+     -17.02
+    ],
+    [
+     -69.43,
+     -17.09
+    ],
+    [
+     -69.47,
+     -17.111
+    ],
+    [
+     -61.65,
+     -19.383
+    ],
+    [
+     -60,
+     -19.167
+    ],
+    [
+     -59.033,
+     -19.217
+    ],
+    [
+     -58.183,
+     -19.5
+    ],
+    [
+     -57.566,
+     -18.144
+    ],
+    [
+     -57.72,
+     -17.86
+    ],
+    [
+     -57.68,
+     -17.84
+    ],
+    [
+     -57.79,
+     -17.6
+    ],
+    [
+     -57.78,
+     -17.55
+    ],
+    [
+     -57.88,
+     -17.46
+    ],
+    [
+     -58.01,
+     -17.51
+    ],
+    [
+     -58.14,
+     -17.4
+    ],
+    [
+     -58.4,
+     -17.25
+    ],
+    [
+     -58.472,
+     -16.718
+    ],
+    [
+     -58.5,
+     -16.667
+    ],
+    [
+     -58.445,
+     -16.325
+    ]
+   ]
+  },
+  {
+   "id": "SOOO:SIGMET:04:2026-12-03T05:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SOOO",
+   "firName": "SOOO CAYENNE",
+   "mwo": "TFFF",
+   "series": "04",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T05:30:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 17000,
+   "top": 19500,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSFG20 TFFF 030502 SOOO SIGMET 04 VALID 030530/030900 TFFF- SOOO CAYENNE FIR/UIR SEV ICE FCST WI N0500 W04715 - N0730 W04630 - N1045 W03615 - N0745 W03500 - N0500 W04000 - N0500 W04715 FL170/195 STNR NC=",
+   "poly": [
+    [
+     -36.316,
+     10.729
+    ],
+    [
+     -35.035,
+     7.731
+    ],
+    [
+     -40,
+     5
+    ],
+    [
+     -47.25,
+     5
+    ],
+    [
+     -46.5,
+     7.5
+    ],
+    [
+     -36.316,
+     10.729
+    ]
+   ]
+  },
+  {
+   "id": "SOOO:SIGMET:05:2026-12-03T05:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SOOO",
+   "firName": "SOOO CAYENNE",
+   "mwo": "TFFF",
+   "series": "05",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T05:30:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 28500,
+   "top": 31500,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSFG20 TFFF 030503 SOOO SIGMET 05 VALID 030530/030900 TFFF- SOOO CAYENNE FIR/UIR SEV TURB FCST WI N1000 W04545 - N1045 W04600 - N1245 W03930 - N1200 W03915 - N1000 W04545 FL285/315 STNR NC=",
+   "poly": [
+    [
+     -45.975,
+     10.675
+    ],
+    [
+     -42.75,
+     11.75
+    ],
+    [
+     -39.5,
+     12.75
+    ],
+    [
+     -39.25,
+     12
+    ],
+    [
+     -45.75,
+     10
+    ],
+    [
+     -45.975,
+     10.675
+    ]
+   ]
+  },
+  {
+   "id": "SPIM:SIGMET:C3:2026-12-03T06:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SPIM",
+   "firName": "SPIM LIMA",
+   "mwo": "SPIM",
+   "series": "C3",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 46000,
+   "dir": "NW",
+   "spd": 0,
+   "raw": "WSPR31 SPIM 030558 SPIM SIGMET C3 VALID 030600/030900 SPJC- SPIM LIMA FIR EMBD TS OBS AT 0540Z WI S0851 W07728 - S0640 W07717 - S0737 W07518 - S0917 W07545 - S0851 W07728 TOP FL460 MOV NW NC=",
+   "poly": [
+    [
+     -77.467,
+     -8.85
+    ],
+    [
+     -77.283,
+     -6.667
+    ],
+    [
+     -75.3,
+     -7.617
+    ],
+    [
+     -75.75,
+     -9.283
+    ],
+    [
+     -77.467,
+     -8.85
+    ]
+   ]
+  },
+  {
+   "id": "SPIM:SIGMET:A4:2026-12-03T06:10:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "SPIM",
+   "firName": "SPIM LIMA",
+   "mwo": "SPIM",
+   "series": "A4",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:10:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 48000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSPR31 SPIM 030605 SPIM SIGMET A4 VALID 030610/030900 SPJC- SPIM LIMA FIR EMBD TS OBS AT 0540Z WI S1000 W07510 - S0936 W07413 - S1047 W07340 - S1118 W07445 - S1000 W07510 TOP FL480 STNR INTSF=",
+   "poly": [
+    [
+     -75.167,
+     -10
+    ],
+    [
+     -74.217,
+     -9.6
+    ],
+    [
+     -73.667,
+     -10.783
+    ],
+    [
+     -74.75,
+     -11.3
+    ],
+    [
+     -75.167,
+     -10
+    ]
+   ]
+  },
+  {
+   "id": "UAAA:SIGMET:1:2026-12-03T07:11:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UAAA",
+   "firName": "UAAA ALMATY",
+   "mwo": "UAAA",
+   "series": "1",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T07:11:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 2000,
+   "top": 18000,
+   "dir": "E",
+   "spd": 10,
+   "raw": "WSKZ31 UAAA 030711 UAAA SIGMET 1 VALID 030711/031000 UAAA- UAAA ALMATY FIR SEV ICE FCST S OF N4630 2000FT/FL180 MOV E 20KMH NC=",
+   "poly": [
+    [
+     71.881,
+     46.5
+    ],
+    [
+     71.93,
+     45.07
+    ],
+    [
+     74.92,
+     44.26
+    ],
+    [
+     74.16,
+     43.75
+    ],
+    [
+     74.29,
+     43.21
+    ],
+    [
+     74.95,
+     42.94
+    ],
+    [
+     75.2,
+     42.85
+    ],
+    [
+     75.67,
+     42.81
+    ],
+    [
+     75.78,
+     42.93
+    ],
+    [
+     76.43,
+     42.89
+    ],
+    [
+     76.96,
+     42.99
+    ],
+    [
+     78.29,
+     42.86
+    ],
+    [
+     79.03,
+     42.76
+    ],
+    [
+     79.17,
+     42.79
+    ],
+    [
+     79.19,
+     42.67
+    ],
+    [
+     79.32,
+     42.6
+    ],
+    [
+     79.43,
+     42.47
+    ],
+    [
+     79.7,
+     42.46
+    ],
+    [
+     79.92,
+     42.42
+    ],
+    [
+     80.21,
+     42.19
+    ],
+    [
+     80.27,
+     42.24
+    ],
+    [
+     80.19,
+     42.45
+    ],
+    [
+     80.21,
+     42.49
+    ],
+    [
+     80.14,
+     42.64
+    ],
+    [
+     80.26,
+     42.82
+    ],
+    [
+     80.55,
+     42.88
+    ],
+    [
+     80.52,
+     42.93
+    ],
+    [
+     80.37,
+     42.98
+    ],
+    [
+     80.37,
+     43.03
+    ],
+    [
+     80.62,
+     43.13
+    ],
+    [
+     80.73,
+     43.1
+    ],
+    [
+     80.79,
+     43.15
+    ],
+    [
+     80.75,
+     43.28
+    ],
+    [
+     80.64,
+     43.33
+    ],
+    [
+     80.71,
+     43.46
+    ],
+    [
+     80.35,
+     44.1
+    ],
+    [
+     80.38,
+     44.62
+    ],
+    [
+     80.5,
+     44.71
+    ],
+    [
+     79.87,
+     44.85
+    ],
+    [
+     80,
+     44.99
+    ],
+    [
+     80.8,
+     45.15
+    ],
+    [
+     81.77,
+     45.31
+    ],
+    [
+     81.79,
+     45.21
+    ],
+    [
+     81.88,
+     45.17
+    ],
+    [
+     82.29,
+     45.23
+    ],
+    [
+     82.43,
+     45.14
+    ],
+    [
+     82.54,
+     45.12
+    ],
+    [
+     82.63,
+     45.42
+    ],
+    [
+     82.51,
+     45.47
+    ],
+    [
+     82.33,
+     45.49
+    ],
+    [
+     82.3,
+     45.58
+    ],
+    [
+     82.49,
+     45.9
+    ],
+    [
+     82.736,
+     46.5
+    ],
+    [
+     71.881,
+     46.5
+    ]
+   ]
+  },
+  {
+   "id": "UAII:SIGMET:2:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UAII",
+   "firName": "UAII SHYMKENT",
+   "mwo": "UAII",
+   "series": "2",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "NE",
+   "spd": 10,
+   "raw": "WSKZ31 UAII 030456 UAII SIGMET 2 VALID 030500/030900 UAII- UAII SHYMKENT FIR SEV ICE (FZRA) FCST E OF E066 SFC/10000FT MOV NE 20KMH NC=",
+   "poly": [
+    [
+     66,
+     46.688
+    ],
+    [
+     66.21,
+     46.62
+    ],
+    [
+     67.89,
+     45.98
+    ],
+    [
+     69.42,
+     45.41
+    ],
+    [
+     70.59,
+     45.25
+    ],
+    [
+     71.93,
+     45.07
+    ],
+    [
+     74.92,
+     44.26
+    ],
+    [
+     74.16,
+     43.75
+    ],
+    [
+     74.29,
+     43.21
+    ],
+    [
+     74.04,
+     43.18
+    ],
+    [
+     73.59,
+     43.04
+    ],
+    [
+     73.49,
+     42.89
+    ],
+    [
+     73.5,
+     42.79
+    ],
+    [
+     73.41,
+     42.59
+    ],
+    [
+     73.51,
+     42.4
+    ],
+    [
+     73.33,
+     42.43
+    ],
+    [
+     73.12,
+     42.55
+    ],
+    [
+     72.91,
+     42.54
+    ],
+    [
+     72.76,
+     42.64
+    ],
+    [
+     72.29,
+     42.75
+    ],
+    [
+     71.83,
+     42.83
+    ],
+    [
+     71.41,
+     42.79
+    ],
+    [
+     71.22,
+     42.72
+    ],
+    [
+     70.91,
+     42.39
+    ],
+    [
+     70.97,
+     42.23
+    ],
+    [
+     70.57,
+     42.03
+    ],
+    [
+     70.49,
+     42.12
+    ],
+    [
+     70.1,
+     41.8
+    ],
+    [
+     69.62,
+     41.67
+    ],
+    [
+     69.05,
+     41.36
+    ],
+    [
+     69.04,
+     41.21
+    ],
+    [
+     68.58,
+     40.91
+    ],
+    [
+     68.61,
+     40.61
+    ],
+    [
+     68.46,
+     40.58
+    ],
+    [
+     68.27,
+     40.66
+    ],
+    [
+     68,
+     40.81
+    ],
+    [
+     68.12,
+     40.97
+    ],
+    [
+     67.94,
+     41.2
+    ],
+    [
+     67.75,
+     41.18
+    ],
+    [
+     66.82,
+     41.14
+    ],
+    [
+     66.69,
+     41.2
+    ],
+    [
+     66.57,
+     41.64
+    ],
+    [
+     66.5,
+     41.99
+    ],
+    [
+     66.01,
+     42
+    ],
+    [
+     66.01,
+     42.4
+    ],
+    [
+     66.05,
+     42.44
+    ],
+    [
+     66.1,
+     42.99
+    ],
+    [
+     66,
+     42.953
+    ],
+    [
+     66,
+     46.688
+    ]
+   ]
+  },
+  {
+   "id": "UHMM:SIGMET:M03:2026-12-03T08:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UHMM",
+   "firName": "UHMM MAGADAN",
+   "mwo": "RUMG",
+   "series": "M03",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T08:00:00.000Z",
+   "to": "2026-12-03T12:00:00.000Z",
+   "base": 0,
+   "top": 15000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSRA31 RUMG 030630 UHMM SIGMET M03 VALID 030800/031200 UHMM- UHMM MAGADAN FIR SEV TURB FCST WI N6730 E17650 - N6700 E17900 - N6705 W17600 - N6700 W16858 - N6500 W16858 - N6403 W17212 - N6120 W17745 - N6131 E18000 - N6150 E17445 - N6220 E17300 - N6400 E17300 - N6633 E17100 - N6729 E17100 - N6730 E17650 SFC/FL150 STNR NC=",
+   "poly": [
+    [
+     176.8333,
+     67.5
+    ],
+    [
+     179,
+     67
+    ],
+    [
+     -176,
+     67.0833
+    ],
+    [
+     -168.9667,
+     67
+    ],
+    [
+     -168.9667,
+     65
+    ],
+    [
+     -172.2,
+     64.05
+    ],
+    [
+     -177.75,
+     61.3333
+    ],
+    [
+     180,
+     61.5167
+    ],
+    [
+     174.75,
+     61.8333
+    ],
+    [
+     173,
+     62.3333
+    ],
+    [
+     173,
+     64
+    ],
+    [
+     171,
+     66.55
+    ],
+    [
+     171,
+     67.4833
+    ],
+    [
+     176.8333,
+     67.5
+    ]
+   ]
+  },
+  {
+   "id": "UHMM:SIGMET:M04:2026-12-03T08:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UHMM",
+   "firName": "UHMM MAGADAN",
+   "mwo": "RUMG",
+   "series": "M04",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T08:00:00.000Z",
+   "to": "2026-12-03T12:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSRA31 RUMG 030635 UHMM SIGMET M04 VALID 030800/031200 UHMM- UHMM MAGADAN FIR SEV ICE FCST WI N6705 W17600 - N6704 W17300 - N6700 W16858 - N6500 W16858 - N6403 W17212 - N6120 W17745 - N6131 E18000 - N6150 E17445 - N6220 E17300 - N6400 E17300 - N6400 E18000 - N6500 E18000 - N6600 E17900 - N6700 E17900 - N6705 W17600 SFC/FL100 STNR NC=",
+   "poly": [
+    [
+     -176,
+     67.0833
+    ],
+    [
+     -173,
+     67.0667
+    ],
+    [
+     -168.9667,
+     67
+    ],
+    [
+     -168.9667,
+     65
+    ],
+    [
+     -172.2,
+     64.05
+    ],
+    [
+     -177.75,
+     61.3333
+    ],
+    [
+     180,
+     61.5167
+    ],
+    [
+     174.75,
+     61.8333
+    ],
+    [
+     173,
+     62.3333
+    ],
+    [
+     173,
+     64
+    ],
+    [
+     180,
+     64
+    ],
+    [
+     180,
+     65
+    ],
+    [
+     179,
+     66
+    ],
+    [
+     179,
+     67
+    ],
+    [
+     -176,
+     67.0833
+    ]
+   ]
+  },
+  {
+   "id": "ULLL:SIGMET:3:2026-12-03T06:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "ULLL",
+   "firName": "ULLL SANKT-PETERBURG",
+   "mwo": "RUSP",
+   "series": "3",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "SE",
+   "spd": 10,
+   "raw": "WSRS31 RUSP 030456 ULLL SIGMET 3 VALID 030600/030900 ULLI- ULLL SANKT-PETERBURG FIR SEV ICE (FZRA) FCST WI N6839 E04309 - N6822 E04730 - N6706 E04541 - N6503 E05024 - N6226 E04618 - N6058 E04812 - N6054 E03528 - N6123 E02931 - N6250 E03149 - N6612 E03004 - N6604 E04036 - N6839 E04309 SFC/FL100 MOV SE 20KMH NC=",
+   "poly": [
+    [
+     43.15,
+     68.65
+    ],
+    [
+     47.5,
+     68.367
+    ],
+    [
+     45.683,
+     67.1
+    ],
+    [
+     50.4,
+     65.05
+    ],
+    [
+     46.3,
+     62.433
+    ],
+    [
+     48.2,
+     60.967
+    ],
+    [
+     35.467,
+     60.9
+    ],
+    [
+     29.517,
+     61.383
+    ],
+    [
+     31.817,
+     62.833
+    ],
+    [
+     30.067,
+     66.2
+    ],
+    [
+     40.6,
+     66.067
+    ],
+    [
+     43.15,
+     68.65
+    ]
+   ]
+  },
+  {
+   "id": "ULLL:SIGMET:4:2026-12-03T06:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "ULLL",
+   "firName": "ULLL SANKT-PETERBURG",
+   "mwo": "RUSP",
+   "series": "4",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "SE",
+   "spd": 10,
+   "raw": "WSRS31 RUSP 030458 ULLL SIGMET 4 VALID 030600/030900 ULLI- ULLL SANKT-PETERBURG FIR SEV ICE (FZRA) FCST WI N6112 E03307 - N6101 E03527 - N5835 E03549 - N5812 E03433 - N5740 E03317 - N5831 E02955 - N5949 E03154 - N6112 E03307 SFC/FL100 MOV SE 20KMH NC=",
+   "poly": [
+    [
+     33.801,
+     57.885
+    ],
+    [
+     33.89,
+     58
+    ],
+    [
+     35.814,
+     58.598
+    ],
+    [
+     35.45,
+     61.017
+    ],
+    [
+     33.117,
+     61.2
+    ],
+    [
+     31.9,
+     59.817
+    ],
+    [
+     29.917,
+     58.517
+    ],
+    [
+     33.283,
+     57.667
+    ],
+    [
+     33.801,
+     57.885
+    ]
+   ]
+  },
+  {
+   "id": "ULLL:SIGMET:5:2026-12-03T06:29:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "ULLL",
+   "firName": "ULLL SANKT-PETERBURG",
+   "mwo": "RUSP",
+   "series": "5",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T06:29:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "SE",
+   "spd": 10,
+   "raw": "WSRS31 RUSP 030629 ULLL SIGMET 5 VALID 030629/030900 ULLI- ULLL SANKT-PETERBURG FIR SEV ICE (FZRA) OBS SE OF LINE N5740 E03317 - N5832 E02954 - N5655 E02954 - N5654 E02741 SFC/FL100 MOV SE 20KMH NC=",
+   "poly": [
+    [
+     27.683,
+     56.849
+    ],
+    [
+     27.8,
+     56.87
+    ],
+    [
+     27.92,
+     56.81
+    ],
+    [
+     27.87,
+     56.74
+    ],
+    [
+     27.98,
+     56.69
+    ],
+    [
+     28.01,
+     56.59
+    ],
+    [
+     28.13,
+     56.55
+    ],
+    [
+     28.22,
+     56.27
+    ],
+    [
+     28.15,
+     56.14
+    ],
+    [
+     28.29,
+     56.05
+    ],
+    [
+     28.39,
+     56.09
+    ],
+    [
+     28.59,
+     56.09
+    ],
+    [
+     28.73,
+     55.95
+    ],
+    [
+     29.03,
+     56.02
+    ],
+    [
+     29.4,
+     55.95
+    ],
+    [
+     29.34,
+     55.79
+    ],
+    [
+     29.48,
+     55.68
+    ],
+    [
+     29.91,
+     55.84
+    ],
+    [
+     30.31,
+     55.82
+    ],
+    [
+     30.59,
+     55.72
+    ],
+    [
+     30.74,
+     55.59
+    ],
+    [
+     30.91,
+     55.57
+    ],
+    [
+     31.15,
+     56.97
+    ],
+    [
+     32.34,
+     57.22
+    ],
+    [
+     33.283,
+     57.655
+    ],
+    [
+     33.283,
+     57.667
+    ],
+    [
+     29.9,
+     58.533
+    ],
+    [
+     29.9,
+     56.917
+    ],
+    [
+     27.683,
+     56.9
+    ],
+    [
+     27.683,
+     56.849
+    ]
+   ]
+  },
+  {
+   "id": "ULLL:SIGMET:6:2026-12-03T06:41:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "ULLL",
+   "firName": "ULLL SANKT-PETERBURG",
+   "mwo": "RUSP",
+   "series": "6",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T06:41:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 0,
+   "top": 15000,
+   "dir": "SE",
+   "spd": 10,
+   "raw": "WSRS31 RUSP 030641 ULLL SIGMET 6 VALID 030641/031000 ULLI- ULLL SANKT-PETERBURG FIR SEV ICE (FZRA) OBS W OF LINE N7133 E03205 - N6841 E04316 - N6603 E04034 - N6611 E02951 SFC/FL150 MOV SE 20KMH NC=",
+   "poly": [
+    [
+     32.08,
+     71.55
+    ],
+    [
+     32.08,
+     70.17
+    ],
+    [
+     31.13,
+     70
+    ],
+    [
+     30.82,
+     69.79
+    ],
+    [
+     30.97,
+     69.66
+    ],
+    [
+     30.91,
+     69.53
+    ],
+    [
+     30.58,
+     69.54
+    ],
+    [
+     30.18,
+     69.67
+    ],
+    [
+     30.12,
+     69.52
+    ],
+    [
+     29.98,
+     69.41
+    ],
+    [
+     29.82,
+     69.42
+    ],
+    [
+     29.57,
+     69.32
+    ],
+    [
+     29.33,
+     69.28
+    ],
+    [
+     29.14,
+     69.05
+    ],
+    [
+     28.95,
+     69.03
+    ],
+    [
+     28.46,
+     68.9
+    ],
+    [
+     28.8,
+     68.84
+    ],
+    [
+     28.73,
+     68.74
+    ],
+    [
+     28.45,
+     68.51
+    ],
+    [
+     28.69,
+     68.18
+    ],
+    [
+     29.36,
+     68.06
+    ],
+    [
+     29.62,
+     67.8
+    ],
+    [
+     30.01,
+     67.68
+    ],
+    [
+     29.93,
+     67.53
+    ],
+    [
+     29.1,
+     66.99
+    ],
+    [
+     29.09,
+     66.84
+    ],
+    [
+     29.56,
+     66.4
+    ],
+    [
+     29.804,
+     66.183
+    ],
+    [
+     29.85,
+     66.183
+    ],
+    [
+     40.567,
+     66.05
+    ],
+    [
+     43.267,
+     68.683
+    ],
+    [
+     32.083,
+     71.55
+    ],
+    [
+     32.08,
+     71.55
+    ]
+   ]
+  },
+  {
+   "id": "UMMV:SIGMET:3:2026-12-03T06:16:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UMMV",
+   "firName": "UMMV MINSK",
+   "mwo": "UMMS",
+   "series": "3",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T06:16:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 8000,
+   "dir": "SE",
+   "spd": 16,
+   "raw": "WSBY31 UMMS 030616 UMMV SIGMET 3 VALID 030616/030900 UMMS- UMMV MINSK FIR SEV ICE FCST ENTIRE FIR SFC/FL080 MOV SE 30KMH NC=",
+   "poly": [
+    [
+     23.49,
+     53.94
+    ],
+    [
+     23.59,
+     53.61
+    ],
+    [
+     23.8,
+     53.24
+    ],
+    [
+     23.89,
+     53.15
+    ],
+    [
+     23.93,
+     52.72
+    ],
+    [
+     23.76,
+     52.62
+    ],
+    [
+     23.54,
+     52.58
+    ],
+    [
+     23.39,
+     52.51
+    ],
+    [
+     23.17,
+     52.29
+    ],
+    [
+     23.19,
+     52.24
+    ],
+    [
+     23.46,
+     52.18
+    ],
+    [
+     23.68,
+     52.06
+    ],
+    [
+     23.56,
+     51.75
+    ],
+    [
+     23.54,
+     51.61
+    ],
+    [
+     23.61,
+     51.52
+    ],
+    [
+     23.63,
+     51.63
+    ],
+    [
+     23.85,
+     51.63
+    ],
+    [
+     23.97,
+     51.59
+    ],
+    [
+     24.27,
+     51.74
+    ],
+    [
+     24.35,
+     51.88
+    ],
+    [
+     24.93,
+     51.89
+    ],
+    [
+     25.24,
+     51.97
+    ],
+    [
+     25.41,
+     51.92
+    ],
+    [
+     26.02,
+     51.91
+    ],
+    [
+     26.34,
+     51.86
+    ],
+    [
+     26.48,
+     51.8
+    ],
+    [
+     26.69,
+     51.81
+    ],
+    [
+     26.93,
+     51.73
+    ],
+    [
+     27.2,
+     51.78
+    ],
+    [
+     27.25,
+     51.59
+    ],
+    [
+     27.54,
+     51.62
+    ],
+    [
+     27.7,
+     51.58
+    ],
+    [
+     27.74,
+     51.47
+    ],
+    [
+     27.83,
+     51.61
+    ],
+    [
+     28.05,
+     51.56
+    ],
+    [
+     28.25,
+     51.67
+    ],
+    [
+     28.38,
+     51.55
+    ],
+    [
+     28.61,
+     51.54
+    ],
+    [
+     28.71,
+     51.43
+    ],
+    [
+     28.84,
+     51.58
+    ],
+    [
+     28.99,
+     51.59
+    ],
+    [
+     29.12,
+     51.64
+    ],
+    [
+     29.32,
+     51.37
+    ],
+    [
+     29.76,
+     51.52
+    ],
+    [
+     29.79,
+     51.45
+    ],
+    [
+     30.21,
+     51.51
+    ],
+    [
+     30.51,
+     51.25
+    ],
+    [
+     30.65,
+     51.36
+    ],
+    [
+     30.53,
+     51.67
+    ],
+    [
+     30.95,
+     52.08
+    ],
+    [
+     31.12,
+     52.11
+    ],
+    [
+     31.26,
+     52.05
+    ],
+    [
+     31.36,
+     52.11
+    ],
+    [
+     31.76,
+     52.1
+    ],
+    [
+     31.62,
+     52.3
+    ],
+    [
+     31.51,
+     52.67
+    ],
+    [
+     31.59,
+     52.81
+    ],
+    [
+     31.26,
+     53.02
+    ],
+    [
+     31.42,
+     53.2
+    ],
+    [
+     31.67,
+     53.2
+    ],
+    [
+     31.91,
+     53.1
+    ],
+    [
+     32.2,
+     53.1
+    ],
+    [
+     32.3,
+     53.14
+    ],
+    [
+     32.62,
+     53.33
+    ],
+    [
+     32.72,
+     53.33
+    ],
+    [
+     32.72,
+     53.44
+    ],
+    [
+     32.43,
+     53.56
+    ],
+    [
+     32.42,
+     53.72
+    ],
+    [
+     32.03,
+     53.8
+    ],
+    [
+     31.74,
+     53.79
+    ],
+    [
+     31.85,
+     53.99
+    ],
+    [
+     31.75,
+     54.09
+    ],
+    [
+     31.31,
+     54.25
+    ],
+    [
+     31.23,
+     54.43
+    ],
+    [
+     31.07,
+     54.5
+    ],
+    [
+     31.17,
+     54.62
+    ],
+    [
+     30.77,
+     54.79
+    ],
+    [
+     30.82,
+     54.92
+    ],
+    [
+     31.01,
+     55.02
+    ],
+    [
+     30.99,
+     55.13
+    ],
+    [
+     30.81,
+     55.27
+    ],
+    [
+     30.92,
+     55.39
+    ],
+    [
+     30.91,
+     55.57
+    ],
+    [
+     30.74,
+     55.59
+    ],
+    [
+     30.59,
+     55.72
+    ],
+    [
+     30.31,
+     55.82
+    ],
+    [
+     29.91,
+     55.84
+    ],
+    [
+     29.48,
+     55.68
+    ],
+    [
+     29.34,
+     55.79
+    ],
+    [
+     29.4,
+     55.95
+    ],
+    [
+     29.03,
+     56.02
+    ],
+    [
+     28.73,
+     55.95
+    ],
+    [
+     28.59,
+     56.09
+    ],
+    [
+     28.39,
+     56.09
+    ],
+    [
+     28.29,
+     56.05
+    ],
+    [
+     28.15,
+     56.14
+    ],
+    [
+     27.94,
+     56.11
+    ],
+    [
+     27.63,
+     55.9
+    ],
+    [
+     27.59,
+     55.79
+    ],
+    [
+     27.35,
+     55.83
+    ],
+    [
+     27.26,
+     55.79
+    ],
+    [
+     27.11,
+     55.84
+    ],
+    [
+     26.98,
+     55.83
+    ],
+    [
+     26.84,
+     55.72
+    ],
+    [
+     26.59,
+     55.67
+    ],
+    [
+     26.6,
+     55.57
+    ],
+    [
+     26.45,
+     55.34
+    ],
+    [
+     26.77,
+     55.3
+    ],
+    [
+     26.6,
+     55.12
+    ],
+    [
+     26.26,
+     55.14
+    ],
+    [
+     26.17,
+     54.99
+    ],
+    [
+     25.87,
+     54.94
+    ],
+    [
+     25.72,
+     54.78
+    ],
+    [
+     25.73,
+     54.55
+    ],
+    [
+     25.63,
+     54.51
+    ],
+    [
+     25.53,
+     54.32
+    ],
+    [
+     25.7,
+     54.32
+    ],
+    [
+     25.79,
+     54.24
+    ],
+    [
+     25.74,
+     54.15
+    ],
+    [
+     25.52,
+     54.14
+    ],
+    [
+     25.55,
+     54.23
+    ],
+    [
+     25.21,
+     54.26
+    ],
+    [
+     25.16,
+     54.18
+    ],
+    [
+     25.03,
+     54.13
+    ],
+    [
+     24.9,
+     54.15
+    ],
+    [
+     24.78,
+     54.1
+    ],
+    [
+     24.81,
+     53.98
+    ],
+    [
+     24.58,
+     53.98
+    ],
+    [
+     24.38,
+     53.89
+    ],
+    [
+     24.26,
+     53.89
+    ],
+    [
+     24.17,
+     53.96
+    ],
+    [
+     23.92,
+     53.95
+    ],
+    [
+     23.63,
+     53.9
+    ],
+    [
+     23.49,
+     53.94
+    ]
+   ]
+  },
+  {
+   "id": "UNKL:SIGMET:1:2026-12-03T06:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UNKL",
+   "firName": "UNKL KRASNOYARSK",
+   "mwo": "RUKR",
+   "series": "1",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 10000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSRA31 RUKR 030557 UNKL SIGMET 1 VALID 030600/030900 UNKL- UNKL KRASNOYARSK FIR SEV ICE FCST WI N6833 E08320 - N6806 E08600 - N6633 E08247 - N6801 E08052 - N6833 E08320 SFC/FL100 STNR NC=",
+   "poly": [
+    [
+     80.926,
+     68.029
+    ],
+    [
+     81.75,
+     67.4
+    ],
+    [
+     82.8,
+     66.56
+    ],
+    [
+     82.801,
+     66.559
+    ],
+    [
+     86,
+     68.1
+    ],
+    [
+     83.333,
+     68.55
+    ],
+    [
+     80.926,
+     68.029
+    ]
+   ]
+  },
+  {
+   "id": "USTV:SIGMET:1:2026-12-03T05:20:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "USTV",
+   "firName": "USTV TYUMEN",
+   "mwo": "RUOM",
+   "series": "1",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T05:20:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 5000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSRA32 RUOM 030514 USTV SIGMET 1 VALID 030520/030900 USTR- USTV TYUMEN FIR SEV ICE FCST E OF LINE N7000 E07910 - N6943 E07454 - N6231 E07344 - N6327 E08448 SFC/FL050 STNR NC=",
+   "poly": [
+    [
+     84.8,
+     63.45
+    ],
+    [
+     84.26,
+     64.33
+    ],
+    [
+     83.61,
+     65.36
+    ],
+    [
+     82.8,
+     66.56
+    ],
+    [
+     81.75,
+     67.4
+    ],
+    [
+     80.1,
+     68.66
+    ],
+    [
+     79.36,
+     69.69
+    ],
+    [
+     79.155,
+     69.999
+    ],
+    [
+     74.9,
+     69.717
+    ],
+    [
+     73.733,
+     62.517
+    ],
+    [
+     84.8,
+     63.45
+    ]
+   ]
+  },
+  {
+   "id": "USTV:SIGMET:2:2026-12-03T06:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "USTV",
+   "firName": "USTV TYUMEN",
+   "mwo": "RUOM",
+   "series": "2",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T06:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 5000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSRA32 RUOM 030559 USTV SIGMET 2 VALID 030600/030900 USTR- USTV TYUMEN FIR SEV ICE FCST WI N6943 E07454 - N6338 E07344 - N6620 E06900 - N6923 E07020 - N6943 E07454 SFC/FL050 STNR NC=",
+   "poly": [
+    [
+     74.9,
+     69.717
+    ],
+    [
+     73.733,
+     63.633
+    ],
+    [
+     69,
+     66.333
+    ],
+    [
+     70.333,
+     69.383
+    ],
+    [
+     74.9,
+     69.717
+    ]
+   ]
+  },
+  {
+   "id": "UUWV:SIGMET:2:2026-12-03T07:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "UUWV",
+   "firName": "UUWV MOSCOW",
+   "mwo": "RUMA",
+   "series": "2",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing (freezing rain)",
+   "cat": "ice",
+   "from": "2026-12-03T07:00:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": 0,
+   "top": 17000,
+   "dir": "SE",
+   "spd": 16,
+   "raw": "WSRS31 RUMA 030633 UUWV SIGMET 2 VALID 030700/031000 UUWV- UUWV MOSCOW FIR SEV ICE (FZRA) FCST N OF N52 AND W OF E037 SFC/FL170 MOV SE 30KMH NC=",
+   "poly": [
+    [
+     37,
+     58.647
+    ],
+    [
+     35.82,
+     58.6
+    ],
+    [
+     33.89,
+     58
+    ],
+    [
+     33.72,
+     57.78
+    ],
+    [
+     33.36,
+     57.69
+    ],
+    [
+     32.34,
+     57.22
+    ],
+    [
+     31.15,
+     56.97
+    ],
+    [
+     30.91,
+     55.57
+    ],
+    [
+     30.92,
+     55.39
+    ],
+    [
+     30.81,
+     55.27
+    ],
+    [
+     30.99,
+     55.13
+    ],
+    [
+     31.01,
+     55.02
+    ],
+    [
+     30.82,
+     54.92
+    ],
+    [
+     30.77,
+     54.79
+    ],
+    [
+     31.17,
+     54.62
+    ],
+    [
+     31.07,
+     54.5
+    ],
+    [
+     31.23,
+     54.43
+    ],
+    [
+     31.31,
+     54.25
+    ],
+    [
+     31.75,
+     54.09
+    ],
+    [
+     31.85,
+     53.99
+    ],
+    [
+     31.74,
+     53.79
+    ],
+    [
+     32.03,
+     53.8
+    ],
+    [
+     32.42,
+     53.72
+    ],
+    [
+     32.43,
+     53.56
+    ],
+    [
+     32.72,
+     53.44
+    ],
+    [
+     32.72,
+     53.33
+    ],
+    [
+     32.62,
+     53.33
+    ],
+    [
+     32.3,
+     53.14
+    ],
+    [
+     32.2,
+     53.1
+    ],
+    [
+     31.91,
+     53.1
+    ],
+    [
+     31.67,
+     53.2
+    ],
+    [
+     31.42,
+     53.2
+    ],
+    [
+     31.26,
+     53.02
+    ],
+    [
+     31.59,
+     52.81
+    ],
+    [
+     31.51,
+     52.67
+    ],
+    [
+     31.62,
+     52.3
+    ],
+    [
+     31.76,
+     52.1
+    ],
+    [
+     32.08,
+     52.05
+    ],
+    [
+     32.3,
+     52.12
+    ],
+    [
+     32.39,
+     52.33
+    ],
+    [
+     32.89,
+     52.24
+    ],
+    [
+     33.25,
+     52.38
+    ],
+    [
+     33.53,
+     52.29
+    ],
+    [
+     33.81,
+     52.35
+    ],
+    [
+     34.07,
+     52.15
+    ],
+    [
+     34.07,
+     52.02
+    ],
+    [
+     34.102,
+     52
+    ],
+    [
+     37,
+     52
+    ],
+    [
+     37,
+     58.647
+    ]
+   ]
+  },
+  {
+   "id": "VCCF:SIGMET:B01:2026-12-03T08:15:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "VCCF",
+   "firName": "VCCF COLOMBO",
+   "mwo": "VCBI",
+   "series": "B01",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:15:00.000Z",
+   "to": "2026-12-03T12:15:00.000Z",
+   "base": null,
+   "top": 49000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSSB31 VCBI 030815 VCCF SIGMET B01 VALID 030815/031215 VCBI- VCCF COLOMBO FIR EMBD TS OBS WI N0802 E08025 - N0839 E08100 - N0747 E08146 - N0625 E08140 - N0540 E08016 - N0802 E08025 TOP FL490 STNR NC=",
+   "poly": [
+    [
+     80.417,
+     8.033
+    ],
+    [
+     81,
+     8.65
+    ],
+    [
+     81.767,
+     7.783
+    ],
+    [
+     81.667,
+     6.417
+    ],
+    [
+     80.267,
+     5.667
+    ],
+    [
+     80.417,
+     8.033
+    ]
+   ]
+  },
+  {
+   "id": "VOMF:SIGMET:02:2026-12-03T07:05:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "VOMF",
+   "firName": "VOMF CHENNAI",
+   "mwo": "VOMM",
+   "series": "02",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:05:00.000Z",
+   "to": "2026-12-03T11:05:00.000Z",
+   "base": null,
+   "top": 46000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSIN31 VOMM 030645 VOMF SIGMET 02 VALID 030705/031105 VOMM- VOMF CHENNAI FIR EMBD TS FCST WI N0605 E09347 - N0603 E09158 - N0714 E08905 - N1028 E09031 - N0855 E09400 - N0650 E09413 - N0605 E09347 TOP FL460 STNR NC=",
+   "poly": [
+    [
+     93.783,
+     6.083
+    ],
+    [
+     91.967,
+     6.05
+    ],
+    [
+     89.083,
+     7.233
+    ],
+    [
+     90.517,
+     10.467
+    ],
+    [
+     94,
+     8.917
+    ],
+    [
+     94.217,
+     6.833
+    ],
+    [
+     93.783,
+     6.083
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:04:2026-12-03T04:35:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "04",
+   "hazard": "VA",
+   "qual": "ERUPTION MT SEMERU",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T04:35:00.000Z",
+   "to": "2026-12-03T10:35:00.000Z",
+   "base": 0,
+   "top": 15000,
+   "dir": "NW",
+   "spd": 10,
+   "raw": "WVID21 WAAA 030435 WAAF SIGMET 04 VALID 030435/031035 WAAA- WAAF UJUNG PANDANG FIR VA ERUPTION MT SEMERU PSN S0806 E11255 VA CLD OBS AT 0410Z WI S0811 E11257 - S0808 E11215 - S0746 E11214 - S0731 E11230 - S0732 E11258 - S0805 E11302 - S0811 E11257 SFC/FL150 MOV NW 10KT NC=",
+   "poly": [
+    [
+     112.95,
+     -8.183
+    ],
+    [
+     112.25,
+     -8.133
+    ],
+    [
+     112.233,
+     -7.767
+    ],
+    [
+     112.5,
+     -7.517
+    ],
+    [
+     112.967,
+     -7.533
+    ],
+    [
+     113.033,
+     -8.083
+    ],
+    [
+     112.95,
+     -8.183
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:05:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "05",
+   "hazard": "VA",
+   "qual": "ERUPTION MT IBU",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T11:00:00.000Z",
+   "base": 0,
+   "top": 7000,
+   "dir": "NE",
+   "spd": 10,
+   "raw": "WVID21 WAAA 030500 WAAF SIGMET 05 VALID 030500/031100 WAAA- WAAF UJUNG PANDANG FIR VA ERUPTION MT IBU PSN N0129 E12738 VA CLD OBS AT 0440Z WI N0125 E12737 - N0129 E12733 - N0152 E12744 - N0151 E12758 - N0134 E12804 - N0125 E12737 SFC/FL070 MOV NE 10KT NC=",
+   "poly": [
+    [
+     127.617,
+     1.417
+    ],
+    [
+     127.55,
+     1.483
+    ],
+    [
+     127.733,
+     1.867
+    ],
+    [
+     127.967,
+     1.85
+    ],
+    [
+     128.067,
+     1.567
+    ],
+    [
+     127.617,
+     1.417
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:06:2026-12-03T05:39:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "06",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:39:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 52000,
+   "dir": "SSW",
+   "spd": 5,
+   "raw": "WSID21 WAAA 030539 WAAF SIGMET 06 VALID 030539/030900 WAAA- WAAF UJUNG PANDANG FIR EMBD TS OBS WI S0414 E11556 - S0443 E11433 - S0312 E11023 - S0300 E11023 - S0203 E11106 - S0011 E11754 - S0414 E11556 TOP FL520 MOV SSW 05KT NC=",
+   "poly": [
+    [
+     110.383,
+     -3.016
+    ],
+    [
+     111.125,
+     -2.043
+    ],
+    [
+     117.9,
+     -0.183
+    ],
+    [
+     115.933,
+     -4.233
+    ],
+    [
+     114.55,
+     -4.717
+    ],
+    [
+     110.383,
+     -3.2
+    ],
+    [
+     110.383,
+     -3.016
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:07:2026-12-03T05:41:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "07",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:41:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 53000,
+   "dir": "W",
+   "spd": 5,
+   "raw": "WSID21 WAAA 030541 WAAF SIGMET 07 VALID 030541/030900 WAAA- WAAF UJUNG PANDANG FIR EMBD TS OBS WI S0614 E14100 - S0420 E13738 - S0343 E13736 - S0227 E14100 - S0614 E14100 TOP FL530 MOV W 05KT INTSF=",
+   "poly": [
+    [
+     141,
+     -6.233
+    ],
+    [
+     137.633,
+     -4.333
+    ],
+    [
+     137.6,
+     -3.717
+    ],
+    [
+     141,
+     -2.45
+    ],
+    [
+     141,
+     -6.233
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:08:2026-12-03T06:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "08",
+   "hazard": "VA",
+   "qual": "ERUPTION MT DUKONO",
+   "label": "Volcanic ash",
+   "cat": "va",
+   "from": "2026-12-03T06:30:00.000Z",
+   "to": "2026-12-03T12:30:00.000Z",
+   "base": 0,
+   "top": 7000,
+   "dir": "NE",
+   "spd": 10,
+   "raw": "WVID21 WAAA 030630 WAAF SIGMET 08 VALID 030630/031230 WAAA- WAAF UJUNG PANDANG FIR VA ERUPTION MT DUKONO PSN N0142 E12754 VA CLD OBS AT 0610Z WI N0135 E12754 - N0141 E12744 - N0235 E12753 - N0235 E12828 - N0208 E12853 - N0135 E12754 SFC/FL070 MOV NE 10KT NC=",
+   "poly": [
+    [
+     127.9,
+     1.583
+    ],
+    [
+     127.733,
+     1.683
+    ],
+    [
+     127.883,
+     2.583
+    ],
+    [
+     128.467,
+     2.583
+    ],
+    [
+     128.883,
+     2.133
+    ],
+    [
+     127.9,
+     1.583
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:09:2026-12-03T08:33:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "09",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:33:00.000Z",
+   "to": "2026-12-03T12:33:00.000Z",
+   "base": null,
+   "top": 52000,
+   "dir": "W",
+   "spd": 10,
+   "raw": "WSID21 WAAA 030833 WAAF SIGMET 09 VALID 030833/031233 WAAA- WAAF UJUNG PANDANG FIR EMBD TS OBS WI S0008 E13232 - S0028 E13341 - S0206 E13311 - S0146 E13111 - S0106 E13055 - S0008 E13232 TOP FL520 MOV W 10KT INTSF=",
+   "poly": [
+    [
+     132.533,
+     -0.133
+    ],
+    [
+     133.683,
+     -0.467
+    ],
+    [
+     133.183,
+     -2.1
+    ],
+    [
+     131.183,
+     -1.767
+    ],
+    [
+     130.917,
+     -1.1
+    ],
+    [
+     132.533,
+     -0.133
+    ]
+   ]
+  },
+  {
+   "id": "WAAF:SIGMET:10:2026-12-03T08:40:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WAAF",
+   "firName": "WAAF UJUNG PANDANG",
+   "mwo": "WAAA",
+   "series": "10",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:40:00.000Z",
+   "to": "2026-12-03T12:00:00.000Z",
+   "base": null,
+   "top": 50000,
+   "dir": "SW",
+   "spd": 5,
+   "raw": "WSID21 WAAA 030837 WAAF SIGMET 10 VALID 030840/031200 WAAA- WAAF UJUNG PANDANG FIR EMBD TS OBS WI N0035 E11411 - S0010 E11417 - S0058 E11316 - S0042 E11208 - N0110 E11333 - N0035 E11411 TOP FL500 MOV SW 05KT INTSF=",
+   "poly": [
+    [
+     112.146,
+     -0.703
+    ],
+    [
+     113.563,
+     1.155
+    ],
+    [
+     114.183,
+     0.583
+    ],
+    [
+     114.283,
+     -0.167
+    ],
+    [
+     113.267,
+     -0.967
+    ],
+    [
+     112.146,
+     -0.703
+    ]
+   ]
+  },
+  {
+   "id": "WBFC:SIGMET:5:2026-12-03T06:35:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WBFC",
+   "firName": "WBFC KOTA KINABALU",
+   "mwo": "WMKK",
+   "series": "5",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:35:00.000Z",
+   "to": "2026-12-03T09:35:00.000Z",
+   "base": null,
+   "top": 51000,
+   "dir": "W",
+   "spd": 0,
+   "raw": "WSMS31 WMKK 030632 WBFC SIGMET 5 VALID 030635/030935 WBKK- WBFC KOTA KINABALU FIR EMBD TS OBS WI N0118 E11437 - N0049 E11026 - N0159 E10838 - N0614 E11627 - N0416 E11615 - N0118 E11437 TOP FL510 MOV W INTSF=",
+   "poly": [
+    [
+     116.261,
+     4.379
+    ],
+    [
+     116.21,
+     4.38
+    ],
+    [
+     116.09,
+     4.28
+    ],
+    [
+     115.87,
+     4.32
+    ],
+    [
+     115.63,
+     4.08
+    ],
+    [
+     115.52,
+     3.03
+    ],
+    [
+     115.22,
+     3
+    ],
+    [
+     115.08,
+     2.74
+    ],
+    [
+     115.2,
+     2.51
+    ],
+    [
+     114.8,
+     2.25
+    ],
+    [
+     114.84,
+     1.96
+    ],
+    [
+     114.71,
+     1.84
+    ],
+    [
+     114.59,
+     1.46
+    ],
+    [
+     114.18,
+     1.48
+    ],
+    [
+     113.62,
+     1.23
+    ],
+    [
+     113.52,
+     1.31
+    ],
+    [
+     113.4,
+     1.29
+    ],
+    [
+     113.01,
+     1.43
+    ],
+    [
+     113.01,
+     1.55
+    ],
+    [
+     112.47,
+     1.57
+    ],
+    [
+     112.18,
+     1.45
+    ],
+    [
+     112.19,
+     1.38
+    ],
+    [
+     112.09,
+     1.14
+    ],
+    [
+     111.91,
+     1.11
+    ],
+    [
+     111.81,
+     1.01
+    ],
+    [
+     111.64,
+     1.03
+    ],
+    [
+     111.5,
+     0.96
+    ],
+    [
+     111.22,
+     1.07
+    ],
+    [
+     110.88,
+     1.01
+    ],
+    [
+     110.78,
+     0.91
+    ],
+    [
+     110.61,
+     0.89
+    ],
+    [
+     110.55,
+     0.85
+    ],
+    [
+     110.46,
+     0.88
+    ],
+    [
+     110.36,
+     0.98
+    ],
+    [
+     110.27,
+     0.99
+    ],
+    [
+     110.17,
+     1.17
+    ],
+    [
+     110.04,
+     1.25
+    ],
+    [
+     109.66,
+     1.6
+    ],
+    [
+     109.64,
+     1.78
+    ],
+    [
+     109.53,
+     1.84
+    ],
+    [
+     109.54,
+     1.92
+    ],
+    [
+     109.65,
+     2.08
+    ],
+    [
+     109.32,
+     1.93
+    ],
+    [
+     109.15,
+     1.649
+    ],
+    [
+     108.633,
+     1.983
+    ],
+    [
+     116.45,
+     6.233
+    ],
+    [
+     116.261,
+     4.379
+    ]
+   ]
+  },
+  {
+   "id": "WBFC:SIGMET:6:2026-12-03T08:35:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WBFC",
+   "firName": "WBFC KOTA KINABALU",
+   "mwo": "WMKK",
+   "series": "6",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:35:00.000Z",
+   "to": "2026-12-03T11:35:00.000Z",
+   "base": null,
+   "top": 47000,
+   "dir": "W",
+   "spd": 0,
+   "raw": "WSMS31 WMKK 030832 WBFC SIGMET 6 VALID 030835/031135 WBKK- WBFC KOTA KINABALU FIR EMBD TS OBS WI N0433 E11830 - N0358 E11758 - N0420 E11643 - N0454 E11656 - N0457 E11818 - N0433 E11830 TOP FL470 MOV W NC=",
+   "poly": [
+    [
+     116.731,
+     4.37
+    ],
+    [
+     117.23,
+     4.36
+    ],
+    [
+     117.89,
+     4
+    ],
+    [
+     117.997,
+     4
+    ],
+    [
+     118.5,
+     4.55
+    ],
+    [
+     118.3,
+     4.95
+    ],
+    [
+     116.933,
+     4.9
+    ],
+    [
+     116.731,
+     4.37
+    ]
+   ]
+  },
+  {
+   "id": "WIIF:SIGMET:02:2026-12-03T05:23:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WIIF",
+   "firName": "WIIF JAKARTA",
+   "mwo": "WIII",
+   "series": "02",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T05:23:00.000Z",
+   "to": "2026-12-03T09:20:00.000Z",
+   "base": null,
+   "top": 53000,
+   "dir": "WSW",
+   "spd": 10,
+   "raw": "WSID20 WIII 030523 WIIF SIGMET 02 VALID 030523/030920 WIII- WIIF JAKARTA FIR EMBD TS OBS WI S0455 E10451 - S0719 E10254 - S0615 E09854 - S0444 E09948 - S0455 E10451 TOP FL530 MOV WSW 10KT NC=",
+   "poly": [
+    [
+     104.85,
+     -4.917
+    ],
+    [
+     102.9,
+     -7.317
+    ],
+    [
+     98.9,
+     -6.25
+    ],
+    [
+     99.8,
+     -4.733
+    ],
+    [
+     104.85,
+     -4.917
+    ]
+   ]
+  },
+  {
+   "id": "WIIF:SIGMET:03:2026-12-03T08:40:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WIIF",
+   "firName": "WIIF JAKARTA",
+   "mwo": "WIII",
+   "series": "03",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:40:00.000Z",
+   "to": "2026-12-03T12:00:00.000Z",
+   "base": null,
+   "top": 50000,
+   "dir": "SW",
+   "spd": 5,
+   "raw": "WSID20 WIII 030837 WIIF SIGMET 03 VALID 030840/031200 WIII- WIIF JAKARTA FIR EMBD TS OBS WI S0042 E11206 - S0034 E11143 - N0036 E11152 - N0110 E11330 - S0042 E11206 TOP FL500 MOV SW 05KT INTSF=",
+   "poly": [
+    [
+     112.1,
+     -0.7
+    ],
+    [
+     111.717,
+     -0.567
+    ],
+    [
+     111.867,
+     0.6
+    ],
+    [
+     113.5,
+     1.167
+    ],
+    [
+     112.1,
+     -0.7
+    ]
+   ]
+  },
+  {
+   "id": "WIIF:SIGMET:04:2026-12-03T08:40:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WIIF",
+   "firName": "WIIF JAKARTA",
+   "mwo": "WIII",
+   "series": "04",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:40:00.000Z",
+   "to": "2026-12-03T12:40:00.000Z",
+   "base": null,
+   "top": 52000,
+   "dir": "WSW",
+   "spd": 5,
+   "raw": "WSID20 WIII 030840 WIIF SIGMET 04 VALID 030840/031240 WIII- WIIF JAKARTA FIR EMBD TS OBS WI S0238 E10834 - S0349 E10744 - S0344 E10422 - S0232 E10421 - S0130 E10537 - S0238 E10834 TOP FL520 MOV WSW 05KT NC=",
+   "poly": [
+    [
+     108.567,
+     -2.633
+    ],
+    [
+     107.733,
+     -3.817
+    ],
+    [
+     104.367,
+     -3.733
+    ],
+    [
+     104.35,
+     -2.533
+    ],
+    [
+     105.617,
+     -1.5
+    ],
+    [
+     108.567,
+     -2.633
+    ]
+   ]
+  },
+  {
+   "id": "WSJC:SIGMET:A03:2026-12-03T08:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "WSJC",
+   "firName": "WSJC SINGAPORE",
+   "mwo": "WSSS",
+   "series": "A03",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:00:00.000Z",
+   "to": "2026-12-03T10:00:00.000Z",
+   "base": null,
+   "top": 52000,
+   "dir": "W",
+   "spd": 10,
+   "raw": "WSSR20 WSSS 030755 WSJC SIGMET A03 VALID 030800/031000 WSSS- WSJC SINGAPORE FIR EMBD TS OBS WI N0802 E11233 - N0530 E10935 - N0659 E10755 - N0916 E11149 - N0802 E11233 TOP FL520 MOV W 10KT WKN=",
+   "poly": [
+    [
+     111.833,
+     9.239
+    ],
+    [
+     107.97,
+     6.98
+    ],
+    [
+     107.92,
+     6.98
+    ],
+    [
+     109.583,
+     5.5
+    ],
+    [
+     112.55,
+     8.033
+    ],
+    [
+     111.833,
+     9.239
+    ]
+   ]
+  },
+  {
+   "id": "YBBB:SIGMET:B06:2026-12-03T07:12:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YBBB",
+   "firName": "YBBB BRISBANE",
+   "mwo": "YMMC",
+   "series": "B06",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T07:12:00.000Z",
+   "to": "2026-12-03T11:12:00.000Z",
+   "base": 6000,
+   "top": 19000,
+   "dir": "E",
+   "spd": 40,
+   "raw": "WSAU21 YMMC 030644 YBBB SIGMET B06 VALID 030712/031112 YMMC- YBBB BRISBANE FIR SEV ICE FCST WI S4650 E16300 - S5000 E15840 - S5000 E15350 - S4450 E15700 - S4520 E16300 6000FT/FL190 MOV E 40KT WKN=",
+   "poly": [
+    [
+     156.898,
+     -45
+    ],
+    [
+     159,
+     -45
+    ],
+    [
+     157,
+     -44.833
+    ],
+    [
+     156.898,
+     -45
+    ]
+   ]
+  },
+  {
+   "id": "YBBB:SIGMET:E01:2026-12-03T07:22:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YBBB",
+   "firName": "YBBB BRISBANE",
+   "mwo": "YMRF",
+   "series": "E01",
+   "hazard": "TS",
+   "qual": "SQL",
+   "label": "Squall line thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:22:00.000Z",
+   "to": "2026-12-03T09:20:00.000Z",
+   "base": null,
+   "top": 41000,
+   "dir": "NE",
+   "spd": 20,
+   "raw": "WSAU21 YMRF 030722 YBBB SIGMET E01 VALID 030722/030920 YMRF- YBBB BRISBANE FIR SQL TS OBS WI S3030 E14720 - S3150 E14850 - S3250 E14820 - S3110 E14640 TOP FL410 MOV NE 20KT NC=",
+   "poly": [
+    [
+     148.165,
+     -31.239
+    ],
+    [
+     148.21,
+     -31.3
+    ],
+    [
+     148.744,
+     -32.012
+    ],
+    [
+     148.833,
+     -31.833
+    ],
+    [
+     148.165,
+     -31.239
+    ]
+   ]
+  },
+  {
+   "id": "YBBB:SIGMET:F01:2026-12-03T07:53:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YBBB",
+   "firName": "YBBB BRISBANE",
+   "mwo": "YBRF",
+   "series": "F01",
+   "hazard": "TS",
+   "qual": "FRQ",
+   "label": "Frequent thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:53:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 40000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YBRF 030753 YBBB SIGMET F01 VALID 030753/030900 YBRF- YBBB BRISBANE FIR FRQ TS OBS WI S1950 E12410 - S2350 E12530 - S2330 E12210 - S2540 E12250 - S2640 E12940 - S2800 E12950 - S2830 E11940 - S2040 E11850 TOP FL400 STNR NC=",
+   "poly": [
+    [
+     121.928,
+     -20.183
+    ],
+    [
+     124.52,
+     -21.51
+    ],
+    [
+     124.872,
+     -21.948
+    ],
+    [
+     124.167,
+     -19.833
+    ],
+    [
+     121.928,
+     -20.183
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:W01:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "W01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 3000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMRF 030353 YMMM SIGMET W01 VALID 030500/030900 YMRF- YMMM MELBOURNE FIR SEV TURB FCST WI S3950 E14810 - S4030 E14830 - S4030 E14810 - S3950 E14750 SFC/3000FT STNR NC=",
+   "poly": [
+    [
+     148.167,
+     -39.833
+    ],
+    [
+     148.5,
+     -40.5
+    ],
+    [
+     148.167,
+     -40.5
+    ],
+    [
+     147.833,
+     -39.833
+    ],
+    [
+     148.167,
+     -39.833
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:X01:2026-12-03T05:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "X01",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T05:00:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": 0,
+   "top": 6000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMRF 030448 YMMM SIGMET X01 VALID 030500/030900 YMRF- YMMM MELBOURNE FIR SEV TURB FCST WI S4140 E14710 - S4050 E14830 - S4350 E14730 - S4330 E14610 - S4100 E14510 SFC/6000FT STNR NC=",
+   "poly": [
+    [
+     147.167,
+     -41.667
+    ],
+    [
+     148.5,
+     -40.833
+    ],
+    [
+     147.5,
+     -43.833
+    ],
+    [
+     146.167,
+     -43.5
+    ],
+    [
+     145.167,
+     -41
+    ],
+    [
+     147.167,
+     -41.667
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:S03:2026-12-03T06:42:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMMC",
+   "series": "S03",
+   "hazard": "TS",
+   "qual": "EMBD",
+   "label": "Embedded thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T06:42:00.000Z",
+   "to": "2026-12-03T10:42:00.000Z",
+   "base": null,
+   "top": 51000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMMC 030602 YMMM SIGMET S03 VALID 030642/031042 YMMC- YMMM MELBOURNE FIR EMBD TS OBS WI S0220 E09140 - S0510 E09600 - S0850 E09320 - S0820 E08940 - S0230 E08710 TOP FL510 STNR NC=",
+   "poly": [
+    [
+     91.667,
+     -2.333
+    ],
+    [
+     96,
+     -5.167
+    ],
+    [
+     93.333,
+     -8.833
+    ],
+    [
+     89.667,
+     -8.333
+    ],
+    [
+     87.167,
+     -2.5
+    ],
+    [
+     91.667,
+     -2.333
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:N03:2026-12-03T07:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "N03",
+   "hazard": "MTW",
+   "qual": "SEV",
+   "label": "Severe mountain wave",
+   "cat": "mtw",
+   "from": "2026-12-03T07:00:00.000Z",
+   "to": "2026-12-03T11:00:00.000Z",
+   "base": 4000,
+   "top": 24000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMRF 030614 YMMM SIGMET N03 VALID 030700/031100 YMRF- YMMM MELBOURNE FIR SEV MTW FCST WI S4120 E14820 - S4200 E14820 - S4150 E14740 - S4110 E14740 4000FT/FL240 STNR NC=",
+   "poly": [
+    [
+     148.333,
+     -41.333
+    ],
+    [
+     148.333,
+     -42
+    ],
+    [
+     147.667,
+     -41.833
+    ],
+    [
+     147.667,
+     -41.167
+    ],
+    [
+     148.333,
+     -41.333
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:M03:2026-12-03T07:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "M03",
+   "hazard": "MTW",
+   "qual": "SEV",
+   "label": "Severe mountain wave",
+   "cat": "mtw",
+   "from": "2026-12-03T07:00:00.000Z",
+   "to": "2026-12-03T11:00:00.000Z",
+   "base": 4000,
+   "top": 24000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMRF 030619 YMMM SIGMET M03 VALID 030700/031100 YMRF- YMMM MELBOURNE FIR SEV MTW FCST WI S4240 E14740 - S4340 E14740 - S4330 E14620 - S4230 E14620 4000FT/FL240 STNR NC=",
+   "poly": [
+    [
+     147.667,
+     -42.667
+    ],
+    [
+     147.667,
+     -43.667
+    ],
+    [
+     146.333,
+     -43.5
+    ],
+    [
+     146.333,
+     -42.5
+    ],
+    [
+     147.667,
+     -42.667
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:K06:2026-12-03T07:12:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMMC",
+   "series": "K06",
+   "hazard": "ICE",
+   "qual": "SEV",
+   "label": "Severe icing",
+   "cat": "ice",
+   "from": "2026-12-03T07:12:00.000Z",
+   "to": "2026-12-03T11:12:00.000Z",
+   "base": 6000,
+   "top": 19000,
+   "dir": "E",
+   "spd": 40,
+   "raw": "WSAU21 YMMC 030644 YMMM SIGMET K06 VALID 030712/031112 YMMC- YMMM MELBOURNE FIR SEV ICE FCST WI S4650 E16300 - S5000 E15840 - S5000 E15350 - S4450 E15700 - S4520 E16300 6000FT/FL190 MOV E 40KT WKN=",
+   "poly": [
+    [
+     156.898,
+     -45
+    ],
+    [
+     159,
+     -45
+    ],
+    [
+     163,
+     -45.333
+    ],
+    [
+     163,
+     -46.833
+    ],
+    [
+     158.667,
+     -50
+    ],
+    [
+     153.833,
+     -50
+    ],
+    [
+     156.898,
+     -45
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:B01:2026-12-03T07:23:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "B01",
+   "hazard": "TS",
+   "qual": "SQL",
+   "label": "Squall line thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:23:00.000Z",
+   "to": "2026-12-03T09:20:00.000Z",
+   "base": null,
+   "top": 41000,
+   "dir": "NE",
+   "spd": 20,
+   "raw": "WSAU21 YMRF 030723 YMMM SIGMET B01 VALID 030723/030920 YMRF- YMMM MELBOURNE FIR SQL TS OBS WI S3030 E14720 - S3150 E14850 - S3250 E14820 - S3110 E14640 TOP FL410 MOV NE 20KT NC=",
+   "poly": [
+    [
+     148.744,
+     -32.012
+    ],
+    [
+     148.21,
+     -31.3
+    ],
+    [
+     148.165,
+     -31.239
+    ],
+    [
+     147.333,
+     -30.5
+    ],
+    [
+     146.667,
+     -31.167
+    ],
+    [
+     148.333,
+     -32.833
+    ],
+    [
+     148.744,
+     -32.012
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:P13:2026-12-03T07:34:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMMC",
+   "series": "P13",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T07:34:00.000Z",
+   "to": "2026-12-03T11:34:00.000Z",
+   "base": 18000,
+   "top": 35000,
+   "dir": "E",
+   "spd": 20,
+   "raw": "WSAU21 YMMC 030706 YMMM SIGMET P13 VALID 030734/031134 YMMC- YMMM MELBOURNE FIR SEV TURB FCST WI S3550 E08500 - S4320 E09640 - S4650 E11220 - S4550 E13210 - S5010 E12410 - S5000 E10350 - S4620 E09220 - S3910 E08220 FL180/350 MOV E 20KT NC=",
+   "poly": [
+    [
+     85,
+     -35.833
+    ],
+    [
+     96.667,
+     -43.333
+    ],
+    [
+     112.333,
+     -46.833
+    ],
+    [
+     132.167,
+     -45.833
+    ],
+    [
+     124.167,
+     -50.167
+    ],
+    [
+     103.833,
+     -50
+    ],
+    [
+     92.333,
+     -46.333
+    ],
+    [
+     82.333,
+     -39.167
+    ],
+    [
+     85,
+     -35.833
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:E01:2026-12-03T07:53:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YBRF",
+   "series": "E01",
+   "hazard": "TS",
+   "qual": "FRQ",
+   "label": "Frequent thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T07:53:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 40000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YBRF 030753 YMMM SIGMET E01 VALID 030753/030900 YBRF- YMMM MELBOURNE FIR FRQ TS OBS WI S1950 E12410 - S2350 E12530 - S2330 E12210 - S2540 E12250 - S2640 E12940 - S2800 E12950 - S2830 E11940 - S2040 E11850 TOP FL400 STNR NC=",
+   "poly": [
+    [
+     124.872,
+     -21.948
+    ],
+    [
+     124.52,
+     -21.51
+    ],
+    [
+     121.928,
+     -20.183
+    ],
+    [
+     118.833,
+     -20.667
+    ],
+    [
+     119.667,
+     -28.5
+    ],
+    [
+     129.833,
+     -28
+    ],
+    [
+     129.667,
+     -26.667
+    ],
+    [
+     122.833,
+     -25.667
+    ],
+    [
+     122.167,
+     -23.5
+    ],
+    [
+     125.5,
+     -23.833
+    ],
+    [
+     124.872,
+     -21.948
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:T03:2026-12-03T08:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "T03",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T08:00:00.000Z",
+   "to": "2026-12-03T12:00:00.000Z",
+   "base": 0,
+   "top": 3000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMRF 030724 YMMM SIGMET T03 VALID 030800/031200 YMRF- YMMM MELBOURNE FIR SEV TURB FCST WI S3850 E14640 - S3910 E14630 - S3850 E14610 SFC/3000FT STNR NC=",
+   "poly": [
+    [
+     146.667,
+     -38.833
+    ],
+    [
+     146.5,
+     -39.167
+    ],
+    [
+     146.167,
+     -38.833
+    ],
+    [
+     146.667,
+     -38.833
+    ]
+   ]
+  },
+  {
+   "id": "YMMM:SIGMET:F01:2026-12-03T08:22:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "YMMM",
+   "firName": "YMMM MELBOURNE",
+   "mwo": "YMRF",
+   "series": "F01",
+   "hazard": "TS",
+   "qual": "SQL",
+   "label": "Squall line thunderstorms",
+   "cat": "ts",
+   "from": "2026-12-03T08:22:00.000Z",
+   "to": "2026-12-03T09:00:00.000Z",
+   "base": null,
+   "top": 44000,
+   "dir": "-",
+   "spd": 0,
+   "raw": "WSAU21 YMRF 030822 YMMM SIGMET F01 VALID 030822/030900 YMRF- YMMM MELBOURNE FIR SQL TS OBS WI S2750 E13020 - S2600 E12940 - S2830 E13430 - S2910 E13340 TOP FL440 STNR NC=",
+   "poly": [
+    [
+     130.333,
+     -27.833
+    ],
+    [
+     129.667,
+     -26
+    ],
+    [
+     134.5,
+     -28.5
+    ],
+    [
+     133.667,
+     -29.167
+    ],
+    [
+     130.333,
+     -27.833
+    ]
+   ]
+  },
+  {
+   "id": "ZMUB:SIGMET:03:2026-12-03T07:00:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "ZMUB",
+   "firName": "ZMUB ULAANBAATAR",
+   "mwo": "ZMUB",
+   "series": "03",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T07:00:00.000Z",
+   "to": "2026-12-03T11:00:00.000Z",
+   "base": 24000,
+   "top": 40000,
+   "dir": "SE",
+   "spd": 10,
+   "raw": "WSMO31 ZMUB 030700 ZMUB SIGMET 03 VALID 030700/031100 ZMUB- ZMUB ULAANBAATAR FIR SEV TURB FCST WI N5011 E9466 - N4797 E11556 - N4283 E11049 - N4456 E9437 - N5011 E9466 FL240/400 MOV SE 20KMH NC=",
+   "poly": [
+    [
+     97.922,
+     49.971
+    ],
+    [
+     97.3,
+     49.74
+    ],
+    [
+     96.35,
+     49.93
+    ],
+    [
+     95.078,
+     49.945
+    ],
+    [
+     94.617,
+     44.933
+    ],
+    [
+     110.817,
+     43.383
+    ],
+    [
+     111.597,
+     44.181
+    ],
+    [
+     111.42,
+     44.38
+    ],
+    [
+     111.86,
+     45.06
+    ],
+    [
+     112.418,
+     45.021
+    ],
+    [
+     115.802,
+     48.482
+    ],
+    [
+     115.8,
+     48.53
+    ],
+    [
+     115.884,
+     48.62
+    ],
+    [
+     97.922,
+     49.971
+    ]
+   ]
+  },
+  {
+   "id": "ZSHA:SIGMET:2:2026-12-03T07:30:00.000Z",
+   "type": "SIGMET",
+   "source": "aviationweather.gov",
+   "fir": "ZSHA",
+   "firName": "ZSHA SHANGHAI",
+   "mwo": "ZSSS",
+   "series": "2",
+   "hazard": "TURB",
+   "qual": "SEV",
+   "label": "Severe turbulence",
+   "cat": "turb",
+   "from": "2026-12-03T07:30:00.000Z",
+   "to": "2026-12-03T11:30:00.000Z",
+   "base": 16000,
+   "top": 38000,
+   "dir": "E",
+   "spd": 10,
+   "raw": "WSCI34 ZSSS 030702 ZSHA SIGMET 2 VALID 030730/031130 ZSSS- ZSHA SHANGHAI FIR SEV TURB FCST N OF N29 FL160/380 MOV E 20KMH NC=",
+   "poly": [
+    [
+     124,
+     29
+    ],
+    [
+     124,
+     30.02
+    ],
+    [
+     124,
+     38
+    ],
+    [
+     123,
+     38.25
+    ],
+    [
+     120,
+     38.25
+    ],
+    [
+     118.49,
+     37.8
+    ],
+    [
+     117.49,
+     37.46
+    ],
+    [
+     116.18,
+     36.95
+    ],
+    [
+     115.35,
+     36.67
+    ],
+    [
+     115.4,
+     35.9
+    ],
+    [
+     115.42,
+     35.14
+    ],
+    [
+     115.93,
+     34.5
+    ],
+    [
+     115.77,
+     32.57
+    ],
+    [
+     115.88,
+     31.28
+    ],
+    [
+     115.95,
+     30.06
+    ],
+    [
+     114.57,
+     29.06
+    ],
+    [
+     114.555,
+     29
+    ],
+    [
+     124,
+     29
+    ]
+   ]
+  }
+ ]
+}

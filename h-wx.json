@@ -1,0 +1,122 @@
+{
+ "ok": true,
+ "source": "MET Norway and aviationweather.gov",
+ "fetched": "2026-12-03T08:41:10.789Z",
+ "stations": {
+  "ENGM": {
+   "icao": "ENGM",
+   "name": null,
+   "source": "MET Norway",
+   "metar": {
+    "raw": "ENGM 030820Z 28005KT 240V340 CAVOK 04/M02 Q1026 NOSIG",
+    "obsTime": "2026-12-03T08:20:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF ENGM 030500Z 0306/0406 VRB03KT CAVOK",
+    "issueTime": "2026-12-03T05:00:00.000Z",
+    "validFrom": "2026-12-03T06:00:00.000Z",
+    "validTo": "2026-12-04T06:00:00.000Z"
+   }
+  },
+  "ENNO": {
+   "icao": "ENNO",
+   "name": null,
+   "source": "MET Norway",
+   "metar": {
+    "raw": "ENNO 030820Z 00000KT 9999 VCFG SCT002 M04/M04 Q1031",
+    "obsTime": "2026-12-03T08:20:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF ENNO 030800Z 0309/0315 VRB02KT 9999 FEW002 TEMPO 0309/0311 2000 BR BKN002",
+    "issueTime": "2026-12-03T08:00:00.000Z",
+    "validFrom": "2026-12-03T09:00:00.000Z",
+    "validTo": "2026-12-03T15:00:00.000Z"
+   }
+  },
+  "ENKJ": {
+   "icao": "ENKJ",
+   "name": null,
+   "source": "aviationweather.gov",
+   "metar": null,
+   "taf": null
+  },
+  "ENTO": {
+   "icao": "ENTO",
+   "name": null,
+   "source": "MET Norway",
+   "metar": {
+    "raw": "ENTO 030820Z 27008KT CAVOK 05/M00 Q1028 NOSIG",
+    "obsTime": "2026-12-03T08:20:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF ENTO 030500Z 0306/0406 24005KT CAVOK",
+    "issueTime": "2026-12-03T05:00:00.000Z",
+    "validFrom": "2026-12-03T06:00:00.000Z",
+    "validTo": "2026-12-04T06:00:00.000Z"
+   }
+  },
+  "ESSA": {
+   "icao": "ESSA",
+   "name": "Stockholm/Arlanda Arpt, AB, SE",
+   "source": "aviationweather.gov",
+   "metar": {
+    "raw": "METAR ESSA 030820Z 27007KT CAVOK 00/M00 Q1023 NOSIG",
+    "obsTime": "2026-12-03T08:20:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF ESSA 030830Z 0309/0409 27008KT CAVOK",
+    "issueTime": "2026-12-03T08:30:00.000Z",
+    "validFrom": "2026-12-03T09:00:00.000Z",
+    "validTo": "2026-12-04T09:00:00.000Z"
+   }
+  },
+  "EDDF": {
+   "icao": "EDDF",
+   "name": "Frankfurt/Main Arpt, HE, DE",
+   "source": "aviationweather.gov",
+   "metar": {
+    "raw": "METAR EDDF 030820Z AUTO 16003KT 9999 SCT021 BKN027 OVC034 04/02 Q1036 NOSIG",
+    "obsTime": "2026-12-03T08:20:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF EDDF 030500Z 0306/0412 VRB03KT 9999 BKN025 PROB40 TEMPO 0306/0322 3000 -RA BKN008 BECMG 0315/0317 04005KT",
+    "issueTime": "2026-12-03T05:00:00.000Z",
+    "validFrom": "2026-12-03T06:00:00.000Z",
+    "validTo": "2026-12-04T12:00:00.000Z"
+   }
+  },
+  "EGLL": {
+   "icao": "EGLL",
+   "name": "London/Heathrow Intl, EN, GB",
+   "source": "aviationweather.gov",
+   "metar": {
+    "raw": "METAR EGLL 030820Z AUTO 01008KT 330V050 3700 RADZ BKN007 09/08 Q1032 TEMPO 6000 -RADZ",
+    "obsTime": "2026-12-03T08:20:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF EGLL 030501Z 0306/0412 02010KT 9999 BKN010 TEMPO 0306/0310 7000 -RADZ BKN007 PROB30 TEMPO 0306/0309 4000 DZ PROB30 TEMPO 0309/0312 3000 DZ BKN004 BECMG 0310/0313 6000 BKN007 PROB40 TEMPO 0312/0316 2000 RADZ BR BKN003 PROB40 TEMPO 0316/0322 1400 RADZ BR BKN002 BECMG 0318/0321 11005KT PROB30 TEMPO 0322/0409 2000 BR BKN002 BECMG 0409/0412 9999 BKN010",
+    "issueTime": "2026-12-03T05:01:00.000Z",
+    "validFrom": "2026-12-03T06:00:00.000Z",
+    "validTo": "2026-12-04T12:00:00.000Z"
+   }
+  },
+  "LFPG": {
+   "icao": "LFPG",
+   "name": "Paris/De Gaulle Arpt, ID, FR",
+   "source": "aviationweather.gov",
+   "metar": {
+    "raw": "METAR LFPG 030830Z 15005KT 100V220 0400 R27L/0400N R09R/0900U R26R/0250N R08L/0400U R26L/0300N R08R/0275N R27R/0550U R09L/0450D FG VV/// 05/05 Q1034 NOSIG",
+    "obsTime": "2026-12-03T08:30:00.000Z"
+   },
+   "taf": {
+    "raw": "TAF LFPG 030500Z 0306/0412 15005KT 6000 FEW002 BKN120 TX09/0314Z TN04/0407Z TEMPO 0306/0312 4000 BR PROB40 TEMPO 0306/0311 0400 FG VV/// BECMG 0309/0312 CAVOK PROB40 TEMPO 0309/0314 BKN003 TEMPO 0319/0321 3000 BR BECMG 0321/0323 3000 BR PROB40 TEMPO 0323/0409 0600 FG VV/// BECMG 0409/0412 6000 NSW BKN003",
+    "issueTime": "2026-12-03T05:00:00.000Z",
+    "validFrom": "2026-12-03T06:00:00.000Z",
+    "validTo": "2026-12-04T12:00:00.000Z"
+   }
+  }
+ },
+ "missing": [
+  "ENKJ"
+ ]
+}
