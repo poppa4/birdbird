@@ -4,21 +4,27 @@
    other. The sheet rolls up from the tips into two cores with spacing b0 = (π/4)b, which sink at w0 = Γ0 / (2π b0).
    The ground is a wall, modelled with mirror vortices, so near the runway the cores stop sinking and move apart; a
    crosswind carries them sideways. The smoke is passive particles. Γ0 = W / (ρ V b0): heavy and slow gives the strongest
-   wake; with flaps and gear out the wake breaks up sooner (FAA AIM 7-4-3). MODEL, typical values, not AFM data. */
+   wake; with flaps and gear out the wake breaks up sooner (FAA AIM 7-4-3). The generating aircraft is chosen by RECAT-EU
+   category with typical mass, span and speed (no type named). MODEL, typical values. */
 (function(){
 'use strict';
 if(!window.LAB||!window.VLab) return;
 const {L,nf}=LAB, el=id=>document.getElementById(id), P=window.VLab, DEG=Math.PI/180;
 const KT=0.514444, G0=9.81;
+/* RECAT-EU wake turbulence categories (EUROCONTROL, approved by EASA: AMC7 to ATS.TR.220, Regulation (EU) 2020/469).
+   The masses, spans and speeds are typical for the category, for teaching; no aircraft type is implied. */
 const AC={
-  a320:{n:'Airbus A320',S:122.6,h0:2.3,cat:'M',v:[110,250],v0:135},
-  b200:{n:'King Air B200',S:28.2,h0:1.25,cat:'L',v:[80,250],v0:100},
-  da42:{n:'Diamond DA42',S:16.29,h0:0.75,cat:'L',v:[60,180],v0:80}
+  A:{n:{en:'CAT-A Super Heavy',no:'CAT-A Super Heavy'},icao:'J',m:560000,b:80,v0:140},
+  B:{n:{en:'CAT-B Upper Heavy',no:'CAT-B Upper Heavy'},icao:'H',m:340000,b:65,v0:150},
+  C:{n:{en:'CAT-C Lower Heavy',no:'CAT-C Lower Heavy'},icao:'H',m:200000,b:50,v0:145},
+  D:{n:{en:'CAT-D Upper Medium',no:'CAT-D Upper Medium'},icao:'M',m:75000,b:35,v0:140},
+  E:{n:{en:'CAT-E Lower Medium',no:'CAT-E Lower Medium'},icao:'M',m:40000,b:27,v0:125},
+  F:{n:{en:'CAT-F Light',no:'CAT-F Light'},icao:'L',m:6000,b:16,v0:110}
 };
-Object.keys(AC).forEach(k=>{ const A=P.AIRCRAFT[k]; Object.assign(AC[k],{b:A.b,mr:A.massRange,m:A.massRange[1],kt:AC[k].v0}); });
-const S={ac:'a320',cfg:'dirty',h:1000,xw:0};
+Object.keys(AC).forEach(k=>{ const a=AC[k]; a.mr=[Math.round(a.m*0.55/500)*500,a.m]; a.v=[Math.round(a.v0*0.85),Math.round(a.v0*1.7)]; a.kt=a.v0; });
+const S={ac:'D',cfg:'dirty',h:1000,xw:0};
 const ac=()=>AC[S.ac];
-const short=k=>AC[k].n.replace('Airbus ','').replace('Diamond ','');
+const short=k=>'CAT-'+k;
 function rearview(g,cx,cy,k,key,gear,col){
   const A=P.AIRCRAFT[key], m=A.model, s=A.b/2, td=Math.tan(A.dih*DEG); col=col||'#d5dbe0';
   let hw=0,hh=0; for(const r of m.st){ hw=Math.max(hw,r[1]); hh=Math.max(hh,0.5*(r[2]-r[3])); }
@@ -31,10 +37,10 @@ function rearview(g,cx,cy,k,key,gear,col){
   if(m.ht){ const h=m.ht, zt=fz-h.z*k, hs=h.span/2*k, dd=Math.tan((h.dih||0)*DEG); g.beginPath(); g.moveTo(cx,zt-0.06*h.c0*k); g.lineTo(cx-hs,zt-hs*dd-0.03*h.c0*k); g.lineTo(cx-hs,zt-hs*dd+0.03*h.c0*k); g.lineTo(cx,zt+0.06*h.c0*k); g.lineTo(cx+hs,zt-hs*dd+0.03*h.c0*k); g.lineTo(cx+hs,zt-hs*dd-0.03*h.c0*k); g.closePath(); g.fill(); }
   g.beginPath(); g.ellipse(cx,fz,hw*k,hh*k,0,0,7); g.fill();
   for(const n of (m.nac||[])) for(const sg of [-1,1]){ const ex=cx+sg*n.y*k, ey=cy-(n.y*td+n.dz)*k;
-    if(gear&&key!=='a320'){ const gb=cy+AC[key].h0*k; g.strokeStyle='#8e979f'; g.lineWidth=Math.max(1.5,0.08*n.r*k+1); g.beginPath(); g.moveTo(ex,ey); g.lineTo(ex,gb); g.stroke(); g.fillStyle='#1d2227'; g.fillRect(ex-0.18*k,gb-0.3*k,0.36*k,0.6*k); g.fillStyle=col; }
+    if(gear&&key!=='a320'){ const gb=cy+1.2*k; g.strokeStyle='#8e979f'; g.lineWidth=Math.max(1.5,0.08*n.r*k+1); g.beginPath(); g.moveTo(ex,ey); g.lineTo(ex,gb); g.stroke(); g.fillStyle='#1d2227'; g.fillRect(ex-0.18*k,gb-0.3*k,0.36*k,0.6*k); g.fillStyle=col; }
     if(n.tp){ g.save(); g.globalAlpha*=0.22; g.beginPath(); g.arc(ex,ey,A.prop.d/2*k,0,7); g.fill(); g.restore(); g.beginPath(); g.arc(ex,ey,n.r*k,0,7); g.fill(); }
     else { g.beginPath(); g.arc(ex,ey,n.r*k,0,7); g.fill(); g.fillStyle='#363d44'; g.beginPath(); g.arc(ex,ey,0.52*n.r*k,0,7); g.fill(); g.fillStyle=col; } }
-  if(gear&&key==='a320') for(const sg of [-1,1]){ const gx=cx+sg*3.8*k, gb=cy+AC.a320.h0*k; g.strokeStyle='#8e979f'; g.lineWidth=Math.max(1.5,0.22*k); g.beginPath(); g.moveTo(gx,cy+0.2*k); g.lineTo(gx,gb); g.stroke();
+  if(gear&&key==='a320') for(const sg of [-1,1]){ const gx=cx+sg*3.8*k, gb=cy+2.3*k; g.strokeStyle='#8e979f'; g.lineWidth=Math.max(1.5,0.22*k); g.beginPath(); g.moveTo(gx,cy+0.2*k); g.lineTo(gx,gb); g.stroke();
     g.fillStyle='#1d2227'; g.fillRect(gx-0.75*k,gb-0.55*k,0.6*k,1.1*k); g.fillRect(gx+0.15*k,gb-0.55*k,0.6*k,1.1*k); }
   g.restore();
 }
@@ -51,6 +57,9 @@ const css=`
 .wk-tag{position:absolute;right:10px;bottom:10px;font:600 10px/1 var(--f-mono,monospace);letter-spacing:.08em;color:#c9a227;border:1px solid rgba(201,162,39,.45);border-radius:2px;padding:3px 5px}
 .wk-side{background:var(--sheet,#fff);border:1px solid var(--rule-2,#DCE3E6);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .wk-side .seg{display:flex;flex-wrap:wrap}
+#wkGen .seg button{flex:1;min-width:0}
+.wk-cat{margin-top:6px;font:600 13px/1.3 var(--f-body,inherit);color:var(--ink,#13202A)}
+.wk-k{font:600 11px/1 var(--f-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#6A7884)}
 .wk-rd{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13.5px;border-top:1px solid var(--rule-2,#DCE3E6);padding-top:10px}
 .wk-rd .h{grid-column:1/-1;font:600 11px/1 var(--f-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#6A7884)}
 .wk-rd span{color:var(--ink-2,#4C5B66)}.wk-rd b{font:600 14px/1.3 var(--f-mono,monospace);text-align:right;color:var(--ink,#13202A)}
@@ -69,7 +78,7 @@ sec.innerHTML=`<div class="eyebrow"></div><h2 id="wkH"></h2><p class="lead" id="
   <div><div class="wk-vp"><canvas id="wakeCv" role="img"></canvas><div class="wk-bt"><button type="button" id="wkPlay"></button><button type="button" id="wkReset"></button></div><span class="wk-tag">MODEL</span></div>
     <div class="wk-meter"><canvas id="wkMt" aria-label="Vortex strength compared"></canvas></div>
     <p class="wk-see" id="wkSee"></p></div>
-  <aside class="wk-side" aria-label="Wake controls"><div id="wkGen"></div><div id="wkCfg"></div><div id="wakeCtl"></div><div class="wk-rd" id="wakeRead"></div></aside>
+  <aside class="wk-side" aria-label="Wake controls"><div class="wk-k" id="wkK"></div><div id="wkGen"></div><div id="wkCfg"></div><div id="wakeCtl"></div><div class="wk-rd" id="wakeRead"></div></aside>
 </div>
 <div class="wk-notes" id="wkNotes"></div>`;
 if(!sec.parentNode){ const quiz=el('quiz'); if(quiz) quiz.before(sec); else (document.querySelector('.atl-main')||document.body).appendChild(sec); }
@@ -99,7 +108,7 @@ const WAKE=(function(){
     for(let k=0;k<NV;k++){ const y0=-s*Math.cos(Math.PI*k/NV), y1=-s*Math.cos(Math.PI*(k+1)/NV), Gm=y=>prm.G*Math.sqrt(Math.max(0,1-(y/s)*(y/s)));
       vy[k]=0.5*(y0+y1); vz[k]=0; vg[k]=Gm(y0)-Gm(y1); ky[k]=vy[k]; kz[k]=0; }
     /* the same view width for every aircraft, so a small wake looks small and a big one big */
-    view.half=Math.max(0.82*AC.a320.b,22); view.cy=0; view.cz=-view.half*0.12;
+    view.half=0.82*AC.B.b; view.cy=0; view.cz=-view.half*0.12;
     seeded=false; if(W>0) seedAll(); readouts(true); meter();
   }
   function seedAll(){ const s=prm.b/2, NC2=Math.floor(NS*0.35);
@@ -188,7 +197,7 @@ const WAKE=(function(){
       g.fillStyle='#ffd88a'; for(let y=-22.5;y<=22.5;y+=7.5){ g.globalAlpha=0.8; g.beginPath(); g.arc(X(y),gy-1,1.6,0,7); g.fill(); } g.globalAlpha=1;
       g.fillStyle='#9fb3a6'; g.textAlign='center'; g.textBaseline='top'; g.fillText(L({en:'Runway',no:'Rullebane'}),X(0),gy+8); }
     g.strokeStyle='rgba(127,203,232,.3)'; g.setLineDash([5,5]); g.beginPath(); g.moveTo(0,Y(0)); g.lineTo(W,Y(0)); g.stroke(); g.setLineDash([]);
-    if(Y(0)>0&&Y(0)<H){ g.fillStyle='#7fcbe8'; g.textAlign='right'; g.textBaseline='bottom'; g.fillText(L({en:'Flight path',no:'Flybane'}),W-6,Y(0)-3); g.save(); g.globalAlpha=0.55; rearview(g,X(0),Y(0),Sx,S.ac,S.cfg==='dirty','#c9d1d8'); g.restore(); }
+    if(Y(0)>0&&Y(0)<H){ g.fillStyle='#7fcbe8'; g.textAlign='right'; g.textBaseline='bottom'; g.fillText(L({en:'Flight path',no:'Flybane'}),W-6,Y(0)-3); g.save(); g.globalAlpha=0.55; rearview(g,X(0),Y(0),Sx*ac().b/P.AIRCRAFT.a320.b,'a320',S.cfg==='dirty','#c9d1d8'); g.restore(); }
     g.lineWidth=1;
     { const B=[[],[],[],[]];
       for(let i=NS;i<NPw;i++){ const d=Math.hypot(px[i]-ox[i],pz[i]-oz[i])*Sx; if(d<0.2) continue; const a=Math.min(0.35,0.08+d*0.08)*Math.min(1,pa[i]*2); B[Math.min(3,Math.floor(a/0.09))].push(i); }
@@ -210,11 +219,11 @@ const WAKE=(function(){
     const now=performance.now(); if(!force&&now-lastRO<250) return; lastRO=now; if(!prm) return;
     const p=prm, a=ac(), m=(V[0].z+V[1].z)/2, R=(k,v,c)=>`<span>${L(k)}</span><b class="${c||''}">${v}</b>`;
     el('wakeRead').innerHTML=`<div class="h">${L({en:'Vortex strength',no:'Virvelstyrke'})}</div>`+
-      R({en:'Circulation Γ₀',no:'Sirkulasjon Γ₀'},nf(p.G,0)+' m²/s','hl')+R({en:'Peak speed round the core',no:'Maks fart rundt kjernen'},nf(p.vmax/KT,0)+' kt','hl')+
-      R({en:'Sink rate of the vortices',no:'Synkerate for virvlene'},nf(p.w0*196.85,0)+' ft/min')+R({en:'Spacing between the vortices',no:'Avstand mellom virvlene'},nf(p.b0,1)+' m')+
-      R({en:'Now below the flight path',no:'Nå under flybanen'},nf(-m*3.28084,0)+' ft')+R({en:'Moved sideways',no:'Sideforskyvning'},nf((V[0].y+V[1].y)/2,0)+' m')+
+      R({en:'Circulation Γ₀',no:'Sirkulasjon Γ₀'},nf(p.G,0)+' m²/s','hl')+R({en:'Peak swirl speed',no:'Maks virvelfart'},nf(p.vmax/KT,0)+' kt','hl')+
+      R({en:'Sink rate',no:'Synkerate'},nf(p.w0*196.85,0)+' ft/min')+R({en:'Vortex spacing',no:'Virvelavstand'},nf(p.b0,1)+' m')+
+      R({en:'Below the flight path',no:'Under flybanen'},nf(-m*3.28084,0)+' ft')+R({en:'Moved sideways',no:'Sideforskyvning'},nf((V[0].y+V[1].y)/2,0)+' m')+
       R({en:'Strength left',no:'Styrke igjen'},nf(circ(ps.t)*100,0)+' %')+
-      R({en:'ICAO category (mass)',no:'ICAO-kategori (masse)'},a.cat);
+      R({en:'Wake category',no:'Vakekategori'},'RECAT-EU '+S.ac+' · ICAO '+a.icao);
   }
   el('wkPlay').addEventListener('click',()=>{ ps.play=!ps.play; btns(); });
   el('wkReset').addEventListener('click',()=>reset());
@@ -227,11 +236,12 @@ const WAKE=(function(){
 function mkCtl(){
   el('wkGen').innerHTML=''; el('wkCfg').innerHTML=''; const box=el('wakeCtl'); box.innerHTML=''; const a=ac();
   const g1=document.createElement('div'); el('wkGen').appendChild(g1);
-  LAB.seg(g1,Object.keys(AC).map(k=>[k,short(k)]),S.ac,v=>{ S.ac=v; mkCtl(); WAKE.reset(); });
+  LAB.seg(g1,Object.keys(AC).map(k=>[k,k]),S.ac,v=>{ S.ac=v; mkCtl(); WAKE.reset(); });
+  const nm=document.createElement('div'); nm.className='wk-cat'; nm.textContent=L(a.n)+' · '+L({en:'ICAO ',no:'ICAO '})+a.icao; el('wkGen').appendChild(nm);
   const g2=document.createElement('div'); el('wkCfg').appendChild(g2);
   LAB.seg(g2,[['clean',L({en:'Clean',no:'Ren'})],['dirty',L({en:'Flaps and gear',no:'Klaffer og understell'})]],S.cfg,v=>{ S.cfg=v; WAKE.reset(); });
   LAB.slider(box,{label:L({en:'Airspeed (IAS)',no:'Indikert fart (IAS)'}),min:a.v[0],max:a.v[1],step:1,v:a.kt,f:v=>nf(v,0)+' kt',on:v=>{ a.kt=v; WAKE.reset(); }});
-  LAB.slider(box,{label:L({en:'Mass',no:'Masse'}),min:a.mr[0],max:a.mr[1],step:a.mr[1]>10000?500:10,v:a.m,f:v=>a.mr[1]>10000?nf(v/1000,1)+' t':nf(v,0)+' kg',on:v=>{ a.m=v; WAKE.reset(); }});
+  LAB.slider(box,{label:L({en:'Mass',no:'Masse'}),min:a.mr[0],max:a.mr[1],step:500,v:a.m,f:v=>nf(v/1000,v<20000?1:0)+' t',on:v=>{ a.m=v; WAKE.reset(); }});
   LAB.slider(box,{label:L({en:'Height above the ground',no:'Høyde over bakken'}),min:50,max:3000,step:25,v:S.h,f:v=>nf(v,0)+' ft',on:v=>{ S.h=v; WAKE.reset(); }});
   LAB.slider(box,{label:L({en:'Crosswind',no:'Sidevind'}),min:-15,max:15,step:1,v:S.xw,f:v=>(v>0?'+':'')+nf(v,0)+' kt',on:v=>{ S.xw=v; WAKE.reset(); }});
 }
@@ -239,28 +249,28 @@ function mkCtl(){
 const MT=LAB.fit(el('wkMt'),()=>meter(),2);
 function meter(){
   if(!MT) return; const g=MT.ctx, W=MT.w, H=MT.h; if(!W) return; g.clearRect(0,0,W,H);
-  const lo=Math.log10(5), hi=Math.log10(800), X=v=>14+(Math.log10(Math.max(5,Math.min(800,v)))-lo)/(hi-lo)*(W-28), y=36;
+  const lo=Math.log10(20), hi=Math.log10(2500), X=v=>14+(Math.log10(Math.max(20,Math.min(2500,v)))-lo)/(hi-lo)*(W-28), y=36;
   const gr=g.createLinearGradient(14,0,W-14,0); [[0,'#14324f'],[0.4,'#2a9696'],[0.7,'#d6a038'],[1,'#e25434']].forEach(([o,c])=>gr.addColorStop(o,c));
   g.fillStyle=gr; g.fillRect(14,y-4,W-28,8);
   g.font='10px IBM Plex Mono, monospace'; g.fillStyle='#6A7884'; g.textAlign='center';
-  [10,30,100,300].forEach(v=>{ g.fillRect(X(v)-0.5,y+5,1,5); g.fillText(v+' m²/s',X(v),y+21); });
-  const rho=P.atmosphere(0,0).rho, ref=k=>{ const a=AC[k]; return a.mr[1]*G0/(rho*a.v[0]*KT*Math.PI/4*a.b); };
-  Object.keys(AC).forEach((k,i)=>{ const v=ref(k), nm=W<500?short(k).replace('King Air ',''):short(k), dy=W<500&&i===1?12:0; g.fillStyle='#13202A'; g.beginPath(); g.moveTo(X(v),y-6); g.lineTo(X(v)-4,y-12); g.lineTo(X(v)+4,y-12); g.closePath(); g.fill(); g.fillText(nm,X(v),y-15-dy); });
+  [30,100,300,1000].forEach(v=>{ g.fillRect(X(v)-0.5,y+5,1,5); g.fillText(v+' m²/s',X(v),y+21); });
+  const rho=P.atmosphere(0,0).rho, ref=k=>{ const a=AC[k]; return a.m*G0/(rho*a.v0*KT*Math.PI/4*a.b); };
+  Object.keys(AC).forEach((k,i)=>{ const v=ref(k), nm=k, dy=0; g.fillStyle='#13202A'; g.beginPath(); g.moveTo(X(v),y-6); g.lineTo(X(v)-4,y-12); g.lineTo(X(v)+4,y-12); g.closePath(); g.fill(); g.fillText(nm,X(v),y-15-dy); });
   const p=WAKE.params(); if(p){ g.fillStyle='#B3261E'; g.beginPath(); g.arc(X(p.G),y,6,0,7); g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke(); }
   g.textAlign='start'; g.fillStyle='#4C5B66'; g.font='600 11px Public Sans, sans-serif';
-  g.fillText(L({en:'Vortex strength Γ₀ · triangles: heaviest and slowest · red: now',no:'Virvelstyrke Γ₀ · trekanter: tyngst og saktest · rød: nå'}),14,H-4);
+  g.fillText(L({en:'Vortex strength Γ₀ · triangles: typical for each RECAT-EU category at approach · red: now',no:'Virvelstyrke Γ₀ · trekanter: typisk for hver RECAT-EU-kategori på innflyging · rød: nå'}),14,H-4);
 }
 function text(){
-  el('wkH').textContent=L({en:'Wingtip vortices',no:'Vingetippvirvler'});
-  el('wkL').textContent=L({en:'The vortex pair behind the aircraft, seen from behind: watch the sheet roll up from the tips, sink below the flight path, spread out over the runway and drift with the wind. Same view width for all three aircraft.',
-    no:'Virvelparet bak flyet, sett bakfra: se virvelflaten rulle seg opp fra tuppene, synke under flybanen, spre seg ut over rullebanen og drive med vinden. Samme bildebredde for alle tre flyene.'});
+  el('wkH').textContent=L({en:'Wingtip vortices and wake turbulence',no:'Vingetippvirvler og vaketurbulens'}); el('wkK').textContent=L({en:'Generating aircraft · RECAT-EU category',no:'Flyet som lager vaken · RECAT-EU-kategori'});
+  el('wkL').textContent=L({en:'The vortex pair behind the aircraft, seen from behind: watch the sheet roll up from the tips, sink below the flight path, spread out over the runway and drift with the wind. Same view width for every category.',
+    no:'Virvelparet bak flyet, sett bakfra: se virvelflaten rulle seg opp fra tuppene, synke under flybanen, spre seg ut over rullebanen og drive med vinden. Samme bildebredde for alle kategoriene.'});
   el('wakeCv').setAttribute('aria-label',L({en:'Animation of the wingtip vortices seen from behind',no:'Animasjon av vingetippvirvler sett bakfra'}));
   el('wkSee').innerHTML=L({en:'<b>What to see:</b> make the aircraft heavy and slow and the cores get stronger and sink faster. Put it low over the runway: the ground stops the sinking and pushes the two vortices apart, 2–3 kt over the ground. Add a light crosswind and one vortex can stay over the runway.',
     no:'<b>Se etter:</b> gjør flyet tungt og sakte, så blir kjernene sterkere og synker raskere. Legg det lavt over banen: bakken stopper synkingen og presser de to virvlene fra hverandre, 2–3 kt over bakken. Legg på svak sidevind, så kan én virvel bli liggende over banen.'});
   el('wkNotes').innerHTML=[
     [{en:'Heavy, clean and slow',no:'Tung, ren og sakte'},{en:'Vortex strength rises in proportion to weight and falls with speed. Flaps and gear make a messier wake that decays sooner, so the strongest wake comes from a heavy aircraft that is clean and slow (FAA AIM 7-4-3).',no:'Virvelstyrken øker med vekten og faller med farten. Klaffer og understell gir en urolig vake som dør ut tidligere, så den sterkeste vaken kommer fra et tungt fly som er rent og sakte (FAA AIM 7-4-3).'}],
     [{en:'Where it goes',no:'Hvor den går'},{en:'The pair sinks several hundred ft/min and slows as it decays. Near the ground (within 100–200 ft) it moves sideways at 2–3 kt, so a light crosswind can hold one vortex over the runway.',no:'Paret synker flere hundre ft/min og bremser opp mens det dør ut. Nær bakken (innenfor 100–200 ft) beveger det seg sidelengs med 2–3 kt, så svak sidevind kan holde én virvel over banen.'}],
-    [{en:'How to avoid it',no:'Slik unngår du den'},{en:"Stay at or above the leader's flight path, land beyond its touchdown point and lift off before its rotation point. Short-span aircraft are the most exposed: the roll can exceed full aileron.",no:'Hold deg på eller over flybanen til flyet foran, land etter touchdown-punktet og løft av før rotasjonspunktet. Fly med kort spennvidde er mest utsatt: rullingen kan bli større enn fullt balanseror.'}]
+    [{en:'Separation in Europe',no:'Separasjon i Europa'},{en:"RECAT-EU (EUROCONTROL) splits the ICAO Heavy and Medium categories into Upper and Lower and adds Super Heavy: six categories, A to F, from MTOW and wingspan. EASA has approved its distance- and time-based minima as AMC7 to ATS.TR.220 of Regulation (EU) 2020/469. Pilots: stay at or above the leader's path, land beyond its touchdown point and lift off before its rotation point.",no:'RECAT-EU (EUROCONTROL) deler ICAO-kategoriene Heavy og Medium i Upper og Lower og legger til Super Heavy: seks kategorier, A til F, ut fra MTOW og spennvidde. EASA har godkjent minimaene basert på avstand og tid som AMC7 til ATS.TR.220 i forordning (EU) 2020/469. Piloter: hold deg på eller over flybanen til flyet foran, land etter touchdown-punktet og løft av før rotasjonspunktet.'}]
   ].map(([t,d])=>`<div><b>${L(t)}</b>${L(d)}</div>`).join('');
   WAKE.btns();
 }
