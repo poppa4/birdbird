@@ -52,8 +52,37 @@ function draw(){ if(!ST.w) return; const g=ST.ctx, W=ST.w, H=ST.h; g.setTransfor
   const want=Math.round(end+10); if(Math.abs(want-H)>3) cv.style.height=want+'px'; }
 
 /* climb: drag and thrust against IAS; the gap is the excess thrust */
+/* the departure above the chart (Dec 2026 review: Vx and Vy shown as two aircraft, not only as a graph): both lift off together;
+   the obstacle stands where only the steeper Vx path clears it, and after the same time the Vy aircraft is higher */
+const CLB={t0:0};
+function climbScene(g,W,top,c){ const ph=W<640, sh=clamp(W*0.26,170,250), y0=top+4, gy=y0+sh-26, x0=W*0.1, T=60;
+  const rm=matchMedia('(prefers-reduced-motion:reduce)').matches; if(!CLB.t0) CLB.t0=performance.now();
+  const cyc=(T/6+3)*1000, tt=rm?T:Math.min(T,((performance.now()-CLB.t0)%cyc)/1000*6);
+  const pos=(p,t)=>[p.tas*0.5144*t, p.roc/60*t*0.3048];
+  const D=Math.max(pos(c.vy,T)[0],pos(c.vx,T)[0]), Hm=Math.max(pos(c.vy,T)[1],pos(c.vx,T)[1],10), xs=(W*0.82)/D;
+  const k=Math.max(1,Math.min(Math.round((sh-70)/Hm/xs),Math.floor(Math.tan(32*Math.PI/180)/Math.max(c.vx.grad,c.vy.grad,0.01))));
+  const X=d=>x0+d*xs, Y=h=>gy-h*xs*k;
+  const sky=g.createLinearGradient(0,y0,0,gy); sky.addColorStop(0,'#0E1C2B'); sky.addColorStop(1,'#1D3346'); g.fillStyle=sky; g.fillRect(0,y0,W,gy-y0);
+  g.fillStyle='#17241B'; g.fillRect(0,gy,W,y0+sh-gy); g.fillStyle='#3A444D'; g.fillRect(W*0.02,gy-2,x0-W*0.02,5);
+  txt(g,L(t2('runway','rullebane')),(W*0.02+x0)/2,gy+15,C.dim,'center',9.5,500,SANS);
+  const dO=D*0.34, hx=dO*Math.tan(Math.asin(c.vx.grad)), hy=dO*Math.tan(Math.asin(Math.max(0,c.vy.grad))), hO=Math.max(5,hy+(hx-hy)*0.5);
+  g.fillStyle='#2B3A30'; g.beginPath(); g.moveTo(X(dO)-60,gy); g.quadraticCurveTo(X(dO)-16,Y(hO*0.55),X(dO),Y(hO*0.62)); g.quadraticCurveTo(X(dO)+20,Y(hO*0.5),X(dO)+70,gy); g.closePath(); g.fill();
+  line(g,X(dO),Y(hO*0.62),X(dO),Y(hO),'#AEB9C3',2); g.fillStyle=C.red; g.beginPath(); g.arc(X(dO),Y(hO),3.5,0,7); g.fill();
+  txt(g,L(t2('obstacle','hindring')),X(dO)-8,Y(hO)-2,C.txt,'right',10,600,SANS);
+  const fly=(p,col,lab,below)=>{ const e=pos(p,T), q=pos(p,tt); line(g,X(0),Y(0),X(e[0]),Y(e[1]),col+'55',1.4,[5,5]); line(g,X(0),Y(0),X(q[0]),Y(q[1]),col,2.6);
+    const a=Math.atan2(Y(0)-Y(e[1]),X(e[0])-X(0)), cx=X(q[0]), cy=Y(q[1]), s=ph?26:34; g.save(); g.translate(cx,cy); g.rotate(-a);
+    g.fillStyle='#C7D0D8'; g.beginPath(); g.moveTo(s*0.5,0); g.lineTo(s*0.3,-s*0.07); g.lineTo(-s*0.38,-s*0.07); g.lineTo(-s*0.5,-s*0.26); g.lineTo(-s*0.54,-s*0.26); g.lineTo(-s*0.5,0); g.lineTo(-s*0.4,s*0.05); g.lineTo(s*0.32,s*0.06); g.closePath(); g.fill(); g.restore();
+    tag(g,lab,cx,cy+(below?22:-24),col,'center',10.5); };
+  fly(c.vx,C.vx,'Vx '+Math.round(c.vx.eas)+' kt',true); fly(c.vy,C.vy,'Vy '+Math.round(c.vy.eas)+' kt',false);
+  tag(g,L(t2('after ','etter '))+Math.round(tt)+' s',W-10,y0+16,C.txt,'right',10.5);
+  txt(g,L(t2('heights drawn ×','høyder tegnet ×'))+k,W-12,gy+15,C.dim,'right',9.5,500,SANS);
+  if(pos(c.vx,tt)[0]>=dO) tag(g,L(t2('over the obstacle: Vx is higher','over hindringen: Vx er høyere')),X(dO)+12,Math.min(gy-10,Math.max(Y(hx),Y(hO))+26),C.vx,'left',10.5);
+  if(tt>=T-0.01) tag(g,L(t2('after the same time: Vy is higher','etter samme tid: Vy er høyere')),W-10,y0+40,C.vy,'right',10.5);
+  if(!rm&&S.mode==='climb'&&!ST._raf) ST._raf=requestAnimationFrame(()=>{ ST._raf=0; if(S.mode==='climb') draw(); });
+  return y0+sh; }
 function drawClimb(g,W,top){ const ph=W<640, ac=AC(), c=F.climbSpeeds(ac,S.m,S.h), pts=c.pts.filter(p=>p.eas>=ac.vmin*0.9);
-  const ch=clamp(W*0.42,260,440), b=[ph?44:58,top+(ph?28:30),W-(ph?58:72),ch];
+  if(c.vx.grad>0) top=climbScene(g,W,top,c)+(ph?22:26);
+  const ch=clamp(W*0.36,230,380), b=[ph?44:58,top+(ph?28:30),W-(ph?58:72),ch];
   const kN=v=>v/1000, ymax=Math.max(...pts.map(p=>Math.max(p.T,p.D)))/1000*1.12;
   const ys=ymax>200?50:ymax>40?10:ymax>8?2:0.5, xs=ac.vmax>300?50:ac.vmax>200?25:10;
   const {X,Y}=axes(g,b,[pts[0].eas,pts[pts.length-1].eas],[0,ymax],L(t2('indicated airspeed (kt)','indikert fart (kt)')),L(t2('force (kN)','kraft (kN)')),xs,ys);
@@ -186,7 +215,8 @@ function buildCtl(){ const ac=AC(), D=DEF[S.type]; ['flCtl','trCtl','altCtl','mo
   rulesSeg=LAB.seg(el('rulesSeg'),[['cat','Commercial (Part-CAT)'],['nday','Private VFR day (NCO)'],['nnight','Private night / IFR (NCO)']],S.rules==='cat'?'cat':S.ncoFlt==='day'?'nday':'nnight',v=>{ S.rules=v==='cat'?'cat':'nco'; S.ncoFlt=v==='nnight'?'night':'day'; syncFuel(); upd(); });
   syncFuel(); }
 function syncFuel(){ const nco=isSep()&&S.rules==='nco'; el('altSeg').style.display=nco?'none':''; el('altL').style.display=nco?'none':''; if(sl.ad) sl.ad.el.style.display=(S.alt==='one'&&!(nco&&S.ncoFlt==='day'))?'':'none'; }
-function setType(t){ if(!F.AC[t]) return; const D=DEF[t]; S.type=t; Object.assign(S,{m:F.AC[t].m,h:S.mode==='climb'?D.hc:D.h,dist:D.dist,altDist:D.altDist,wind:0,fwind:0,disc:0,extra:0,ci:0,rules:'cat',ncoFlt:'day'});
+function setTypeX(){}
+function setType(t){ CLB.t0=0; if(!F.AC[t]) return; const D=DEF[t]; S.type=t; Object.assign(S,{m:F.AC[t].m,h:S.mode==='climb'?D.hc:D.h,dist:D.dist,altDist:D.altDist,wind:0,fwind:0,disc:0,extra:0,ci:0,rules:'cat',ncoFlt:'day'});
   ['sep','tp','jet'].forEach(x=>document.body.classList.toggle('t-'+x,x===t)); typeSeg.set(t); buildCtl(); drawPre(); upd(); }
 typeSeg=LAB.seg(el('typeSeg'),Object.keys(TN).map(k=>[k,TN[k].en]),S.type,v=>setType(v));
 LAB.add({},{[TN.sep.en]:TN.sep.no,[TN.tp.en]:TN.tp.no,[TN.jet.en]:TN.jet.no});
