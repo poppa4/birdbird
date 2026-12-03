@@ -299,6 +299,7 @@ const ch3={k:'turn',lo:'081 08',t:t2('The turn','Svingen'),
 
 /* ------------------------------- the reading ------------------------------- */
 const spec={
+ kmap:{lift:['level','m-four'],weight:['level','m-four'],td:['level','m-four'],steady:['level','m-four'],climb:['climb','m-cforces'],vxvy:['climb','m-vxvy'],desc:['climb','m-glide'],glide:['climb','m-glide',{w:0}],gwind:['climb','m-glide',{w:-40}],dcurve:['level','m-drag'],turn:['turn','m-turnn'],rate1:['turn','m-turnr'],vsturn:['turn','m-turnvs']},
  model:t2('Go through the chapters in order, the same order as the EASA 081 syllabus. Each step shows one principle; change the values beside it and use <b>Next</b> or <b>Play</b>.','Gå gjennom kapitlene i rekkefølge, samme rekkefølge som EASA 081-pensumet. Hvert steg viser ett prinsipp; endre verdiene ved siden av og bruk <b>Neste</b> eller <b>Spill av</b>.'),
  theory:{
   'm-four':{more:[t2('“Steady” means unaccelerated. A steady climb, a steady descent and a steady turn are also equilibria of a kind, but in a turn the lift must also supply the force that bends the path, and in a climb the weight is split along and across the path.','«Stabil» betyr uten akselerasjon. En stabil stigning, nedstigning og sving er også en slags likevekt, men i sving må løftet også gi kraften som bøyer banen, og i stigning deles vekten langs og på tvers av banen.')],

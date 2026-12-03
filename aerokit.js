@@ -121,7 +121,11 @@ function build(key){ const r=REG[key]; if(!r||!window.ATPLLAB) return null;
   const vp=document.getElementById('acVp'); if(vp) vp.classList.add('aero-ac');
   if(!document.getElementById('aerokitCss')){ const st=document.createElement('style'); st.id='aerokitCss'; st.textContent='.aero-ac .vchip{flex-direction:row;flex-wrap:wrap;gap:2px 18px;max-width:calc(100% - 20px)}.aero-ac .vchip b{font-size:12px}'; document.head.appendChild(st); }
   const CH={}; r.chapters.forEach(c=>{ CH[c.k]=c; });
-  return ATPLLAB.build({data:{CHAPTERS:CH,CARD:{},ILL:{},CARDKEY:{}},chapters:r.chapters.map(c=>c.k),spec:r.spec||{},cards:false,quizKey:key}); }
+  const course=ATPLLAB.build({data:{CHAPTERS:CH,CARD:{},ILL:{},CARDKEY:{}},chapters:r.chapters.map(c=>c.k),spec:r.spec||{},cards:false,quizKey:key});
+  /* a Key concepts card opens its own scene in the step-by-step model (spec.kmap: cardKey → [chapter, step, {values}]) */
+  const km=(r.spec||{}).kmap; if(course&&km) document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.kgo[data-k]'); if(!b||!km[b.dataset.k]) return;
+    e.preventDefault(); e.stopImmediatePropagation(); const [c,st,vals]=km[b.dataset.k]; if(vals){ const S=course.S(c); if(S) Object.assign(S,vals); } course.go(c,st,{scroll:true}); },true);
+  return course; }
 
 window.AEROKIT={U,C,D2R,R2D,G0,L,nf,t2,no,M,kt,ms,fpm,sigma,rho,Wn,q,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,
   bg,sky,jetSide,tape,bar,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN,reg,build,REG};
