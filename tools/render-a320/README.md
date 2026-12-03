@@ -189,3 +189,12 @@ Checks without a browser (`DUMP=tag.npz` on `build.py` writes the shell with the
 
     TAG=tag.npz OCC=occ.npy python3 hybrid/pano.py out.png L|R|J     # what each direction sees: structure, sky, backstop by quad
     TAG=tag.npz OCC=occ.npy python3 hybrid/holes.py L|R|J            # small patches of sky or backstop, by direction
+
+## One panel paint (2026-12-03)
+
+The renders gave the three panel areas different shades of the same paint (main panel and glareshield pale blue, overhead dark,
+pedestal in between), while the real flight deck is one Airbus blue-grey. `regrade.py <in> <ovh|front|ped> <out>` (the 3D
+textures `img/cockpits/a320-3d-*.webp`) and `regrade_sheet.py <in> <out>` (the sheets `a320-deck-1500/3000.webp`) move only the
+painted surface to one target colour per area (a small lighting difference is kept); legends, lights, screens, black knobs and
+white text are left alone (weight by the paint's chroma signature). Run them on the output of `compose.py`. `a320-3d.js` also
+makes the structure's lining a neutral light grey and the seat fabric and carpet a dark blue-grey (material 0 and 1 colours).

@@ -165,7 +165,12 @@ function init(o){
       const P=new Int16Array(buf,o,gr.nv*3); o+=sp; const UV=new Uint16Array(buf,o,gr.nv*2); o+=su; const N=new Int8Array(buf,o,gr.nv*4); o+=sn; const I=gr.i32?new Uint32Array(buf,o,gr.ni):new Uint16Array(buf,o,gr.ni);
       const g=new THREE.BufferGeometry(); const pa=new THREE.BufferAttribute(P,3,true); g.setAttribute('position',pa);
       const uv=new Float32Array(gr.nv*2); for(let i=0;i<gr.nv;i++){ uv[i*2]=gr.uv[0]+UV[i*2]/65535*gr.uv[2]; uv[i*2+1]=gr.uv[1]+UV[i*2+1]/65535*gr.uv[3]; } g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
-      { const ib=new THREE.InterleavedBuffer(new Uint8Array(buf,N.byteOffset,gr.nv*4),4); g.setAttribute('color',new THREE.InterleavedBufferAttribute(ib,3,0,true)); g.setAttribute('aMat',new THREE.InterleavedBufferAttribute(ib,1,3,false)); } g.setIndex(new THREE.BufferAttribute(I,1));
+      { let cb=new Uint8Array(buf,N.byteOffset,gr.nv*4);
+        /* colour as in the real flight deck: the lining a neutral light grey (less blue), the seat fabric and carpet a dark
+           blue-grey instead of a saturated royal blue */
+        if(!CF3&&!TEST3){ cb=cb.slice(); for(let i=0;i<gr.nv;i++){ const j=i*4, m=cb[j+3], r=cb[j], g=cb[j+1], b=cb[j+2], y=(r+g+b)/3;
+          const S=m===1?0.42:m===0?0.72:1, K=m===1?0.82:1; if(S!==1||K!==1){ cb[j]=Math.min(255,Math.round((y+(r-y)*S)*K)); cb[j+1]=Math.min(255,Math.round((y+(g-y)*S)*K)); cb[j+2]=Math.min(255,Math.round((y+(b-y)*S)*K)); } } }
+        const ib=new THREE.InterleavedBuffer(cb,4); g.setAttribute('color',new THREE.InterleavedBufferAttribute(ib,3,0,true)); g.setAttribute('aMat',new THREE.InterleavedBufferAttribute(ib,1,3,false)); } g.setIndex(new THREE.BufferAttribute(I,1));
       const tex=gr.tex==='flat'?null:TL.load((CF3?CF3.shellTex:'models/a320-shell-')+gr.tex+'.jpg?v=5'); if(tex){ tex.anisotropy=Math.min(8,o_R.capabilities.getMaxAnisotropy()); tex.flipY=false; tex.wrapS=tex.wrapT=THREE.RepeatWrapping; if(THREE.sRGBEncoding&&o_R.outputEncoding===THREE.sRGBEncoding) tex.encoding=THREE.sRGBEncoding; }
       const mat=new THREE.MeshBasicMaterial({map:gr.tex==='flat'?null:tex,vertexColors:true,side:THREE.DoubleSide /* the FlightGear surfaces are single-sided and many face outwards: seen from the seat they would vanish and leave holes */}); mat.color.setScalar((hdr.lmax||1)*1.22); const mesh=new THREE.Mesh(g,mat); mesh.scale.setScalar(32767/hdr.S); mat.polygonOffset=true; mat.polygonOffsetFactor=1; mat.polygonOffsetUnits=1;
       /* surface grain: moulded plastic and fabric are never one flat colour. A small tiling noise picture is laid on the
@@ -304,7 +309,7 @@ function init(o){
   /* ---- sharp panels (desktop): each panel rendered on its own at 4000 px per metre (img/cockpits/<ac>-3d-<panel>.webp) becomes a
      static texture, uploaded once; the lit legends and switch positions move to a transparent layer just in front of it, so a
      switch press repaints only that light layer. Phones and small-memory devices keep the sheet. ---- */
-  const HI=CF3?CF3.hi:{base:'img/cockpits/a320-3d-',keys:['ovh','front','ped'],v:5};
+  const HI=CF3?CF3.hi:{base:'img/cockpits/a320-3d-',keys:['ovh','front','ped'],v:6};
   let lastPainter=null;
   function loadHi(){ if(!HI||mobile||(navigator.deviceMemory&&navigator.deviceMemory<4)) return; const maxT=Math.min(o.R.capabilities.maxTextureSize||4096,LOWMEM3?3072:phone()?4096:8192); /* phones and tablets: at most 3072 px a side (memory) */
     let chain=Promise.resolve();
