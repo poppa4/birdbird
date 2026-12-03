@@ -171,6 +171,22 @@ const KC=[
  Object.assign({k:'ra',t:t2('Radio altimeter','Radiohøydemåler'),d:t2('A radar beam straight down gives the <b>height above the ground</b>, used low down. It feeds the PFD, the basic GPWS modes, autoland, flare and the thrust retard.','En radarstråle rett ned gir <b>høyden over bakken</b>, brukt lavt. Den forsyner PFD, de grunnleggende GPWS-modene, autoland, flare og retard av skyvekraften.'),
   dd:t2('Because so much rests on it, a false low reading is dangerous: it can trigger the landing modes on the approach. Compare it with the baro altitude and the approach profile.','Fordi så mye hviler på den, er en falsk lav verdi farlig: den kan utløse landingsmodene på innflygingen. Sammenlign med barometrisk høyde og innflygingsprofilen.'),see:t2('A false radio height spreads to GPWS and autoflight.','En falsk radiohøyde sprer seg til GPWS og autopilot.')},go('ra'))
 ];
+/* small pictures for the cards (Dec 2026 review: every key concept has a picture, as in the other labs) */
+{ const sv=KCS.sv, tx=KCS.tx, ar=KCS.ar, mg='#d070e0', cy='#6fd0d8', am='#f0b440', gr='#71cc93', ink='#c9d2da';
+  const box=(x,y,w,h,c,lab,fc)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${fc||'none'}" stroke="${c}"/>`+(lab?tx(x+w/2,y+h/2+3,lab,c,'middle',7.5):'');
+  const gauge=(cx,cyy,r,f,c)=>{ const a0=Math.PI*0.8, a1=a0+Math.PI*1.4*f, p=a=>[cx+r*Math.cos(a),cyy+r*Math.sin(a)]; const [x0,y0]=p(a0),[x1,y1]=p(a1); return `<circle cx="${cx}" cy="${cyy}" r="${r}" fill="none" stroke="#3a4650"/><path d="M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${f>0.71?1:0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${c}" stroke-width="2.4"/><line x1="${cx}" y1="${cyy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#e9eef2" stroke-width="1.4"/>`; };
+  const ILL={
+   chain:()=>sv(box(8,20,50,24,cy,'SENSE')+ar(60,32,72,32,ink)+box(75,20,50,24,am,'COMPUTE')+ar(127,32,139,32,ink)+box(142,20,50,24,gr,'SHOW')),
+   adiru:()=>sv(box(10,8,56,20,cy,'AIR DATA')+box(10,36,56,20,am,'INERTIAL')+ar(68,18,104,30,ink)+ar(68,46,104,34,ink)+box(108,20,70,24,gr,'ADIRU')),
+   red:()=>sv(box(14,14,30,22,gr,'1')+box(52,14,30,22,gr,'2')+box(90,14,30,22,'#ec6a57','3')+`<line x1="92" y1="16" x2="118" y2="34" stroke="#ec6a57" stroke-width="1.6"/>`+box(140,14,46,22,ink,'STBY')+tx(67,54,'two agree: trust them',ink,'middle',7)),
+   pfd:()=>sv(`<rect x="62" y="6" width="76" height="52" fill="#2e6fa8"/><rect x="62" y="34" width="76" height="24" fill="#8a5a2e"/><line x1="62" y1="34" x2="138" y2="34" stroke="#fff"/><path d="M84,34 h12 l4,4 l4,-4 h12" fill="none" stroke="${am}" stroke-width="2"/>`+box(30,6,26,52,ink)+tx(43,35,'SPD',ink,'middle',7)+box(144,6,30,52,ink)+tx(159,35,'ALT',ink,'middle',7)),
+   nd:()=>sv(`<path d="M30,58 A70,70 0 0 1 170,58" fill="none" stroke="#3a4650"/><path d="M60,58 A40,40 0 0 1 140,58" fill="none" stroke="#3a4650"/><path d="M100,56 L104,46 L118,24 L150,10" fill="none" stroke="${mg}" stroke-width="2"/><path d="M100,50 l-6,8 h12 z" fill="${am}"/>`+tx(152,22,'WPT',mg,'start',7)),
+   eicas:()=>sv(gauge(36,30,16,0.7,gr)+gauge(84,30,16,0.7,gr)+tx(36,58,'N1',ink,'middle',7)+tx(84,58,'N1',ink,'middle',7)+box(112,12,80,40,'#3a4650')+tx(152,26,'ENG 1 EGT',am,'middle',7.5)+tx(152,42,'CAB PRESS',ink,'middle',7)),
+   fmspos:()=>sv(`<circle cx="100" cy="32" r="9" fill="none" stroke="${gr}" stroke-width="2"/><circle cx="100" cy="32" r="2.5" fill="${gr}"/>`+tx(24,14,'IRS',cy)+tx(24,58,'GNSS',am)+tx(160,36,'DME',ink)+ar(44,14,90,28,cy)+ar(50,54,90,36,am)+ar(156,33,112,32,ink)),
+   fmsdb:()=>sv(`<path d="M14,48 L52,30 L100,26 L148,30 L186,46" fill="none" stroke="${mg}" stroke-width="2"/>`+[[14,48],[52,30],[100,26],[148,30],[186,46]].map(([x,y])=>`<path d="M${x},${y-4} l4,4 l-4,4 l-4,-4 z" fill="none" stroke="${mg}"/>`).join('')+tx(30,58,'SID',ink,'middle',7)+tx(100,14,'AIRWAY',ink,'middle',7)+tx(170,58,'STAR',ink,'middle',7)),
+   eng:()=>sv(gauge(46,32,20,0.78,gr)+tx(46,60,'N1 %',ink,'middle',7)+gauge(110,32,20,0.62,am)+tx(110,60,'EGT °C',ink,'middle',7)+box(146,12,44,40,'#3a4650')+tx(168,28,'FF',ink,'middle',7)+tx(168,42,'OIL',ink,'middle',7)),
+   ra:()=>sv(`<path d="M80,14 h40 l6,4 h-52 z" fill="#c7d0d8"/><line x1="100" y1="20" x2="100" y2="50" stroke="${am}" stroke-dasharray="3 3"/><path d="M0,52 C40,48 70,56 100,52 S160,46 200,52 V64 H0 Z" fill="#2b3a30"/>`+tx(112,38,'RA 250',am,'start',8))};
+  KC.forEach(it=>{ if(ILL[it.k]&&!it.ill) it.ill=ILL[it.k]; }); }
 KCS.render(el('kcGrid'),KC);
 
 /* ---------------- Key points, quiz, texts ---------------- */

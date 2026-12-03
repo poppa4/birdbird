@@ -50,13 +50,13 @@ test('"Practise it" links in lab.js point at pages and exercises that exist', ()
   for(const f of ['navcore.js','holdcore.js','navmap.js','ifrcore.js']) vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);
   const ap={}; ap.globalThis=ap; ap.window=ap; vm.createContext(ap); vm.runInContext(fs.readFileSync(path.join(root,'airproc.js'),'utf8'),ap);
   const AP=ap.AIRPROC||ap.window.AIRPROC;
-  const caps={'cockpit.html':['DA42',{gps:'fms',adf:false}],'c172.html':['C172',{gps:null,adf:true}],'b200.html':['B200',{gps:'nav',adf:true}]};
+  const caps={'cockpit.html':['DA42',{gps:'fms',adf:false}],'da42-3d.html':['DA42',{gps:'fms',adf:false}],'c172.html':['C172',{gps:null,adf:true}],'b200.html':['B200',{gps:'nav',adf:true}]};
   for(const u of links){ const [file,q]=u.split('?'), p=new URLSearchParams(q||''); assert.ok(fs.existsSync(path.join(root,file)),u);
     if(file==='ifr.html') assert.ok(ctx.IFRCORE.ITEM[p.get('ex')],'IFR item '+p.get('ex'));
     else if(p.get('s')==='air'){ const [ty,c]=caps[file]; assert.ok(AP.list(ty,c).some(x=>x.k===p.get('p')),u); }
-    else { const s=fs.readFileSync(path.join(root,file==='cockpit.html'?'cockpit.html':file.replace('.html','-app.js')),'utf8'), k=p.get('s');
+    else { const da=file==='cockpit.html'||file==='da42-3d.html'; const s=fs.readFileSync(path.join(root,da?file:file.replace('.html','-app.js')),'utf8'), k=p.get('s');
       // DA42 failure scenarios live in da42procs.js; the page maps ?s=efato to s_efato
-      const d42=file==='cockpit.html'&&new RegExp(`\\{id:'(s_)?${k}',`).test(fs.readFileSync(path.join(root,'da42procs.js'),'utf8'));
+      const d42=da&&new RegExp(`\\{id:'(s_)?${k}',`).test(fs.readFileSync(path.join(root,'da42procs.js'),'utf8'));
       assert.ok(new RegExp(`\\{k:'${k}',`).test(s)||d42,u); }
   }
 });
