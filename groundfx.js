@@ -1,44 +1,24 @@
-/* NORDAP – groundfx.js (section #ground of cfd.html): the wake vortex lab.
-   Two tip vortices behind the aircraft, seen from behind, drawn to the SAME scale for every aircraft so the differences
-   are real: an A320 slow and heavy at the threshold against a DA42. The colour is the swirl speed in knots (fixed scale),
-   the rings mark where the swirl exceeds 10 and 30 kt, and a following aircraft shows the roll the wake forces on it
-   compared with what its ailerons can hold. Time behind the aircraft lets the pair sink and decay.
-   MODEL, deliberately strong on screen (the swirl is drawn with a ×2 colour gain). Physics:
-   elliptic loading, vortex spacing b' = (π/4)b, circulation Γ0 = W / (ρ V b'); Lamb–Oseen vortex
-   v(r) = Γ/(2πr)·(1 − e^(−r²/rc²)), core radius rc = 0.02b growing with time; the pair sinks at w = Γ/(2π b');
-   decay Γ(t) = Γ0·e^(−t/T), T = 120 s clean, 70 s with flaps and gear (a dirty configuration hastens decay, FAA AIM 7-4-3).
-   Follower roll: strip theory on the follower's wing in the vortex flow, C_l = ∫ c·a0·(w/V)·y dy / (S·b), compared with a
-   typical full-aileron C_l of 0.06. Typical values, not AFM data. Sources: FAA AIM 7-4 (heavy, clean and slow; sink rate
-   of several hundred ft/min; lateral drift of 2–3 kt near the ground), ICAO Doc 4444 wake categories. */
+/* NORDAP – groundfx.js (section #ground of cfd.html): Wingtip vortices, seen from behind.
+   Ported from the original wind-tunnel wake panel and extended. A discrete vortex method in the Trefftz plane: the free
+   vortex sheet behind an elliptically loaded wing is split into N smoothed point vortices (Krasny blobs) that move each
+   other. The sheet rolls up from the tips into two cores with spacing b0 = (π/4)b, which sink at w0 = Γ0 / (2π b0).
+   The ground is a wall, modelled with mirror vortices, so near the runway the cores stop sinking and move apart; a
+   crosswind carries them sideways. The smoke is passive particles. Γ0 = W / (ρ V b0): heavy and slow gives the strongest
+   wake; with flaps and gear out the wake breaks up sooner (FAA AIM 7-4-3). MODEL, typical values, not AFM data. */
 (function(){
 'use strict';
 if(!window.LAB||!window.VLab) return;
 const {L,nf}=LAB, el=id=>document.getElementById(id), P=window.VLab, DEG=Math.PI/180;
-const FT=3.2808, KT=0.514444, G0=9.81, RHO=1.225;
+const KT=0.514444, G0=9.81;
 const AC={
-  a320:{n:'Airbus A320',S:122.6,h0:2.3,cat:'M',v:{clean:[140,250,210],dirty:[115,170,135]}},
-  b200:{n:'King Air B200',S:28.2,h0:1.25,cat:'L',v:{clean:[110,250,160],dirty:[80,140,100]}},
-  da42:{n:'Diamond DA42',S:16.29,h0:0.75,cat:'L',v:{clean:[80,180,110],dirty:[60,105,78]}}
+  a320:{n:'Airbus A320',S:122.6,h0:2.3,cat:'M',v:[110,250],v0:135},
+  b200:{n:'King Air B200',S:28.2,h0:1.25,cat:'L',v:[80,250],v0:100},
+  da42:{n:'Diamond DA42',S:16.29,h0:0.75,cat:'L',v:[60,180],v0:80}
 };
-Object.keys(AC).forEach(k=>{ const A=P.AIRCRAFT[k]; Object.assign(AC[k],{b:A.b,mr:A.massRange,m:A.massRange[1]}); AC[k].kt=AC[k].v.dirty[2]; });
-const S={gen:'a320',cfg:'dirty',t:30,fol:'da42',fx:-14,gain:2};
-const G=()=>AC[S.gen];
-function wake(){
-  const a=G(), V=a.kt*KT, W=a.m*G0, bp=Math.PI/4*a.b, G0v=W/(RHO*V*bp), T=S.cfg==='clean'?120:70, Gam=G0v*Math.exp(-S.t/T);
-  const rc=0.02*a.b*Math.sqrt(1+S.t/20), w0=G0v/(2*Math.PI*bp);
-  /* sink: the pair descends and slows as it decays (integral of w0·e^(−t/T)) */
-  const depth=w0*T*(1-Math.exp(-S.t/T));
-  const vmax=0.638*Gam/(2*Math.PI*rc), r10=Gam/(2*Math.PI*10*KT), r30=Gam/(2*Math.PI*30*KT);
-  const q=0.5*RHO*V*V, CL=W/(q*a.S);
-  return {V,W,bp,G0v,Gam,rc,w0,depth,vmax,r10,r30,CL,decay:Gam/G0v};
-}
-/* swirl speed (m/s) at (x,y) relative to the pair centre */
-function swirl(x,y,wk){ let u=0,v=0; for(const [xv,sg] of [[-wk.bp/2,-1],[wk.bp/2,1]]){ const dx=x-xv, dy=y, r2=dx*dx+dy*dy+1e-6, f=(1-Math.exp(-r2/(wk.rc*wk.rc)))/(2*Math.PI*r2);
-  u+=-sg*wk.Gam*dy*f; v+=sg*wk.Gam*dx*f; } return [u,v]; }
-/* follower roll: strip theory over the follower's span, centred at (fx, 0) in the pair frame */
-function rollRatio(wk){ const f=AC[S.fol], bf=f.b, c=f.S/bf, Vf=f.v.dirty[2]*KT, a0=5.7; let M=0; const n=60;
-  for(let i=0;i<n;i++){ const y=-bf/2+(i+0.5)/n*bf, w=swirl(S.fx+y,0,wk)[1]; M+=c*a0*(w/Vf)*y*(bf/n); }
-  const Cl=M/(f.S*bf); return {Cl,ratio:Math.abs(Cl)/0.06,dir:Cl>0?1:-1}; }
+Object.keys(AC).forEach(k=>{ const A=P.AIRCRAFT[k]; Object.assign(AC[k],{b:A.b,mr:A.massRange,m:A.massRange[1],kt:AC[k].v0}); });
+const S={ac:'a320',cfg:'dirty',h:1000,xw:0};
+const ac=()=>AC[S.ac];
+const short=k=>AC[k].n.replace('Airbus ','').replace('Diamond ','');
 function rearview(g,cx,cy,k,key,gear,col){
   const A=P.AIRCRAFT[key], m=A.model, s=A.b/2, td=Math.tan(A.dih*DEG); col=col||'#d5dbe0';
   let hw=0,hh=0; for(const r of m.st){ hw=Math.max(hw,r[1]); hh=Math.max(hh,0.5*(r[2]-r[3])); }
@@ -59,171 +39,231 @@ function rearview(g,cx,cy,k,key,gear,col){
   g.restore();
 }
 
-/* ---------- markup ---------- */
 const css=`
-.wk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:14px;align-items:start}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;margin-top:14px;align-items:start}
 @media (max-width:1000px){.wk{grid-template-columns:minmax(0,1fr)}}
-.wk-vp{position:relative;background:#070b10;border-radius:6px;overflow:hidden;border:1px solid #1c2731}
+.wk-vp{position:relative;background:#0a1017;border-radius:6px;overflow:hidden;border:1px solid #1c2731}
 .wk-vp canvas{display:block;width:100%;aspect-ratio:16/9}
-@media (max-width:640px){.wk-vp canvas{aspect-ratio:4/4.4}}
+@media (max-width:640px){.wk-vp canvas{aspect-ratio:4/4.2}.wk-bt{top:auto;bottom:10px;left:10px;right:auto}}
+.wk-bt{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.wk-bt button{font:600 12px/1 var(--f-body,inherit);background:rgba(18,24,31,.85);color:#e6ebef;border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:7px 10px;cursor:pointer}
+.wk-bt button:hover{border-color:rgba(255,255,255,.45)}
 .wk-tag{position:absolute;right:10px;bottom:10px;font:600 10px/1 var(--f-mono,monospace);letter-spacing:.08em;color:#c9a227;border:1px solid rgba(201,162,39,.45);border-radius:2px;padding:3px 5px}
 .wk-side{background:var(--sheet,#fff);border:1px solid var(--rule-2,#DCE3E6);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .wk-side .seg{display:flex;flex-wrap:wrap}
-.wk-k{font:600 11px/1 var(--f-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#6A7884);margin-top:4px}
 .wk-rd{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13.5px;border-top:1px solid var(--rule-2,#DCE3E6);padding-top:10px}
+.wk-rd .h{grid-column:1/-1;font:600 11px/1 var(--f-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#6A7884)}
 .wk-rd span{color:var(--ink-2,#4C5B66)}.wk-rd b{font:600 14px/1.3 var(--f-mono,monospace);text-align:right;color:var(--ink,#13202A)}
 .wk-rd b.hl{color:#b3261e}
-.wk-roll{border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.45;background:#f3f5f6;border-left:4px solid #6A7884}
-.wk-roll b{display:block;font-size:15px}
-.wk-roll.bad{background:#fdecea;border-left-color:#b3261e}.wk-roll.warn{background:#fff6e5;border-left-color:#c77700}.wk-roll.ok{background:#eaf5ee;border-left-color:#2e7d32}
-.wk-meter{margin-top:14px}
-.wk-meter canvas{display:block;width:100%;height:84px}
+.wk-meter{margin-top:12px}.wk-meter canvas{display:block;width:100%;height:84px}
 .wk-see{font-size:15px;line-height:1.55;margin:10px 0 0;max-width:90ch}
 .wk-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:16px;border-top:1px solid var(--ink,#13202A)}
 @media (max-width:900px){.wk-notes{grid-template-columns:minmax(0,1fr)}}
 .wk-notes div{padding:12px 0;border-bottom:1px solid var(--rule-2,#DCE3E6);font-size:14px;line-height:1.55;color:var(--ink-2,#4C5B66)}
 .wk-notes b{display:block;color:var(--ink,#13202A);font-size:15px;margin-bottom:3px}
 `;
-const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+const stl=document.createElement('style'); stl.textContent=css; document.head.appendChild(stl);
 let sec=el('ground'); if(!sec){ sec=document.createElement('section'); sec.className='card'; sec.id='ground'; sec.dataset.step='explore'; }
 sec.innerHTML=`<div class="eyebrow"></div><h2 id="wkH"></h2><p class="lead" id="wkL"></p>
 <div class="wk">
-  <div><div class="wk-vp"><canvas id="wkCv" role="img"></canvas><span class="wk-tag">MODEL</span></div>
+  <div><div class="wk-vp"><canvas id="wakeCv" role="img"></canvas><div class="wk-bt"><button type="button" id="wkPlay"></button><button type="button" id="wkReset"></button></div><span class="wk-tag">MODEL</span></div>
     <div class="wk-meter"><canvas id="wkMt" aria-label="Vortex strength compared"></canvas></div>
     <p class="wk-see" id="wkSee"></p></div>
-  <aside class="wk-side" aria-label="Wake vortex controls">
-    <div class="wk-k" id="wkK1"></div><div id="wkGen"></div><div id="wkCfg"></div><div id="wkCtl"></div>
-    <div class="wk-rd" id="wkRd"></div>
-    <div class="wk-k" id="wkK2"></div><div id="wkFol"></div><div id="wkCtl2"></div>
-    <div class="wk-roll" id="wkRoll" aria-live="polite"></div>
-  </aside>
+  <aside class="wk-side" aria-label="Wake controls"><div id="wkGen"></div><div id="wkCfg"></div><div id="wakeCtl"></div><div class="wk-rd" id="wakeRead"></div></aside>
 </div>
 <div class="wk-notes" id="wkNotes"></div>`;
 if(!sec.parentNode){ const quiz=el('quiz'); if(quiz) quiz.before(sec); else (document.querySelector('.atl-main')||document.body).appendChild(sec); }
 
-/* ---------- controls ---------- */
-const short=k=>AC[k].n.replace('Airbus ','').replace('Diamond ','');
-let genS,cfgS,folS;
-function mkSeg(){
-  el('wkGen').innerHTML=''; el('wkCfg').innerHTML=''; el('wkFol').innerHTML='';
-  const a=document.createElement('div'); el('wkGen').appendChild(a);
-  genS=LAB.seg(a,Object.keys(AC).map(k=>[k,short(k)]),S.gen,v=>{ S.gen=v; G().kt=G().v[S.cfg][2]; mkCtl(); upd(); });
-  const b=document.createElement('div'); el('wkCfg').appendChild(b);
-  cfgS=LAB.seg(b,[['clean',L({en:'Clean',no:'Ren'})],['dirty',L({en:'Flaps and gear',no:'Klaffer og understell'})]],S.cfg,v=>{ S.cfg=v; G().kt=G().v[S.cfg][2]; mkCtl(); upd(); });
-  const c=document.createElement('div'); el('wkFol').appendChild(c);
-  folS=LAB.seg(c,Object.keys(AC).map(k=>[k,short(k)]),S.fol,v=>{ S.fol=v; upd(); });
-}
-function mkCtl(){ const box=el('wkCtl'), a=G(), r=a.v[S.cfg]; box.innerHTML=''; a.kt=Math.min(r[1],Math.max(r[0],a.kt));
-  LAB.slider(box,{label:L({en:'Mass',no:'Masse'}),min:a.mr[0],max:a.mr[1],step:a.mr[1]>10000?500:10,v:a.m,f:v=>a.mr[1]>10000?nf(v/1000,1)+' t':nf(v,0)+' kg',on:v=>{ a.m=v; upd(); }});
-  LAB.slider(box,{label:L({en:'Airspeed',no:'Fart'}),min:r[0],max:r[1],step:1,v:a.kt,f:v=>nf(v,0)+' kt',on:v=>{ a.kt=v; upd(); }});
-  LAB.slider(box,{label:L({en:'Time behind the aircraft',no:'Tid bak flyet'}),min:0,max:180,step:1,v:S.t,f:v=>nf(v,0)+' s · '+nf(v*a.kt/3600,1)+' NM',on:v=>{ S.t=v; upd(); }});
-  const b2=el('wkCtl2'); b2.innerHTML='';
-  LAB.slider(b2,{label:L({en:'Your position across the wake',no:'Din posisjon på tvers av vaken'}),min:-60,max:60,step:0.5,v:S.fx,f:v=>v===0?L({en:'centre',no:'midten'}):(v<0?L({en:'left ',no:'venstre '}):L({en:'right ',no:'høyre '}))+nf(Math.abs(v),1)+' m',on:v=>{ S.fx=v; upd(); }});
-}
+/* ---------------- the wake, seen from behind (discrete vortex method) ---------------- */
+const WAKE=(function(){
+  const cv=el('wakeCv'), ctx=cv.getContext('2d');
+  const ps={play:true,t:0,rate:4};
+  let W=0,H=0,dpr=1,vis=false,prm=null,seeded=false;
+  const LOWW=(window.innerWidth<=640)||((navigator.hardwareConcurrency||4)<=4);
+  const NV=LOWW?36:48, vy=new Float64Array(NV), vz=new Float64Array(NV), vg=new Float64Array(NV), ky=new Float64Array(NV), kz=new Float64Array(NV);
+  let nv=NV, delta=1, lumped=false;
+  const NS=LOWW?1000:1600, NA=LOWW?160:260, NPw=NS+NA;
+  const px=new Float32Array(NPw), pz=new Float32Array(NPw), ox=new Float32Array(NPw), oz=new Float32Array(NPw), pa=new Float32Array(NPw);
+  const view={cy:0,cz:0,half:30};
+  const V=[{y:0,z:0},{y:0,z:0}];
+  function params(){
+    const a=ac(), atm=P.atmosphere(0,0), tas=a.kt*KT/Math.sqrt(atm.sigma);
+    const b=a.b, b0=Math.PI/4*b, G=a.m*G0/(atm.rho*tas*b0), w0=G/(2*Math.PI*b0), rc=0.045*b;
+    return {b,b0,G,w0,rc,t0:b0/w0,vmax:G/(4*Math.PI*rc),tas,hm:S.h*0.3048,xw:S.xw*KT,troll:0.18*b*b/G};
+  }
+  /* decay: steady for 2.5 t0 (clean) or 1.6 t0 (flaps and gear), then exponential */
+  function circ(t){ const p=prm, tt=t/p.t0, k=S.cfg==='clean'?2.5:1.6, d=S.cfg==='clean'?1.8:1.1; return tt<k?1:Math.exp(-(tt-k)/d); }
+  function reset(){
+    prm=params(); ps.t=0; lumped=false; nv=NV;
+    const s=prm.b/2; delta=0.035*s;
+    for(let k=0;k<NV;k++){ const y0=-s*Math.cos(Math.PI*k/NV), y1=-s*Math.cos(Math.PI*(k+1)/NV), Gm=y=>prm.G*Math.sqrt(Math.max(0,1-(y/s)*(y/s)));
+      vy[k]=0.5*(y0+y1); vz[k]=0; vg[k]=Gm(y0)-Gm(y1); ky[k]=vy[k]; kz[k]=0; }
+    /* the same view width for every aircraft, so a small wake looks small and a big one big */
+    view.half=Math.max(0.82*AC.a320.b,22); view.cy=0; view.cz=-view.half*0.12;
+    seeded=false; if(W>0) seedAll(); readouts(true); meter();
+  }
+  function seedAll(){ const s=prm.b/2, NC2=Math.floor(NS*0.35);
+    for(let i=0;i<NS;i++){
+      if(i<NC2){ const sg=i%2?1:-1, r=Math.sqrt(Math.random())*0.06*s, a=Math.random()*6.283; px[i]=sg*0.985*s+r*Math.cos(a); pz[i]=r*Math.sin(a); }
+      else { const u=Math.random()*2-1, y=s*Math.sign(u)*Math.pow(Math.abs(u),0.35); px[i]=y; pz[i]=(Math.random()+Math.random()-1)*0.02*s*(0.4+Math.abs(u)); }
+      ox[i]=px[i]; oz[i]=pz[i]; pa[i]=Math.random(); }
+    for(let i=NS;i<NPw;i++) seedAmb(i); seeded=true; }
+  function seedAmb(i){ const hw=view.half, hh=hw*H/Math.max(W,1); px[i]=view.cy+(Math.random()*2-1)*hw; pz[i]=view.cz+(Math.random()*2-1)*hh; ox[i]=px[i]; oz[i]=pz[i]; pa[i]=0; }
+  function vel(y,z,sc,skip,o){
+    const zg=-prm.hm, d2=delta*delta; let u=0,w=0;
+    for(let k=0;k<nv;k++){
+      if(k!==skip){ const dy=y-ky[k], dz=z-kz[k], r2=dy*dy+dz*dz+d2, f=vg[k]*sc/(2*Math.PI*r2); u-=f*dz; w+=f*dy; }
+      const dy=y-ky[k], dz=z-(2*zg-kz[k]), r2=dy*dy+dz*dz+d2, f=-vg[k]*sc/(2*Math.PI*r2); u-=f*dz; w+=f*dy; }
+    o[0]=u+prm.xw; o[1]=w;
+  }
+  const tmp=[0,0], t2=[0,0], ua=new Float64Array(NV), wa2=new Float64Array(NV);
+  function stepV(h,sc){
+    for(let k=0;k<nv;k++){ ky[k]=vy[k]; kz[k]=vz[k]; }
+    for(let k=0;k<nv;k++){ vel(vy[k],vz[k],sc,k,tmp); ua[k]=tmp[0]; wa2[k]=tmp[1]; }
+    for(let k=0;k<nv;k++){ ky[k]=vy[k]+ua[k]*h/2; kz[k]=vz[k]+wa2[k]*h/2; }
+    const mu=new Float64Array(nv), mw=new Float64Array(nv);
+    for(let k=0;k<nv;k++){ vel(ky[k],kz[k],sc,k,tmp); mu[k]=tmp[0]; mw[k]=tmp[1]; }
+    for(let k=0;k<nv;k++){ vy[k]+=mu[k]*h; vz[k]=Math.max(vz[k]+mw[k]*h,-prm.hm+delta); }
+    for(let k=0;k<nv;k++){ ky[k]=vy[k]; kz[k]=vz[k]; }
+  }
+  function lump(){
+    const nt=Math.max(4,Math.round(nv/8)), Lf={y:0,z:0,a:0,g:0}, R={y:0,z:0,a:0,g:0};
+    for(let k=0;k<nv;k++){ const Q=vg[k]<0?Lf:R; Q.g+=vg[k]; }
+    for(let k=0;k<nt;k++){ for(const [Q,j] of [[Lf,k],[R,nv-1-k]]){ const a=Math.abs(vg[j]); Q.y+=vy[j]*a; Q.z+=vz[j]*a; Q.a+=a; } }
+    vy[0]=Lf.y/Lf.a; vz[0]=Lf.z/Lf.a; vg[0]=Lf.g; vy[1]=R.y/R.a; vz[1]=R.z/R.a; vg[1]=R.g; nv=2; delta=prm.rc; lumped=true;
+    for(let k=0;k<nv;k++){ ky[k]=vy[k]; kz[k]=vz[k]; }
+  }
+  function centroids(){ const Lf={y:0,z:0,a:0}, R={y:0,z:0,a:0};
+    for(let k=0;k<nv;k++){ const Q=vg[k]<0?Lf:R, a=Math.abs(vg[k]); Q.y+=vy[k]*a; Q.z+=vz[k]*a; Q.a+=a; }
+    V[0].y=Lf.y/(Lf.a||1); V[0].z=Lf.z/(Lf.a||1); V[1].y=R.y/(R.a||1); V[1].z=R.z/(R.a||1); }
+  function rateNow(){ const tr=prm.troll, r0=0.5; return ps.t<1.2*tr? r0 : ps.t<3.2*tr? r0+(ps.rate-r0)*(ps.t-1.2*tr)/(2*tr) : ps.rate; }
+  function step(dt){
+    const sc=circ(ps.t), umax=prm.G/(2*Math.PI*delta), hmax=Math.max(1e-4,0.25*delta/umax);
+    const n=Math.min(lumped?40:120,Math.max(1,Math.ceil(dt/hmax))), h=dt/n;
+    const om=prm.G*sc/(2*Math.PI*delta*delta), hpMax=Math.max(h,0.3/om), m=Math.max(1,Math.floor(hpMax/h),Math.ceil(n/2));
+    let acc=0;
+    for(let s=0;s<n;s++){ stepV(h,sc); acc+=h; if((s+1)%m===0||s===n-1){ moveP(sc,acc); acc=0; } }
+    ps.t+=dt;
+    if(!lumped && ps.t>6*prm.troll) lump();
+    centroids();
+    if(ps.t>Math.max(90,7*prm.t0)) reset();
+  }
+  function moveP(sc,hp){
+    const cap=view.half*0.03, dfk=Math.sqrt(hp)*0.05*Math.sqrt(prm.G/40);
+    for(let i=0;i<NPw;i++){
+      if(i>=NS){ ox[i]=px[i]; oz[i]=pz[i]; }
+      vel(px[i],pz[i],sc,-1,tmp); vel(px[i]+tmp[0]*hp/2,pz[i]+tmp[1]*hp/2,sc,-1,t2);
+      let dy=t2[0]*hp, dz=t2[1]*hp; const Ln=Math.hypot(dy,dz); if(Ln>cap){ dy*=cap/Ln; dz*=cap/Ln; }
+      const df=i<NS?dfk:0; px[i]+=dy+(Math.random()-0.5)*df; pz[i]+=dz+(Math.random()-0.5)*df; pa[i]+=hp;
+      if(pz[i]<-prm.hm) pz[i]=-prm.hm+0.05;
+      if(i>=NS && (Math.abs(px[i]-view.cy)>view.half*1.02||Math.abs(pz[i]-view.cz)>view.half*H/W*1.02||Math.random()<0.002)) seedAmb(i);
+    }
+  }
+  function resize(){ dpr=Math.min(window.devicePixelRatio||1,2); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; seeded=false; }
+  new ResizeObserver(resize).observe(cv);
+  new IntersectionObserver(es=>{ vis=es[0].isIntersecting; }).observe(cv);
+  const dot=(function(){ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'), r=g.createRadialGradient(16,16,0,16,16,16);
+    r.addColorStop(0,'rgba(240,244,248,1)'); r.addColorStop(0.5,'rgba(240,244,248,.35)'); r.addColorStop(1,'rgba(240,244,248,0)'); g.fillStyle=r; g.fillRect(0,0,32,32); return c; })();
+  function frame(dt){
+    if(!vis||!W) return;
+    if(!prm) reset();
+    if(!seeded) seedAll();
+    if(ps.play) step(dt*rateNow());
+    const hw=view.half, hh=hw*H/W, my=(V[0].y+V[1].y)/2, mz=(V[0].z+V[1].z)/2;
+    view.cy+=(my-view.cy)*0.04; view.cz+=(Math.max(mz,-prm.hm+hh*0.75)-view.cz)*0.04;
+    draw(); readouts(false);
+  }
+  function niceStep(v){ const p=Math.pow(10,Math.floor(Math.log10(v))), n=v/p; return (n<1.5?1:n<3?2:n<7?5:10)*p; }
+  function draw(){
+    const g=ctx, hw=view.half, hh=hw*H/W, X=y=>(y-view.cy+hw)/(2*hw)*W, Y=z=>(view.cz+hh-z)/(2*hh)*H, Sx=W/(2*hw), narrow=W<560;
+    g.setTransform(dpr,0,0,dpr,0,0);
+    const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#0a1017'); sky.addColorStop(1,'#141c25'); g.fillStyle=sky; g.fillRect(0,0,W,H);
+    const stepM=niceStep(hh*2/6*3.28084)/3.28084;
+    g.font='10px "IBM Plex Mono", monospace'; g.lineWidth=1;
+    for(let z=Math.ceil((view.cz-hh)/stepM)*stepM; z<=view.cz+hh; z+=stepM){ g.strokeStyle='rgba(120,140,160,.08)'; g.beginPath(); g.moveTo(0,Y(z)+0.5); g.lineTo(W,Y(z)+0.5); g.stroke();
+      g.fillStyle='#5e6d7c'; g.textAlign='left'; g.textBaseline='bottom'; g.fillText((z<=0?'−':'+')+nf(Math.abs(z)*3.28084,0)+' ft',4,Y(z)-2); }
+    const zg=-prm.hm;
+    if(Y(zg)<H){ const gy=Y(zg), gg=g.createLinearGradient(0,gy,0,H); gg.addColorStop(0,'#1d2620'); gg.addColorStop(1,'#0e130f'); g.fillStyle=gg; g.fillRect(0,gy,W,H-gy);
+      g.fillStyle='#2b3134'; g.fillRect(X(-22.5),gy,X(22.5)-X(-22.5),5); g.fillStyle='#d9dde0'; for(const y of [-21.5,21.5]) g.fillRect(X(y)-1,gy,2,3);
+      g.fillStyle='#ffd88a'; for(let y=-22.5;y<=22.5;y+=7.5){ g.globalAlpha=0.8; g.beginPath(); g.arc(X(y),gy-1,1.6,0,7); g.fill(); } g.globalAlpha=1;
+      g.fillStyle='#9fb3a6'; g.textAlign='center'; g.textBaseline='top'; g.fillText(L({en:'Runway',no:'Rullebane'}),X(0),gy+8); }
+    g.strokeStyle='rgba(127,203,232,.3)'; g.setLineDash([5,5]); g.beginPath(); g.moveTo(0,Y(0)); g.lineTo(W,Y(0)); g.stroke(); g.setLineDash([]);
+    if(Y(0)>0&&Y(0)<H){ g.fillStyle='#7fcbe8'; g.textAlign='right'; g.textBaseline='bottom'; g.fillText(L({en:'Flight path',no:'Flybane'}),W-6,Y(0)-3); g.save(); g.globalAlpha=0.55; rearview(g,X(0),Y(0),Sx,S.ac,S.cfg==='dirty','#c9d1d8'); g.restore(); }
+    g.lineWidth=1;
+    { const B=[[],[],[],[]];
+      for(let i=NS;i<NPw;i++){ const d=Math.hypot(px[i]-ox[i],pz[i]-oz[i])*Sx; if(d<0.2) continue; const a=Math.min(0.35,0.08+d*0.08)*Math.min(1,pa[i]*2); B[Math.min(3,Math.floor(a/0.09))].push(i); }
+      for(let b=0;b<4;b++){ if(!B[b].length) continue; g.strokeStyle=`rgba(127,203,232,${0.05+b*0.09})`; g.beginPath(); for(const i of B[b]){ g.moveTo(X(ox[i]),Y(oz[i])); g.lineTo(X(px[i]),Y(pz[i])); } g.stroke(); } }
+    const sz=Math.max(2.8,Math.min(8,0.26*Sx));
+    g.globalAlpha=0.17; for(let i=0;i<NS;i++) g.drawImage(dot,X(px[i])-sz,Y(pz[i])-sz,2*sz,2*sz);
+    g.globalAlpha=1;
+    const tag=(t,x,y,col)=>{ g.font='600 11px "Public Sans", system-ui, sans-serif'; const w=g.measureText(t).width; x=Math.max(w/2+8,Math.min(W-w/2-8,x)); y=Math.max(30,Math.min(H-12,y)); g.fillStyle='rgba(13,19,25,.8)'; g.fillRect(x-w/2-5,y-9,w+10,18); g.fillStyle=col; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,x,y); };
+    const m=(V[0].z+V[1].z)/2, sep=V[1].y-V[0].y;
+    tag(L({en:'Downwash',no:'Nedvind'}),X((V[0].y+V[1].y)/2),Y(m),'#ffcab8');
+    tag(L({en:'Upwash',no:'Oppvind'}),X(V[1].y+Math.max(8,sep*0.55)),Y(m),'#b9ceff'); tag(L({en:'Upwash',no:'Oppvind'}),X(V[0].y-Math.max(8,sep*0.55)),Y(m),'#b9ceff');
+    tag(L({en:'Vortex core',no:'Virvelkjerne'}),X(V[1].y),Y(V[1].z)-Math.max(26,prm.rc*Sx*4+14),'#ec5a47');
+    if(!lumped && ps.t<3*prm.troll) tag(L({en:'Rolling up',no:'Rullen begynner'}),X(V[0].y),Y(V[0].z)-30,'#e2e8ee');
+    g.font=(narrow?'10px':'11px')+' "IBM Plex Mono", monospace'; g.textAlign='left'; g.textBaseline='top'; g.fillStyle='#e2e8ee';
+    g.fillText(`t = ${nf(ps.t,1)} s · ${L({en:'vortices',no:'virvlene er'})} ${nf(-m*3.28084,0)} ft ${L({en:'below the flight path',no:'under flybanen'})}${narrow?'':' · '+L({en:'shown at ',no:'vist i '})+nf(rateNow(),rateNow()<1?2:0)+'× '+L({en:'speed',no:'fart'})}`,8,6);
+  }
+  let lastRO=0;
+  function readouts(force){
+    const now=performance.now(); if(!force&&now-lastRO<250) return; lastRO=now; if(!prm) return;
+    const p=prm, a=ac(), m=(V[0].z+V[1].z)/2, R=(k,v,c)=>`<span>${L(k)}</span><b class="${c||''}">${v}</b>`;
+    el('wakeRead').innerHTML=`<div class="h">${L({en:'Vortex strength',no:'Virvelstyrke'})}</div>`+
+      R({en:'Circulation Γ₀',no:'Sirkulasjon Γ₀'},nf(p.G,0)+' m²/s','hl')+R({en:'Peak speed round the core',no:'Maks fart rundt kjernen'},nf(p.vmax/KT,0)+' kt','hl')+
+      R({en:'Sink rate of the vortices',no:'Synkerate for virvlene'},nf(p.w0*196.85,0)+' ft/min')+R({en:'Spacing between the vortices',no:'Avstand mellom virvlene'},nf(p.b0,1)+' m')+
+      R({en:'Now below the flight path',no:'Nå under flybanen'},nf(-m*3.28084,0)+' ft')+R({en:'Moved sideways',no:'Sideforskyvning'},nf((V[0].y+V[1].y)/2,0)+' m')+
+      R({en:'Strength left',no:'Styrke igjen'},nf(circ(ps.t)*100,0)+' %')+
+      R({en:'ICAO category (mass)',no:'ICAO-kategori (masse)'},a.cat);
+  }
+  el('wkPlay').addEventListener('click',()=>{ ps.play=!ps.play; btns(); });
+  el('wkReset').addEventListener('click',()=>reset());
+  function btns(){ el('wkPlay').textContent=ps.play?L({en:'Pause',no:'Pause'}):L({en:'Play',no:'Spill av'}); el('wkReset').textContent=L({en:'Restart',no:'Start på nytt'}); }
+  let last=performance.now(); (function loop(t){ requestAnimationFrame(loop); const dt=Math.min(0.05,(t-last)/1000); last=t; frame(dt); })(performance.now());
+  return {reset,btns,params:()=>prm};
+})();
 
-/* ---------- drawing ---------- */
-const CV=LAB.fit(el('wkCv'),()=>draw(),2), MT=LAB.fit(el('wkMt'),()=>meter(),2);
-const CM=[[0,[7,11,16]],[4,[16,40,66]],[10,[20,92,128]],[20,[42,150,150]],[32,[214,160,56]],[50,[226,84,52]],[75,[246,210,190]],[110,[255,255,255]]];
-const col=kt=>{ for(let i=1;i<CM.length;i++){ if(kt<=CM[i][0]){ const [k0,c0]=CM[i-1],[k1,c1]=CM[i], f=(kt-k0)/(k1-k0); return c0.map((c,j)=>c+(c1[j]-c)*f); } } return CM[CM.length-1][1]; };
-let heat=null, heatKey='';
-function draw(){
-  const g=CV.ctx, W=CV.w, H=CV.h; if(!W) return; const a=G(), wk=wake(), narrow=W<560, tt=performance.now()/1000;
-  const Wm=narrow?52:74, sc=W/Wm, Hm=H/sc, cx=W/2, cy=H*0.56, X=x=>cx+x*sc, Y=y=>cy-y*sc;   // world frame: origin at the pair centre
-  /* swirl-speed field (fixed scale in kt for every aircraft) */
-  const nx=narrow?110:170, ny=Math.round(nx*H/W), key=[S.gen,S.cfg,a.m,a.kt,S.t,nx,ny,S.gain].join();
-  if(key!==heatKey){ const c=document.createElement('canvas'); c.width=nx; c.height=ny; const x2=c.getContext('2d'), id=x2.createImageData(nx,ny);
-    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const x=((i+0.5)/nx-0.5)*Wm, y=(cy-(j+0.5)/ny*H)/sc, [u,v]=swirl(x,y,wk), kt=Math.hypot(u,v)/KT*S.gain, c3=col(kt), k=(j*nx+i)*4;
-      id.data[k]=c3[0]; id.data[k+1]=c3[1]; id.data[k+2]=c3[2]; id.data[k+3]=255; }
-    x2.putImageData(id,0,0); heat=c; heatKey=key; }
-  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(heat,0,0,W,H);
-  /* rings: swirl faster than 10 kt and 30 kt (real speeds, not the colour gain) */
-  g.setLineDash([5,5]); g.lineWidth=1.2;
-  for(const sx of [-1,1]){ const x0=X(sx*wk.bp/2), y0=Y(0);
-    if(wk.r10>wk.rc){ g.strokeStyle='rgba(240,200,120,.75)'; g.beginPath(); g.arc(x0,y0,wk.r10*sc,0,7); g.stroke(); }
-    if(wk.r30>wk.rc){ g.strokeStyle='rgba(255,120,90,.9)'; g.beginPath(); g.arc(x0,y0,wk.r30*sc,0,7); g.stroke(); } }
-  g.setLineDash([]);
-  /* spiral streamlines turning with the vortex (turning rate scaled from the peak swirl, slowed for the eye) */
-  const omega=Math.max(0.12,Math.min(3.2,wk.vmax/KT/35));
-  for(const sx of [-1,1]){ const x0=X(sx*wk.bp/2), y0=Y(0), R=Math.max(wk.rc*2.2,Math.min(wk.r10,Wm*0.3))*sc, rot=-sx*tt*omega;
-    for(let arm=0;arm<4;arm++){ g.beginPath(); for(let i=0;i<=70;i++){ const u=i/70, r=R*(0.06+0.94*u), an=rot+arm*Math.PI/2-sx*u*5.2; const px=x0+r*Math.cos(an), py=y0+r*Math.sin(an); i?g.lineTo(px,py):g.moveTo(px,py); }
-      g.strokeStyle='rgba(255,255,255,.42)'; g.lineWidth=1.2; g.stroke(); }
-    g.fillStyle='#fff'; g.beginPath(); g.arc(x0,y0,2.4,0,7); g.fill(); }
-  /* the aircraft that made the wake, on its flight path above the pair */
-  const pathY=Y(wk.depth);
-  if(pathY>24){ g.save(); g.globalAlpha=0.95; rearview(g,X(0),pathY,sc,S.gen,S.cfg==='dirty','#dfe4e8'); g.restore();
-    g.setLineDash([2,6]); g.strokeStyle='rgba(200,215,228,.5)'; g.beginPath(); g.moveTo(0,pathY); g.lineTo(W,pathY); g.stroke(); g.setLineDash([]);
-    g.fillStyle='rgba(200,215,228,.8)'; g.font='10.5px IBM Plex Mono, monospace'; g.fillText(L({en:'flight path',no:'flybanen'}),10,pathY-5); }
-  else { g.fillStyle='rgba(200,215,228,.9)'; g.font=(narrow?'11px':'12px')+' IBM Plex Mono, monospace'; g.textAlign='center';
-    g.fillText('↑ '+L({en:'flight path ',no:'flybanen '})+nf(wk.depth*FT,0)+L({en:' ft above the wake',no:' ft over vaken'}),cx,narrow?88:62); g.textAlign='start'; }
-  /* you: the following aircraft on the leader's path, rolled by the wake */
-  const rr=rollRatio(wk), f=AC[S.fol], fy=Y(0), fx=X(S.fx), tilt=Math.max(-1,Math.min(1,rr.Cl/0.06/2.5))*35*DEG;
-  g.save(); g.translate(fx,fy); g.rotate(tilt); g.shadowColor='rgba(0,0,0,.85)'; g.shadowBlur=8; rearview(g,0,0,sc,S.fol,false,'#ffffff'); g.restore();
-  g.strokeStyle=rr.ratio>1?'#ff8f7a':rr.ratio>0.5?'#ffd27a':'#9fd3a8'; g.lineWidth=2; g.setLineDash([]); g.beginPath(); g.arc(fx,fy,Math.max(16,f.b/2*sc+8),Math.PI*1.15,Math.PI*1.85); g.stroke();
-  g.font='600 11px Public Sans, sans-serif'; g.fillStyle=rr.ratio>1?'#ff8f7a':rr.ratio>0.5?'#ffd27a':'#9fd3a8'; g.textAlign='center'; g.fillText(L({en:'you',no:'deg'})+' · '+short(S.fol)+' · '+L({en:'roll ',no:'rull '})+nf(rr.ratio*100,0)+' %',fx,fy+Math.max(16,f.b/2*sc+8)+14); g.textAlign='start';
-  /* header */
-  g.fillStyle='rgba(7,11,16,.72)'; g.fillRect(0,0,W,narrow?72:46);
-  g.font='600 '+(narrow?'12.5px':'14px')+' Public Sans, sans-serif'; g.fillStyle='#eef2f5';
-  g.fillText(`${short(S.gen)} · ${a.mr[1]>10000?nf(a.m/1000,1)+' t':nf(a.m,0)+' kg'} · ${nf(a.kt,0)} kt · ${S.cfg==='clean'?L({en:'clean',no:'ren'}):L({en:'flaps and gear',no:'klaffer og understell'})}`,12,19);
-  g.font=(narrow?'10.5px':'11.5px')+' IBM Plex Mono, monospace'; g.fillStyle='#aab6c1';
-  g.fillText(`Γ ${nf(wk.Gam,0)} m²/s · ${L({en:'peak swirl',no:'maks virvelfart'})} ${nf(wk.vmax/KT,0)} kt · t = ${nf(S.t,0)} s`,12,37);
-  /* legend: swirl speed */
-  const lw=narrow?140:180, lx=narrow?12:W-lw-14, ly=narrow?48:12, gr=g.createLinearGradient(lx,0,lx+lw,0); for(let i=0;i<=10;i++){ const c3=col(i*8); gr.addColorStop(i/10,`rgb(${c3.map(Math.round).join(',')})`); }
-  g.fillStyle=gr; g.fillRect(lx,ly,lw,8); g.fillStyle='#aab6c1'; g.font='10px IBM Plex Mono, monospace';
-  g.fillText('0',lx,ly+21); g.textAlign='right'; g.fillText(L({en:'swirl, kt (×',no:'virvelfart, kt (×'})+S.gain+')',lx+lw,ly+21); g.textAlign='start';
-  /* scale bar */
-  const sb=10*sc; g.strokeStyle='#cfd8df'; g.lineWidth=1.5; g.beginPath(); g.moveTo(14,H-16); g.lineTo(14+sb,H-16); g.moveTo(14,H-20); g.lineTo(14,H-12); g.moveTo(14+sb,H-20); g.lineTo(14+sb,H-12); g.stroke();
-  g.fillStyle='#cfd8df'; g.fillText('10 m',18+sb,H-12);
-  g.fillStyle='rgba(240,200,120,.9)'; g.fillText(narrow?'- - 10 kt':'- - - '+L({en:'swirl > 10 kt',no:'virvelfart > 10 kt'}),70+sb,H-12);
-  g.fillStyle='rgba(255,120,90,.95)'; g.fillText(narrow?'- - 30 kt':'- - - '+L({en:'swirl > 30 kt',no:'virvelfart > 30 kt'}),(narrow?140:210)+sb,H-12);
+/* ---------- controls ---------- */
+function mkCtl(){
+  el('wkGen').innerHTML=''; el('wkCfg').innerHTML=''; const box=el('wakeCtl'); box.innerHTML=''; const a=ac();
+  const g1=document.createElement('div'); el('wkGen').appendChild(g1);
+  LAB.seg(g1,Object.keys(AC).map(k=>[k,short(k)]),S.ac,v=>{ S.ac=v; mkCtl(); WAKE.reset(); });
+  const g2=document.createElement('div'); el('wkCfg').appendChild(g2);
+  LAB.seg(g2,[['clean',L({en:'Clean',no:'Ren'})],['dirty',L({en:'Flaps and gear',no:'Klaffer og understell'})]],S.cfg,v=>{ S.cfg=v; WAKE.reset(); });
+  LAB.slider(box,{label:L({en:'Airspeed (IAS)',no:'Indikert fart (IAS)'}),min:a.v[0],max:a.v[1],step:1,v:a.kt,f:v=>nf(v,0)+' kt',on:v=>{ a.kt=v; WAKE.reset(); }});
+  LAB.slider(box,{label:L({en:'Mass',no:'Masse'}),min:a.mr[0],max:a.mr[1],step:a.mr[1]>10000?500:10,v:a.m,f:v=>a.mr[1]>10000?nf(v/1000,1)+' t':nf(v,0)+' kg',on:v=>{ a.m=v; WAKE.reset(); }});
+  LAB.slider(box,{label:L({en:'Height above the ground',no:'Høyde over bakken'}),min:50,max:3000,step:25,v:S.h,f:v=>nf(v,0)+' ft',on:v=>{ S.h=v; WAKE.reset(); }});
+  LAB.slider(box,{label:L({en:'Crosswind',no:'Sidevind'}),min:-15,max:15,step:1,v:S.xw,f:v=>(v>0?'+':'')+nf(v,0)+' kt',on:v=>{ S.xw=v; WAKE.reset(); }});
 }
-/* strength compared: log scale of Γ, the three aircraft at maximum mass, slow and clean, and the case on screen */
+/* strength compared on a log scale: the three aircraft at maximum mass and minimum speed, and the case on screen */
+const MT=LAB.fit(el('wkMt'),()=>meter(),2);
 function meter(){
-  const g=MT.ctx, W=MT.w, H=MT.h; if(!W) return; g.clearRect(0,0,W,H);
+  if(!MT) return; const g=MT.ctx, W=MT.w, H=MT.h; if(!W) return; g.clearRect(0,0,W,H);
   const lo=Math.log10(5), hi=Math.log10(800), X=v=>14+(Math.log10(Math.max(5,Math.min(800,v)))-lo)/(hi-lo)*(W-28), y=36;
   const gr=g.createLinearGradient(14,0,W-14,0); [[0,'#14324f'],[0.4,'#2a9696'],[0.7,'#d6a038'],[1,'#e25434']].forEach(([o,c])=>gr.addColorStop(o,c));
   g.fillStyle=gr; g.fillRect(14,y-4,W-28,8);
   g.font='10px IBM Plex Mono, monospace'; g.fillStyle='#6A7884'; g.textAlign='center';
   [10,30,100,300].forEach(v=>{ g.fillRect(X(v)-0.5,y+5,1,5); g.fillText(v+' m²/s',X(v),y+21); });
-  const ref=k=>{ const a=AC[k], V=a.v.clean[0]*KT, W0=a.mr[1]*G0, bp=Math.PI/4*a.b; return W0/(RHO*V*bp); };
+  const rho=P.atmosphere(0,0).rho, ref=k=>{ const a=AC[k]; return a.mr[1]*G0/(rho*a.v[0]*KT*Math.PI/4*a.b); };
   Object.keys(AC).forEach((k,i)=>{ const v=ref(k), nm=W<500?short(k).replace('King Air ',''):short(k), dy=W<500&&i===1?12:0; g.fillStyle='#13202A'; g.beginPath(); g.moveTo(X(v),y-6); g.lineTo(X(v)-4,y-12); g.lineTo(X(v)+4,y-12); g.closePath(); g.fill(); g.fillText(nm,X(v),y-15-dy); });
-  const cur=wake().Gam; g.fillStyle='#B3261E'; g.beginPath(); g.arc(X(cur),y,6,0,7); g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
-  g.textAlign='start'; g.fillStyle='#4C5B66'; g.font='600 11px Public Sans, sans-serif'; g.fillText(L({en:'Vortex strength Γ · triangles: heaviest, slowest, clean · red: now',no:'Virvelstyrke Γ · trekanter: tyngst, saktest, ren · rød: nå'}),14,H-4);
-}
-
-function readouts(){ const a=G(), wk=wake(), rr=rollRatio(wk);
-  const r=(k,val,c)=>`<span>${L(k)}</span><b class="${c||''}">${val}</b>`;
-  el('wkRd').innerHTML=
-    r({en:'Vortex strength Γ',no:'Virvelstyrke Γ'},nf(wk.Gam,0)+' m²/s')+
-    r({en:'Peak swirl speed',no:'Maks virvelfart'},nf(wk.vmax/KT,0)+' kt',wk.vmax/KT>60?'hl':'')+
-    r({en:'Swirl over 10 kt out to',no:'Virvelfart over 10 kt ut til'},nf(wk.r10,0)+' m')+
-    r({en:'Vortex spacing',no:'Avstand mellom virvlene'},nf(wk.bp,1)+' m')+
-    r({en:'Sink rate now',no:'Synkerate nå'},nf(wk.w0*wk.decay*196.85,0)+' ft/min')+
-    r({en:'Below the flight path',no:'Under flybanen'},nf(wk.depth*FT,0)+' ft')+
-    r({en:'Strength left',no:'Styrke igjen'},nf(wk.decay*100,0)+' %')+
-    r({en:'Wake category (ICAO)',no:'Vakekategori (ICAO)'},a.cat);
-  const box=el('wkRoll'), cls=rr.ratio>1?'bad':rr.ratio>0.5?'warn':'ok';
-  box.className='wk-roll '+cls;
-  box.innerHTML=`<b>${L(cls==='bad'?{en:'The wake rolls you harder than your ailerons can stop',no:'Vaken ruller deg hardere enn balanserorene klarer å stoppe'}:cls==='warn'?{en:'Strong roll: most of your aileron is needed',no:'Kraftig rulling: du trenger det meste av balanserorene'}:{en:'Your ailerons can hold it',no:'Balanserorene klarer å holde det'})}</b>`+
-    L({en:`Roll from the wake on the ${AC[S.fol].n}: ${nf(rr.ratio*100,0)} % of full aileron.`,no:`Rulling fra vaken på ${AC[S.fol].n}: ${nf(rr.ratio*100,0)} % av fullt balanseror.`});
-  el('wkSee').innerHTML=L({en:`<b>What to see:</b> every aircraft is drawn to the same scale. Make the ${short(S.gen)} heavy and slow: the vortex strength rises in direct proportion to mass and falls with speed, and the area swirling faster than 10 kt grows with it. Put flaps and gear out and move time forward: the wake decays faster. The pair always sinks below the flight path, which is why you stay at or above the leader's path.`,
-    no:`<b>Se etter:</b> alle flyene er tegnet i samme målestokk. Gjør ${short(S.gen)} tung og sakte: virvelstyrken øker i takt med massen og faller med farten, og området som virvler raskere enn 10 kt vokser med den. Sett ut klaffer og understell og flytt tiden fram: vaken dør raskere ut. Paret synker alltid under flybanen, og derfor holder du deg på eller over flybanen til flyet foran.`});
+  const p=WAKE.params(); if(p){ g.fillStyle='#B3261E'; g.beginPath(); g.arc(X(p.G),y,6,0,7); g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke(); }
+  g.textAlign='start'; g.fillStyle='#4C5B66'; g.font='600 11px Public Sans, sans-serif';
+  g.fillText(L({en:'Vortex strength Γ₀ · triangles: heaviest and slowest · red: now',no:'Virvelstyrke Γ₀ · trekanter: tyngst og saktest · rød: nå'}),14,H-4);
 }
 function text(){
-  el('wkH').textContent=L({en:'Wingtip vortices and wake turbulence',no:'Vingetippvirvler og vaketurbulens'});
-  el('wkL').textContent=L({en:'The two vortices behind the aircraft, seen from behind and drawn to the same scale for all three aircraft. Change mass, speed and configuration, move time forward, and put your own aircraft into the wake.',
-    no:'De to virvlene bak flyet, sett bakfra og tegnet i samme målestokk for alle tre flyene. Endre masse, fart og konfigurasjon, flytt tiden fram, og sett ditt eget fly inn i vaken.'});
-  el('wkK1').textContent=L({en:'The aircraft ahead',no:'Flyet foran'});
-  el('wkK2').textContent=L({en:'You, behind it',no:'Du, bak det'});
-  el('wkCv').setAttribute('aria-label',L({en:'Wake vortices seen from behind: swirl speed in colour, the aircraft ahead on its flight path and your aircraft in the wake',no:'Vakevirvler sett bakfra: virvelfart i farger, flyet foran på flybanen og ditt fly i vaken'}));
+  el('wkH').textContent=L({en:'Wingtip vortices',no:'Vingetippvirvler'});
+  el('wkL').textContent=L({en:'The vortex pair behind the aircraft, seen from behind: watch the sheet roll up from the tips, sink below the flight path, spread out over the runway and drift with the wind. Same view width for all three aircraft.',
+    no:'Virvelparet bak flyet, sett bakfra: se virvelflaten rulle seg opp fra tuppene, synke under flybanen, spre seg ut over rullebanen og drive med vinden. Samme bildebredde for alle tre flyene.'});
+  el('wakeCv').setAttribute('aria-label',L({en:'Animation of the wingtip vortices seen from behind',no:'Animasjon av vingetippvirvler sett bakfra'}));
+  el('wkSee').innerHTML=L({en:'<b>What to see:</b> make the aircraft heavy and slow and the cores get stronger and sink faster. Put it low over the runway: the ground stops the sinking and pushes the two vortices apart, 2–3 kt over the ground. Add a light crosswind and one vortex can stay over the runway.',
+    no:'<b>Se etter:</b> gjør flyet tungt og sakte, så blir kjernene sterkere og synker raskere. Legg det lavt over banen: bakken stopper synkingen og presser de to virvlene fra hverandre, 2–3 kt over bakken. Legg på svak sidevind, så kan én virvel bli liggende over banen.'});
   el('wkNotes').innerHTML=[
     [{en:'Heavy, clean and slow',no:'Tung, ren og sakte'},{en:'Vortex strength rises in proportion to weight and falls with speed. Flaps and gear make a messier wake that decays sooner, so the strongest wake comes from a heavy aircraft that is clean and slow (FAA AIM 7-4-3).',no:'Virvelstyrken øker med vekten og faller med farten. Klaffer og understell gir en urolig vake som dør ut tidligere, så den sterkeste vaken kommer fra et tungt fly som er rent og sakte (FAA AIM 7-4-3).'}],
     [{en:'Where it goes',no:'Hvor den går'},{en:'The pair sinks several hundred ft/min and slows as it decays. Near the ground (within 100–200 ft) it moves sideways at 2–3 kt, so a light crosswind can hold one vortex over the runway.',no:'Paret synker flere hundre ft/min og bremser opp mens det dør ut. Nær bakken (innenfor 100–200 ft) beveger det seg sidelengs med 2–3 kt, så svak sidevind kan holde én virvel over banen.'}],
-    [{en:'How to avoid it',no:'Slik unngår du den'},{en:'Stay at or above the leader\'s flight path, land beyond its touchdown point and lift off before its rotation point. Short-span aircraft are the most exposed: the roll can exceed full aileron.',no:'Hold deg på eller over flybanen til flyet foran, land etter touchdown-punktet og løft av før rotasjonspunktet. Fly med kort spennvidde er mest utsatt: rullingen kan bli større enn fullt balanseror.'}]
+    [{en:'How to avoid it',no:'Slik unngår du den'},{en:"Stay at or above the leader's flight path, land beyond its touchdown point and lift off before its rotation point. Short-span aircraft are the most exposed: the roll can exceed full aileron.",no:'Hold deg på eller over flybanen til flyet foran, land etter touchdown-punktet og løft av før rotasjonspunktet. Fly med kort spennvidde er mest utsatt: rullingen kan bli større enn fullt balanseror.'}]
   ].map(([t,d])=>`<div><b>${L(t)}</b>${L(d)}</div>`).join('');
+  WAKE.btns();
 }
-function upd(){ readouts(); draw(); meter(); }
-let vis=false, lastF=0; LAB.visible(el('wkCv'),on=>vis=on);
-(function loop(t){ requestAnimationFrame(loop); if(!vis||t-lastF<33) return; lastF=t; draw(); })(0);
-mkSeg(); mkCtl(); text(); upd();
-if(LAB.onLang) LAB.onLang(()=>{ mkSeg(); mkCtl(); text(); upd(); });
+mkCtl(); text(); WAKE.reset();
+if(LAB.onLang) LAB.onLang(()=>{ mkCtl(); text(); WAKE.reset(); });
 })();
