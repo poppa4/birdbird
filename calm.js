@@ -67,6 +67,20 @@ body.calm .calm-more[open]>summary::before{content:"–"}
 body.calm .calm-more>summary small{font-weight:400;color:var(--ink-3,#6A7884);margin-left:6px}
 body.calm .calm-more>*:not(summary){margin-bottom:14px}
 body.calm .xsee{font-size:15.5px;line-height:1.55;color:var(--ink)}
+
+/* the whole lab at a glance, under the title */
+body.calm .calm-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0 4px;max-width:900px}
+body.calm .calm-map a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--rule-2,#DCE3E6);border-radius:8px;background:var(--sheet,#fff);text-decoration:none;color:var(--ink)}
+body.calm .calm-map a:hover{border-color:var(--ink)}
+body.calm .calm-map b{font:650 16px/1.2 var(--f-display,inherit)}
+body.calm .calm-map span{font-size:13.5px;line-height:1.4;color:var(--ink-2)}
+body.calm .calm-map i{font-style:normal;font-size:12.5px;color:var(--ink-3,#6A7884)}
+@media (max-width:640px){body.calm .calm-map{grid-template-columns:minmax(0,1fr);gap:8px}body.calm .calm-map a{flex-direction:row;align-items:baseline;gap:10px;padding:11px 14px}body.calm .calm-map span{margin-left:auto;text-align:right}}
+body.calm .calm-start{display:none}
+/* quieter end of the lab */
+body.calm .vlprac .ph,body.calm .vlpath .ph{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--ink)}
+body.calm .vlprac .ph span+span,body.calm .vlpath .ph span+span{font-weight:400;font-size:13px;color:var(--ink-3,#6A7884)}
+body.calm .vlprac .pl small{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:12.5px}
 `;
 const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
 
@@ -136,9 +150,28 @@ function explore(){
   });
 }
 
+/* the whole lab at a glance: Understand · Explore · Test yourself, with what each holds */
+function labMap(){
+  const hd=document.querySelector('.atl-main header.lhead .brand')||document.querySelector('header.lhead'); if(!hd) return;
+  let box=hd.querySelector('.calm-map'); if(!box){ box=document.createElement('nav'); box.className='calm-map'; hd.appendChild(box); }
+  const sec=k=>document.querySelector(`.atl-main section[data-step="${k}"]`)||(k==='check'?document.getElementById('quiz'):null);
+  const u=sec('understand'), x=sec('explore'), q=sec('check')||document.getElementById('quiz');
+  const nKc=u?[...u.querySelectorAll('.kcgrid>.kc')].filter(c=>!c.classList.contains('deep')).length:0;
+  const xt=x&&x.querySelector('h2')?x.querySelector('h2').textContent.trim():'';
+  const qm=q?/(?:question|spørsmål)\s+(\d+)\s+(?:of|av)\s+(\d+)/i.exec(q.innerText||''):null;
+  const items=[
+    u&&[u.id,L({en:'1 Understand',no:'1 Forstå'}),nKc?`${nKc} ${L({en:'key concepts',no:'nøkkelbegreper'})}`:L({en:'The basics',no:'Det grunnleggende'}),L({en:'about 5 min',no:'ca. 5 min'})],
+    x&&[x.id,L({en:'2 Explore',no:'2 Utforsk'}),xt||L({en:'The model',no:'Modellen'}),L({en:'try it yourself',no:'prøv selv'})],
+    q&&[q.id,L({en:'3 Test yourself',no:'3 Test deg selv'}),qm?`${qm[2]} ${L({en:'questions',no:'spørsmål'})}`:L({en:'Quiz',no:'Quiz'}),L({en:'about 5 min',no:'ca. 5 min'})]
+  ].filter(Boolean);
+  box.innerHTML=items.map(([id,h,d,t])=>`<a href="#${id}"><b>${h}</b><span>${d}</span><i>${t}</i></a>`).join('');
+  if(!box.dataset.w){ box.dataset.w='1'; box.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; const t=document.getElementById(a.getAttribute('href').slice(1)); if(t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth',block:'start'}); } }); }
+}
+
 window.CALM={hooks:[],run(){
   document.body.classList.add('calm');
-  startBtn(); drawer(); concepts(); explore();
+  startBtn(); drawer(); concepts(); explore(); labMap();
+  if(!CALM._mapHook){ CALM._mapHook=1; CALM.hooks.push(labMap); }
   setTimeout(()=>document.body.classList.add('calm-ready'),400);
 }};
 document.addEventListener('labdepth',()=>document.querySelectorAll('.kcgrid.calm-one').forEach(g=>g._calmShow&&g._calmShow()));

@@ -249,7 +249,7 @@ details.lim-fold>p.foot{margin:0 0 8px}`; document.head.appendChild(st);
     if(!me||!me.m||!CALM.includes(me.m.k)||document.body.classList.contains('calm')) return;
     document.body.classList.add('calm');
     const go=()=>{ if(window.CALM) window.CALM.run(); };
-    const sc=document.createElement('script'); sc.src='calm.js?v=3';
+    const sc=document.createElement('script'); sc.src='calm.js?v=6';
     sc.onload=()=>{ go(); if(document.readyState!=='complete') addEventListener('load',()=>setTimeout(go,50)); setTimeout(go,900); };
     document.head.appendChild(sc);
   }
