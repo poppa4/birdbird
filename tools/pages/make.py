@@ -88,8 +88,8 @@ TOOLS = [
    [('The chart is drawn for training and is not a published chart.', 'Kartet er tegnet for øving og er ikke et publisert kart.'),
     ('The score follows a fixed structure. An instructor may want another order.', 'Poengsummen følger en fast struktur. En instruktør kan ønske en annen rekkefølge.')],
    [('Briefing a real flight. Use current charts and your operator\'s briefing format.', 'Briefing av en virkelig flyging. Bruk gjeldende kart og operatørens briefingformat.')]]),
- ('route', ('Route Explorer', 'Route Explorer'), ['open', 'nonav'], 'route.html', [
-   [('Open data: airspace, aerodromes and navaids from openAIP, terrain from public elevation models, weather from public services.', 'Åpne data: luftrom, flyplasser og navigasjonshjelpemidler fra openAIP, terreng fra offentlige høydemodeller, vær fra offentlige tjenester.'),
+ ('route', ('VFR Route Explorer', 'VFR Route Explorer'), ['open', 'nonav'], 'route.html', [
+   [('Open data that may be used commercially: aerodromes and navaids from OurAirports, terrain from public elevation models, weather from public services. No airspace.', 'Åpne data som kan brukes kommersielt: flyplasser og navigasjonshjelpemidler fra OurAirports, terreng fra offentlige høydemodeller, vær fra offentlige tjenester. Ikke luftrom.'),
     ('Each map layer names its source and how old the data is.', 'Hvert kartlag oppgir kilden og hvor gamle dataene er.')],
    [('Seeing a route before you plan it: terrain, airspace, weather along the track and the vertical profile.', 'Å se en rute før du planlegger den: terreng, luftrom, vær langs sporet og vertikalprofil.'),
     ('A link to the official AIP of each country, checked every week.', 'Lenke til offisiell AIP for hvert land, kontrollert hver uke.')],
@@ -237,7 +237,7 @@ LOG = [('2026-11-17', ('The platform is renamed NORDAP, Nordic Aviation Platform
        ('2026-11-16', ('Official AIP link for every European country, always the edition in force, with a weekly check.', 'Offisiell AIP-lenke for hvert europeisk land, alltid gjeldende utgave, med ukentlig kontroll.')),
        ('2026-11-15', ('DA42 values are marked as learning examples, not facts, in the briefing pack and in Flight Intelligence.', 'DA42-verdier er merket som læringseksempler, ikke fakta, i briefingpakken og i Flight Intelligence.')),
        ('2026-11-14', ('Virtual Labs: one template on all labs, with purpose, learning goal and what the model leaves out.', 'Virtual Labs: én mal på alle labber, med formål, læringsmål og hva modellen utelater.')),
-       ('2026-11-13', ('Weather: METAR and TAF from MET Norway for Norwegian aerodromes, radar from the European radar network and satellite cloud on the Route Explorer map, each with its source.', 'Vær: METAR og TAF fra MET Norway for norske flyplasser, radar fra det europeiske radarnettverket og satellittskyer i Route Explorer-kartet, hver med kilde.'))]
+       ('2026-11-13', ('Weather: METAR and TAF from MET Norway for Norwegian aerodromes, radar from the European radar network and satellite cloud on the VFR Route Explorer map, each with its source.', 'Vær: METAR og TAF fra MET Norway for norske flyplasser, radar fra det europeiske radarnettverket og satellittskyer i VFR Route Explorer-kartet, hver med kilde.'))]
 body += card('log', ('Change log', 'Endringslogg'), '    <p class="lead">%s</p>\n    <ul class="cl">\n%s    </ul>\n    <p class="note">%s</p>\n' % (
     T('Changes to content, data and models. Changes to layout and wording are not listed.', 'Endringer i innhold, data og modeller. Endringer i utseende og ordlyd er ikke med.'),
     ''.join('      <li><time datetime="%s">%s</time><span>%s</span></li>\n' % (d, d, T(*t)) for d, t in LOG),

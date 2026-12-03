@@ -1,8 +1,8 @@
-/* NORDAP Route Explorer: the MapLibre chart (rxmap.js)
+/* NORDAP VFR Route Explorer: the MapLibre chart (rxmap.js)
    Loaded by route.html. Builds a calm aeronautical chart from OpenFreeMap vector tiles,
    relief, contours and 3D from AWS Terrain Tiles, satellite from EOX Sentinel-2 cloudless 2016 (or, with a key,
    Esri World Imagery),
-   topo from Kartverket and (with an API key) airspace from openAIP. If anything fails within
+   topo from Kartverket. No airspace: openAIP (CC BY-NC) is not used, so the map stays usable commercially. If anything fails within
    the time limit, create() rejects and route.html keeps its own canvas map. */
 (function(){
 'use strict';
@@ -37,14 +37,11 @@ const TPO_URL='https://sgx.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web/d
 // rough outline of Norway (incl. coastal waters) and Svalbard, [lon, lat]: decides when Kartverket is the topo map
 const NO_POLY=[[4.3,57.8],[7.0,57.7],[8.5,58.0],[10.6,58.8],[11.4,58.9],[12.2,60.0],[12.6,61.0],[12.1,61.7],[12.3,63.0],[12.0,63.9],[13.9,64.4],[14.2,65.1],[14.5,66.1],[15.5,66.3],[16.4,67.0],[18.1,68.5],[20.0,69.0],[21.0,69.2],[22.4,68.7],[24.0,68.6],[25.7,69.1],[26.0,69.7],[27.0,70.0],[28.2,69.9],[29.2,69.6],[31.8,69.9],[31.8,71.6],[25.0,71.6],[15.0,69.6],[10.0,66.2],[4.3,62.3]];
 function inNorway(la,lo){ if(la>=76&&la<=81&&lo>=9&&lo<=35) return true; let c=false; for(let i=0,j=NO_POLY.length-1;i<NO_POLY.length;j=i++){ const [xi,yi]=NO_POLY[i],[xj,yj]=NO_POLY[j]; if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi) c=!c; } return c; }
-/* openAIP airspace (vector tiles). Needs a free API key from openaip.net (My account → API clients).
-   The key is sent with every tile request, so it is visible to anyone who opens the page: that is how
-   openAIP keys are meant to be used in a browser. Leave it empty to hide the airspace layer.
-   localStorage 'bb-openaip-key' overrides it in one browser (for testing); the value 'off' turns it off.
-   Data licence: CC BY-NC 4.0 (openaip.net). Schema: openAIP/openaip-map-resources (source-layer "airspaces",
-   fields type, icao_class, name, upper_/lower_limit_value, _unit, _reference_datum). */
-const OPENAIP_KEY='9f22478d838e75c88512f7131a079bfa';
-const OPENAIP_URL='https://api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.pbf?apiKey=';
+/* openAIP airspace is switched off (Dec 2026): its data is CC BY-NC 4.0 and NORDAP is to be used commercially.
+   With no key the airspace code below never runs (addAirspace reports 'none'). Do not put a key back without a
+   commercial licence from openAIP. */
+const OPENAIP_KEY='';
+const OPENAIP_URL='';
 const CONTOUR_JS='vendor/maplibre-contour/maplibre-contour.min.js?v=0.1.1';
 const A=(h,t)=>`<a href="${h}" target="_blank" rel="noopener">${t}</a>`;
 const ATT={
@@ -57,7 +54,7 @@ const ATT={
   etopo:'Powered by '+A('https://www.esri.com','Esri')+' | Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, © OpenStreetMap contributors, and the GIS User Community',
   tpo:'© '+A('https://www.bkg.bund.de/','BKG')+' ('+new Date().getFullYear()+') '+A('https://www.govdata.de/dl-de/by-2-0','dl-de/by-2-0')+', '+A('https://sgx.geodatenzentrum.de/web_public/gdz/datenquellen/datenquellen_topplusopen.html','Datenquellen'),
   nav:'Airports, navaids: '+A('https://ourairports.com/data/','OurAirports'),
-  oaip:'Airspace, VFR points, obstacles: '+A('https://www.openaip.net','© openAIP')+' ('+A('https://creativecommons.org/licenses/by-nc/4.0/','CC BY-NC 4.0')+')'
+  oaip:''
 };
 // chart-room palette (site.css: --paper #EDF1EE, --sheet #FFF, --ink #13202A, --accent #1F5A8F, --info #1D4E9E)
 // modern palette (2026-11): cooler neutral land, clear blue water, quiet greys for roads and borders; airports in NORDAP navy-blue
@@ -327,7 +324,7 @@ function etopoWatch(map){ const n={ok:0,err:0};
   map.on('data',e=>{ if(e.dataType==='source'&&e.tile&&e.sourceId==='bb-etopo') n.ok++; });
   map.on('error',e=>{ if(!e||e.sourceId!=='bb-etopo'||map.__bb.etopoBad) return; const st=e.error&&e.error.status; n.err++;
     if(!([400,401,403,498,499].includes(st)||(n.err>=6&&n.err>3*n.ok)||(n.err>=4&&!n.ok))) return;
-    map.__bb.etopoBad=st||'errors'; try{ console.warn('Route Explorer: Esri topo tiles failed ('+(st||'errors')+'), using TopPlusOpen'); }catch(_){} topoPick(map); }); }
+    map.__bb.etopoBad=st||'errors'; try{ console.warn('VFR Route Explorer: Esri topo tiles failed ('+(st||'errors')+'), using TopPlusOpen'); }catch(_){} topoPick(map); }); }
 function setRelief(map,mode){ map.__bb.relief=mode==='off'?'off':'on'; applyRelief(map); }
 /* Satellite: the first source in the chain that works is shown, so the map is never blank. Esri (with a key) → EOX 2016
    → NASA Blue Marble. A source is dropped after a refused key (401/403/498/499) or when its tiles keep failing
@@ -341,7 +338,7 @@ function satWatch(map,lg){ const n={};
     if(!([401,403,498,499].includes(st)||(c.err>=6&&c.err>3*c.ok)||(c.err>=4&&!c.ok))) return;
     const was=satActive(map); map.__bb.satBad[id]=st||'errors'; const now=satActive(map);
     const why=st||String(e.error&&e.error.message||'errors').slice(0,80), to=now?SAT_NAME[now]:'the chart';
-    lg('satellite '+SAT_NAME[id]+' failed ('+why+'): using '+to); try{ console.warn('Route Explorer: '+SAT_NAME[id]+' tiles failed ('+why+'), using '+to); }catch(_){}
+    lg('satellite '+SAT_NAME[id]+' failed ('+why+'): using '+to); try{ console.warn('VFR Route Explorer: '+SAT_NAME[id]+' tiles failed ('+why+'), using '+to); }catch(_){}
     if(was!==id) return; const onSat=map.__bb.bm==='sat';
     if(now){ setBasemap(map,map.__bb.bm); if(onSat) satNote(map,id,now); }
     // nothing left: the page switches to the VFR chart (route.html listens), so the map is never blank
@@ -394,7 +391,7 @@ function addContours(map){ if(map.getSource('bb-ct')) return Promise.resolve(tru
     ctLayers('bb-ct',map.__bb.bm).forEach(x=>map.addLayer(x,b?b.id:undefined)); applyRelief(map); return true; }).catch(()=>false); }
 
 /* ---------- openAIP airspace ---------- */
-function oaipKey(){ let k=OPENAIP_KEY; try{ const s=localStorage.getItem('bb-openaip-key'); if(s) k=s==='off'?'':s; }catch(e){} return String(k||'').trim(); }
+function oaipKey(){ return String(OPENAIP_KEY||'').trim(); }
 // "FL95", "1500 ft MSL", "GND" from the openAIP limit fields
 function lim(p){ const v=['get',p+'_value'], d=['coalesce',['get',p+'_reference_datum'],''];
   return ['case',['!',['has',p+'_value']],'',

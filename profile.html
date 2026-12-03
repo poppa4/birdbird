@@ -261,7 +261,7 @@ dialog.rs label input{margin-top:2px;accent-color:var(--warning)}
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Account">
-<script src="site.js?v=171"></script>
+<script src="site.js?v=172"></script>
 <div class="page">
   <header class="mt-head" id="top">
     <div class="brand">
@@ -363,7 +363,7 @@ LAB.add({},{
  'Next up':'Neste','Learning path':'Læringsløp','Type rating':'Typerating','Planning':'Planlegging','Achievements':'Prestasjoner','Your data':'Dine data',
  'Open Virtual Labs':'Åpne Virtual Labs','Nine modules in the recommended order. A lab counts as done when you score 60 % or more on its quiz.':'Ni moduler i anbefalt rekkefølge. En lab regnes som ferdig når du får 60 % eller mer på quizen.',
  'Type rating: King Air B200':'Typerating: King Air B200','Open the trainer':'Åpne treneren',
- 'Your briefing packs and the routes you have drawn in Route Explorer.':'Briefingpakkene dine og rutene du har tegnet i Route Explorer.','Briefing packs':'Briefingpakker','Saved routes':'Lagrede ruter','Open →':'Åpne →',
+ 'Your briefing packs and the routes you have drawn in VFR Route Explorer.':'Briefingpakkene dine og rutene du har tegnet i VFR Route Explorer.','Briefing packs':'Briefingpakker','Saved routes':'Lagrede ruter','Open →':'Åpne →',
  'Every test, drill, simulator mission and radio scenario earns experience points toward your rank. Your best result counts, so you can always try again. An achievement is earned at 80 %.':'Hver test, drill, simulatoroppdrag og radioscenario gir erfaringspoeng mot rangen din. Det beste resultatet teller, så du kan alltid prøve igjen. En prestasjon er oppnådd ved 80 %.',
  'Stored in this browser only':'Lagret bare i denne nettleseren',
  'Your progress, briefing packs and routes live in this browser on this device. Nothing is sent to a server, and nothing syncs between devices yet. Clearing your browser data deletes it, so export a copy now and then.':'Progresjonen, briefingpakkene og rutene dine ligger i denne nettleseren på denne enheten. Ingenting sendes til en server, og ingenting synkroniseres mellom enheter ennå. Sletter du nettleserdataene, forsvinner de, så eksporter en kopi innimellom.',
@@ -480,8 +480,8 @@ function drawPlan(){ if(!el('packs')||!el('routes')) return; const pk=PACKS.filt
     : `<div class="pempty"><p>${L({en:'A briefing pack collects the route, weather, NOTAM, minima, fuel and mass and balance for one flight, in a fixed order, ready to print. Start one for your next flight, real or practice.',no:'En briefingpakke samler rute, vær, NOTAM, minima, drivstoff og masse og balanse for én flytur, i fast rekkefølge, klar til utskrift. Start en for neste tur, ekte eller for øving.'})}</p><a class="btn pri" href="prep.html">${L({en:'Make a briefing pack',no:'Lag en briefingpakke'})}</a></div>`;
   const lib=VIEWS.length+NOTES.length;
   el('routes').innerHTML= rt.length? rt.slice(0,5).map(r=>{ const n=(r.pts||[]).length;
-      return `<a class="pi" href="route.html"><b>${esc(routeTitle(r))}</b><small><span class="m">${n}</span> ${L({en:n===1?'point':'points',no:'punkter'})}${r.s&&r.s.cr?` · ${L({en:'cruise',no:'marsj'})} <span class="m">${esc(r.s.cr)} ft</span>`:''}</small><span class="w">${esc(ago(r.updated))}</span></a>`; }).join('')+(rt.length>5?`<p class="pmore">${L({en:`and ${rt.length-5} more in Route Explorer`,no:`og ${rt.length-5} til i Route Explorer`})}</p>`:'')+(lib?`<p class="pmore">${L({en:'Map library',no:'Kartbibliotek'})}: ${VIEWS.length} ${L({en:VIEWS.length===1?'saved view':'saved views',no:VIEWS.length===1?'lagret utsnitt':'lagrede utsnitt'})}, ${NOTES.length} ${L({en:NOTES.length===1?'note':'notes',no:NOTES.length===1?'notat':'notater'})}</p>`:'')
-    : `<div class="pempty"><p>${L({en:'Draw your route on the map in Route Explorer and see the profile over the terrain. Then send it straight into a briefing pack.',no:'Tegn ruten på kartet i Route Explorer og se profilen over terrenget. Send den så rett inn i en briefingpakke.'})}</p><a class="btn" href="route.html">${L({en:'Open Route Explorer',no:'Åpne Route Explorer'})}</a></div>`; }
+      return `<a class="pi" href="route.html"><b>${esc(routeTitle(r))}</b><small><span class="m">${n}</span> ${L({en:n===1?'point':'points',no:'punkter'})}${r.s&&r.s.cr?` · ${L({en:'cruise',no:'marsj'})} <span class="m">${esc(r.s.cr)} ft</span>`:''}</small><span class="w">${esc(ago(r.updated))}</span></a>`; }).join('')+(rt.length>5?`<p class="pmore">${L({en:`and ${rt.length-5} more in VFR Route Explorer`,no:`og ${rt.length-5} til i VFR Route Explorer`})}</p>`:'')+(lib?`<p class="pmore">${L({en:'Map library',no:'Kartbibliotek'})}: ${VIEWS.length} ${L({en:VIEWS.length===1?'saved view':'saved views',no:VIEWS.length===1?'lagret utsnitt':'lagrede utsnitt'})}, ${NOTES.length} ${L({en:NOTES.length===1?'note':'notes',no:NOTES.length===1?'notat':'notater'})}</p>`:'')
+    : `<div class="pempty"><p>${L({en:'Draw your route on the map in VFR Route Explorer and see the profile over the terrain. Then send it straight into a briefing pack.',no:'Tegn ruten på kartet i VFR Route Explorer og se profilen over terrenget. Send den så rett inn i en briefingpakke.'})}</p><a class="btn" href="route.html">${L({en:'Open VFR Route Explorer',no:'Åpne VFR Route Explorer'})}</a></div>`; }
 
 /* ---------- rank ---------- */
 function drawRank(){ const N=P(); if(!N){ el('rank').innerHTML=''; el('rank').hidden=true; return; }

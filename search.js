@@ -209,7 +209,7 @@ P('clouds.html#lift','Clouds and stability lab','Sky- og stabilitetslabben','lif
  P('humanperf.html#quiz','Test yourself','Test deg selv','quiz','Human performance: attention, workload, error and fatigue','Menneskelig ytelse: oppmerksomhet, arbeidsbelastning, feil og tretthet'),
  P('simcheck.html','A320 simulator assessment','A320 simulatortest','sim assessment simulator test recruitment airline a320 raw data pf pm callouts steep turns slow flight go-around','Preparing for an airline simulator assessment','Forberedelse til simulatortest hos flyselskap'),
  P('typerating.html','Type rating trainer: King Air B200','Typeratingtrener: King Air B200','type rating typerating b200 king air be20 pt6a systems questions oral exam flashcards','Study plan, cockpit simulators, 320 questions and an oral exam','Studieplan, cockpitsimulatorer, 320 spørsmål og muntlig eksamen'),
- P('preflight.html','Preflight','Preflight','preflight pre-flight forberedelse planning planlegging briefing pack route explorer weather navlog kneeboard','The briefing pack and Route Explorer in one place','Briefingpakken og Route Explorer på ett sted'),
+ P('preflight.html','Preflight','Preflight','preflight pre-flight forberedelse planning planlegging briefing pack route explorer weather navlog kneeboard','The briefing pack and VFR Route Explorer in one place','Briefingpakken og VFR Route Explorer på ett sted'),
  P('prep.html','Briefing pack','Briefingpakke','prep preparation forberedelse pc skill test proficiency check checkride book hefte print','Your whole flight preparation in one booklet','Hele flyforberedelsen i ett hefte'),
  P('prep.html#s-minima','Planning minima and alternates','Planleggingsminima og alternativer','minima alternate alternativ alternates destination nco ncc cat 0 1 2 planning planlegging dh mda','How many destination alternates, and their minima','Hvor mange destinasjonsalternativer, og minima'),
  P('prep.html#s-mb','Mass and balance','Masse og balanse','mass balance weight cg envelope tyngdepunkt vekt da42 w&b loading','Moments, CG and the envelope','Moment, tyngdepunkt og konvolutt'),
@@ -218,7 +218,7 @@ P('clouds.html#lift','Clouds and stability lab','Sky- og stabilitetslabben','lif
  P('prep.html#s-grad','Climb gradients','Stigegradienter','climb gradient stigegradient sid missed approach % ft/nm oei','Required gradient vs what you can do','Krevd gradient mot det flyet klarer'),
  P('prep.html#s-risk','Risk assessment','Risikovurdering','risk risiko assessment pave imsafe','A quick risk check before you go','En rask risikosjekk før du drar'),
  P('prep.html#s-rcf','Radio failure','Radiosvikt','radio failure rcf comm loss 7600 lost communication','What to do if the radio fails','Hva du gjør ved radiosvikt'),
- P('route.html','Route Explorer','Route Explorer','route explorer route profile ruteprofil route string rutestreng foreflight import metar taf cross-section tverrsnitt sideprofil terrain terreng map kart fix waypoint toc tod vertical profile','Build the route and see it from the side','Bygg ruten og se den fra siden'),
+ P('route.html','VFR Route Explorer','VFR Route Explorer','route explorer route profile ruteprofil route string rutestreng foreflight import metar taf cross-section tverrsnitt sideprofil terrain terreng map kart fix waypoint toc tod vertical profile','Build the route and see it from the side','Bygg ruten og se den fra siden'),
  P('route.html','Draw the profile yourself','Tegn profilen selv','draw tegn goodnotes sketch blank sheet ark','A blank profile sheet to draw on','Et tomt profilark å tegne på'),
  P('planning.html','Navigation log','Navigasjonslogg','nav log navlog wind triangle vindtrekant heading groundspeed wca eta','Headings, times and fuel per leg','Kurser, tider og drivstoff per etappe'),
  P('weather.html','Weather now: METAR, TAF and SIGMET','Vær nå: METAR, TAF og SIGMET','metar taf sigmet radar weather vær været now nå decode avkode dekod ceiling skybase cavok','The latest reports at an aerodrome, and decoding','Siste meldinger på en flyplass, og dekoding'),
@@ -364,14 +364,14 @@ const css=`.nsearch .res{position:absolute;left:var(--gl);right:var(--gr);max-wi
 .nsearch .olb.vfr{background:#1e8e3e}.nsearch .olb.near{background:#b77800}.nsearch .olb.svfr{background:#c2410c}.nsearch .olb.ifr{background:#d93025}`;
 const ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
 const EX={en:['crosswind 270/15 rwy 24','ENTO','alternates NCO','3° 120 kt','holding entry','elev 1500 qnh 1003 t 25','what is an occlusion?'],no:['sidevind 270/15 bane 24','ENTO','alternativer NCO','3° 120 kt','holding entry','elev 1500 qnh 1003 t 25','hva er en okklusjon?']};
-/* NOTAM: the official source per state lives in icaobrief.js (ICB.notam), shared with Route Explorer */
+/* NOTAM: the official source per state lives in icaobrief.js (ICB.notam), shared with VFR Route Explorer */
 /* ICAO code of a European aerodrome → AIP link (the server finds the AD 2 page in force, or the state's portal) */
 const icaoOf=q=>{ const m=String(q).trim().toUpperCase().match(/^([A-Z]{2}[A-Z0-9]{2})$/); return m&&/^(E|L|B[GIK]|GC|U[BDGKM])/.test(m[1])?m[1]:null; };
 let APN=null, apP=null;
 const loadAp=()=>apP||(apP=fetch('data/nav-eu.json').then(r=>r.json()).then(d=>{ APN={}; (d.ap||[]).forEach(a=>{ APN[a[0]]={n:a[1],lat:a[2],lon:a[3],el:a[4]}; }); }).catch(()=>{ APN={}; }));
 /* sun and twilight (sun.js, computed here) for the aerodrome; loaded the first time an ICAO code is typed */
 /* "now at the aerodrome" (icaobrief.js): SERA status from the METAR, SIGMETs, freezing level and a radar picture */
-let icbP=null; const loadIcb=()=>icbP||(icbP=new Promise(ok=>{ if(window.ICB) return ok(); const sc=document.createElement('script'); sc.src='icaobrief.js?v=9'; sc.onload=ok; sc.onerror=ok; document.head.appendChild(sc); }));
+let icbP=null; const loadIcb=()=>icbP||(icbP=new Promise(ok=>{ if(window.ICB) return ok(); const sc=document.createElement('script'); sc.src='icaobrief.js?v=10'; sc.onload=ok; sc.onerror=ok; document.head.appendChild(sc); }));
 let olP=null; const loadOl=()=>olP||(olP=new Promise(ok=>{ if(window.OUT) return ok(); const sc=document.createElement('script'); sc.src='outlook.js?v=2'; sc.onload=ok; sc.onerror=ok; document.head.appendChild(sc); }));
 let sunP=null; const loadSun=()=>sunP||(sunP=new Promise(ok=>{ if(window.SUN) return ok(); const sc=document.createElement('script'); sc.src='sun.js?v=1'; sc.onload=ok; sc.onerror=ok; document.head.appendChild(sc); }));
 function mount(){ let box=document.querySelector('.nsearch'); if(box&&box.dataset.w) return; const head=document.querySelector('header.site'); if(!head){ setTimeout(mount,50); return; }

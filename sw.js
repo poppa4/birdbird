@@ -1,7 +1,7 @@
-/* NORDAP – offline for the ground briefing. Registered by the briefing pack and Route Explorer.
+/* NORDAP – offline for the ground briefing. Registered by the briefing pack and VFR Route Explorer.
    Pages you have opened, their scripts and data, and the last weather you fetched stay usable without a network
    (at the aerodrome, before flight). Online, everything comes fresh from the network first.
-   - On install: the briefing pack and Route Explorer pages, every versioned script/style they load, and the airport data.
+   - On install: the briefing pack and VFR Route Explorer pages, every versioned script/style they load, and the airport data.
    - Page navigations and /api weather (wx, sigmet, winds, sigchart): network first, the last good copy when offline.
      Cloudflare serves /route for /route.html, so a page is looked up under both names.
    - Versioned files (?v=N, never change): cache first. Other same-site files (data/*.json, images): network first.
@@ -9,7 +9,7 @@
 const C = 'bb-off-3';
 const SKIP = /^\/api\/(auth|me|sync|atc|radar|sat)\b/;
 const API = /^\/api\/(wx|sigmet|winds|sigchart)\b/;
-const PAGES = ['/prep', '/route'], DATA = ['/data/nav-eu.json', '/data/fixes-nordic.json'];
+const PAGES = ['/prep', '/route'], DATA = ['/data/nav-eu.json'];
 const clean = async r => new Response(await r.blob(), { status: 200, headers: r.headers }); // drops the 'redirected' flag a navigation may not use
 async function precache() {
   const c = await caches.open(C);

@@ -99,7 +99,7 @@
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Weather">
-<script src="site.js?v=171"></script>
+<script src="site.js?v=172"></script>
 <div class="page">
   <header class="lhead">
     <div class="brand">
@@ -351,7 +351,7 @@ function paintNow(){ if(!NOW) return; const {id,s,ago}=NOW, ap=APW&&APW[id];
   el('liveOut').innerHTML=h; }
 /* ---------- SIGMET tab: every SIGMET and AIRMET in force for Norway, the Nordic FIRs or Europe, on a chart and in a list ----------
    One request (/api/sigmet: MET Norway for Norway incl. AIRMETs, aviationweather.gov elsewhere), kept 5 min; filtered here.
-   Colours by hazard as on the Route Explorer map (rxmap.js SIGC). Areas given only as text (e.g. ENTIRE FIR) are listed, not drawn. */
+   Colours by hazard as on the VFR Route Explorer map (rxmap.js SIGC). Areas given only as text (e.g. ENTIRE FIR) are listed, not drawn. */
 const SGM=(()=>{
   const C={ts:'#C62828',turb:'#C77700',ice:'#1D63B8',mtw:'#7B3FA0',va:'#6D4C2F',vis:'#4E6B2E',other:'#3A4650'};
   const CAT=[['ts','Thunderstorms and CB','Tordenvær og CB'],['turb','Turbulence','Turbulens'],['ice','Icing','Ising'],['mtw','Mountain waves','Fjellbølger'],['va','Volcanic ash','Vulkansk aske'],['vis','Cloud and visibility','Skyer og sikt'],['other','Other','Annet']];
@@ -447,7 +447,7 @@ function mode(){ const h=location.hash.slice(1), dec=DEC.includes(h), sig=h==='s
   if(sig) SGM.show(); else SGM.hide(); }
 document.querySelector('.wxtabs a[data-w="now"]').addEventListener('click',e=>{ e.preventDefault(); history.pushState(null,'',location.pathname+location.search); mode(); scrollTo(0,0); });
 addEventListener('hashchange',mode); mode();
-Promise.all([ldS('icaobrief.js?v=9'),ldS('sun.js?v=1'),loadApW()]).then(paintNow);
+Promise.all([ldS('icaobrief.js?v=10'),ldS('sun.js?v=1'),loadApW()]).then(paintNow);
 // ?ids=ENGM (from the search bar or a link) fetches it straight away; otherwise the last code you looked up is filled in
 { const q=new URLSearchParams(location.search), id=(q.get('ids')||q.get('icao')||'').split(',')[0].trim().toUpperCase(); let last=''; try{ last=localStorage.getItem('bb-ol-icao')||localStorage.getItem('bb-wxid')||''; }catch(e){}
   if(/^[A-Z]{4}$/.test(id)){ el('liveId').value=id; setTimeout(()=>live(q.get('k')==='T'?'T':'M'),0); } else if(/^[A-Z]{4}$/.test(last)){ el('liveId').value=last; if(!DEC.includes(location.hash.slice(1))&&location.hash!=='#sigmet') setTimeout(()=>live('M'),0); } }

@@ -1,5 +1,5 @@
 /* NORDAP – Cloudflare Pages Function: GET /api/wx?ids=ENGM,ENBR,ENZV
-   Latest METAR and TAF for the briefing pack, Route Explorer and the weather page.
+   Latest METAR and TAF for the briefing pack, VFR Route Explorer and the weather page.
    Sources, best first:
    - Norwegian aerodromes (EN**): MET Norway, the regulated MET service that issues them (api.met.no tafmetar, CC BY 4.0).
    - Everything else, and any EN** station MET Norway does not answer for: aviationweather.gov (NOAA Aviation Weather
