@@ -27,6 +27,16 @@ const CLreq=(Mn,ft,m,n)=>(n||1)*(m||M.m)*G0/(0.7*101325*del(ft)*Mn*Mn*M.S);
 function buffetRange(ft,m,n){ let lo=null, hi=null; for(let Mn=0.1;Mn<=0.95;Mn+=0.001){ const ok=CLreq(Mn,ft,m,n)<=CLb(Mn); if(ok&&lo==null) lo=Mn; if(ok) hi=Mn; } return lo==null?null:[lo,hi]; }
 const VMO=350, MMO=0.82;
 
+
+/* ---------- the 3D stage (aero3d.js) ---------- */
+const A=window.A3D, ALT=1200;
+const V3=(x,y,z)=>A.V(x,y,z);
+let g_=null, W_=0;
+const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||0),q[1]+((o&&o.dy)||0),{al:(o&&o.al)||'center',col,size:(o&&o.size)||12,fit:W_}); return q; };
+const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
+const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
+const sway=(X,amp)=>Math.sin(X.tm*.25)*(amp||14)*D2R;
+
 /* =====================================================================================
    CHAPTER 1 · MACH NUMBER AND THE SPEEDS  (081 02 01)
    ===================================================================================== */

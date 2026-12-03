@@ -50,6 +50,16 @@ function twinTop(g,x,y,brg,s,o){ o=o||{}; g.save(); g.translate(x,y); g.rotate(b
     else { g.strokeStyle=dead?'rgba(240,180,64,.8)':'rgba(220,230,238,.55)'; g.lineWidth=0.018; g.beginPath(); g.moveTo(ex-0.18,-0.31); g.lineTo(ex+0.18,-0.31); g.stroke(); } });
   g.restore(); }
 
+
+/* ---------- the 3D stage (aero3d.js) ---------- */
+const A=window.A3D, ALT=1200;
+const V3=(x,y,z)=>A.V(x,y,z);
+let g_=null, W_=0;
+const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||0),q[1]+((o&&o.dy)||0),{al:(o&&o.al)||'center',col,size:(o&&o.size)||12,fit:W_}); return q; };
+const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
+const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
+const sway=(X,amp)=>Math.sin(X.tm*.25)*(amp||14)*D2R;
+
 /* =====================================================================================
    CHAPTER 1 · THE PROPELLER  (081 07 01–03)
    ===================================================================================== */

@@ -41,6 +41,8 @@ function plane(key,type){ const k='ac:'+key; if(!pool[k]){ const m=SIMAC.build(T
 /* attitude in degrees: pitch nose-up +, bank right-wing-down +, heading: yaw left of the x axis + */
 function pose(o,x,y,z,pitch,bank,yaw){ o.position.set(x,y,z); o.rotation.set((bank||0)*D2R,(yaw||0)*D2R,(pitch||0)*D2R); o.scale.setScalar(o.userData.sc||1); o.updateMatrixWorld(true); }
 /* a point in the aircraft's own frame (fwd, up, right) to world */
+/* turn the propellers: rate in turns per second for each, null = stopped */
+function spin(o,t,rates){ (o.userData.props||[]).forEach((p,i)=>{ const r=rates?rates[i]:30; if(r==null) return; p.g.rotation.y=t*r*Math.PI*2*p.dir; }); }
 function local(o,f,u,r){ return new THREE.Vector3(f,u,r).applyMatrix4(o.matrixWorld); }
 
 /* ---------- arrows ---------- */
@@ -81,5 +83,5 @@ function ground(on,y){ pool.ground.visible=on!==false; pool.ground.position.y=y|
 function fog(near,far){ scene.fog.near=near; scene.fog.far=far; }
 function fogReset(){ scene.fog.near=7000; scene.fog.far=40000; }
 
-window.A3D={_pool:pool,init,begin,plane,pose,local,vec,runway,mast,vortex,ring,camera,draw,P,ground,fog,fogReset,get THREE(){ return THREE; },V:(x,y,z)=>new window.THREE.Vector3(x,y,z),D2R};
+window.A3D={_pool:pool,init,begin,plane,pose,spin,local,vec,runway,mast,vortex,ring,camera,draw,P,ground,fog,fogReset,get THREE(){ return THREE; },V:(x,y,z)=>new window.THREE.Vector3(x,y,z),D2R};
 })();
