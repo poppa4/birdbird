@@ -30,6 +30,32 @@
 .fmenu>div{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:#fff;border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);padding:6px;display:grid;min-width:220px}
 .fmenu>div button{text-align:left;font:inherit;padding:9px 10px;border:0;background:none;border-radius:5px;cursor:pointer}.fmenu>div button:hover{background:var(--wash,#F2F4F5)}.fmenu>div button.warn{color:var(--warning)}
 .fwrap{position:relative;background:#14181C;border-radius:12px;overflow:hidden}
+.fpanel .fqdv{border-style:dashed;font-weight:700}
+#fmenu .fqdb{font-weight:700}
+#cv.qd{touch-action:none;cursor:crosshair}
+.fqdbar{position:absolute;left:10px;right:10px;top:10px;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(11,15,19,.88);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;color:#E8EDF1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.fqdbar .qr{display:flex;gap:6px}
+.fqdbar .qr button{font:700 13px var(--f-body,inherit);padding:6px 12px;border-radius:999px;border:1.5px solid var(--c);background:transparent;color:#fff;cursor:pointer;min-height:34px}
+.fqdbar .qr button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.fqdbar .qr button[aria-pressed=true]{background:var(--c);color:#0B0F13}
+.fqdbar .qr button[aria-pressed=true] i{background:#0B0F13}
+.fqdbar .qh{flex:1;min-width:180px;font-size:13.5px;line-height:1.35;color:#C9D3DB}
+.fqdbar .qb{font:600 13px var(--f-body,inherit);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;min-height:34px}
+.fqdbar .qdone{background:#2E9E62;border-color:#2E9E62}
+.fqdtip{position:absolute;left:0;top:0;z-index:7;pointer-events:none;background:#0B0F13;color:#fff;font:700 13px var(--f-body,inherit);padding:5px 10px;border-radius:999px;border:1.5px solid #fff;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.fqdtip[hidden],.fqdpop[hidden]{display:none}
+.fqdpop{position:absolute;left:0;top:0;z-index:8;background:#fff;color:var(--ink);border-radius:12px;border-top:4px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.45);padding:10px 12px}
+.fqdpop .qt{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.fqdpop .qt b{font-size:15px}
+.fqdpop .qt span{font-size:12.5px;color:var(--ink-2,#555)}
+.fqdpop .qn{font:700 11px var(--f-mono,monospace);background:var(--c);color:#0B0F13;border-radius:6px;padding:1px 6px}
+.fqdpop .qa{display:flex;flex-wrap:wrap;gap:6px}
+.fqdpop .qa button{font:700 13.5px var(--f-body,inherit);padding:8px 12px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:40px;min-width:48px}
+.fqdpop .qa button:hover{background:var(--ink);color:#fff}
+.fqdpop .qx{display:flex;justify-content:space-between;margin-top:8px}
+.fqdpop .qx button{font:600 12.5px var(--f-body,inherit);background:none;border:0;color:var(--ink-2,#555);cursor:pointer;padding:6px 2px;text-decoration:underline}
+@media (max-width:640px){.fqdbar{left:6px;right:6px;top:6px;padding:6px 8px;gap:6px}.fqdbar .qh{font-size:12px;min-width:100%;order:3}}
+
 .fstage{overflow:auto;max-height:min(82vh,1100px);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
 #cv{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #cv .fz{font:700 11px var(--f-mono,monospace);fill:#9AA5B1;letter-spacing:.08em}#cv .fpn{font:700 11px var(--f-body,sans-serif);fill:#D7DCE1}#cv .fpn.scr{fill:#7FD1A0}#cv .pbl{font-family:var(--f-mono,monospace);font-weight:800;letter-spacing:.02em}#cv .ftn{font-family:var(--f-body,sans-serif);fill:#E9ECEF;pointer-events:none}
@@ -336,7 +362,7 @@ body.fh-home .fh-steps,body.fh-home .snav,body.fh-home #app,body.fh-home #how{di
       <div class="fstart" id="fstart" hidden><label class="fac"><b>Aircraft</b><select id="sac"></select></label><label class="fac fphase"><b>Phase</b><select id="fphs" aria-label="Flight phase"></select></label><label class="fac fflow"><b>Flow</b><select id="fsel" aria-label="Flow"></select></label><button class="btn pri" id="fgo2" type="button" hidden>▶ Practise</button></div>
       <button class="btn pri" id="fnew" type="button" aria-label="New flow" hidden>+ New</button>
       <details class="fmenu"><summary aria-label="More">⋯</summary><div id="fmenu">
-        <button data-mm="own">📷 Flow on your own cockpit photo…</button><button data-mm="new">New flow…</button><button data-mm="view">See the whole flow</button><button data-mm="together">With a partner</button><button data-mm="build">Build or edit</button><hr>
+        <button type="button" class="fqdb" id="fqdb">✏ Make your own flow</button><button data-mm="own">📷 Flow on your own cockpit photo…</button><button data-mm="new">New flow…</button><button data-mm="view">See the whole flow</button><button data-mm="together">With a partner</button><button data-mm="build">Build or edit</button><hr>
         <button data-a="lib">Flow library</button><button data-a="pub">Share with other pilots</button><button data-a="share">Share as a link</button><button data-a="file">Save as file</button><button data-a="pdf">Flows from a manual (PDF)…</button><button data-a="import">Open a flow file…</button>
         <button data-a="png">Save as picture (PNG)</button><button data-a="video">Save as video</button><button data-a="print">Print</button><button data-a="dup">Duplicate</button><button data-a="clear">Remove all steps</button><button data-a="unimp" hidden>Remove the last import</button><button data-a="del" class="warn">Delete flow</button><button type="button" data-reqplane="flows">Request your aircraft</button>
       </div></details>
@@ -426,7 +452,7 @@ LAB.add({},{
 LAB.start('flows');
 </script>
 <script src="flowwhy.js?v=1"></script>
-<script src="flows.js?v=70"></script>
+<script src="flows.js?v=71"></script>
 <script src="flowhome.js?v=1"></script>
 <script src="flowlib.js?v=6"></script>
 <script src="reqplane.js?v=4"></script>

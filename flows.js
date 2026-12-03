@@ -119,8 +119,11 @@ function ripple(x, y, ok, keep) { const g = $('fx'), c = document.createElementN
 /* ---------- zoom ---------- */
 /* the smallest zoom shows the whole cockpit in the stage (all panels at once); 1 = the cockpit as wide as the stage */
 function fitZ() { const st = $('stage'); if (!st || !st.clientWidth) return 1; const mh = parseFloat(getComputedStyle(st).maxHeight) || st.clientHeight || 800, k = H() / 1000; return Math.max(0.25, Math.min(1, mh / (st.clientWidth * k))); }
-function setZoom(z, cx, cy) { const st = $('stage'), old = zoom; zoom = Math.max(fitZ(), Math.min(5, z)); const svg = $('cv'); const fx = cx == null ? st.clientWidth / 2 : cx, fy = cy == null ? st.clientHeight / 2 : cy;
-  const ax = (st.scrollLeft + fx) / old, ay = (st.scrollTop + fy) / old; svg.style.width = (zoom * 100) + '%'; st.scrollLeft = ax * zoom - fx; st.scrollTop = ay * zoom - fy; $('zl').textContent = Math.round(zoom * 100) + ' %'; }
+function setZoom(z, cx, cy) { const st = $('stage'); zoom = Math.max(fitZ(), Math.min(5, z)); const svg = $('cv'); const fx = cx == null ? st.clientWidth / 2 : cx, fy = cy == null ? st.clientHeight / 2 : cy;
+  /* keep the point under the finger (or the centre) where it is: measured on the picture itself, which is centred when it is narrower than the stage */
+  const sr = st.getBoundingClientRect(), r0 = svg.getBoundingClientRect(), ux = r0.width ? (sr.left + fx - r0.left) / r0.width : .5, uy = r0.height ? (sr.top + fy - r0.top) / r0.height : .5;
+  svg.style.width = (zoom * 100) + '%'; const r1 = svg.getBoundingClientRect();
+  st.scrollLeft += (r1.left + ux * r1.width) - (sr.left + fx); st.scrollTop += (r1.top + uy * r1.height) - (sr.top + fy); $('zl').textContent = Math.round(zoom * 100) + ' %'; }
 function fit() { setZoom(fitZ()); const st = $('stage'); st.scrollTop = 0; st.scrollLeft = 0; }
 /* phone: pinch with two fingers to zoom around the fingers, and pan with them; one finger still scrolls the stage and taps */
 function pinch() { const st = $('stage'); let g = null; const two = e => { const [a, b] = e.touches, r = st.getBoundingClientRect(); return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top }; };
@@ -151,7 +154,7 @@ function onMove(e) { if (!drag) return; const p = pt(e), o = drag.s || drag.n; i
 function onUp(e) { if (!drag) return; const d = drag; drag = null;
   if (d.moved) { if (d.s && ac && ac.own) { const m = d.s.tg && F.markFind(cur, d.s.tg); if (m) { m.x = d.s.x; m.y = d.s.y; marksChanged(); snapAll(); } else { const t = A.hit(ac, d.s.x, d.s.y, 2); if (t) { d.s.tg = t.id; d.s.x = Math.round(t.x + t.w / 2); d.s.y = Math.round(t.y + t.h / 2); if (!d.s.t) d.s.t = t.name; } } } else if (d.s && ac) { const t = A.hit(ac, d.s.x, d.s.y, 4); if (t) { const auto = !d.s.t || d.s.t === (A.byId(ac, d.s.tg) || {}).name; d.s.tg = t.id; d.s.x = Math.round(t.x + t.w / 2); d.s.y = Math.round(t.y + t.h / 2); if (auto) d.s.t = t.name; else taught(d.s, { tg: t.id, x: d.s.x, y: d.s.y }); } else delete d.s.tg; } save(); draw(); panel(); return; }
   if (d.s) { sel = sel === d.s.id ? null : d.s.id; role = d.s.r; draw(); panel(true); } else if (d.n) editNote(d.n); }
-function onClick(e) { if (!cur || drag || Date.now() - PZ.at < 350) return; if (mode === 'build' && e.target.closest('.bdg,.note')) return; const p = pt(e);   // while practising, a badge must not shield the control under it
+function onClick(e) { if (QD.on || !cur || drag || Date.now() - PZ.at < 350) return; if (mode === 'build' && e.target.closest('.bdg,.note')) return; const p = pt(e);   // while practising, a badge must not shield the control under it
   const k = $('cv').clientWidth / 1000, tapM = mode === 'practise' || (mode === 'together' && P.on); if (!tapM && mode !== 'build') return;
   if (SZ.on && k < 0.62 && zoom < 1.5 && (!tapM || P.on)) { const st = $('stage'), r = st.getBoundingClientRect(); setZoom(2.4, e.clientX - r.left, e.clientY - r.top); if (!SZ.told) { SZ.told = true; msg(tapM ? L({ en: 'Zoomed in so you can hit the right control: tap again to answer. Pinch or ⤢ to see it all.', no: 'Zoomet inn så du treffer riktig bryter: trykk igjen for å svare. Knip eller ⤢ for å se alt.' }) : L({ en: 'Zoomed in: tap again to place. ⤢ shows the whole cockpit.', no: 'Zoomet inn: trykk igjen for å plassere. ⤢ viser hele cockpiten.' })); } return; }
   if (tapM) return pTap(p);
@@ -165,6 +168,93 @@ function onClick(e) { if (!cur || drag || Date.now() - PZ.at < 350) return; if (
   save(); draw(); panel(true); }
 function editNote(n) { const t = prompt(L({ en: 'Note on the panel (FCOM reference, limitation, SOP warning). Empty to delete.', no: 'Notat på panelet (FCOM-referanse, begrensning, SOP-advarsel). Tomt for å slette.' }), n.t || '');
   if (t === null) { if (!n.t) { cur.notes = cur.notes.filter(x => x !== n); draw(); } return; } if (!t.trim()) cur.notes = cur.notes.filter(x => x !== n); else n.t = t.trim().slice(0, 400); save(); draw(); }
+
+/* ---------- make your own, the quick way: tap the controls of a NORDAP cockpit in order, or draw one line across them.
+   Every control you touch becomes the next step, already named; one tap on ON / OFF / SET… writes the action. ---------- */
+const QD = { on: false, stroke: null, ptrs: new Set(), pend: [], pi: 0 };
+function qdActs(n) { n = String(n || '').toUpperCase();
+  if (/FLAP/.test(n)) return ['UP', '1', '2', '3', 'FULL'];
+  if (/^IR ?\d|ADIRS|^IR$/.test(n)) return ['NAV', 'ATT', 'OFF'];
+  if (/BAT|EXT PWR|GEN|PUMP|PACK|BLEED|X ?BLEED|APU|FUEL|HYD|PTU|CROSSFEED|X FEED/.test(n)) return ['ON', 'OFF', 'AUTO', 'OPEN', 'SHUT'];
+  if (/PARK|BRAKE/.test(n) && !/SPEED/.test(n)) return ['SET', 'RELEASE', 'CHECK'];
+  if (/GEAR/.test(n)) return ['DOWN', 'UP', 'CHECK'];
+  if (/SPEED ?BRAKE|SPOILER|GND SPL/.test(n)) return ['ARM', 'RETRACT', 'CHECK'];
+  if (/MODE SEL|IGN|START SEL/.test(n)) return ['IGN/START', 'NORM', 'CRANK'];
+  if (/THR|THRUST LEVER|POWER LEVER|CONDITION/.test(n)) return ['IDLE', 'CL', 'FLX', 'TOGA'];
+  if (/TCAS|XPDR|ATC|TRANSPONDER/.test(n)) return ['TA/RA', 'STBY', 'AUTO', 'ON'];
+  if (/BARO|ALTIM|QNH|STD/.test(n)) return ['SET', 'CROSS-CHECK', 'STD'];
+  if (/PROBE|ANTI|ICE|HEAT|WIPER/.test(n)) return ['ON', 'AUTO', 'OFF'];
+  if (/LIGHT|BEACON|STROBE|NAV|LAND|LDG|TAXI|LOGO|WING|NOSE|RWY|SEAT ?BELT|SIGNS|NO SMOK|EMER EXIT/.test(n)) return ['ON', 'OFF', 'AUTO'];
+  if (/FCU|ALT|HDG|SPD|CRS|V\/S|MCP/.test(n)) return ['SET', 'CHECK', 'PULL', 'PUSH'];
+  if (/AP|A\/THR|FD/.test(n)) return ['ON', 'OFF', 'CHECK'];
+  return ['ON', 'OFF', 'AUTO', 'SET', 'CHECK', 'ARM']; }
+const qdBase = s => { const t = String(s.t || ''), i = t.indexOf(' – '); return i < 0 ? t : t.slice(0, i); };
+function qdNear(p, wide) { if (!ac) return null; const pad = tol() * (wide ? .7 : .25); let t = A.hit(ac, p.x, p.y, pad); if (t && t.whole && !wide) t = null; if (t) return t;
+  if (!wide) return null; let best = null, bd = tol() * 1.8;
+  A.targets(ac).forEach(o => { if (o.whole) return; const dx = Math.max(o.x - p.x, 0, p.x - o.x - o.w), dy = Math.max(o.y - p.y, 0, p.y - o.y - o.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = o; } }); return best; }
+function qdBar() { let b = $('fqdbar'); const w = document.querySelector('.fwrap'); if (!QD.on) { if (b) b.remove(); qdPop(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'fqdbar'; b.className = 'fqdbar'; w.appendChild(b);
+    b.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.r) { role = t.dataset.r; qdBar(); panel(); }
+      else if (t.dataset.q === 'undo') { undo(); qdPop(); }
+      else if (t.dataset.q === 'done') qdDone(); }); }
+  const n = cur ? cur.steps.length : 0;
+  b.innerHTML = `<div class="qr">${(cur ? cur.roles : []).map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === role}" style="--c:${col(r)}"><i></i>${esc(r)}</button>`).join('')}</div>
+    <span class="qh">${n ? esc(L({ en: `${n} step${n === 1 ? '' : 's'}. Keep tapping, or draw across the next controls.`, no: `${n} steg. Fortsett å trykke, eller tegn over de neste bryterne.` })) : esc(L({ en: 'Tap the controls in the order you do them, or draw one line across them.', no: 'Trykk på bryterne i den rekkefølgen du gjør dem, eller tegn én linje over dem.' }))}</span>
+    <button type="button" data-q="undo" class="qb">↶ ${esc(L({ en: 'Undo', no: 'Angre' }))}</button><button type="button" data-q="done" class="qb qdone">✓ ${esc(L({ en: 'Done', no: 'Ferdig' }))}</button>`; }
+async function qdStart() { if (!cur) return; stopAll();
+  if (cur.ex || cur.tmp) { const acv = cur.ac, nm = cur.name ? L({ en: `My ${cur.name}`, no: `Min ${cur.name}` }) : L({ en: 'My flow', no: 'Min flow' });
+    const f = F.newFlow(acv, { roles: cur.rs || 'pfpm', name: nm.slice(0, 80) }); if (cur.phase) f.phase = cur.phase; if (cur.img) f.img = cur.img;
+    FL.unshift(f); save(); mode = 'build'; await open(f); }
+  QD.on = true; if (!role || !cur.roles.includes(role)) role = cur.roles[0]; setMode('build'); QD.on = true; $('cv').classList.add('qd'); qdBar(); toStage();
+  msg(L({ en: 'Make your own: tap a control, then tap what you do with it.', no: 'Lag din egen: trykk på en bryter, og så på hva du gjør med den.' })); }
+function qdStop() { QD.on = false; QD.stroke = null; QD.pend = []; const c = $('cv'); if (c) c.classList.remove('qd'); const g = $('qdfx'); if (g) g.remove(); qdBar(); }
+function qdDone() { const n = cur ? cur.steps.length : 0; qdStop(); setMode('view'); msg(n ? L({ en: `Saved: ${n} steps. Press Play flow to watch it, then Practise.`, no: `Lagret: ${n} steg. Trykk Play flow for å se den, og så Øv.` }) : ''); }
+function qdFx() { let g = $('qdfx'); if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'qdfx'; $('fx').appendChild(g); } return g; }
+function qdPaint() { const g = qdFx(), S = QD.stroke; if (!S) { g.innerHTML = ''; qdTip(); return; } const c = col(role), lw = 4 / Math.max(.3, ($('cv').clientWidth / 1000) || 1);
+  g.innerHTML = S.hits.map(t => `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="3" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="${lw * .5}"/>`).join('')
+    + (S.pts.length > 1 ? `<polyline points="${S.pts.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${c}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>` : '')
+    + (S.hov ? `<rect x="${S.hov.x}" y="${S.hov.y}" width="${S.hov.w}" height="${S.hov.h}" rx="3" fill="none" stroke="#fff" stroke-width="${lw * .6}"/>` : ''); qdTip(S.hov, S.pts[S.pts.length - 1]); }
+function qdTip(t, p) { let e = $('fqdtip'); if (!t || !p) { if (e) e.hidden = true; return; } if (!e) { e = document.createElement('div'); e.id = 'fqdtip'; e.className = 'fqdtip'; document.querySelector('.fwrap').appendChild(e); }
+  const s = qdScr(p.x, p.y); e.hidden = false; e.textContent = t.name; e.style.transform = `translate(${Math.round(s.x)}px,${Math.round(s.y - 46)}px) translate(-50%,0)`; }
+function qdScr(x, y) { const svg = $('cv'), m = svg.getScreenCTM(), w = document.querySelector('.fwrap').getBoundingClientRect(); return { x: m.a * x + m.c * y + m.e - w.left, y: m.b * x + m.d * y + m.f - w.top }; }
+function qdAdd(t, p) { if (cur.ex) adoptExample(); let s;
+  if (t) s = F.addStep(cur, { r: role, t: t.name, tg: t.id, x: Math.round(t.x + t.w / 2), y: Math.round(t.y + t.h / 2) });
+  else s = F.addStep(cur, { r: role, t: '', x: p.x, y: p.y });
+  return s; }
+function qdDown(e) { if (!QD.on || mode !== 'build' || !cur) return; QD.ptrs.add(e.pointerId); if (QD.ptrs.size > 1) { QD.stroke = null; qdPaint(); return; }
+  if (e.target.closest('.bdg,.note')) return; e.preventDefault(); e.stopPropagation(); qdPop();
+  const p = pt(e); QD.stroke = { id: e.pointerId, pts: [p], hits: [], hov: qdNear(p, true), moved: 0 }; try { $('cv').setPointerCapture(e.pointerId); } catch (x) {} qdPaint(); }
+function qdMove(e) { const S = QD.stroke; if (!S || S.id !== e.pointerId) return; e.preventDefault(); const p = pt(e), q = S.pts[S.pts.length - 1];
+  S.moved += Math.hypot(p.x - q.x, p.y - q.y); S.pts.push(p);
+  if (S.moved > tol() * .6) { if (!S.started) { S.started = 1; const t0 = qdNear(S.pts[0], false); if (t0) S.hits.push(t0); } const t = qdNear(p, false); if (t && (!S.hits.length || S.hits[S.hits.length - 1].id !== t.id)) { S.hits.push(t); if (navigator.vibrate) try { navigator.vibrate(5); } catch (x) {} } S.hov = t; }
+  else S.hov = qdNear(p, true); qdPaint(); }
+function qdUp(e) { QD.ptrs.delete(e.pointerId); const S = QD.stroke; if (!S || S.id !== e.pointerId) return; QD.stroke = null; e.preventDefault(); PZ.at = Date.now();
+  let added = [];
+  if (S.moved <= tol() * .6 || !S.hits.length) { const p = S.pts[0], k = $('cv').clientWidth / 1000;
+    if (SZ.on && k < 0.62 && zoom < 1.5) { qdPaint(); const st = $('stage'), r = st.getBoundingClientRect(); setZoom(2.4, e.clientX - r.left, e.clientY - r.top); msg(L({ en: 'Zoomed in so you hit the right control. Now tap it, or draw across several. ⤢ shows the whole cockpit.', no: 'Zoomet inn så du treffer riktig bryter. Trykk på den nå, eller tegn over flere. ⤢ viser hele cockpiten.' })); return; }
+    const t = qdNear(p, true);
+    if (t) added.push(qdAdd(t)); else if (cur.ac === 'img' || (ac && ac.own)) added.push(qdAdd(null, p));
+    else { qdPaint(); msg(L({ en: 'No control there: tap on a switch, knob or button.', no: 'Ingen bryter der: trykk på en bryter, et ratt eller en knapp.' })); return; } }
+  else S.hits.forEach(t => added.push(qdAdd(t)));
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) {}
+  sel = null; save(); qdPaint(); draw(); panel(); qdBar(); QD.pend = added.map(s => s.id); QD.pi = 0; qdPop(QD.pend[0]);
+  if (added.length > 1) msg(L({ en: `${added.length} steps added in the order you drew them. Pick the action for each.`, no: `${added.length} steg lagt til i den rekkefølgen du tegnet. Velg handlingen for hvert.` })); }
+function qdPop(id) { let e = $('fqdpop'); const s = id && cur && cur.steps.find(x => x.id === id); if (!s) { if (e) e.hidden = true; return; }
+  if (!e) { e = document.createElement('div'); e.id = 'fqdpop'; e.className = 'fqdpop'; document.querySelector('.fwrap').appendChild(e);
+    e.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const st = cur.steps.find(x => x.id === e.dataset.s); if (!st) return;
+      if (b.dataset.act) { st.t = (qdBase(st) || st.t || '').trim() + ' – ' + b.dataset.act; }
+      else if (b.dataset.q === 'txt') { const v = prompt(L({ en: 'What you do here (e.g. BEACON – ON):', no: 'Hva du gjør her (f.eks. BEACON – ON):' }), st.t || ''); if (v === null) return; st.t = v.trim().slice(0, 120); }
+      else if (b.dataset.q === 'del') { cur.steps = cur.steps.filter(x => x !== st); QD.pend = QD.pend.filter(x => x !== st.id); save(); draw(); panel(); qdBar(); qdPop(QD.pend[QD.pi] || null); return; }
+      else if (b.dataset.q === 'skip') {}
+      save(); draw(); panel(); const i = QD.pend.indexOf(st.id); QD.pi = i + 1; qdPop(QD.pend[QD.pi] || null); }); }
+  const nm = qdBase(s) || L({ en: 'This point', no: 'Dette punktet' }), more = QD.pend.length > 1 ? `<span class="qn">${QD.pend.indexOf(s.id) + 1}/${QD.pend.length}</span>` : '';
+  e.dataset.s = s.id; e.hidden = false; e.style.setProperty('--c', col(s.r));
+  e.innerHTML = `<div class="qt">${more}<b>${esc(nm)}</b><span>${esc(L({ en: 'What do you do?', no: 'Hva gjør du?' }))}</span></div><div class="qa">${qdActs(nm).map(a => `<button type="button" data-act="${esc(a)}">${esc(a)}</button>`).join('')}<button type="button" data-q="txt">✎ ${esc(L({ en: 'Write', no: 'Skriv' }))}</button></div>
+    <div class="qx"><button type="button" data-q="skip">${esc(QD.pend.length > 1 ? L({ en: 'Next ›', no: 'Neste ›' }) : L({ en: 'Name only', no: 'Bare navnet' }))}</button><button type="button" data-q="del">✕ ${esc(L({ en: 'Remove', no: 'Fjern' }))}</button></div>`;
+  const w = document.querySelector('.fwrap').getBoundingClientRect(), sp = qdScr(s.x, s.y), pw = Math.min(330, w.width - 16);
+  e.style.width = pw + 'px'; let x = Math.max(8, Math.min(w.width - pw - 8, sp.x - pw / 2)), y = sp.y + 26; const ph = e.offsetHeight || 120;
+  if (y + ph > w.height - 50) y = Math.max(54, sp.y - ph - 26); e.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; }
 
 /* ---------- panels ---------- */
 function msg(t, k) { const m = $('fmsg'); m.textContent = t || ''; m.className = 'fmsg' + (k ? ' ' + k : ''); if (t && k !== 'err') { clearTimeout(msg.t); msg.t = setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 5000); } }
@@ -217,7 +307,7 @@ const phIx = p => { const i = F.PHASES.findIndex(x => x[0] === p); return i < 0 
 function starter(acId) { const L_ = F.stdList().filter(y => y.ac === acId); return ['bto', 'bps', 'start', 'ast'].map(k => L_.find(y => y.id.endsWith(':' + k) && y.n <= 12)).find(Boolean) || L_.slice().sort((a, b) => a.n - b.n)[0]; }
 function stdGet(id) { const S = F.stdList().find(x => x.id === id), f = S && F.stdFlow(id, A, document.documentElement.lang === 'nb'); if (!f) return null; f.ex = true; f.std = id; f.stdSrc = S.src; return f; }
 async function quick(f) { if (!f) return; if (f !== cur) await open(f); if (mode !== 'practise') setMode('practise'); let k = 'flow'; try { k = localStorage.getItem('bb-flows-lvl') || 'flow'; } catch (e) {} pStart(['flow', 'draw', 'exam'].includes(k) ? k : 'flow'); toStage(); }
-async function open(f) { SHOWALL = false; stopAll(); W.i = 0; W.done = false; W.cur = null; cur = f; try { if (f && A.get(f.ac)) localStorage.setItem('bb-flows-ac', f.ac); } catch (e) {} UNDO.length = 0; snap(); sel = null; placing = null; hidden = {}; role = f ? f.roles[0] : null; imgFor = null; await bg(); if (f && ac) { const B = JSON.stringify(f.steps.map(s => [s.x, s.y])); snapAll(); if (B !== JSON.stringify(f.steps.map(s => [s.x, s.y]))) save(); } fit(); draw(); flowSel(); panel(); setMode(mode);
+async function open(f) { SHOWALL = false; if (QD.on && f !== cur) qdStop(); stopAll(); W.i = 0; W.done = false; W.cur = null; cur = f; try { if (f && A.get(f.ac)) localStorage.setItem('bb-flows-ac', f.ac); } catch (e) {} UNDO.length = 0; snap(); sel = null; placing = null; hidden = {}; role = f ? f.roles[0] : null; imgFor = null; await bg(); if (f && ac) { const B = JSON.stringify(f.steps.map(s => [s.x, s.y])); snapAll(); if (B !== JSON.stringify(f.steps.map(s => [s.x, s.y]))) save(); } fit(); draw(); flowSel(); panel(); setMode(mode);
   try { localStorage.setItem('bb-flows-last', f ? (f.std ? 'std:' + f.std : f.ex ? 'ex:' + f.ac : f.id) : ''); if (f && A.get(f.ac)) localStorage.setItem('bb-flows-ac', f.ac); } catch (e) {} startHint(); }
 function stepRow(s) { const other = cur.steps.filter(x => x.r !== s.r && x.k !== 'event'), i = cur.steps.indexOf(s);
   return `<li class="fs${sel === s.id ? ' on' : ''}${F.placed(s) || s.k !== 'act' ? '' : ' unp'}" data-s="${s.id}" style="--c:${col(s.r)}">` +
@@ -275,13 +365,13 @@ function panel(scroll) { modeHint(); stepSync(); const p = $('fpanel'); $('app')
     const S = cur.steps.filter(s => !hidden[s.r]), ph = cur.phase && F.PHASES.find(x => x[0] === cur.phase);
     p.innerHTML = `<div class="fvh"><button class="btn sm" id="vprev"${vi > 0 ? '' : ' disabled'} aria-label="${esc(L({ en: 'Previous flow', no: 'Forrige flow' }))}">‹</button><div><b>${esc(cur.name)}</b><small>${ph ? esc(L({ en: ph[1], no: ph[2] })) + ' · ' : ''}${cur.steps.length} ${L({ en: 'steps', no: 'steg' })}${fo.length > 1 && vi >= 0 ? ` · ${vi + 1} / ${fo.length}` : ''}</small></div><button class="btn sm" id="vnext"${vi >= 0 && vi < fo.length - 1 ? '' : ' disabled'} aria-label="${esc(L({ en: 'Next flow', no: 'Neste flow' }))}">›</button></div>` +
       (R.length > 1 ? `<div class="fvr" role="group" aria-label="${esc(L({ en: 'Show', no: 'Vis' }))}"><button data-vr=""${all ? ' class="on"' : ''}>${L({ en: 'Both pilots', no: 'Begge pilotene' })}</button>${R.map(r => `<button data-vr="${r}" style="--c:${col(r)}"${!all && one[0] === r ? ' class="on"' : ''}><i></i>${r}</button>`).join('')}</div>` : '') +
-      `<div class="frow"><button class="btn sm" id="vwatch">▶ ${L({ en: 'Play flow', no: 'Spill av flow' })}</button><button class="btn sm" id="vpart">👥 ${L({ en: 'With a partner', no: 'Med partner' })}</button><button class="btn sm" id="vprint">${L({ en: 'Print', no: 'Skriv ut' })}</button></div>` +
+      `<div class="frow"><button class="btn sm" id="vwatch">▶ ${L({ en: 'Play flow', no: 'Spill av flow' })}</button><button class="btn sm" id="vpart">👥 ${L({ en: 'With a partner', no: 'Med partner' })}</button><button class="btn sm" id="vprint">${L({ en: 'Print', no: 'Skriv ut' })}</button><button class="btn sm fqdv" id="vqd">✏ ${cur.ex || cur.tmp ? L({ en: 'Make your own', no: 'Lag din egen' }) : L({ en: 'Add steps', no: 'Legg til steg' })}</button></div>` +
       (cur.std ? `<details class="fvsrc"><summary>NORDAP · ${L({ en: 'not your operator’s SOP', no: 'ikke operatørens SOP' })}</summary>${L({ en: 'From: ', no: 'Fra: ' })}${esc(cur.stdSrc || '')}.</details>` : '') +
       `<ol class="fsteps ro fvl">${S.map(s => `<li class="fs${sel === s.id ? ' on' : ''}" data-s="${s.id}" style="--c:${col(s.r)}"><span class="fbdg${s.k === 'call' ? ' call' : s.k === 'event' ? ' ev' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><span class="fx">${R.length > 1 ? `<b>${s.r}</b> ` : ''}${esc(s.t || '…')}</span></li>`).join('')}</ol>`;
     const go = d => { const o = fo[vi + d]; if (!o) return; $('fsel').value = o.value; $('fsel').dispatchEvent(new Event('change')); };
     $('vprev').onclick = () => go(-1); $('vnext').onclick = () => go(1);
     p.querySelectorAll('[data-vr]').forEach(b => b.onclick = () => { const r = b.dataset.vr; hidden = {}; if (r) R.forEach(x => { if (x !== r) hidden[x] = true; }); sel = null; draw(); panel(); });
-    $('vwatch').onclick = () => { setMode('watch'); wPlay(); }; $('vpart').onclick = () => { setMode('together'); toStage(); }; $('vprint').onclick = () => { const b = document.querySelector('#fmenu [data-a=print]'); if (b) b.click(); };
+    $('vqd').onclick = () => qdStart(); $('vwatch').onclick = () => { setMode('watch'); wPlay(); }; $('vpart').onclick = () => { setMode('together'); toStage(); }; $('vprint').onclick = () => { const b = document.querySelector('#fmenu [data-a=print]'); if (b) b.click(); };
     p.querySelectorAll('.fvl .fs').forEach(li => li.onclick = () => { sel = sel === li.dataset.s ? null : li.dataset.s; draw(); p.querySelectorAll('.fvl .fs').forEach(x => x.classList.toggle('on', x.dataset.s === sel)); });
   } else if (mode === 'watch') {
     p.innerHTML = (W.done && !W.on ? `<div class="fnext"><b>${esc(L({ en: 'Your turn', no: 'Din tur' }))}</b><span>${esc(L({ en: 'Tap each step on the cockpit, in order. Hints come if you need them.', no: 'Trykk hvert steg i cockpiten, i rekkefølge. Du får hint om du trenger det.' }))}</span><button class="btn pri" id="wnext">▶ ${esc(L({ en: 'Practise this flow', no: 'Øv på denne flowen' }))}</button></div>` : '') + `<div class="frow"><button class="btn pri" id="wplay">${W.on ? '❚❚ ' + L({ en: 'Pause', no: 'Pause' }) : '▶ ' + L({ en: 'Play flow', no: 'Spill av flow' })}</button><button class="btn" id="wrst">↺ ${L({ en: 'From the start', no: 'Fra start' })}</button>` +
@@ -581,7 +671,7 @@ function roomForm() { const h = (location.hash.match(/room=([\w-]+)/) || [])[1] 
 /* ---------- modes ---------- */
 function stopAll() { wPause(); P.on = false; P.res = null; pq(); banner(); now(); $('ov').classList.remove('chk'); }
 function modeHint() { const h = $('fmh'), T = { view: [{ en: 'See', no: 'Se' }, { en: 'the whole flow at once. Tap a step to find it. ‹ › goes to the next flow.', no: 'hele flowen på én gang. Trykk på et steg for å finne det. ‹ › går til neste flow.' }], watch: [{ en: 'Play', no: 'Spill av' }, { en: 'the flow step by step, in order.', no: 'flowen steg for steg, i rekkefølge.' }], practise: [{ en: 'Practise', no: 'Øv' }, { en: 'tap where each step is until you know the flow by heart.', no: 'trykk der hvert steg er til du kan flowen utenat.' }], together: [{ en: 'With a partner', no: 'Med partner' }, { en: 'one of you is PF, the other PM, each on your own phone.', no: 'én er PF, den andre PM, hver på sin telefon.' }], build: [{ en: 'Build', no: 'Bygg' }, { en: 'make your own flow or change a copy.', no: 'lag din egen flow eller endre en kopi.' }] }[mode]; if (h && T) h.innerHTML = `<b>${L(T[0])}:</b> ${L(T[1])}`; }
-function setMode(m) { if (P.live && m !== 'together') { P.live = false; RM.live = false; } stopAll(); if (mode === 'view' && m !== 'view') { hidden = {}; sel = null; } mode = m; document.querySelectorAll('#fguide li[data-m]').forEach(li => li.classList.toggle('on', li.dataset.m === m)); document.querySelectorAll('.fmode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m))); $('app').dataset.mode = m; modeHint();
+function setMode(m) { if (QD.on && m !== 'build') qdStop(); if (P.live && m !== 'together') { P.live = false; RM.live = false; } stopAll(); if (mode === 'view' && m !== 'view') { hidden = {}; sel = null; } mode = m; document.querySelectorAll('#fguide li[data-m]').forEach(li => li.classList.toggle('on', li.dataset.m === m)); document.querySelectorAll('.fmode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m))); $('app').dataset.mode = m; modeHint();
   if (m === 'watch') { W.i = 0; draw({ upto: 0 }); } else if (m === 'practise') draw({ hideAll: true }); else draw(); panel(); }
 const RMX = { RM, rJoin };
 
@@ -775,7 +865,9 @@ function startHint() { const old = $('fhint0'); if (old) old.remove(); clearTime
     document.querySelector('.fwrap').appendChild(d); requestAnimationFrame(() => d.classList.add('on')); }, 700); }
 /* ---------- start ---------- */
 function init() { load(); wirePanel(); manWire();
-  const svg = $('cv'); svg.addEventListener('pointerdown', onDown); svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', () => { drag = null; }); svg.addEventListener('click', onClick);
+  { const qb = $('fqdb'), qt = () => { qb.textContent = '✏ ' + L({ en: 'Make your own flow (tap or draw)', no: 'Lag din egen flow (trykk eller tegn)' }); if (QD.on) qdBar(); }; qt(); if (LAB.onLang) LAB.onLang(qt); qb.addEventListener('click', () => { $('fmenu').closest('details').open = false; qdStart(); }); }
+  const svg = $('cv'); svg.addEventListener('pointerdown', qdDown, true); svg.addEventListener('pointermove', qdMove, true); svg.addEventListener('pointerup', qdUp, true); svg.addEventListener('pointercancel', e => { QD.ptrs.delete(e.pointerId); QD.stroke = null; qdPaint(); }, true);
+  svg.addEventListener('pointerdown', onDown); svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', () => { drag = null; }); svg.addEventListener('click', onClick);
   $('stage').addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const r = $('stage').getBoundingClientRect(); setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   { const G = $('fguide'); if (G) { let seen = 0; try { seen = +localStorage.getItem('bb-flows-guide'); } catch (e) {} G.hidden = !!seen;
     G.addEventListener('click', e => { if (e.target.closest('#fgok')) { G.hidden = true; try { localStorage.setItem('bb-flows-guide', '1'); } catch (x) {} return; } const li = e.target.closest('li[data-m]'); if (li) setMode(li.dataset.m); }); } }
