@@ -107,6 +107,29 @@ body.depth-instructor .pre .btn{font-size:15px;padding:11px 16px}
     <div class="defs deep" id="defs"></div></div></details>
   </section>
 
+  <section class="card" id="theory" data-step="understand">
+    <div class="eyebrow">1 · Understand</div>
+    <h2>The theory, step by step</h2>
+    <p class="lead">In the order of the EASA 081 syllabus. Each step with its key fact; open “Explain” for the explanation in plain words.</p>
+    <ol class="th-list" id="thList"></ol>
+  </section>
+
+  <section class="card" id="course" data-step="explore">
+    <div class="eyebrow">2 · Explore</div>
+    <h2>Step by step</h2>
+    <p class="lead" id="acLead"></p>
+    <div class="ac">
+      <div class="xvp ac-vp" id="acVp">
+        <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
+        <div class="ac-body">
+          <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
+          <div class="ac-side"><div class="ac-list" id="acList"></div><div class="ac-cap" id="acCap" aria-live="polite"></div></div>
+        </div>
+      </div>
+      <p class="xsee" id="acSee"></p>
+    </div>
+  </section>
+
   <section class="card" id="model" data-step="explore">
     <div class="eyebrow">2 · Explore</div>
     <h2>Forces in flight lab</h2>
@@ -171,6 +194,11 @@ body.depth-instructor .pre .btn{font-size:15px;padding:11px 16px}
 <script src="chartnote.js?v=3"></script>
 <script src="concepts.js?v=15"></script>
 <script src="forces.js?v=15"></script>
+<script src="course.js?v=3"></script>
+<script src="atpllab.js?v=90"></script>
+<script src="aerokit.js?v=1"></script>
+<script src="aero-mech.js?v=1"></script>
+<script>AEROKIT.build("forces");LAB.add({},{"Step by step":"Steg for steg","In the order of the EASA 081 syllabus. Each step with its key fact; open “Explain” for the explanation in plain words.":"I rekkefølgen til EASA 081-pensumet. Hvert steg med det viktigste faktumet; åpne «Forklar» for forklaringen med enkle ord."});</script>
 <script src="corepic.js?v=14"></script>
 <script src="pic-forces.js?v=2"></script>
 <script src="aerodepth.js?v=1"></script>

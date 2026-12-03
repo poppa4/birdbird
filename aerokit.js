@@ -1,0 +1,107 @@
+/* NORDAP – aerokit.js: shared pieces for the step-by-step models in the Aerodynamics labs (EASA 081 Principles of flight).
+   Uses course.js (COURSE.U) for drawing. One teaching aircraft for every number: a typical narrow-body twin jet
+   (64 t, 122.6 m² wing, CD0 0.024, k 0.043, CLmax clean 1.45). Teaching values only; not for operational use.
+   AEROKIT = {M, rho, kt, ms, fpm, ...model functions, bg, jetSide, jetRear, jetTop, chart, curve, vec, note, tag, reg(key, chapters, spec)} */
+(function(){
+'use strict';
+if(window.AEROKIT||!window.COURSE) return;
+const U=COURSE.U, C=U.C, D2R=Math.PI/180, R2D=180/Math.PI, G0=9.80665;
+const L=o=>window.LAB?LAB.L(o):o.en, nf=(v,d)=>window.LAB?LAB.nf(v,d||0):Number(v).toFixed(d||0), t2=(en,no)=>({en,no});
+const no=()=>window.LAB&&LAB.lang==='no';
+
+/* ---------------- the teaching aircraft ---------------- */
+const M={m:64000,S:122.6,b:35.8,cd0:0.024,k:0.043,clmax:1.45,a:0.09,a0:-2.0};
+const kt=ms=>ms/0.514444, ms=k=>k*0.514444, fpm=v=>v*196.85;
+/* ISA density ratio up to 36 089 ft, then the stratosphere */
+function sigma(ft){ const h=ft*0.3048; if(h<=11000){ const T=288.15-0.0065*h; return Math.pow(T/288.15,4.2559); } return 0.2971*Math.exp(-(h-11000)/6341.6); }
+const rho=ft=>1.225*sigma(ft||0);
+const Wn=m=>(m||M.m)*G0;
+/* everything in EAS at sea-level density unless said otherwise */
+const q=V=>0.5*1.225*V*V;
+const CLreq=(V,m,n)=>(n||1)*Wn(m)/(q(V)*M.S);
+const alpha=CL=>CL/M.a+M.a0;
+const Dpar=V=>q(V)*M.S*M.cd0;
+const Dind=(V,m,n)=>{ const cl=CLreq(V,m,n); return q(V)*M.S*M.k*cl*cl; };
+const Dtot=(V,m,n)=>Dpar(V)+Dind(V,m,n);
+const Vmd=(m,n)=>Math.sqrt(2*(n||1)*Wn(m)/(1.225*M.S))*Math.pow(M.k/M.cd0,0.25);
+const Vmp=m=>Vmd(m)/Math.pow(3,0.25);
+const Vs=(m,n,clmax)=>Math.sqrt(2*(n||1)*Wn(m)/(1.225*M.S*(clmax||M.clmax)));
+const LDmax=1/(2*Math.sqrt(M.cd0*M.k));
+
+/* ---------------- drawing ---------------- */
+function bg(g,W,H){ const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#17222c'); gr.addColorStop(1,'#0c1319'); g.fillStyle=gr; g.fillRect(0,0,W,H); }
+function sky(g,W,H,yg){ const gr=g.createLinearGradient(0,0,0,yg); gr.addColorStop(0,'#16283a'); gr.addColorStop(1,'#26405a'); g.fillStyle=gr; g.fillRect(0,0,W,yg);
+  const gg=g.createLinearGradient(0,yg,0,H); gg.addColorStop(0,'#2b3a2f'); gg.addColorStop(1,'#18211b'); g.fillStyle=gg; g.fillRect(0,yg,W,H-yg); U.line(g,0,yg,W,yg,'rgba(255,255,255,.25)',1); }
+/* side view of a twin jet, nose to the right, centred on its CG; len = fuselage length in px; pitch in degrees, nose up positive */
+function jetSide(g,x,y,len,pitch,o){ o=o||{}; const s=len/38, a=-(pitch||0)*D2R;
+  g.save(); g.translate(x,y); g.rotate(a); g.scale(s,s); g.translate(-17,0);
+  if(o.shadow!==false){ g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=8/s; g.shadowOffsetY=2/s; }
+  g.fillStyle=o.col||'#E9EEF2';
+  /* fuselage */
+  g.beginPath(); g.moveTo(-3,-1.6); g.lineTo(28,-1.9); g.quadraticCurveTo(34.5,-1.8,35,0.1); g.quadraticCurveTo(34,1.95,28,1.95); g.lineTo(2,1.95); g.lineTo(-3,0.6); g.closePath(); g.fill();
+  /* fin and tailplane */
+  g.beginPath(); g.moveTo(-3,-1.5); g.lineTo(-1.6,-8.2); g.lineTo(0.8,-8.2); g.lineTo(4.5,-1.8); g.closePath(); g.fill();
+  g.shadowColor='transparent'; g.fillStyle=o.col2||'#B9C4CC';
+  g.beginPath(); g.moveTo(-2.6,-0.2); g.lineTo(3.8,-0.6); g.lineTo(3.6,0.1); g.lineTo(-2.4,0.3); g.closePath(); g.fill();
+  /* wing root and engine */
+  g.beginPath(); g.moveTo(11,0.9); g.lineTo(20,0.4); g.lineTo(19,1.4); g.lineTo(13,1.7); g.closePath(); g.fill();
+  g.fillStyle=o.col3||'#8E9BA6'; U.rr(g,17,1.9,5.6,1.9,0.8); g.fill();
+  /* windows */
+  g.fillStyle='rgba(20,30,40,.55)'; for(let i=0;i<14;i++) g.fillRect(6+i*1.55,-0.9,0.55,0.55);
+  g.beginPath(); g.moveTo(31.3,-1.3); g.lineTo(33.4,-0.9); g.lineTo(33.6,-0.3); g.lineTo(31.2,-0.3); g.closePath(); g.fill();
+  g.restore(); }
+/* the aircraft seen from behind, wings level at bank 0; bank in degrees, right wing down positive; span = px */
+function jetRear(g,x,y,span,bank,o){ o=o||{}; const s=span/36, a=(bank||0)*D2R;
+  g.save(); g.translate(x,y); g.rotate(a); g.scale(s,s);
+  if(o.shadow!==false){ g.shadowColor='rgba(0,0,0,.5)'; g.shadowBlur=8/s; }
+  g.fillStyle=o.col||'#E9EEF2';
+  g.beginPath(); g.moveTo(-18,0.9); g.lineTo(-2,-0.3); g.lineTo(2,-0.3); g.lineTo(18,0.9); g.lineTo(18,1.4); g.lineTo(2,1.2); g.lineTo(-2,1.2); g.lineTo(-18,1.4); g.closePath(); g.fill();
+  g.beginPath(); g.arc(0,0,2.1,0,Math.PI*2); g.fill();
+  g.beginPath(); g.moveTo(-0.5,-1.8); g.lineTo(-0.35,-9); g.lineTo(0.35,-9); g.lineTo(0.5,-1.8); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(-6,-2.2); g.lineTo(6,-2.2); g.lineTo(6,-1.7); g.lineTo(-6,-1.7); g.closePath(); g.fill();
+  g.shadowColor='transparent'; g.fillStyle=o.col3||'#8E9BA6';
+  [-6.2,6.2].forEach(ex=>{ g.beginPath(); g.arc(ex,2.4,1.25,0,Math.PI*2); g.fill(); });
+  g.restore(); }
+/* the aircraft from above, nose along brg (deg clockwise from up) */
+function jetTop(g,x,y,brg,size,col){ U.plane(g,x,y,brg,size,col); }
+
+/* a chart frame: returns {X,Y,x,y,w,h}. o: x0,x1,y0,y1, xt,yt (titles), xs,ys (tick steps), xf,yf (tick formatters) */
+function chart(g,x,y,w,h,o){ const X=v=>x+(v-o.x0)/(o.x1-o.x0)*w, Y=v=>y+h-(v-o.y0)/(o.y1-o.y0)*h;
+  g.save(); g.fillStyle='rgba(8,12,16,.35)'; g.fillRect(x,y,w,h);
+  if(o.xs) for(let v=Math.ceil(o.x0/o.xs)*o.xs;v<=o.x1+1e-9;v+=o.xs){ U.line(g,X(v),y,X(v),y+h,'rgba(200,215,225,.08)',1); U.txt(g,o.xf?o.xf(v):nf(v),X(v),y+h+13*U.fs,{al:'center',size:10,mono:true,col:C.dim}); }
+  if(o.ys) for(let v=Math.ceil(o.y0/o.ys)*o.ys;v<=o.y1+1e-9;v+=o.ys){ U.line(g,x,Y(v),x+w,Y(v),'rgba(200,215,225,.08)',1); if(o.yf!==false) U.txt(g,o.yf?o.yf(v):nf(v),x-5,Y(v)+3.5,{al:'right',size:10,mono:true,col:C.dim}); }
+  U.line(g,x,y+h,x+w,y+h,'rgba(220,230,238,.45)',1); U.line(g,x,y,x,y+h,'rgba(220,230,238,.45)',1);
+  if(o.xt) U.txt(g,o.xt,x+w,y+h+27*U.fs,{al:'right',size:10.5,col:C.dim,w:500});
+  if(o.yt) U.txt(g,o.yt,x+4,y-7,{size:10.5,col:C.dim,w:500});
+  g.restore(); return {X,Y,x,y,w,h,o}; }
+function curve(g,ch,f,a,b,col,lw,o){ o=o||{}; const pts=[], n=o.n||90; for(let i=0;i<=n;i++){ const v=a+(b-a)*i/n, r=f(v); if(r==null||!isFinite(r)) continue; const yy=ch.Y(r); if(o.clip!==false&&(yy<ch.y-2||yy>ch.y+ch.h+2)) continue; pts.push([ch.X(v),yy]); }
+  g.save(); if(o.a!=null) g.globalAlpha*=o.a; U.poly(g,pts,col,lw||2,o.dash); g.restore(); return pts; }
+/* a labelled force arrow from (x,y) along angle (deg, screen, 0 = right, positive = clockwise) with length len */
+function vec(g,x,y,ang,len,col,label,o){ o=o||{}; if(len<2) return; const a=ang*D2R, x1=x+Math.cos(a)*len, y1=y+Math.sin(a)*len;
+  U.arrow(g,x,y,x1,y1,col,{lw:o.lw||3,head:o.head||11,a:o.a,dash:o.dash});
+  if(label){ const lx=x1+Math.cos(a)*(o.off||14)+(o.dx||0), ly=y1+Math.sin(a)*(o.off||14)+4+(o.dy||0); U.txt(g,label,lx,ly,{al:o.al||'center',col,size:o.size||13,w:700,halo:true,a:o.a}); } return [x1,y1]; }
+/* small dark text box; lines are strings or {s,col} */
+function note(g,x,y,lines,o){ o=o||{}; const fs=U.fs, pad=9, lh=(o.lh||16)*fs; let w=0; lines.forEach(l=>{ w=Math.max(w,U.tw(g,l.s||l,{size:l.size||11.5,mono:l.mono!==false,w:500})); });
+  const bw=w+pad*2, bh=lines.length*lh+pad*1.2, x0=o.right?x-bw:x, y0=o.bottom?y-bh:y; U.panel(g,x0,y0,bw,bh,{r:6});
+  lines.forEach((l,i)=>U.txt(g,l.s||l,x0+pad,y0+pad+11*fs+i*lh,{size:l.size||11.5,mono:l.mono!==false,col:l.col||C.ink,w:500})); return {x:x0,y:y0,w:bw,h:bh}; }
+/* an angle arc at (x,y) from a1 to a2 (deg, screen) with a label */
+function arc(g,x,y,r,a1,a2,col,label,o){ o=o||{}; g.save(); g.strokeStyle=col; g.lineWidth=1.6; g.beginPath(); g.arc(x,y,r,Math.min(a1,a2)*D2R,Math.max(a1,a2)*D2R); g.stroke(); g.restore();
+  if(label){ const m=(a1+a2)/2*D2R; U.txt(g,label,x+Math.cos(m)*(r+(o.off||12)),y+Math.sin(m)*(r+(o.off||12))+4,{al:'center',col,size:o.size||12,w:700,mono:true,halo:true}); } }
+/* a vertical marker on a chart */
+function mark(g,ch,v,col,label,o){ o=o||{}; const x=ch.X(v); U.line(g,x,ch.y,x,ch.y+ch.h,col,1.2,[4,4],o.a); if(label) U.pill(g,label,x,ch.y+(o.top||12),{al:'center',col,size:10.5,a:o.a}); }
+const fmtKt=v=>nf(Math.round(v))+' kt';
+const kN=v=>nf(v/1000,0)+' kN';
+
+/* ---------------- one lab page: chapters + reading ---------------- */
+const REG={};
+function reg(key,chapters,spec){ REG[key]={chapters,spec}; }
+/* builds the theory list and the step-by-step model on the page from what reg() stored */
+function build(key){ const r=REG[key]; if(!r||!window.ATPLLAB) return null;
+  const vp=document.getElementById('acVp'); if(vp) vp.classList.add('aero-ac');
+  if(!document.getElementById('aerokitCss')){ const st=document.createElement('style'); st.id='aerokitCss'; st.textContent='.aero-ac .vchip{flex-direction:row;flex-wrap:wrap;gap:2px 18px;max-width:calc(100% - 20px)}.aero-ac .vchip b{font-size:12px}'; document.head.appendChild(st); }
+  const CH={}; r.chapters.forEach(c=>{ CH[c.k]=c; });
+  return ATPLLAB.build({data:{CHAPTERS:CH,CARD:{},ILL:{},CARDKEY:{}},chapters:r.chapters.map(c=>c.k),spec:r.spec||{},cards:false,quizKey:key}); }
+
+window.AEROKIT={U,C,D2R,R2D,G0,L,nf,t2,no,M,kt,ms,fpm,sigma,rho,Wn,q,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,
+  bg,sky,jetSide,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN,reg,build,REG};
+})();

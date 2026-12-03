@@ -18,6 +18,7 @@ const css=`
 .atpl-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0}.atpl-cta span{font-size:14px;color:var(--ink-2)}
 .kintro{margin:0 0 4px;max-width:80ch;font-size:15px;line-height:1.55;color:var(--ink)}
 .th-list{margin:6px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px;max-width:1200px}
+.th-ch .th-lo{display:inline-block;margin-right:10px;padding:1px 7px;border:1px solid var(--rule-2);border-radius:3px;color:var(--accent);letter-spacing:.04em}
 .th-ch{grid-column:1/-1;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:12px 0 0}
 .th-it{background:var(--sheet);border:1px solid var(--rule-2);border-radius:var(--radius-lg);padding:14px 16px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-content:start}
 .th-it>i{font-style:normal;font-family:var(--f-mono);font-size:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
@@ -96,7 +97,7 @@ function build(cfg){
   /* The theory, step by step */
   const split2=h=>{ const m=String(h).match(/^([\s\S]+?[.!?:])\s+(?=[A-ZÆØÅ<«"(])/); return m?[m[1],String(h).slice(m[0].length)]:[String(h),'']; };
   function theory(){ const box=el('thList'); if(!box) return; let n=0, h='';
-    CH.forEach(c=>{ if(CH.length>1) h+=`<li class="th-ch">${esc(L(c.t))}</li>`;
+    CH.forEach(c=>{ if(CH.length>1) h+=`<li class="th-ch">${c.lo?`<span class="th-lo">EASA ${esc(c.lo)}</span>`:''}${esc(L(c.t))}</li>`;
       c.steps.forEach(s=>{ n++; const th=(spec.theory||{})[s.k]||{};
         const more=`<p>${L(s.d)}</p>`+(th.more||[]).map(p=>`<p>${L(p)}</p>`).join('')+(th.tip?`<div class="tip"><b>${esc(L(t2('In the exam and in the aircraft','På eksamen og i flyet')))}</b>${L(th.tip)}</div>`:'');
         h+=`<li class="th-it" id="th-${s.k}"><i>${n}</i><div><h3>${esc(L(s.t))}</h3>`+

@@ -154,7 +154,7 @@ function concepts(){
 
 /* every graph closed at first (owner, Dec 2026): each chart, picture or number card outside the main model sits in its own
    closed panel with its title; anything that scrolls to something inside one (Show in the model, links) opens it */
-const SKIP='[data-lab-model],.atl-model,#quiz,.cx-app,.cx-dock,.wk-vp,.kc,.calm-g,.atl-side,.atl-bar,.calm-map';
+const SKIP='[data-lab-model],.atl-model,.ac,.th-list,#quiz,.cx-app,.cx-dock,.wk-vp,.kc,.calm-g,.atl-side,.atl-bar,.calm-map';
 function title(block,c){
   const clean=x=>x.replace(/\s+/g,' ').trim();
   for(let e=block.previousElementSibling,n=0;e&&n<2;e=e.previousElementSibling,n++){ if(/^H[2-5]$/.test(e.tagName)) return clean(e.textContent); if(e.matches('.xsee,.lede,p')) break; }
