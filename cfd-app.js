@@ -450,7 +450,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       const al = S.alpha * Math.PI / 180, CN = COEF.cl * Math.cos(al) + COEF.cd * Math.sin(al);
       const xcp = Math.abs(CN) > 0.05 ? Math.max(-0.2, Math.min(1.2, 0.25 - COEF.cm / CN)) : null;
       if (xcp != null) {
-        const base = b2s(xcp, 0); const sc = Math.min(140, 0.18 / S.view.s);
+        const base = b2s(xcp, 0); const sc = Math.min(140, 0.18 / S.view.s, 0.3 * vpSize()[1] / Math.max(1, Math.abs(COEF.cl)));
         const a = frameAngle() - al;   // direction of the free stream on screen
         const fx = Math.cos(a), fy = -Math.sin(a);
         const arrow = (dx, dy, len, col, lbl) => {
