@@ -15,8 +15,7 @@ const COL={L:C.green,W:'#F4F7F9',T:C.blue,D:C.red,par:'#E58FB8',ind:C.violet,tot
 /* ---------- the 3D stage (aero3d.js) ---------- */
 const A=window.A3D, ALT=1200;
 const V3=(x,y,z)=>A.V(x,y,z);
-/* a label at a world point */
-const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||0),q[1]+((o&&o.dy)||0),{al:(o&&o.al)||'center',col,size:(o&&o.size)||12,fit:W_}); return q; };
+const tag=(p,txt,col,o)=>{ o=o||{}; const q=A.P(p); if(q) K.ann.tag(g_,q,txt,col,o.k,{dx:o.dx,dy:o.dy,al:o.al,size:o.size,fit:W_}); return q; };
 let g_=null, W_=0;
 const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
 const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
@@ -44,32 +43,34 @@ const ch1={k:'level',lo:'081 08 · 081 01',t:t2('Straight and level','Rett og pl
     const eL=A.vec('L',0x71CC93,c,V3(0,1,0),Wt*sc*seg(a,0,.5)), eW=A.vec('W',0xF4F7F9,c,V3(0,-1,0),Wt*sc*seg(a,0,.5));
     const eT=A.vec('T',0x7FC6EE,V3(4,ALT-3,0),V3(1,0,0),D*sc*5*seg(a,.3,.8)), eD=A.vec('D',0xEC5A47,V3(-4,ALT-3,0),V3(-1,0,0),D*sc*5*seg(a,.3,.8));
     const th=-35*D2R+sway(X,18), dist=ph?120:95; A.camera(V3(Math.sin(th)*dist,ALT+18,Math.cos(th)*dist),V3(-2,ALT-2,0),ph?44:34); A.draw(g,W,H);
-    if(eL) tag(eL,L(t2('lift ','løft '))+nf(Wt/1000)+' kN',C.green,{dy:-14}); if(eW) tag(eW,L(t2('weight ','vekt '))+nf(Wt/1000)+' kN','#E9EEF2',{dy:14});
-    if(eT) tag(eT,L(t2('thrust ','skyvekraft '))+nf(D/1000)+' kN',C.blue,{al:'left',dx:8}); if(eD) tag(eD,L(t2('drag ','motstand '))+nf(D/1000)+' kN',C.red,{al:'right',dx:-8});
+    if(eL) tag(eL,L(t2('lift ','løft '))+nf(Wt/1000)+' kN',C.green,{dy:-14,k:'lift'}); if(eW) tag(eW,L(t2('weight ','vekt '))+nf(Wt/1000)+' kN','#E9EEF2',{dy:14,k:'weight'});
+    if(eT) tag(eT,L(t2('thrust ','skyvekraft '))+nf(D/1000)+' kN',C.blue,{al:'left',dx:8,k:'thrust'}); if(eD) tag(eD,L(t2('drag ','motstand '))+nf(D/1000)+' kN',C.red,{al:'right',dx:-8,k:'drag'});
     U.txt(g,L(t2('thrust and drag drawn ×5','skyvekraft og motstand tegnet ×5')),W-12,H-14,{al:'right',size:10.5,col:'#0c1319'}); },
   chip:S=>{ const V=ms(S.v), D=Dtot(V,S.m); return [[t2('Lift = weight','Løft = vekt'),nf(S.m*G0/1000)+' kN'],[t2('Thrust = drag','Skyvekraft = motstand'),nf(D/1000)+' kN'],['L/D',nf(S.m*G0/D,1)]]; }},
 
  {k:'m-aoa',t:t2('Speed sets the angle of attack','Farten bestemmer angrepsvinkelen'),
-  d:t2('Lift must stay equal to the weight. Lift = ½ρV²·S·CL, so if the speed falls the lift coefficient must rise, and the only way to raise CL is a <em>higher angle of attack</em>. Slow flight is high-α flight; the stall comes when CL reaches its maximum.',
-       'Løftet må hele tiden være lik vekten. Løft = ½ρV²·S·CL, så hvis farten faller, må løftekoeffisienten øke, og den eneste måten å øke CL på er <em>høyere angrepsvinkel</em>. Langsom flyging er flyging med høy α; stall kommer når CL når sin største verdi.'),
+  d:t2('The <em>angle of attack</em> is the angle between the chord line and the relative airflow. Lift must stay equal to the weight. Lift = ½ρV²·S·CL, so if the speed falls the lift coefficient must rise, and the only way to raise CL is a <em>higher angle of attack</em>. Slow flight is high-α flight; the stall comes when CL reaches its maximum.',
+       '<em>Angrepsvinkelen</em> er vinkelen mellom kordelinjen og den relative luftstrømmen. Løftet må hele tiden være lik vekten. Løft = ½ρV²·S·CL, så hvis farten faller, må løftekoeffisienten øke, og den eneste måten å øke CL på er <em>høyere angrepsvinkel</em>. Langsom flyging er flyging med høy α; stall kommer når CL når sin største verdi.'),
   fx:t2('CL = W ÷ (½ρV²S)   ·   half the speed → four times the CL','CL = W ÷ (½ρV²S)   ·   halv fart → fire ganger så stor CL'),
-  look:t2('The aircraft in level flight at your speed, with the speed tape as in the cockpit. Slow down and the nose rises: the wing needs a larger angle of attack to give the same lift. The red band is the stall.','Flyet i plan flyging ved valgt fart, med fartsbåndet slik det ser ut i cockpit. Sakk farten, og nesa går opp: vingen trenger større angrepsvinkel for å gi samme løft. Det røde båndet er stall.'),
+  look:t2('The aircraft from the side in level flight. Amber: the chord line. Blue: the relative airflow, straight from ahead. The shaded angle between them is the angle of attack. Slow down and watch it grow.','Flyet fra siden i plan flyging. Gult: kordelinjen. Blått: den relative luftstrømmen, rett forfra. Den skraverte vinkelen mellom dem er angrepsvinkelen. Sakk farten og se den vokse.'),
+
 
   ctl:[{k:'v',label:t2('Airspeed (EAS)','Fart (EAS)'),min:140,max:340,step:2,f:v=>fmtKt(v)},{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)}],
 
 
+
   draw(g,W,H,S,X){ if(!begin(g,W)) return no3d(g,W,H); const ph=X.ph, vs=kt(Vs(S.m)), v=Math.max(S.v,vs), V=ms(v), cl=CLreq(V,S.m), al=alpha(cl);
-    const ac=A.plane('main','a320'); A.pose(ac,0,ALT,0,al,0,0); A.vec('L',0x71CC93,V3(0,ALT,0),V3(0,1,0),18);
-    A.camera(V3(ph?-4:8,ALT+4,ph?130:100),V3(ph?-4:8,ALT,0),30); A.draw(g,W,H);
-    const c=A.P(V3(0,ALT,0)), nose=A.P(A.local(ac,22,0,0)), hz=A.P(V3(26,ALT,0));
-    /* airflow streaks in front of the aircraft */
-    for(let i=0;i<7;i++){ const y=H*.18+i*H*.1, off=(X.tm*160+i*37)%(W*.12); for(let x=-off;x<W;x+=W*.12) U.line(g,x,y,x+W*.05,y,'rgba(255,255,255,.35)',1.4); }
-    if(c&&nose&&hz){ U.line(g,c[0],c[1],hz[0],hz[1],C.blue,2,[6,4]); U.line(g,c[0],c[1],nose[0],nose[1],C.amber,2,[6,4]);
-      const r=Math.hypot(hz[0]-c[0],hz[1]-c[1])*.8; g.save(); g.strokeStyle=C.amber; g.lineWidth=2.4; g.beginPath(); g.arc(c[0],c[1],r,-al*D2R,0); g.stroke(); g.restore();
-      U.pill(g,'α '+nf(al,1)+'°',hz[0]+10,(hz[1]+nose[1])/2,{col:al>12?C.red:C.amber,size:14,mono:true});
-      U.txt(g,L(t2('relative airflow','relativ luftstrøm')),hz[0],hz[1]+18,{al:'right',size:11,col:C.blue,halo:true}); U.txt(g,L(t2('chord line','kordelinje')),nose[0],nose[1]-10,{al:'right',size:11,col:C.amber,halo:true}); }
+    const ac=A.plane('main','a320'); A.pose(ac,0,ALT,0,al,0,0);
+    A.camera(V3(ph?-2:10,ALT+3,ph?120:96),V3(ph?-2:10,ALT,0),30); A.draw(g,W,H);
+    const c=A.P(V3(0,ALT,0)), nose=A.P(A.local(ac,30,0,0)), tail=A.P(A.local(ac,-24,0,0)), fwd=A.P(V3(32,ALT,0)), back=A.P(V3(-26,ALT,0));
+    /* relative airflow: arrows meeting the aircraft from straight ahead */
+    if(fwd&&back){ const dx=fwd[0]-back[0]; for(let i=-2;i<=2;i++){ if(!i) continue; const y=c[1]+i*H*.09, off=((X.tm*90)%60); U.arrow(g,fwd[0]+dx*.45-off,y,fwd[0]+dx*.2-off,y,'rgba(127,198,238,.8)',{lw:2,head:8}); } }
+    if(c&&nose&&tail&&fwd&&back){
+      K.ann.line(g,[back[0]-30,back[1]],[fwd[0]+W*.08,fwd[1]],C.blue,L(t2('relative airflow','relativ luftstrøm')),'relwind',{w:3,dy:22,al:'right',at:1});
+      K.ann.line(g,[tail[0]-(nose[0]-tail[0])*.08,tail[1]-(nose[1]-tail[1])*.08],[nose[0]+(nose[0]-tail[0])*.12,nose[1]+(nose[1]-tail[1])*.12],C.amber,L(t2('chord line','kordelinje')),'chord',{w:3,dy:-18,al:'right',at:1});
+      const r=Math.hypot(fwd[0]-c[0],fwd[1]-c[1])*.82; K.ann.angle(g,c,r,Math.atan2(nose[1]-c[1],nose[0]-c[0])*R2D,0,al>12?C.red:C.amber,'α '+nf(al,1)+'°','aoa',{off:30}); }
     tape(g,ph?W-64*U.fs:W-110*U.fs,H*.14,ph?52*U.fs:80*U.fs,H*.66,v,{red:vs,marks:[{v:kt(Vmd(S.m)),label:'VMD',col:C.green}],title:'IAS',warn:S.v<vs});
-    U.pill(g,S.v<vs?L(t2('below the stall speed: cannot fly level','under stallfarten: kan ikke fly plant')):L(t2('slower → higher angle of attack, same lift','saktere → høyere angrepsvinkel, samme løft')),W*.42,H*.08,{al:'center',col:S.v<vs?C.red:C.white,size:12,fit:W}); },
+    U.pill(g,S.v<vs?L(t2('below the stall speed: cannot fly level','under stallfarten: kan ikke fly plant')):L(t2('angle of attack = angle between chord line and relative airflow','angrepsvinkel = vinkelen mellom kordelinjen og den relative luftstrømmen')),W*.44,H-24,{al:'center',col:S.v<vs?C.red:C.white,size:12.5,fit:W}); },
   chip:S=>{ const V=ms(Math.max(S.v,kt(Vs(S.m)))), cl=CLreq(V,S.m); return [['CL',nf(cl,2)],[t2('Angle of attack','Angrepsvinkel'),nf(alpha(cl),1)+'°'],[t2('Stall speed','Stallfart'),fmtKt(kt(Vs(S.m)))]]; }},
 
  {k:'m-drag',t:t2('Two kinds of drag','To typer motstand'),
@@ -88,7 +89,7 @@ const ch1={k:'level',lo:'081 08 · 081 01',t:t2('Straight and level','Rett og pl
     const sc=24/60000, base=V3(-12,ALT-4,0);
     const e1=A.vec('Dp',0xE58FB8,base,V3(-1,0,0),Dp*sc*seg(a,0,.5),.9), e2=A.vec('Di',0xB9A3F2,e1||base,V3(-1,0,0),Di*sc*seg(a,.3,.8),.9);
     const sw=sway(X,10); A.camera(V3(-40+Math.sin(sw)*30,ALT+50,-150),V3(-45,ALT-4,0),ph?50:38); A.draw(g,W,H);
-    tag(A.local(ac,-8.4,3,17.6+r),L(t2('wingtip vortex → induced drag','vingetippvirvel → indusert motstand')),C.violet,{dy:-r*2-16});
+    tag(A.local(ac,-8.4,3,17.6+r),L(t2('wingtip vortex → induced drag','vingetippvirvel → indusert motstand')),C.violet,{dy:-r*2-16,k:'vortex'});
     tag(A.local(ac,8,2.5,0),L(t2('skin friction and form → parasite drag','friksjon og form → parasittmotstand')),'#E58FB8',{dy:-26});
     const bx=ph?16:W*.06, bw=ph?W-32:W*.4, by=H*(ph?.7:.68);
     U.panel(g,bx-10,by-26*U.fs,bw+20,H-by+14*U.fs,{r:8});
@@ -165,10 +166,11 @@ const ch2={k:'climb',lo:'081 08',t:t2('Climb and descent','Stigning og nedstigni
     const eWc=A.vec('Wc',0x8E99A4,c,nrm.clone().negate(),cg*sc*seg(a,.3,.7),.45), eWs=A.vec('Ws',0x8E99A4,c,fwd.clone().negate(),sg*sc*2*seg(a,.3,.7),.45);
     const eL=A.vec('L',0x71CC93,c,nrm,cg*sc*seg(a,.6,1),.7), eT=A.vec('T',0x7FC6EE,c.clone().add(V3(0,-3,2)),fwd,(D+sg)*sc*2*seg(a,.6,1),.6);
     A.camera(V3(ph?-4:-6,ALT+2,ph?150:128),V3(ph?-4:-6,ALT,0),32); A.draw(g,W,H);
-    if(eW) tag(eW,'W','#E9EEF2',{dy:12}); if(eWc) tag(eWc,'W·cos γ','#B9C4CC',{al:'left',dx:6}); if(eWs) tag(eWs,'W·sin γ','#B9C4CC',{al:'right',dx:-6});
-    if(eL) tag(eL,'L = W·cos γ',C.green,{dy:-12}); if(eT) tag(eT,'T = D + W·sin γ',C.blue,{al:'left',dx:8});
+    if(eW) tag(eW,'W','#E9EEF2',{dy:12,k:'weight'}); if(eWc) tag(eWc,'W·cos γ','#B9C4CC',{al:'left',dx:6}); if(eWs) tag(eWs,'W·sin γ','#B9C4CC',{al:'right',dx:-6});
+    if(eL) tag(eL,'L = W·cos γ',C.green,{dy:-12,k:'lift'}); if(eT) tag(eT,'T = D + W·sin γ',C.blue,{al:'left',dx:8,k:'thrust'});
     const q=A.P(c), q2=A.P(c.clone().add(V3(40,0,0))), q3=A.P(c.clone().add(fwd.clone().multiplyScalar(40)));
-    if(q&&q2&&q3){ U.line(g,q[0],q[1],q2[0],q2[1],'rgba(255,255,255,.5)',1.2,[4,4]); U.line(g,q[0],q[1],q3[0],q3[1],'rgba(127,198,238,.8)',1.4,[6,4]); U.txt(g,'γ '+nf(gm,1)+'°',q2[0]+6,(q2[1]+q3[1])/2+4,{col:C.amber,size:13,mono:true,w:700,halo:true}); }
+    if(q&&q2&&q3){ K.ann.line(g,q,q2,'#E9EEF2',L(t2('horizontal','vannrett')),null,{w:2,dash:[6,5],dy:16,al:'right'}); K.ann.line(g,q,q3,C.cyan,L(t2('flight path','flygebanen')),'path',{w:2.6,dy:-14,al:'right'});
+      const a3=Math.atan2(q3[1]-q[1],q3[0]-q[0])*R2D; K.ann.angle(g,q,Math.hypot(q2[0]-q[0],q2[1]-q[1])*.85,a3,0,C.amber,'γ '+nf(gm,1)+'°','gamma',{off:26}); }
     U.txt(g,L(t2('along the path: thrust carries the drag and part of the weight (×2)','langs banen: skyvekraften bærer motstanden og en del av vekten (×2)')),12,H-14,{size:10.5,col:'#0c1319',w:600}); },
   chip:S=>{ const g=S.g*D2R; return [['L ÷ W',nf(Math.cos(g),3)],['T ÷ W',nf(0.064+Math.sin(g),3)],[t2('Gradient','Gradient'),nf(Math.tan(g)*100,1)+' %']]; }},
 
@@ -196,7 +198,7 @@ const ch2={k:'climb',lo:'081 08',t:t2('Climb and descent','Stigning og nedstigni
     const d=Math.max((xb-xa)/2/Math.tan(fv/2*D2R)/asp,(yb)/2/Math.tan(fv/2*D2R))*1.12; A.camera(V3(cxm-d*.18,cym+d*.12,d),V3(cxm,cym,0),fv); A.draw(g,W,H);
     const trail=(f,col)=>{ const pts=[]; for(let t=0;t<=tt;t+=1){ const [x,y]=f(t); const q=A.P(V3(x,y+12,f===posX?-90:90)); if(q) pts.push(q); } U.poly(g,pts,col,2.6); };
     trail(posX,C.green); trail(posY,C.cyan);
-    const q1=tag(V3(ax,ay+60,-90),'Vx '+nf(bx)+' kt',C.green,{dy:-14}), q2=tag(V3(cx,cy-30,90),'Vy '+nf(by)+' kt',C.cyan,{dy:18});
+    const q1=tag(V3(ax,ay+60,-90),'Vx '+nf(bx)+' kt',C.green,{dy:-14,k:'vx'}), q2=tag(V3(cx,cy-30,90),'Vy '+nf(by)+' kt',C.cyan,{dy:18,k:'vy'});
     tag(V3(x0+dO,hO*EX,0),L(t2('obstacle ','hinder '))+nf(Math.round(hO*3.28/10)*10)+' ft',C.red,{dy:-16});
     const tO=dO/ms(by); if(tt>=tO&&(ry/196.85)*tO<hO) tag(V3(x0+dO,(ry/196.85)*tO*EX,90),L(t2('Vy: too low here','Vy: for lavt her')),C.red,{dy:24});
     U.panel(g,10,10+34*U.fs,ph?W-20:W*.5,58*U.fs,{r:6});
@@ -253,7 +255,10 @@ const ch3={k:'turn',lo:'081 08',t:t2('The turn','Svingen'),
     const eW=A.vec('W',0xF4F7F9,c,V3(0,-1,0),sc*seg(a,0,.4),.7), eL=A.vec('L',0x71CC93,c,up,n*sc*seg(a,0,.5),.75);
     const eV=S.phi>2?A.vec('Lv',0x4E8F66,c.clone().add(V3(0,0,0)),V3(0,1,0),sc*seg(a,.4,.9),.45):null, eHz=S.phi>2?A.vec('Lh',0xF0B440,c,V3(0,0,1),Math.sin(p)*n*sc*seg(a,.4,.9),.6):null;
     A.camera(V3(-130,ALT+8,0),V3(0,ALT+4,0),ph?40:30); A.draw(g,W,H);
-    if(eL) tag(eL,'L = '+nf(n,2)+' × W',C.green,{dy:-14}); if(eW) tag(eW,'W','#E9EEF2',{dy:14}); if(eHz) tag(eHz,L(t2('turns the aircraft','svinger flyet')),C.amber,{al:'left',dx:8}); if(eV) tag(eV,L(t2('holds the weight','bærer vekten')),'#9fd3b2',{al:'right',dx:-8});
+    if(eL) tag(eL,'L = '+nf(n,2)+' × W',C.green,{dy:-14,k:'lift'}); if(eW) tag(eW,'W','#E9EEF2',{dy:14,k:'weight'}); if(eHz) tag(eHz,L(t2('turns the aircraft','svinger flyet')),C.amber,{al:'left',dx:8}); if(eV) tag(eV,L(t2('holds the weight','bærer vekten')),'#9fd3b2',{al:'right',dx:-8});
+    const c2=A.P(c), up2=A.P(c.clone().add(V3(0,24,0))), wing=A.P(A.local(ac,0,0,20)), hor=A.P(c.clone().add(V3(0,0,20)));
+    if(c2&&up2&&wing&&hor){ K.ann.line(g,c2,hor,'#E9EEF2',L(t2('horizon','horisont')),null,{w:2,dash:[6,5],dy:16}); K.ann.line(g,c2,wing,C.amber,L(t2('wings','vingene')),'bank',{w:2.4,dy:-14});
+      K.ann.angle(g,c2,Math.hypot(hor[0]-c2[0],hor[1]-c2[1])*.75,0,Math.atan2(wing[1]-c2[1],wing[0]-c2[0])*R2D,C.amber,'φ '+nf(S.phi)+'°','bank',{off:24}); }
     U.pill(g,L(t2('bank ','krengning '))+nf(S.phi)+'° → '+nf(n,2)+' g',W/2,H*.1,{al:'center',col:C.white,size:13}); },
   chip:S=>{ const n=1/Math.cos(S.phi*D2R); return [[t2('Load factor','Lastfaktor'),nf(n,2)+' g',n>2.5?'warn':''],[t2('Extra lift','Ekstra løft'),'+'+nf((n-1)*100)+' %']]; }},
 

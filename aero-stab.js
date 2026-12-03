@@ -21,7 +21,7 @@ function hist(g,ch,f,T,col,lw,a,n){ curve(g,ch,f,0,T,col,lw||2.4,{a,n:n||240,cli
 const A=window.A3D, ALT=1200;
 const V3=(x,y,z)=>A.V(x,y,z);
 let g_=null, W_=0;
-const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||0),q[1]+((o&&o.dy)||0),{al:(o&&o.al)||'center',col,size:(o&&o.size)||12,fit:W_}); return q; };
+const tag=(p,txt,col,o)=>{ o=o||{}; const q=A.P(p); if(q) K.ann.tag(g_,q,txt,col,o.k,{dx:o.dx,dy:o.dy,al:o.al,size:o.size,fit:W_}); return q; };
 const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
 const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
 const sway=(X,amp)=>Math.sin(X.tm*.25)*(amp||14)*D2R;
@@ -47,9 +47,9 @@ const ch1={k:'pitch',lo:'081 04',t:t2('Static stability in pitch','Statisk stabi
     const eL=A.vec('L',0x71CC93,pa,V3(0,1,0),(1+Lt)*sc*seg(a,0,.5),.6), eW=A.vec('W',0xF4F7F9,pc,V3(0,-1,0),sc*seg(a,0,.5),.6);
     const tl=Math.abs(Lt)*sc*6, eT=A.vec('Tl',0x7FC6EE,pt.clone().add(V3(0,Lt>0?tl+2:-2,0)),V3(0,Lt>0?-1:1,0),tl*seg(a,.4,.9),.5);
     A.camera(V3(ph?-4:-2,ALT+4,ph?120:92),V3(ph?-4:-2,ALT-2,0),30); A.draw(g,W,H);
-    const q=A.P(pc); if(q){ U.dot(g,q[0],q[1],6,'#0c1319',C.white,2.5); }
-    if(eL) tag(eL,L(t2('wing lift','vingeløft')),C.green,{dy:-12}); if(eW) tag(eW,'W','#E9EEF2',{dy:12});
-    if(eT) tag(pt.clone().add(V3(0,Lt>0?tl+6:-6,0)),L(Lt>0?t2('tail pushes down','halen presser ned'):t2('tail lifts','halen løfter'))+' ×6',C.blue,{dy:Lt>0?-12:12});
+    const q=A.P(pc); if(q){ U.dot(g,q[0],q[1],6,'#0c1319',C.white,2.5); K.ann.tag(g,q,'CG',C.white,'cg',{dy:-20}); }
+    if(eL) tag(eL,L(t2('wing lift','vingeløft')),C.green,{dy:-12,k:'lift'}); if(eW) tag(eW,'W','#E9EEF2',{dy:12,k:'weight'});
+    if(eT) tag(pt.clone().add(V3(0,Lt>0?tl+6:-6,0)),L(Lt>0?t2('tail pushes down','halen presser ned'):t2('tail lifts','halen løfter'))+' ×6',C.blue,{dy:Lt>0?-12:12,k:'tail'});
     /* MAC ruler, magnified */
     const r0=W*.22, r1=W*.78, R_=p=>r0+(r1-r0)*p/100, yb=H*.84, m0=A.P(A.local(ac,FM(0),-1.3,0)), m1=A.P(A.local(ac,FM(100),-1.3,0));
     if(m0&&m1){ g.save(); g.fillStyle='rgba(12,19,25,.35)'; g.beginPath(); g.moveTo(m0[0],m0[1]); g.lineTo(m1[0],m1[1]); g.lineTo(r1,yb-8); g.lineTo(r0,yb-8); g.closePath(); g.fill(); g.restore(); }
@@ -96,7 +96,7 @@ const ch1={k:'pitch',lo:'081 04',t:t2('Static stability in pitch','Statisk stabi
     /* rotate about the CG: place the aircraft so the CG stays put */
     const r=Math.hypot(pc0,0), c=Math.cos(th*D2R), s2=Math.sin(th*D2R); A.pose(ac,-pc0*c,ALT-pc0*s2,0,th,0,0);
     A.camera(V3(ph?-2:-4,ALT+4,ph?120:96),V3(ph?-2:-4,ALT,0),30); A.draw(g,W,H);
-    const q=A.P(V3(0,ALT,0)); if(q) U.dot(g,q[0],q[1],6,'#0c1319',C.white,2.5);
+    const q=A.P(V3(0,ALT,0)); if(q){ U.dot(g,q[0],q[1],6,'#0c1319',C.white,2.5); K.ann.tag(g,q,'CG',C.white,'cg',{dy:-20}); }
     const col=m>2?C.green:m<-2?C.red:C.amber;
     if(t<.6) U.pill(g,L(t2('gust: nose up 8°','vindkast: nese opp 8°')),W/2,H*.1,{al:'center',col:C.amber,size:12});
     else U.pill(g,L(m>2?t2('nose-down moment: back to trim','moment nese ned: tilbake til trim'):m<-2?t2('nose-up moment: pitches further up','moment nese opp: pitcher videre opp'):t2('no moment: stays nose-up','intet moment: blir med nesa oppe')),W/2,H*.1,{al:'center',col,size:12,fit:W});
@@ -193,13 +193,14 @@ const ch2={k:'dyn',lo:'081 04',t:t2('Dynamic and lateral stability','Dynamisk st
       const fin=A.local(ac,-19,4,0); const e=Math.abs(beta)>1?A.vec('F',0x71CC93,fin,V3(0,0,beta>0?1:-1),Math.abs(beta)*1.6,.6):null;
       A.camera(V3(-20,ALT+150,1),V3(-4,ALT,0),36); A.draw(g,W,H);
       for(let i=-3;i<=3;i++){ const q0=A.P(V3(48,ALT,i*10)), q1=A.P(V3(34,ALT,i*10)); if(q0&&q1) U.arrow(g,q0[0],q0[1],q1[0],q1[1],'rgba(255,255,255,.75)',{lw:1.6,head:7}); }
-      if(e) tag(e,L(t2('fin force','finnekraft')),C.green,{al:beta>0?'left':'right',dx:beta>0?8:-8});
+      if(e) tag(e,L(t2('fin force','finnekraft')),C.green,{al:beta>0?'left':'right',dx:beta>0?8:-8,k:'fin'});
+      const cq=A.P(V3(0,ALT,0)), nq=A.P(A.local(ac,26,0,0)), wq=A.P(V3(26,ALT,0)); if(cq&&nq&&wq){ K.ann.line(g,cq,wq,C.blue,L(t2('relative airflow','relativ luftstrøm')),'relwind',{w:2.4,dash:[6,4],dy:-14}); K.ann.angle(g,cq,Math.hypot(wq[0]-cq[0],wq[1]-cq[1])*.7,Math.atan2(nq[1]-cq[1],nq[0]-cq[0])*R2D,Math.atan2(wq[1]-cq[1],wq[0]-cq[0])*R2D,C.amber,'β','beta',{off:20}); }
       U.pill(g,'β '+nf(beta,1)+'° · '+L(t2('the fin yaws the nose back into the wind','finnen girer nesa tilbake mot vinden')),W/2,H-24,{al:'center',col:C.amber,size:12,fit:W}); }
     else { const phi=20*Math.exp(-t*2.2); A.pose(ac,0,ALT,0,2,phi,0);
       const pR=A.local(ac,-4,1,13), pL=A.local(ac,-4,1,-13), up=A.local(ac,0,1,0).sub(A.local(ac,0,0,0));
       const eR=A.vec('LR',0x71CC93,pR,up,phi>1?22:14,.5), eL2=A.vec('LL',0x4E8F66,pL,up,14,.4);
       A.camera(V3(-130,ALT+8,0),V3(0,ALT+4,0),30); A.draw(g,W,H);
-      if(eR&&phi>1) tag(eR,L(t2('low wing: more lift','lav vinge: mer løft')),C.green,{dy:-12});
+      if(eR&&phi>1) tag(eR,L(t2('low wing: more lift','lav vinge: mer løft')),C.green,{dy:-12,k:'lift'});
       U.pill(g,'φ '+nf(phi,1)+'° · '+L(t2('the dihedral effect rolls the wings level','V-formeffekten ruller vingene vannrett')),W/2,H-24,{al:'center',col:C.amber,size:12,fit:W}); } },
   chip:S=>[[t2('Restored by','Rettes av'),S.ax==='dir'?L(t2('the fin','finnen')):L(t2('dihedral effect','V-formeffekt'))]]},
 

@@ -55,7 +55,7 @@ function twinTop(g,x,y,brg,s,o){ o=o||{}; g.save(); g.translate(x,y); g.rotate(b
 const A=window.A3D, ALT=1200;
 const V3=(x,y,z)=>A.V(x,y,z);
 let g_=null, W_=0;
-const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||0),q[1]+((o&&o.dy)||0),{al:(o&&o.al)||'center',col,size:(o&&o.size)||12,fit:W_}); return q; };
+const tag=(p,txt,col,o)=>{ o=o||{}; const q=A.P(p); if(q) K.ann.tag(g_,q,txt,col,o.k,{dx:o.dx,dy:o.dy,al:o.al,size:o.size,fit:W_}); return q; };
 const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
 const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
 const sway=(X,amp)=>Math.sin(X.tm*.25)*(amp||14)*D2R;
@@ -80,18 +80,17 @@ const ch1={k:'prop',lo:'081 07',t:t2('The propeller','Propellen'),
   draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, ph=X.ph, cx=ph?W*.55:W*.42, cy=H*.42, sc=(ph?W*.36:H*.36)/OMR, V=ms(S.tas), phi=helix(S.tas), al=S.beta-phi;
     /* rotation to the left on screen, forward = up */
     const rx=cx-OMR*sc, ry=cy, fx=cx, fy=cy-V*sc;
-    U.line(g,cx-W*.4,cy,cx+W*.1,cy,'rgba(255,255,255,.1)',1);
-    U.txt(g,L(t2('plane of rotation','rotasjonsplan')),cx-W*.39,cy+16,{size:10.5,col:C.dim});
+    const bl=Math.min(W*.2,H*.32), b=S.beta*D2R, E=(ang,r)=>[cx+Math.cos(ang*D2R)*r,cy+Math.sin(ang*D2R)*r];
+    K.ann.line(g,[cx+W*.08,cy],[cx-W*.38,cy],'#C9D2DA',L(t2('plane of rotation','rotasjonsplan')),null,{w:1.6,dash:[6,5],dy:18,al:'left'});
     vec(g,cx,cy,180,OMR*sc*seg(a,0,.4),C.cyan,'ω·r',{off:16,lw:2.5});
     if(V>1) vec(g,cx,cy,-90,V*sc*seg(a,.2,.5),C.blue,'V',{off:12,lw:2.5});
-    /* relative airflow comes from ahead-left towards the blade: draw the resultant of the two */
-    U.arrow(g,rx,fy,cx,cy,'rgba(244,247,249,.8)',{lw:2,head:9,dash:[6,4],a:seg(a,.4,.7)});
-    U.txt(g,L(t2('relative airflow','relativ luftstrøm')),rx,fy-10,{al:'left',size:11,col:C.white,halo:true,a:seg(a,.4,.7)});
     /* the blade section at angle β to the plane of rotation, leading edge to the left */
-    const bl=Math.min(W*.2,H*.32), b=S.beta*D2R; g.save(); g.translate(cx,cy); g.rotate(b); g.fillStyle='#D8E0E6'; g.beginPath(); g.ellipse(0,0,bl*.5,bl*.075,0,0,7); g.fill(); g.restore();
-    g.save(); g.translate(cx,cy); g.rotate(b); g.strokeStyle='rgba(240,180,64,.8)'; g.setLineDash([3,3]); g.beginPath(); g.moveTo(-bl*.85,0); g.lineTo(bl*.6,0); g.stroke(); g.restore();
-    arc(g,cx,cy,bl*.62,180,180+S.beta,C.amber,'',{}); U.txt(g,'β',cx-bl*.62-12,cy-bl*.62*Math.sin(S.beta*D2R/2)+4,{al:'right',col:C.amber,size:12,w:700,mono:true,halo:true});
-    if(S.tas>0){ arc(g,cx,cy,bl*1.05,180,180+phi,'rgba(244,247,249,.7)','',{}); U.txt(g,'φ',cx-bl*1.05-12,cy-bl*1.05*Math.sin(phi*D2R/2)+4,{al:'right',col:C.white,size:12,w:700,mono:true,halo:true}); }
+    g.save(); g.translate(cx,cy); g.rotate(b); g.fillStyle='#D8E0E6'; g.beginPath(); g.ellipse(0,0,bl*.5,bl*.075,0,0,7); g.fill(); g.restore();
+    K.ann.line(g,E(S.beta,bl*.6),E(180+S.beta,bl*1.5),C.amber,L(t2('chord line','kordelinje')),'chord',{w:2.6,dy:-14,al:'right'});
+    if(S.tas>0) K.ann.line(g,E(180+phi,Math.hypot(rx-cx,fy-cy)),[cx,cy],C.blue,L(t2('relative airflow','relativ luftstrøm')),'relwind',{w:2.6,arrow:true,at:0,dy:-16,al:'left'});
+    K.ann.angle(g,[cx,cy],bl*.7,180,180+S.beta,C.amber,'β '+nf(S.beta)+'°','blade',{off:20,dx:-20});
+    if(S.tas>0) K.ann.angle(g,[cx,cy],bl*1.25,180,180+phi,'#E9EEF2','φ '+nf(phi,1)+'°','helix',{off:22,dx:-24});
+    if(Math.abs(al)>.5) K.ann.angle(g,[cx,cy],bl*.98,180+phi,180+S.beta,al>15?C.red:al<0?C.amber:C.green,'α '+nf(al,1)+'°','aoa',{off:18,dx:24,dy:-6});
     /* lift ⟂ relative airflow, drag along it */
     const c=cl(al), d=cd(al), Lm=H*.22*Math.max(0,c)/1.5, ang=-90-phi;   /* screen angle of lift: perpendicular to airflow, forward-ish */
     const Tf=(c*Math.cos(phi*D2R)-d*Math.sin(phi*D2R)), Qf=(c*Math.sin(phi*D2R)+d*Math.cos(phi*D2R));
@@ -230,7 +229,7 @@ const ch3={k:'oei',lo:'081 08',t:t2('Engine failure on a twin','Motorstans på t
     const eD=A.vec('D',0xEC5A47,A.local(ac,...NACL).sub(fwd.clone().multiplyScalar(1.5)),fwd.clone().negate(),wmDrag(S.v,S.pr)*sc*seg(a,.2,.6),.3);
     const eR=A.vec('R',0x7FC6EE,A.local(ac,...FIN),side,Math.min(nr,ny)/TW.l[S.cgp]*sc*.9*seg(a,.4,.9),.3);
     A.camera(V3(-28,ALT+30,-4),V3(.5,ALT,0),38); A.draw(g,W,H);
-    if(eT) tag(eT,L(t2('thrust','skyvekraft')),C.green,{dy:-12}); if(eD) tag(eD,L(t2('dead engine drag','motstand død motor')),C.red,{dy:14}); if(eR) tag(eR,L(t2('rudder','sideror')),C.blue,{al:'right',dx:-8});
+    if(eT) tag(eT,L(t2('thrust','skyvekraft')),C.green,{dy:-12,k:'thrust'}); if(eD) tag(eD,L(t2('dead engine drag','motstand død motor')),C.red,{dy:14,k:'drag'}); if(eR) tag(eR,L(t2('rudder','sideror')),C.blue,{al:'right',dx:-8,k:'rudder'});
     U.pill(g,ok?L(t2('rudder holds it','sideroret holder')):L(t2('not enough rudder: yaws towards the dead engine','ikke nok sideror: girer mot den døde motoren')),W*.42,H*.1,{al:'center',col:ok?C.green:C.red,size:12,fit:W});
     tape(g,ph?W-64*U.fs:W-100*U.fs,H*.12,ph?52*U.fs:72*U.fs,H*.74,S.v,{red:vmc(S),span:40,title:'IAS',warn:!ok}); },
   chip:S=>[[t2('Yawing moment','Girmoment'),nf(Nyaw(S.v,S)/1000,1)+' kNm'],[t2('Max rudder moment','Maks sidermoment'),nf(Nrud(S.v,S)/1000,1)+' kNm',Nrud(S.v,S)>=Nyaw(S.v,S)?'g':'r'],['VMCA',fmtKt(vmc(S))]]},

@@ -32,7 +32,7 @@ const VMO=350, MMO=0.82;
 const A=window.A3D, ALT=1200;
 const V3=(x,y,z)=>A.V(x,y,z);
 let g_=null, W_=0;
-const tag=(p,txt,col,o)=>{ const q=A.P(p); if(q) U.pill(g_,txt,q[0]+((o&&o.dx)||0),q[1]+((o&&o.dy)||0),{al:(o&&o.al)||'center',col,size:(o&&o.size)||12,fit:W_}); return q; };
+const tag=(p,txt,col,o)=>{ o=o||{}; const q=A.P(p); if(q) K.ann.tag(g_,q,txt,col,o.k,{dx:o.dx,dy:o.dy,al:o.al,size:o.size,fit:W_}); return q; };
 const begin=(g,W)=>{ g_=g; W_=W; return A&&A.begin(); };
 const no3d=(g,W,H)=>{ bg(g,W,H); U.txt(g,L(t2('3D is not available in this browser.','3D er ikke tilgjengelig i denne nettleseren.')),W/2,H/2,{al:'center',col:C.dim,size:13}); };
 const sway=(X,amp)=>Math.sin(X.tm*.25)*(amp||14)*D2R;

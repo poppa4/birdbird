@@ -113,6 +113,69 @@ function bar(g,x,y,w,v,max,col,label,valTxt,o){ o=o||{}; const h=(o.h||12)*U.fs;
 const fmtKt=v=>nf(Math.round(v))+' kt';
 const kN=v=>nf(v/1000,0)+' kN';
 
+
+/* ---------- linking words and pictures ----------
+   Every named thing in a step is drawn with ann.* and a key; the same word in the step's text is coloured and underlined.
+   Pointing at (or tapping) the word makes the thing pulse in the picture. */
+const HL={k:null,t:0};
+const lit=k=>k&&HL.k===k&&performance.now()-HL.t<4000;
+const pulse=()=>.5+.5*Math.sin(performance.now()/160);
+const ann={
+  /* a long, clear line with a label at its end */
+  line(g,p1,p2,col,label,k,o){ o=o||{}; if(!p1||!p2) return; const on=lit(k), w=(o.w||3)*(on?1.9:1);
+    if(on){ g.save(); g.globalAlpha=.35*pulse(); U.line(g,p1[0],p1[1],p2[0],p2[1],col,w*3); g.restore(); }
+    U.line(g,p1[0],p1[1],p2[0],p2[1],'rgba(8,12,16,.55)',w+2.5,o.dash); U.line(g,p1[0],p1[1],p2[0],p2[1],col,w,o.dash);
+    if(o.arrow) U.arrow(g,p1[0],p1[1],p2[0],p2[1],col,{lw:w,head:12+w});
+    if(label){ const ap=o.at==null?1:o.at, lx=p1[0]+(p2[0]-p1[0])*ap+(o.dx||0), ly=p1[1]+(p2[1]-p1[1])*ap+(o.dy||-16); U.pill(g,label,lx,ly,{al:o.al||'center',col,size:on?15:13.5,w:700,fit:o.fit}); } },
+  /* an angle between two screen directions (degrees, screen: 0 = right, positive = clockwise) with a filled sector */
+  angle(g,c,r,a1,a2,col,label,k,o){ o=o||{}; if(!c) return; const on=lit(k), lo=Math.min(a1,a2)*D2R, hi=Math.max(a1,a2)*D2R;
+    g.save(); g.fillStyle=col; g.globalAlpha=on?.25+.25*pulse():.22; g.beginPath(); g.moveTo(c[0],c[1]); g.arc(c[0],c[1],r,lo,hi); g.closePath(); g.fill(); g.restore();
+    g.save(); g.strokeStyle=col; g.lineWidth=on?4:2.6; g.beginPath(); g.arc(c[0],c[1],r,lo,hi); g.stroke(); g.restore();
+    if(label){ const m=(lo+hi)/2, rr=r+(o.off||22); U.pill(g,label,c[0]+Math.cos(m)*rr+(o.dx||0),c[1]+Math.sin(m)*rr+(o.dy||0),{al:o.al||'center',col,size:on?15:14,w:700,mono:true,fit:o.fit}); } },
+  /* a label pill that pulses when its word is pointed at */
+  tag(g,q,txt,col,k,o){ o=o||{}; if(!q) return; const on=lit(k); U.pill(g,txt,q[0]+(o.dx||0),q[1]+(o.dy||0),{al:o.al||'center',col,size:on?15:(o.size||12.5),w:700,fit:o.fit}); if(on){ g.save(); g.globalAlpha=.6*pulse(); U.dot(g,q[0],q[1],14,null,col,3); g.restore(); } }
+};
+/* the words, in both languages, and the key and colour of the thing each names */
+const TERMS=[
+ ['chord',C.amber,['chord line','chord'],['kordelinjen','kordelinje','korden']],
+ ['relwind',C.blue,['relative airflow','relative wind'],['relativ luftstrøm','relative luftstrømmen','relativ vind']],
+ ['aoa',C.amber,['angle of attack'],['angrepsvinkelen','angrepsvinkel']],
+ ['lift',C.green,['lift'],['løftet','løft']],
+ ['weight',C.white,['weight'],['vekten','vekt']],
+ ['thrust',C.blue,['thrust'],['skyvekraften','skyvekraft']],
+ ['drag',C.red,['drag'],['motstanden','motstand']],
+ ['path',C.cyan,['flight path','path'],['flygebanen','banen']],
+ ['gamma',C.amber,['climb angle','flight path angle'],['stigevinkelen','banevinkelen','stigevinkel']],
+ ['bank',C.amber,['bank angle','bank'],['krengningen','krengning']],
+ ['cg',C.white,['centre of gravity','CG'],['tyngdepunktet','CG']],
+ ['np',C.red,['neutral point'],['nøytralpunktet']],
+ ['tail',C.blue,['tailplane','tail'],['haleflaten','halen']],
+ ['fin',C.green,['fin'],['finnen']],
+ ['beta',C.amber,['sideslip'],['sideglidning','sideglidningen']],
+ ['vx',C.green,['Vx'],['Vx']],['vy',C.cyan,['Vy'],['Vy']],['vmd',C.amber,['VMD'],['VMD']],['vmp',C.cyan,['VMP'],['VMP']],
+ ['vortex',C.violet,['wingtip vortices','wingtip vortex'],['vingetippvirvlene','vingetippvirvler']],
+ ['helix',C.white,['helix angle'],['spiralvinkelen']],['blade',C.amber,['blade angle'],['bladvinkelen']],
+ ['rudder',C.blue,['rudder'],['sideroret','sideror']],['vmca',C.red,['VMCA'],['VMCA']],
+ ['shock',C.red,['shock wave','shock'],['sjokkbølgen','sjokket']],['sweep',C.green,['sweep'],['pilform','pilvinkel']]
+];
+const COLK={}; TERMS.forEach(t=>{ COLK[t[0]]=t[1]; });
+function linkTerms(root){ if(!root) return; const no=window.LAB&&LAB.lang==='no';
+  const list=[]; TERMS.forEach(([k,col,en,nb])=>(no?nb:en).forEach(w=>list.push([w,k,col]))); list.sort((a,b)=>b[0].length-a[0].length);
+  const re=new RegExp('(^|[^\\p{L}])('+list.map(x=>x[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','giu');
+  const walk=n=>{ if(n.nodeType===3){ const t=n.nodeValue; if(!re.test(t)) return; re.lastIndex=0; const f=document.createDocumentFragment(); let last=0, m;
+      while((m=re.exec(t))){ const st=m.index+m[1].length; f.appendChild(document.createTextNode(t.slice(last,st))); const hit=list.find(x=>x[0].toLowerCase()===m[2].toLowerCase()); const sp=document.createElement('span'); sp.className='aterm'; sp.dataset.k=hit[1]; sp.style.setProperty('--tc',hit[2]); sp.textContent=m[2]; f.appendChild(sp); last=st+m[2].length; }
+      f.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(f,n); return; }
+    if(n.nodeType===1&&!/^(BUTTON|SUMMARY|SCRIPT|STYLE)$/.test(n.tagName)&&!n.classList.contains('aterm')&&!n.classList.contains('fx')) [...n.childNodes].forEach(walk); };
+  walk(root); }
+function hookTerms(course){ const css=document.createElement('style'); css.textContent='.aterm{color:var(--tc);font-weight:600;border-bottom:2px solid var(--tc);cursor:pointer;padding:0 1px}.ac-vp .aterm{color:var(--tc)}.th-list .aterm{color:inherit;border-bottom-color:var(--tc)}.aterm:hover{background:rgba(255,255,255,.08)}'; document.head.appendChild(css);
+  const go=e=>{ const t=e.target.closest&&e.target.closest('.aterm'); if(!t) return; HL.k=t.dataset.k; HL.t=performance.now(); if(course&&course.redraw) course.redraw(); };
+  document.addEventListener('mouseover',go); document.addEventListener('click',go);
+  const roots=['acList','acCap','thList','acSee'].map(id=>document.getElementById(id)).filter(Boolean);
+  let busy=false; const run=()=>{ if(busy) return; busy=true; roots.forEach(linkTerms); busy=false; };
+  const mo=new MutationObserver(()=>{ mo.disconnect(); run(); roots.forEach(r=>mo.observe(r,{childList:true,subtree:true})); }); run(); roots.forEach(r=>mo.observe(r,{childList:true,subtree:true}));
+  /* keep the pulse moving while a word is lit */
+  setInterval(()=>{ if(HL.k&&performance.now()-HL.t<4200&&course&&course.redraw) course.redraw(); },60); }
+
 /* ---------------- one lab page: chapters + reading ---------------- */
 const REG={};
 function reg(key,chapters,spec){ REG[key]={chapters,spec}; }
@@ -125,8 +188,9 @@ function build(key){ const r=REG[key]; if(!r||!window.ATPLLAB) return null;
   /* a Key concepts card opens its own scene in the step-by-step model (spec.kmap: cardKey → [chapter, step, {values}]) */
   const km=(r.spec||{}).kmap; if(course&&km) document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.kgo[data-k]'); if(!b||!km[b.dataset.k]) return;
     e.preventDefault(); e.stopImmediatePropagation(); const [c,st,vals]=km[b.dataset.k]; if(vals){ const S=course.S(c); if(S) Object.assign(S,vals); } course.go(c,st,{scroll:true}); },true);
+  hookTerms(course);
   return course; }
 
-window.AEROKIT={U,C,D2R,R2D,G0,L,nf,t2,no,M,kt,ms,fpm,sigma,rho,Wn,q,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,
+window.AEROKIT={ann,HL,lit,COLK,U,C,D2R,R2D,G0,L,nf,t2,no,M,kt,ms,fpm,sigma,rho,Wn,q,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,
   bg,sky,jetSide,tape,bar,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN,reg,build,REG};
 })();
