@@ -177,6 +177,29 @@ ol.steps li{margin:4px 0}
   </section>
 
   <!-- light twin model -->
+  <section class="card" id="theory" data-step="understand">
+    <div class="eyebrow">1 · Understand</div>
+    <h2>The theory, step by step</h2>
+    <p class="lead">In the order of the EASA 081 syllabus. Each step with its key fact; open “Explain” for the explanation in plain words.</p>
+    <ol class="th-list" id="thList"></ol>
+  </section>
+
+  <section class="card" id="course" data-step="explore">
+    <div class="eyebrow">2 · Explore</div>
+    <h2>Step by step</h2>
+    <p class="lead" id="acLead"></p>
+    <div class="ac">
+      <div class="xvp ac-vp" id="acVp">
+        <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
+        <div class="ac-body">
+          <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
+          <div class="ac-side"><div class="ac-list" id="acList"></div><div class="ac-cap" id="acCap" aria-live="polite"></div></div>
+        </div>
+      </div>
+      <p class="xsee" id="acSee"></p>
+    </div>
+  </section>
+
   <section class="card" id="lt" data-step="explore">
     <div class="eyebrow">2 · Explore · light-twin teaching model</div>
     <h2>Light twin: lose an engine</h2>
@@ -1014,6 +1037,11 @@ LAB.onLang(()=>{ hooks.forEach(f=>f()); vmRead(); acC.draw(); trC.draw(); mvC.dr
 </script>
 <script src="corepic.js?v=14"></script>
 <script src="pic-vmc.js?v=3"></script>
+<script src="course.js?v=3"></script>
+<script src="atpllab.js?v=90"></script>
+<script src="aerokit.js?v=1"></script>
+<script src="aero-prop.js?v=1"></script>
+<script>AEROKIT.build("propeller");LAB.add({},{"Step by step":"Steg for steg","In the order of the EASA 081 syllabus. Each step with its key fact; open “Explain” for the explanation in plain words.":"I rekkefølgen til EASA 081-pensumet. Hvert steg med det viktigste faktumet; åpne «Forklar» for forklaringen med enkle ord."});</script>
 <script src="aerodepth.js?v=1"></script>
 <script src="depthkit.js?v=2"></script>
 </body>
