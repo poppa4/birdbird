@@ -256,6 +256,8 @@ P('clouds.html#lift','Clouds and stability lab','Sky- og stabilitetslabben','lif
  P('b200-3d.html','King Air B200 3D cockpit (beta)','King Air B200 3D-cockpit (beta)','3d cockpit flight deck look around se deg rundt king air b200 beta webgl pedestal power quadrant effekthendler side console','Simulators','Simulatorer'),
  P('profile.html','Your progress','Din progresjon','profile profil progress progresjon rank rang xp','Rank, points and what to do next','Rang, poeng og hva du bør gjøre nå')
 ];
+/* Air law is hidden for now (owner, Dec 2026) */
+for(let i=IDX.length-1;i>=0;i--) if(/^(airspace|law-rules|law-ats|law-aerodromes)\.html/.test(IDX[i].u)) IDX.splice(i,1);
 /* ---------- utregninger ---------- */
 const num=s=>parseFloat(String(s).replace(',','.'));
 const r0=v=>Math.round(v), r1=v=>Math.round(v*10)/10;

@@ -4,9 +4,9 @@
 (function(){
 'use strict';
 if(window.PLATES) return;
-const INK='#111', NAV='#0B3D91', MUTE='#9AA3A8';
+const INK='#13202A', NAV='#1F5A8F', MUTE='#A4AEB4';
 const wrap=b=>`<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
-const txt=(x,y,s,o)=>{ o=o||{}; return `<text x="${x}" y="${y}" fill="${o.c||INK}" stroke="none" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="${o.s||10}" font-weight="${o.w||600}" text-anchor="${o.a||'middle'}">${s}</text>`; };
+const txt=(x,y,s,o)=>{ o=o||{}; return `<text x="${x}" y="${y}" fill="${o.c||INK}" stroke="none" font-family="Public Sans,Helvetica,Arial,sans-serif" font-size="${o.s||10}" font-weight="${o.w||600}" text-anchor="${o.a||'middle'}">${s}</text>`; };
 const arrow=(x1,y1,x2,y2,c,w)=>{ const a=Math.atan2(y2-y1,x2-x1), h=7; return `<path d="M${x1},${y1} L${x2},${y2}" stroke="${c||INK}" stroke-width="${w||1.6}"/><path d="M${x2},${y2} L${(x2-h*Math.cos(a-.4)).toFixed(1)},${(y2-h*Math.sin(a-.4)).toFixed(1)} L${(x2-h*Math.cos(a+.4)).toFixed(1)},${(y2-h*Math.sin(a+.4)).toFixed(1)} Z" fill="${c||INK}" stroke="none"/>`; };
 /* a NACA-like section, chord c, at (x,y), rotated a degrees nose up */
 function foil(x,y,c,a,cam){ const up=[],lo=[]; for(let i=0;i<=30;i++){ const f=(1-Math.cos(Math.PI*i/30))/2, t=.6*(.2969*Math.sqrt(f)-.126*f-.3516*f*f+.2843*f**3-.1036*f**4), m=cam?(f<.4?.04/.16*(.8*f-f*f):.04/.36*(.2+.8*f-f*f)):0; up.push([f,m+t]); lo.push([f,m-t]); }

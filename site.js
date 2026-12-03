@@ -46,7 +46,7 @@
     {g:'Mass and balance',items:[['massbalance.html','Mass and balance']]},
     {g:'Performance',items:[['performance.html','Take-off and landing performance'],['flightplanning.html','Climb, cruise and fuel planning'],['ops-winter.html','Winter operations']]},
     {g:'Flight planning',items:[['fp-vfr.html','VFR navigation plan'],['fp-ifr.html','IFR flight plan'],['fp-fuel.html','Fuel planning'],['fp-brief.html','Briefing, flight plan and monitoring']]},
-    {g:'Air law',items:[['airspace.html','Airspace and VMC minima'],['law-rules.html','Rules of the air'],['law-ats.html','Air traffic services'],['law-aerodromes.html','Aerodromes: markings, signs and lights']]},
+    /* Air law hidden for now (owner, Dec 2026) */
     {g:'Human factors',items:[['orientation.html','Spatial orientation and illusions'],['humanperf.html','Human performance']]}];
   /* Flight Intelligence: one hub (workspace.html and the instructor pages in fi.html), with the same kind of sub-nav as the other hubs */
   const FIG=[['workspace.html#/library','Home'],['workspace.html#/desk','Desk'],['workspace.html#/documents','Documents'],['workspace.html#/notes','Notes'],['workspace.html#/aircraft','Aircraft'],{g:'More',items:[['workspace.html#/packs','Briefing packs'],['workspace.html#/routes','Routes'],['fi.html#aircraft','Instructor training'],['fi.html#progress','Training progress'],['fi.html#easa','EASA rules library'],['workspace.html#/storage','Storage and backup'],['workspace.html#/trash','Trash']]}];
@@ -283,7 +283,7 @@
     const fl=()=>document.querySelectorAll('a[data-flowlink]').forEach(a=>{ a.href='flows.html#ac='+a.dataset.flowlink; a.innerHTML=lang()==='no'?'<b>Flow-trener</b> · tegn flowene for denne cockpiten, se dem spilt av og øv fra hukommelsen, alene eller med en partner →':'<b>Flow trainer</b> · draw the flows for this cockpit, watch them play and practise from memory, alone or with a partner →'; });
     if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fl); else fl(); new MutationObserver(fl).observe(HTML,{attributes:true,attributeFilter:['lang']});
     /* search.js wires the bar. It is not needed to draw the page, so it is fetched after the page's own scripts (it used to share the line with them) */
-    later(()=>{ if(!document.querySelector('script[src^="search.js"]')){ const sj=document.createElement('script'); sj.src='search.js?v=96'; sj.onload=()=>{ const i=document.querySelector('.nsearch input'); if(i&&i.value) i.dispatchEvent(new Event('input')); }; document.head.appendChild(sj); } });
+    later(()=>{ if(!document.querySelector('script[src^="search.js"]')){ const sj=document.createElement('script'); sj.src='search.js?v=97'; sj.onload=()=>{ const i=document.querySelector('.nsearch input'); if(i&&i.value) i.dispatchEvent(new Event('input')); }; document.head.appendChild(sj); } });
     const addFoot=()=>document.body.appendChild(foot); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',addFoot); else addFoot();
     const tipNow=()=>tip(); if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tipNow); else tipNow();
     later(trainNote);

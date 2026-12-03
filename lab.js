@@ -107,8 +107,10 @@
     labs:[['flightdynamics.html','ifd','Integrated Flight Dynamics Lab','Integrert flydynamikklab','jet']]},
    {k:'hf',more:true,en:'Human factors',no:'Menneskelige faktorer',d:t2('Spatial disorientation, attention, workload, error, fatigue and hypoxia.','Romlig desorientering, oppmerksomhet, arbeidsbelastning, feil, tretthet og hypoksi.'),c:[],
     labs:[['orientation.html','ori','Spatial orientation and illusions','Romlig orientering og illusjoner',''],['humanperf.html','hp','Human performance: attention, workload, error and fatigue','Menneskelig ytelse: oppmerksomhet, arbeidsbelastning, feil og tretthet','']]}];
-  const AREAS=PATH.filter(m=>!m.more), MORE=PATH.filter(m=>m.more);
-  const FLAT=PATH.flatMap((m,mi)=>m.labs.map((l,li)=>({m,mi,li,f:l[0],k:l[1],en:l[2],no:l[3],lv:l[4]})));
+  /* temporarily hidden areas (owner, Dec 2026): still reachable by URL, not listed */
+  const HIDE=['law'];
+  const AREAS=PATH.filter(m=>!m.more&&!HIDE.includes(m.k)), MORE=PATH.filter(m=>m.more);
+  const FLAT=PATH.filter(m=>!HIDE.includes(m.k)).flatMap((m,mi)=>m.labs.map((l,li)=>({m,mi,li,f:l[0],k:l[1],en:l[2],no:l[3],lv:l[4]})));
   /* A lab that is kept but not listed on lab.html (no area card, not counted): it still gets the same shell. */
   const UNLISTED=[{k:'opsx',more:true,en:'Operational procedures',no:'Operative prosedyrer',labs:[['ops-alternates.html','opsalt','Alternates, fuel and minima','Alternativer, drivstoff og minima',''],['ops-special.html','opsspec','Special and emergency operations','Spesielle operasjoner og nød','']]}]
     .flatMap(m=>m.labs.map((l,li)=>({m,mi:-1,li,f:l[0],k:l[1],en:l[2],no:l[3],lv:l[4],unlisted:true})));
