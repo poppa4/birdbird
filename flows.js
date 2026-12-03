@@ -175,7 +175,7 @@ function editNote(n) { const t = prompt(L({ en: 'Note on the panel (FCOM referen
 const QD = { on: false, stroke: null, ptrs: new Set(), pend: [], pi: 0 };
 /* naming the controls yourself is how you learn them, so that is the default; NORDAP can name them for you if you switch it on */
 const qdAuto = v => { try { if (v != null) localStorage.setItem('bb-flows-autoname', v ? '1' : '0'); return localStorage.getItem('bb-flows-autoname') === '1'; } catch (e) { return false; } };
-const qdNorm = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const qdNorm = t => String(t || '').toUpperCase().replace(/\b(MODE|SELECTOR|SEL|SWITCH|SW|PB|P\/B|KNOB|BUTTON|LEVER|CONTROL)\b/g, ' ').replace(/[^A-Z0-9]/g, '');
 function qdActs(n) { n = String(n || '').toUpperCase();
   if (/FLAP/.test(n)) return ['UP', '1', '2', '3', 'FULL'];
   if (/^IR ?\d|ADIRS|^IR$/.test(n)) return ['NAV', 'ATT', 'OFF'];
@@ -192,7 +192,7 @@ function qdActs(n) { n = String(n || '').toUpperCase();
   if (/FCU|ALT|HDG|SPD|CRS|V\/S|MCP/.test(n)) return ['SET', 'CHECK', 'PULL', 'PUSH'];
   if (/AP|A\/THR|FD/.test(n)) return ['ON', 'OFF', 'CHECK'];
   return ['ON', 'OFF', 'AUTO', 'SET', 'CHECK', 'ARM']; }
-const qdBase = s => { const t = String(s.t || ''), i = t.indexOf(' – '); return i < 0 ? t : t.slice(0, i); };
+const qdBase = s => { const t = String(s.t || ''), m = t.match(/\s[–-]\s|\s?[–]\s?/); return m ? t.slice(0, m.index) : t; };
 function qdNear(p, wide) { if (!ac) return null; const pad = tol() * (wide ? .7 : .25); let t = A.hit(ac, p.x, p.y, pad); if (t && t.whole && !wide) t = null; if (t) return t;
   if (!wide) return null; let best = null, bd = tol() * 1.8;
   A.targets(ac).forEach(o => { if (o.whole) return; const dx = Math.max(o.x - p.x, 0, p.x - o.x - o.w), dy = Math.max(o.y - p.y, 0, p.y - o.y - o.h), d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = o; } }); return best; }
@@ -208,13 +208,13 @@ function qdBar() { let b = $('fqdbar'); const w = document.querySelector('.fwrap
   const n = cur ? cur.steps.length : 0, un = qdUnnamed().length;
   b.innerHTML = `<div class="qr">${(cur ? cur.roles : []).map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="${r === role}" style="--c:${col(r)}"><i></i>${esc(r)}</button>`).join('')}</div>
     <span class="qh">${n ? esc(L({ en: `${n} step${n === 1 ? '' : 's'}${un ? ` · ${un} without a name` : ''}`, no: `${n} steg${un ? ` · ${un} uten navn` : ''}` })) : esc(L({ en: 'Tap the controls in order, or draw across them.', no: 'Trykk på bryterne i rekkefølge, eller tegn over dem.' }))}</span>
-    ${n ? `<button type="button" data-q="write" class="qb qwrite">✎ ${esc(un ? L({ en: `Write names (${un})`, no: `Skriv navn (${un})` }) : L({ en: 'Names', no: 'Navn' }))}</button>` : ''}<button type="button" data-q="auto" class="qb qauto" role="switch" aria-checked="${qdAuto()}" aria-pressed="${qdAuto()}" title="${esc(L({ en: 'Let NORDAP name the controls you tap', no: 'La NORDAP navngi bryterne du trykker på' }))}"><i></i>${esc(L({ en: 'Auto names', no: 'Autonavn' }))}</button><button type="button" data-q="set" class="qb">⚙ ${esc(L({ en: 'Flow settings', no: 'Innstillinger' }))}</button><button type="button" data-q="undo" class="qb">↶ ${esc(L({ en: 'Undo', no: 'Angre' }))}</button><button type="button" data-q="done" class="qb qdone">✓ ${esc(L({ en: 'Done', no: 'Ferdig' }))}</button>`; }
+    ${n ? `<button type="button" data-q="write" class="qb qwrite">✎ <span class="ql">${esc(un ? L({ en: `Write names (${un})`, no: `Skriv navn (${un})` }) : L({ en: 'Names', no: 'Navn' }))}</span>${un ? `<span class="qc">${un}</span>` : ''}</button>` : ''}<button type="button" data-q="auto" class="qb qauto" role="switch" aria-checked="${qdAuto()}" aria-pressed="${qdAuto()}" title="${esc(L({ en: 'Let NORDAP name the controls you tap', no: 'La NORDAP navngi bryterne du trykker på' }))}"><i></i><span class="ql">${esc(L({ en: 'Auto names', no: 'Autonavn' }))}</span></button><button type="button" data-q="set" class="qb" aria-label="${esc(L({ en: 'Flow settings', no: 'Innstillinger' }))}" title="${esc(L({ en: 'Flow settings', no: 'Innstillinger' }))}">⚙</button><button type="button" data-q="undo" class="qb" aria-label="${esc(L({ en: 'Undo', no: 'Angre' }))}">↶<span class="ql"> ${esc(L({ en: 'Undo', no: 'Angre' }))}</span></button><button type="button" data-q="done" class="qb qdone">✓ ${esc(L({ en: 'Done', no: 'Ferdig' }))}</button>`; }
 async function qdStart() { if (!cur) return; stopAll();
   if (cur.ex || cur.tmp) { const acv = cur.ac, nm = cur.name ? L({ en: `My ${cur.name}`, no: `Min ${cur.name}` }) : L({ en: 'My flow', no: 'Min flow' });
     const f = F.newFlow(acv, { roles: cur.rs || 'pfpm', name: nm.slice(0, 80) }); if (cur.phase) f.phase = cur.phase; if (cur.img) f.img = cur.img;
     FL.unshift(f); save(); mode = 'build'; await open(f); }
-  QD.on = true; if (!role || !cur.roles.includes(role)) role = cur.roles[0]; setMode('build'); QD.on = true; $('cv').classList.add('qd'); qdBar(); toStage();
-  msg(L({ en: 'Tap the controls in the order you do them, or draw one line across them. Then press ✎ Write names. Q switches PF/PM.', no: 'Trykk på bryterne i den rekkefølgen du gjør dem, eller tegn én linje over dem. Trykk så ✎ Skriv navn. Q bytter PF/PM.' })); }
+  QD.on = true; if (!role || !cur.roles.includes(role)) role = cur.roles[0]; setMode('build'); QD.on = true; $('cv').classList.add('qd'); qdBar(); panel(); toStage(); qdTour();
+  msg(L({ en: 'Tap the controls in the order you do them, or draw one line across them. Then write the names in the list. Q switches PF/PM.', no: 'Trykk på bryterne i den rekkefølgen du gjør dem, eller tegn én linje over dem. Skriv så navnene i listen. Q bytter PF/PM.' })); }
 document.addEventListener('keydown', e => { if (!QD.on) return; const typing = /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''));
   if (!typing && (e.key === 'q' || e.key === 'Q') && cur && cur.roles.length > 1) { const i = cur.roles.indexOf(role); role = cur.roles[(i + 1) % cur.roles.length]; qdBar(); panel(); e.preventDefault(); }
   else if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && !typing) { e.preventDefault(); undo(); qdBar(); qdPop(); }
@@ -230,7 +230,50 @@ function qdSet() { qdPop(); let d = $('dqset'); if (!d) { d = document.createEle
   d.onclose = () => { if (d.returnValue !== 'ok') return; const set = (id, v, ev) => { const el = $(id); if (el && el.value !== v) { el.value = v; el.dispatchEvent(new Event(ev, { bubbles: true })); } };
     set('fname', $('qsn').value.trim() || cur.name, 'input'); set('fph', $('qsp').value, 'change'); set('frs', $('qsr').value, 'change'); setTimeout(() => { qdBar(); draw(); }, 50); };
   d.returnValue = ''; d.showModal(); }
-function qdStop() { QD.on = false; QD.stroke = null; QD.pend = []; const c = $('cv'); if (c) c.classList.remove('qd'); const g = $('qdfx'); if (g) g.remove(); qdHi(); qdBar(); }
+/* the builder's own panel: one clean list, like FlowDeck's inspector. Type the name straight into the list; drag ⋮⋮ to reorder. */
+function qdPanel(p) { const S = cur.steps, un = qdUnnamed().length, ph = cur.phase && F.PHASES.find(x => x[0] === cur.phase);
+  const row = (s, i) => { const b = s.k === 'event' ? '⚑' : s.k === 'call' ? '📋' : esc(F.badge(cur, s));
+    return `<li class="qli" data-qs="${s.id}" style="--c:${col(s.r)}"><span class="qh2" title="${esc(L({ en: 'Drag to move', no: 'Dra for å flytte' }))}">⋮⋮</span><span class="qbd">${b}</span>`
+      + `<input class="qtx" value="${esc(s.t || '')}" maxlength="120" spellcheck="false" autocomplete="off" placeholder="${esc(s.k === 'act' ? L({ en: 'Control – action, e.g. BEACON – ON', no: 'Bryter – handling, f.eks. BEACON – ON' }) : L({ en: 'Text', no: 'Tekst' }))}" aria-label="${esc(L({ en: 'Step', no: 'Steg' }))} ${i + 1}">`
+      + `<span class="qrl">${esc(s.r)}</span><button type="button" class="qdel" data-qa="del" aria-label="${esc(L({ en: 'Delete step', no: 'Slett steg' }))}">✕</button></li>`; };
+  p.innerHTML = `<div class="qpn"><div class="qph"><button type="button" class="qnm" data-qa="set"><b>${esc(cur.name)}</b><span>${esc(ph ? (LAB.lang === 'no' ? ph[2] : ph[1]) : L({ en: 'No phase set', no: 'Ingen fase valgt' }))} · ${esc(cur.roles.join(' / '))}</span><i>⚙</i></button></div>
+    ${S.length ? `<ol class="qlst">${S.map(row).join('')}</ol>` : `<div class="qempty"><b>${esc(L({ en: 'No steps yet', no: 'Ingen steg ennå' }))}</b><span>${esc(L({ en: 'Tap the first control on the cockpit.', no: 'Trykk på den første bryteren på cockpiten.' }))}</span></div>`}
+    ${un ? `<p class="qun">${esc(L({ en: `${un} step${un === 1 ? '' : 's'} without a name: write them in the list, or press ✎ Write names.`, no: `${un} steg uten navn: skriv dem i listen, eller trykk ✎ Skriv navn.` }))}</p>` : ''}
+    <details class="qadv"><summary>${esc(L({ en: 'More: checklist calls, notes, SOP text, manual, line style', no: 'Mer: sjekklisteoppkall, notater, SOP-tekst, manual, linjestil' }))}</summary>
+      <p>${esc(L({ en: 'These are in the full editor. Your steps stay as they are.', no: 'Disse ligger i full redigering. Stegene dine blir som de er.' }))}</p><button type="button" class="btn sm" data-qa="full">${esc(L({ en: 'Open the full editor', no: 'Åpne full redigering' }))}</button></details>
+    <button type="button" class="btn pri qfin" data-qa="done">✓ ${esc(L({ en: 'Done: save the flow', no: 'Ferdig: lagre flowen' }))}</button></div>`; }
+function qdPanelWire() { const p = $('fpanel');
+  p.addEventListener('click', e => { if (!QD.on) return; const b = e.target.closest('[data-qa]'), li = e.target.closest('li.qli'); if (!b && !li) return; e.stopPropagation();
+    if (b) { const a = b.dataset.qa;
+      if (a === 'set') return qdSet(); if (a === 'done') return qdDone(); if (a === 'full') { qdStop(); setMode('build'); msg(L({ en: 'Full editor: every setting for the flow and each step.', no: 'Full redigering: alle innstillinger for flowen og hvert steg.' })); return; }
+      if (a === 'del' && li) { const s = cur.steps.find(x => x.id === li.dataset.qs); if (!s) return; cur.steps = cur.steps.filter(x => x !== s); save(); draw(); panel(); qdBar(); qdHi(); return; } }
+    if (li && !e.target.closest('input')) { const s = cur.steps.find(x => x.id === li.dataset.qs); if (s) { qdHi(s); role = s.r; qdBar(); } } }, true);
+  p.addEventListener('focusin', e => { if (!QD.on) return; const li = e.target.closest('li.qli'); if (!li) return; const s = cur.steps.find(x => x.id === li.dataset.qs); if (s) qdHi(s); });
+  p.addEventListener('input', e => { if (!QD.on || !e.target.classList.contains('qtx')) return; e.stopPropagation(); const li = e.target.closest('li.qli'), s = cur.steps.find(x => x.id === li.dataset.qs); if (!s) return;
+    s.t = e.target.value.slice(0, 120); save(); draw(); clearTimeout(qdPanelWire.t); qdPanelWire.t = setTimeout(() => { if (QD.on) qdBar(); }, 300); }, true);
+  p.addEventListener('change', e => { if (QD.on && e.target.classList.contains('qtx')) { e.stopPropagation(); const li = e.target.closest('li.qli'), s = cur.steps.find(x => x.id === li.dataset.qs), tg = s && s.tg && ac && A.byId(ac, s.tg), v = e.target.value.trim();
+    if (v && tg && !qdAuto()) { const a = qdNorm(qdBase(s)), b2 = qdNorm(tg.name); msg(a && (a === b2 || a.includes(b2)) ? L({ en: `✓ Right: NORDAP calls it ${tg.name}.`, no: `✓ Riktig: NORDAP kaller den ${tg.name}.` }) : L({ en: `Saved as you wrote it. Check: NORDAP calls this control ${tg.name}.`, no: `Lagret slik du skrev. Sjekk: NORDAP kaller denne bryteren ${tg.name}.` })); } } }, true);
+  p.addEventListener('keydown', e => { if (!QD.on || !e.target.classList.contains('qtx') || e.key !== 'Enter') return; e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true }));
+    const all = [...p.querySelectorAll('.qtx')], i = all.indexOf(e.target), n = all[i + (e.shiftKey ? -1 : 1)]; if (n) n.focus(); else e.target.blur(); }, true);
+  /* drag ⋮⋮ to reorder */
+  let dr = null;
+  p.addEventListener('pointerdown', e => { if (!QD.on) return; const h = e.target.closest('.qh2'); if (!h) return; e.preventDefault(); const li = h.closest('li.qli'); dr = { li, id: li.dataset.qs, y0: e.clientY, pid: e.pointerId }; li.classList.add('drag'); try { h.setPointerCapture(e.pointerId); } catch (x) {} }, true);
+  p.addEventListener('pointermove', e => { if (!dr || e.pointerId !== dr.pid) return; const ol = dr.li.parentNode, items = [...ol.children].filter(x => x !== dr.li); let before = null;
+    for (const it of items) { const r = it.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { before = it; break; } } if (before !== dr.li.nextSibling) ol.insertBefore(dr.li, before); }, true);
+  const end = e => { if (!dr || e.pointerId !== dr.pid) return; const ids = [...p.querySelectorAll('li.qli')].map(x => x.dataset.qs); const d = dr; dr = null; d.li.classList.remove('drag');
+    const map = new Map(cur.steps.map(s => [s.id, s])); const next = ids.map(id => map.get(id)).filter(Boolean); if (next.length === cur.steps.length && next.some((s, i) => s !== cur.steps[i])) { cur.steps = next; save(); draw(); } panel(); };
+  p.addEventListener('pointerup', end, true); p.addEventListener('pointercancel', end, true); }
+function qdZoomTip(e) { const w = document.querySelector('.fwrap'), r = w.getBoundingClientRect(); let t = $('fqdtip'); if (!t) { t = document.createElement('div'); t.id = 'fqdtip'; t.className = 'fqdtip'; w.appendChild(t); }
+  t.hidden = false; t.textContent = L({ en: 'Zoomed in: tap again to place', no: 'Zoomet inn: trykk igjen for å plassere' }); t.style.transform = `translate(${Math.round(e.clientX - r.left)}px,${Math.round(e.clientY - r.top - 50)}px) translate(-50%,0)`; clearTimeout(qdZoomTip.t); qdZoomTip.t = setTimeout(() => { t.hidden = true; }, 2200); }
+function qdTour() { try { if (localStorage.getItem('bb-flows-qdtour')) return; } catch (x) { return; } const w = document.querySelector('.fwrap'); if ($('fqdtour')) return;
+  const d = document.createElement('div'); d.id = 'fqdtour'; d.className = 'fqdtour';
+  d.innerHTML = `<div class="qtc"><h3>${esc(L({ en: 'Make your own flow in three steps', no: 'Lag din egen flow i tre steg' }))}</h3><ol>
+    <li><b>${esc(L({ en: 'Tap the controls', no: 'Trykk på bryterne' }))}</b> ${esc(L({ en: 'in the order you do them. Or draw one line across several.', no: 'i den rekkefølgen du gjør dem. Eller tegn én linje over flere.' }))}</li>
+    <li><b>${esc(L({ en: 'Write the names', no: 'Skriv navnene' }))}</b> ${esc(L({ en: 'in the list, e.g. BEACON – ON. NORDAP tells you if you got the control right.', no: 'i listen, f.eks. BEACON – ON. NORDAP sier om du traff riktig bryter.' }))}</li>
+    <li><b>${esc(L({ en: 'Press Done', no: 'Trykk Ferdig' }))}</b> ${esc(L({ en: 'and play it, practise it, do it from memory.', no: 'og spill den av, øv på den, gjør den fra hukommelsen.' }))}</li></ol>
+    <button type="button" class="btn pri">${esc(L({ en: 'Start', no: 'Start' }))}</button></div>`;
+  d.querySelector('button').onclick = () => { try { localStorage.setItem('bb-flows-qdtour', '1'); } catch (x) {} d.remove(); }; w.appendChild(d); }
+function qdStop() { QD.on = false; QD.stroke = null; QD.pend = []; const c = $('cv'); if (c) c.classList.remove('qd'); const g = $('qdfx'); if (g) g.remove(); qdHi(); qdBar(); const t = $('fqdtour'); if (t) t.remove(); }
 function qdDone() { const n = cur ? cur.steps.length : 0; qdStop(); setMode('view'); msg(n ? L({ en: `Saved: ${n} steps. Press Play flow to watch it, then Practise.`, no: `Lagret: ${n} steg. Trykk Play flow for å se den, og så Øv.` }) : ''); }
 function qdHi(s) { let c = $('qdhi'); if (!s) { if (c) c.remove(); return; } if (!c) { c = document.createElementNS(NS, 'circle'); c.id = 'qdhi'; c.setAttribute('class', 'qdhi'); $('fx').appendChild(c); }
   const r = 24 * ((cur && cur.style && cur.style.ls) || 1); c.setAttribute('cx', s.x); c.setAttribute('cy', s.y); c.setAttribute('r', r); c.setAttribute('stroke', col(s.r)); }
@@ -256,7 +299,7 @@ function qdMove(e) { const S = QD.stroke; if (!S || S.id !== e.pointerId) return
 function qdUp(e) { QD.ptrs.delete(e.pointerId); const S = QD.stroke; if (!S || S.id !== e.pointerId) return; QD.stroke = null; e.preventDefault(); PZ.at = Date.now();
   let added = [];
   if (S.moved <= tol() * .6 || !S.hits.length) { const p = S.pts[0], k = $('cv').clientWidth / 1000;
-    if (SZ.on && k < 0.62 && zoom < 1.5) { qdPaint(); const st = $('stage'), r = st.getBoundingClientRect(); setZoom(2.4, e.clientX - r.left, e.clientY - r.top); msg(L({ en: 'Zoomed in so you hit the right control. Now tap it, or draw across several. ⤢ shows the whole cockpit.', no: 'Zoomet inn så du treffer riktig bryter. Trykk på den nå, eller tegn over flere. ⤢ viser hele cockpiten.' })); return; }
+    if (SZ.on && k < 0.62 && zoom < 1.5) { qdPaint(); const st = $('stage'), r = st.getBoundingClientRect(); setZoom(2.4, e.clientX - r.left, e.clientY - r.top); msg(L({ en: 'Zoomed in. Tap the control again to place it. ⤢ shows the whole cockpit.', no: 'Zoomet inn. Trykk på bryteren igjen for å plassere den. ⤢ viser hele cockpiten.' })); qdZoomTip(e); return; }
     const t = qdNear(p, true);
     if (t) added.push(qdAdd(t)); else if (cur.ac === 'img' || (ac && ac.own)) added.push(qdAdd(null, p));
     else { qdPaint(); msg(L({ en: 'No control there: tap on a switch, knob or button.', no: 'Ingen bryter der: trykk på en bryter, et ratt eller en knapp.' })); return; } }
@@ -370,6 +413,7 @@ function stepSync() { const k = mode === 'practise' ? (P.kind === 'draw' ? 3 : 2
   document.querySelectorAll('.fsteps3 button[data-step]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === k))); }
 function panel(scroll) { modeHint(); stepSync(); const p = $('fpanel'); $('app').classList.toggle('pon', !!P.on || W.on); $('fextag').hidden = !cur || !cur.ex; if (cur) $('fextag').textContent = cur.std ? L({ en: 'NORDAP · not an SOP', no: 'NORDAP · ikke en SOP' }) : L({ en: 'Example · not an SOP', no: 'Eksempel · ikke en SOP' }); if (!cur) { p.innerHTML = ''; return; } const ex = cur.ex; 
   const cockpitOpts = `<option value="img"${cur.ac === 'img' ? ' selected' : ''}>${esc(L({ en: 'My own photo or PDF', no: 'Mitt eget bilde eller PDF' }))}${cur.img && cur.img.name ? ' (' + esc(cur.img.name.slice(0, 24)) + ')' : ''}</option>` + `<optgroup label="${esc(L({ en: 'Real photos (free licence)', no: 'Ekte foto (fri lisens)' }))}">` + A.photos.map(a => `<option value="${a.id}"${cur.ac === a.id ? ' selected' : ''}>${esc(a.name)} · ${esc(L({ en: 'photo', no: 'foto' }))}</option>`).join('') + '</optgroup>' + acOpts(cur.ac);
+  if (mode === 'build' && QD.on) { qdPanel(p); return; }
   if (mode === 'build') {
     const R = cur.roles, unp = cur.steps.filter(s => s.r === role && !F.placed(s) && s.k === 'act').length;
     const names = ac ? A.targets(ac).map(t => t.whole ? t.name : t.name + ' · ' + t.panel) : [];
@@ -909,7 +953,8 @@ function startHint() { const old = $('fhint0'); if (old) old.remove(); clearTime
     d.addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; d.remove(); if (b.dataset.h === 'play') { setMode('watch'); wPlay(); } else if (b.dataset.h === 'own') ownDialog(); else if (b.dataset.h === 'guide') { if (mode !== 'practise') setMode('practise'); pStart('flow'); toStage(); } });
     document.querySelector('.fwrap').appendChild(d); requestAnimationFrame(() => d.classList.add('on')); }, 700); }
 /* ---------- start ---------- */
-function init() { load(); wirePanel(); manWire();
+function init() { load(); qdPanelWire(); wirePanel(); manWire();
+  { const tb = $('fqdtop'); if (tb) { const tt = () => { tb.innerHTML = '✏ ' + esc(L({ en: 'Make your own', no: 'Lag din egen' })); }; tt(); if (LAB.onLang) LAB.onLang(tt); tb.addEventListener('click', () => qdStart()); } }
   { const qb = $('fqdb'), qt = () => { qb.textContent = '✏ ' + L({ en: 'Make your own flow (tap or draw)', no: 'Lag din egen flow (trykk eller tegn)' }); if (QD.on) qdBar(); }; qt(); if (LAB.onLang) LAB.onLang(qt); qb.addEventListener('click', () => { $('fmenu').closest('details').open = false; qdStart(); }); }
   const svg = $('cv'); svg.addEventListener('pointerdown', qdDown, true); svg.addEventListener('pointermove', qdMove, true); svg.addEventListener('pointerup', qdUp, true); svg.addEventListener('pointercancel', e => { QD.ptrs.delete(e.pointerId); QD.stroke = null; qdPaint(); }, true);
   svg.addEventListener('pointerdown', onDown); svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', () => { drag = null; }); svg.addEventListener('click', onClick);
