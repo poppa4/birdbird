@@ -891,7 +891,7 @@ function layout(instant){
 }
 function apply(instant){ WORLD.classList.toggle('anim',!instant); WORLD.style.transform=`translate(${Z.tx.toFixed(1)}px,${Z.ty.toFixed(1)}px) scale(${Z.s.toFixed(4)})`; hiRes(); fitSoon(); }
 let fitT=0; function fitSoon(){ clearTimeout(fitT); fitT=setTimeout(()=>{ DISP.forEach(d=>{ d.t=99; }); OV.forEach(c=>{ if(c.t==='fcu') c.sig=''; }); },360); }
-const IMG=CF?CF.img:['img/cockpits/a320-deck-1500.webp?v=5','img/cockpits/a320-deck-3000.webp?v=5'];
+const IMG=CF?CF.img:['img/cockpits/a320-deck-1500.webp?v=5','img/cockpits/a320-deck-3000.webp?v=6'];
 function hiRes(){ const need=Z.s*(devicePixelRatio||1)>1.55; const img=$('deck'); const src=need?IMG[1]:IMG[0]; if(need&&!img.src.endsWith('3000.webp')){ const im=new Image(); im.decoding='async'; im.src=src; im.decode().then(()=>{ img.src=src; }).catch(()=>{}); } }
 function view(r){ if(!REG[r]) return; Z.reg=r; if(D3&&CK&&CK.LOOK[r]) CK.LOOK[r](); layout(false); }
 new ResizeObserver(()=>layout(true)).observe(ST);
@@ -1326,7 +1326,7 @@ function buildCtl3D(){
 }
 let otwReady=false;
 function hasWebGL(){ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } }
-let CK=null;
+let CK=null; window.__a3d=()=>CK;   // for the page tests (camera presets, screenshots)
 (window.requestIdleCallback||setTimeout)(()=>{ try{ otwReady=!!(window.OTW&&window.THREE&&hasWebGL()&&OTW.init($('otw'))); }catch(e){ otwReady=false; } otwLiveSync();
   if(D3){ if(otwReady&&window.A3D){ try{ CK=A3D.init({R:OTW.renderer(),displays:DISP.filter(d=>d.cv),aspect:()=>ST.clientWidth/Math.max(1,ST.clientHeight)});
       const im=new Image(); im.decoding='async'; im.src=CK.mobile?IMG[0]:IMG[1]; im.decode().then(()=>{ CK.setImage(im); paint3d(true); }).catch(()=>{}); (CK.relief||Promise.resolve()).then(()=>{ try{ buildCtl3D(); }catch(err){ console.warn('3D controls',err); CTL=null; } });

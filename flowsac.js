@@ -124,7 +124,7 @@ const A320_T = [
   ["GRAVITY GEAR EXTN|GRAVITY GEAR EXTN",483.4,1587.1,32.5,66.6], ["CPT SIDE CONSOLE|TILLER CPT",120.8,1331.6,71.8,69.2], ["CPT SIDE CONSOLE|SIDESTICK CPT",132.1,1326.9,81.2,71.1], ["F/O SIDE CONSOLE|SIDESTICK F/O",786.7,1326.9,81.2,71.1],
   ["F/O SIDE CONSOLE|TILLER F/O",807.4,1331.6,71.8,69.2]];
 const A320 = { id: 'a320', name: 'Airbus A320', style: 'airbus', crew: 2, h: 1678, t: A320_T,
-  img: { lo: 'img/cockpits/a320-deck-1500.webp?v=5', hi: 'img/cockpits/a320-deck-3000.webp?v=5', by: 'FlightGear A320-family', lic: 'GPL-2.0', v: 'A320neo, CFM engines', src: 'https://github.com/legoboyvdlp/A320-family', licUrl: 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html' } };
+  img: { lo: 'img/cockpits/a320-deck-1500.webp?v=5', hi: 'img/cockpits/a320-deck-3000.webp?v=6', by: 'FlightGear A320-family', lic: 'GPL-2.0', v: 'A320neo, CFM engines', src: 'https://github.com/legoboyvdlp/A320-family', licUrl: 'https://www.gnu.org/licenses/old-licenses/gpl-2.0.html' } };
 /* Diamond DA42 (G1000): a picture rendered from a 3D model, square-on to each panel. Model: FlightGear Diamond DA42 (github.com/FGMEMBERS/Diamond-DA42, GPL-2.0, by Emmanuel Baranger, OO ZVY, Jeep and MrZac).
    The picture is a derived work under the same licence; the scripts that make it are in tools/render-cockpits/. What the displays
    show is NORDAP's own drawing. Each control's rectangle is computed from the model's geometry. */
