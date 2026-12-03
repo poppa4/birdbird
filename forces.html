@@ -17,194 +17,70 @@
 <title>Forces in flight · NORDAP</title>
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=45">
+<link rel="stylesheet" href="cfd.css?v=4">
 <style>
-.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
-.view canvas{touch-action:pan-y}
-#fmCv{aspect-ratio:16/8.6}#fpCv{aspect-ratio:16/3.6}#fdCv{aspect-ratio:16/7.2}
-@media (max-width:640px){#fmCv{aspect-ratio:4/4.3}#fpCv{aspect-ratio:4/2.2}#fdCv{aspect-ratio:4/3.4}}
-.vbtn{font-family:var(--f-mono);font-size:11px;background:rgba(18,22,26,.62);color:#D5DCE2;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:5px 9px;cursor:pointer;line-height:1.3;min-height:28px}
-.vbtn:hover{border-color:rgba(255,255,255,.28)}.vbtn.on{background:#E6EBEF;color:#13181D;border-color:#E6EBEF;font-weight:600}
-.vbtn:focus-visible{outline:2px solid var(--focus-dark);outline-offset:2px}
-.ovr{position:absolute;right:8px;top:8px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:60%}
-@media (max-width:640px){#fmOv .ph{display:none}}
-.fbench{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px;align-items:start}
-@media (max-width:1180px){.fbench{grid-template-columns:minmax(0,1fr)}}
-.xcard .kpi{padding:8px 14px 10px}.xcard .kpi b{font-size:22px}
-.pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pre .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-right:4px}
-.pre button{font-size:13px;padding:6px 11px;min-height:34px}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media (max-width:900px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:520px){.four{grid-template-columns:minmax(0,1fr)}}
-.four .box{border-top:3px solid var(--c,#333)}
-.four .box .sym{font-family:var(--f-mono);font-size:12px;color:var(--ink-2);margin-top:4px;display:block}
-.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;border-top:1px solid var(--ink);margin-top:4px}
-.defs div{padding:10px 14px 12px 0;border-bottom:1px solid var(--rule-2);font-size:14px;line-height:1.5;color:var(--ink-2)}
-.defs b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
-.defs code{font-family:var(--f-mono);font-size:12.5px;color:var(--ink)}
-.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);cursor:pointer;margin:2px 0 6px}
-.chk input{accent-color:var(--accent);margin:0}
-.ctl input[disabled]{opacity:.45}
-.exam{border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--sheet);border-radius:0 var(--radius) var(--radius) 0;padding:14px 18px;max-width:none}
-.exam .ct{display:block;font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
-.exam ul{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14.5px;line-height:1.5;color:var(--ink)}
-.rrow b{white-space:normal}
-.kpi b small{display:inline;font-size:14px;color:var(--ink-2);margin-left:2px;letter-spacing:0}
-.rrow.sub span{padding-left:10px}
-.rail .ro{margin-top:2px}
-.warnline{font-size:13.5px;line-height:1.45;margin:6px 0 0;padding:8px 10px;border-radius:var(--radius);background:var(--caution-wash,#FFF6E5);color:var(--ink)}
-.warnline:empty{display:none}
-.adv{border-top:1px solid var(--rule-2);margin-top:2px;padding-top:6px}
-.adv summary{cursor:pointer;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:6px 0;list-style-position:inside}
-.adv[open] summary{margin-bottom:6px}
-body.depth-short .presec{display:none}
-/* template patterns from pressure.html: learning goal, deep boxes, tasks, task box, debrief */
-.deepbox{border:1px solid var(--rule-2);background:var(--sheet);border-radius:var(--radius);padding:14px 18px;max-width:80ch;font-size:15px;line-height:1.55;color:var(--ink)}
-.deepbox>.k{display:block;font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--info);margin-bottom:6px}
-.deepbox p{margin:0 0 8px}.deepbox p:last-child{margin-bottom:0}
-.why .box b.t i{font-style:normal;font-family:var(--f-mono);font-size:12px;color:var(--ink-3);margin-right:6px}
-.take{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 36px;max-width:1100px}
-.take li{padding:12px 0 12px 28px;border-bottom:1px solid var(--rule-2);position:relative;font-size:15px;line-height:1.5}
-.take li::before{content:"";position:absolute;left:4px;top:19px;width:10px;height:10px;border-radius:50%;border:2px solid var(--accent)}
-.take li b{font-weight:600}
-.foot b{color:var(--ink)}
-/* Instructor: presenter-sized controls and readouts */
-body.depth-instructor .pre .btn{font-size:15px;padding:11px 16px}
-.maid{border:1px solid var(--rule);border-left:3px solid var(--accent);border-radius:0 var(--radius-lg,6px) var(--radius-lg,6px) 0;background:var(--sheet);padding:14px 18px;max-width:80ch}
-.maid .eyebrow{margin-bottom:4px}
-.maid h3{margin:0 0 4px;font-size:17px}
-.maid p{margin:0;color:var(--ink-2);font-size:14.5px;line-height:1.55}
-.cap{margin:-4px 0 2px;font-size:13px;line-height:1.5;color:var(--ink-2)}
-.cap i{display:inline-block;width:10px;height:10px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(16,23,29,.35);margin:0 4px 0 8px;vertical-align:-1px;font-style:normal}
-.cap i:first-child{margin-left:0}
+.cx-lo{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);margin:-4px 0 8px!important}
+#flvp{cursor:default;touch-action:pan-y}
+.cx-coef.fl{grid-template-columns:repeat(8,minmax(0,1fr))}.cx-coef.fl b{font-size:14px;white-space:nowrap}
+@media (max-width:820px){#flvp{height:clamp(440px,72vh,620px)}.cx-coef.fl{grid-template-columns:repeat(4,minmax(0,1fr))}.cx-coef.fl div:nth-child(n+5){border-top:1px solid var(--il)}}
 </style>
-<link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Forces in flight","description":"Lift, weight, thrust and drag drawn to scale and live: straight and level, climb (Vx, Vy, gradient and rate), descent and glide (L/D, best glide, wind) and the turn (load factor, radius, rate, stall speed).","url":"https://nordap.eu/forces","learningResourceType":"Interactive simulation","educationalLevel":"Professional pilot training (EASA ATPL theory)","inLanguage":"en","isAccessibleForFree":true,"isPartOf":{"@type":"CollectionPage","name":"NORDAP Virtual Labs","url":"https://nordap.eu/lab"},"publisher":{"@id":"https://nordap.eu/#org","@type":"Organization","name":"NORDAP","url":"https://nordap.eu/"}}</script>
 </head>
-<body data-title="Forces in flight">
+<body data-title="Forces in flight" class="cfdpage">
 <script src="site.js?v=173"></script>
-<div class="page">
-  <nav class="labnav" aria-label="Virtual Labs"></nav>
+<div class="page cfdwrap">
   <header class="lhead">
     <div class="brand">
-      <div class="eyebrow">NORDAP Virtual Labs · Aerodynamics</div>
-      <h1>Forces in flight</h1>
-      <p data-tx="lead">Lift, weight, thrust and drag, drawn to scale and live. Fly level, climb, glide and turn, and see why lift is less than weight in a climb, why the glide ratio is L/D, and why the stall speed rises in a turn.</p>
-      <p class="goal" id="goal" data-tx="goal"><span class="k">Learning goal</span>Explain how the four forces balance in level flight, climb, glide and turn, and use L/D, Vx, Vy, load factor and turn rate in the cockpit.</p>
+      <div class="eyebrow">Virtual Labs · Area 1 · Aerodynamics</div>
+      <h1 data-tx="h1">Forces in flight</h1>
+      <p class="purp" data-tx="lede">One calculating aircraft and five views of it: the four forces, drag and power, climb (Vx and Vy), descent and glide, and the turn. Everything you see is worked out from the same steady-flight solution.</p>
+      <p class="goal" hidden>Explain how the four forces balance in level flight, climb, glide and turn, and use VMD, L/D, Vx, Vy, load factor and turn rate in the cockpit.</p>
     </div>
     <div class="hright"></div>
   </header>
-  <nav class="snav" aria-label="Sections"><a href="#four">The four forces</a><a href="#model">Forces in flight lab</a><a href="#try">Try it</a><a href="#debrief">Debrief</a><a href="#quiz">Test yourself</a></nav>
 
-  <section class="card" id="four" data-step="understand">
-    <div class="eyebrow">1 · Understand</div>
-    <h2>Key concepts</h2>
-    <div id="corePic"></div>
-    <p class="lead" id="fLead"></p>
-    <div id="fKc"></div>
-    <details class="kfull"><summary data-tx="fAll">The four forces and the key terms in full</summary><div>
-    <div class="four" id="fourC"></div>
-    <div class="defs deep" id="defs"></div></div></details>
+  <section class="card cx-kcs" id="concepts" data-step="understand">
+    <h2 data-tx="kcH">Key concepts</h2>
+    <p class="kladder" data-tx="kcL">EASA 081 Principles of Flight. Each card sets the model up and points at the thing it names.</p>
+    <div class="kcgrid" id="kcGrid"></div>
   </section>
 
-  <section class="card" id="theory" data-step="understand">
-    <div class="eyebrow">1 · Understand</div>
-    <h2>The theory, step by step</h2>
-    <p class="lead">In the order of the EASA 081 syllabus. Each step with its key fact; open “Explain” for the explanation in plain words.</p>
-    <ol class="th-list" id="thList"></ol>
-  </section>
-
-  <section class="card" id="course" data-step="explore">
-    <div class="eyebrow">2 · Explore</div>
-    <h2>Step by step</h2>
-    <p class="lead" id="acLead"></p>
-    <div class="ac">
-      <div class="xvp ac-vp" id="acVp">
-        <div class="vbar"><div class="vtabs" id="acTabs" role="tablist" aria-label="Chapters"></div><div class="vtools" id="acTools"></div></div>
-        <div class="ac-body">
-          <div class="ac-stage"><div class="vcv"><canvas id="acCv"></canvas><div class="vchip" id="acChip" aria-live="polite"></div></div><div class="ac-tr" id="acTr"></div></div>
-          <div class="ac-side"><div class="ac-list" id="acList"></div><div class="ac-cap" id="acCap" aria-live="polite"></div></div>
+  <section class="card cx-sec" id="model" data-step="explore">
+  <h2 data-tx="mH">The forces bench</h2>
+  <div class="cx-app" id="flapp">
+    <div class="cx-bar" role="toolbar" aria-label="Aircraft and conditions">
+      <label class="cx-f"><span data-tx="fCfg">Configuration</span><select id="flCfg"></select></label>
+      <div class="cx-f cx-sl"><span><b data-tx="fM">Mass</b><output id="flMo">64 t</output></span><input type="range" id="flM" min="45" max="78" step="0.5" value="64" aria-label="Mass"></div>
+      <div class="cx-f cx-sl"><span><b data-tx="fH">Altitude</b><output id="flHo">10 000 ft</output></span><input type="range" id="flH" min="0" max="39000" step="500" value="10000" aria-label="Altitude"></div>
+      <div class="cx-f cx-sl"><span><b data-tx="fV">Indicated airspeed</b><output id="flVo">250 kt</output></span><input type="range" id="flV" min="120" max="340" step="1" value="250" aria-label="Indicated airspeed"></div>
+      <div class="cx-prov model" id="flprov" role="status"></div>
+    </div>
+    <div class="cx-main">
+      <nav class="cx-tree" id="fltree" aria-label="Views"></nav>
+      <div class="cx-vpw">
+        <div class="cx-vp" id="flvp">
+          <canvas id="flcv" role="img" aria-label="The aircraft and its forces, drawn to scale"></canvas>
+          <label class="cx-aq" id="flaq"><b>IAS</b><input type="range" id="flV2" min="120" max="340" step="1" value="250" aria-label="Indicated airspeed (on the picture)"><output id="flV2o">250 kt</output></label>
         </div>
+        <div class="cx-coef fl" id="flcoef"></div>
       </div>
-      <p class="xsee" id="acSee"></p>
+      <aside class="cx-prop" id="flprop" aria-label="About this view"></aside>
     </div>
+  </div>
   </section>
 
-  <section class="card" id="model" data-step="explore">
-    <div class="eyebrow">2 · Explore</div>
-    <h2>Forces in flight lab</h2>
-    <p class="lead" id="mLead"></p>
-    <div class="xapp">
-      <div class="xvp" id="fmVp" data-lab-model>
-        <div class="vbar"><div class="vtabs" id="ph" role="tablist" aria-label="Phase of flight"></div></div>
-        <div class="vcv"><canvas id="fmCv" aria-label="Aircraft with lift, weight, thrust and drag drawn to scale; in a turn, the view from behind and the turn circle from above"></canvas><div class="vchip" id="fmOv" aria-live="polite"></div></div>
-        <div class="vleg" id="cM"></div>
-      </div>
-      <p class="xsee" id="mSee"></p>
-      <details class="xpanel" id="xpanel" open aria-label="Controls">
-        <summary class="xsum"><span>Controls</span><span class="xsv" id="xsv"></span></summary>
-        <div class="tbox" id="tbox" hidden></div>
-        <details class="xsec" open><summary>Conditions</summary>
-          <div class="grp">You set</div><div id="mode"></div>
-          <div id="ctl" style="margin-top:8px"></div>
-          <p class="warnline" id="warn"></p>
-        </details>
-        <details class="xsec" open><summary>Show</summary>
-          <div class="xtogs"><button class="xtog on" id="mag" type="button" aria-pressed="true">Thrust and drag ×4</button></div>
-          <p class="hint">Thrust and drag are small next to lift and weight, so they are drawn longer.</p>
-        </details>
-        <details class="xsec presec" open><summary>Scenarios</summary><div class="pre" id="pre"></div></details>
-        <details class="xsec"><summary>Advanced</summary><div id="ctl2"></div></details>
-      </details>
-      <div class="xcard"><h3>Key numbers</h3><div class="kpis" id="fK"></div></div>
-      <div class="fbench">
-        <div class="xcard"><h3>Drag and power</h3><div class="view"><canvas id="fdCv" aria-label="Drag curve (parasite, induced and total drag) or power curve against airspeed, with the minimum drag speed, Vx and Vy"></canvas><div class="ovr" id="dcMode"><button class="vbtn on" data-m="d" type="button">Drag</button><button class="vbtn" data-m="p" type="button">Power</button></div></div>
-          <p class="cap" id="cD"></p></div>
-        <div class="xcard"><h3>Forces</h3><div class="ro" id="fR"></div></div>
-      </div>
-      <div class="xcard"><h3>Flight path over the ground</h3><div class="view"><canvas id="fpCv" aria-label="Flight path over the ground: height against distance, with and without wind"></canvas></div>
-        <p class="cap" id="cP"></p></div>
-      <div class="tryblk" id="try" data-step="try">
-        <h3>Try it</h3>
-        <p class="note" id="tryLead"></p>
-        <ol class="tasks" id="tasks"></ol>
-      </div>
-    </div>
-    <div class="maid" id="maV"><div class="eyebrow"></div><h3></h3><p></p></div>
-  </section>
-
-  <section class="card" id="debrief" data-step="debrief">
-    <div class="eyebrow">3 · Key points</div>
-    <h2>Key points</h2>
-    <div class="cols why" id="dbC"></div>
-    <div class="maid" id="maR"><div class="eyebrow"></div><h3></h3><p></p></div>
-    <h3 id="takeH">Pilot takeaways</h3>
-    <ul class="take" id="take"></ul>
-    <div class="deepbox deep" id="dbE"></div>
-  </section>
-
-  <section class="card" id="quiz" data-step="check">
-    <div class="eyebrow">3 · Test yourself</div>
-    <h2>Test yourself</h2>
+  <section class="card cx-quiz" id="quiz" data-step="check">
+    <div class="eyebrow">Test yourself</div>
+    <h2 data-tx="qzH">Test yourself</h2>
     <div id="qbox"></div>
   </section>
-  <p class="foot" id="foot"></p>
+
+  <section class="card cx-about" id="about">
+    <h2 data-tx="abH">Model and limitations</h2>
+    <p class="foot" data-tx="foot">Teaching model of an A320-class jet (S 122.6 m², CD0 0.024, k 0.043, CLmax 1.45 clean; 2 × 120 kN, ISA). IAS is treated as EAS. Not AFM, FCOM or performance data.</p>
+  </section>
 </div>
-<script src="lab.js?v=90"></script>
-<script src="chartnote.js?v=3"></script>
+<script src="lab.js?v=91"></script>
 <script src="concepts.js?v=15"></script>
-<script src="forces.js?v=15"></script>
-<script src="course.js?v=3"></script>
-<script src="atpllab.js?v=90"></script>
-<script src="three.min.js?v=128"></script>
-<script src="simac3d.js?v=3"></script>
-<script src="aero3d.js?v=5"></script>
-<script src="aerokit.js?v=6"></script>
-<script src="aero-mech.js?v=11"></script>
-<script>AEROKIT.build("forces");LAB.add({},{"Step by step":"Steg for steg","In the order of the EASA 081 syllabus. Each step with its key fact; open “Explain” for the explanation in plain words.":"I rekkefølgen til EASA 081-pensumet. Hvert steg med det viktigste faktumet; åpne «Forklar» for forklaringen med enkle ord."});</script>
-<script src="corepic.js?v=14"></script>
-<script src="pic-forces.js?v=2"></script>
-<script src="aerodepth.js?v=1"></script>
-<script src="depthkit.js?v=2"></script>
+<script src="fl-app.js?v=9"></script>
 </body>
 </html>
