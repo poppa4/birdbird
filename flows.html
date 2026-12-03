@@ -49,6 +49,16 @@
 .qun{margin:0;font-size:12.5px;color:#9A6A00}
 .qadv summary{cursor:pointer;font-size:13px;font-weight:600}.qadv p{font-size:12.5px;color:var(--ink-2,#555);margin:6px 0}
 .qfin{width:100%}
+.qli .qsubs{grid-column:3/6;display:flex;flex-direction:column;gap:3px;padding-left:2px}
+.qli .qsr{display:flex;align-items:center;gap:4px}.qli .qsr::before{content:"–";color:#9AA5B1}
+.qli .qsub{flex:1;min-width:0;font:500 13px var(--f-body,inherit);border:1px solid transparent;border-radius:6px;padding:4px 6px;background:transparent;color:var(--ink)}.qli .qsub:focus{border-color:var(--ink);outline:none;background:#fff}
+.qli .qadd{display:inline-block;opacity:0;pointer-events:none;align-self:flex-start;border:0;background:none;color:var(--ink-2,#555);font:600 12px var(--f-body,inherit);cursor:pointer;padding:2px 4px}
+.qli:focus-within .qadd,.qli:hover .qadd{opacity:1;pointer-events:auto}@media (hover:none){.qli .qadd{opacity:1;pointer-events:auto}}
+.qput{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2,#555)}
+.qput button{font:600 12.5px var(--f-body,inherit);padding:5px 10px;border:1px solid var(--rule,#d8dde2);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.qput button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.qput .qi{background:#D63B3B;color:#fff;font:800 10.5px var(--f-mono,monospace);padding:1px 5px;border-radius:3px}
+.qkeys{font-size:12px!important;line-height:1.5}
 .fqdbar .qc{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#D98E12;color:#fff;font:800 11px var(--f-mono,monospace);margin-left:6px;padding:0 4px}
 .fqdtour{position:absolute;inset:0;z-index:9;background:rgba(8,11,14,.72);display:grid;place-items:center;padding:16px}
 .fqdtour .qtc{background:#fff;color:var(--ink);border-radius:14px;max-width:420px;padding:18px 20px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -104,7 +114,10 @@
 #cv .bdg.nw{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{transform:scale(0)}}
 #cv .bdg.nw{transform-box:fill-box;transform-origin:center}
 #cv .grow{stroke-dasharray:1200;stroke-dashoffset:1200;animation:grow .7s ease-out forwards}@keyframes grow{to{stroke-dashoffset:0}}
-#cv .note{cursor:pointer;touch-action:none}#cv .nt{font:600 12px var(--f-body,sans-serif);fill:#3B3000;pointer-events:none}
+#cv .note{cursor:pointer;touch-action:none}#cv .note.inop .ni{font:800 12px var(--f-mono,monospace);fill:#fff;letter-spacing:.06em;pointer-events:none}#cv .note.inop .nt2{font:700 11px var(--f-body,sans-serif);fill:#fff;pointer-events:none}
+#cv .qbend{cursor:grab;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}#cv.qpan{cursor:grab}
+.fsub{display:block;margin-top:2px}.fsub i{display:block;font-style:normal;font-size:12.5px;color:var(--ink-2,#555);padding-left:12px;position:relative}.fsub i::before{content:"–";position:absolute;left:0}
+.fnow .fsub i{color:inherit;opacity:.8}#cv .nt{font:600 12px var(--f-body,sans-serif);fill:#3B3000;pointer-events:none}
 #cv .rip{fill:none;stroke-width:4;animation:rip 1s ease-out forwards;pointer-events:none}#cv .rip.ok{stroke:#3CCB7F}#cv .rip.bad{stroke:#FF5A5A}#cv .rip.hint{stroke:#4FA3FF;stroke-width:5}
 @keyframes rip{from{r:8;opacity:1}to{r:60;opacity:0}}
 #ov.chk .bdg{opacity:.9}
@@ -466,7 +479,7 @@ body.fh-home .fh-steps,body.fh-home .snav,body.fh-home #app,body.fh-home #how{di
 
 <script src="lab.js?v=78"></script>
 <script src="flowsac.js?v=30"></script>
-<script src="flowscore.js?v=27"></script>
+<script src="flowscore.js?v=28"></script>
 <script src="flowpdf.js?v=20"></script>
 <script>
 LAB.add({},{
@@ -491,7 +504,7 @@ LAB.add({},{
 LAB.start('flows');
 </script>
 <script src="flowwhy.js?v=1"></script>
-<script src="flows.js?v=73"></script>
+<script src="flows.js?v=75"></script>
 <script src="flowhome.js?v=1"></script>
 <script src="flowlib.js?v=6"></script>
 <script src="reqplane.js?v=4"></script>

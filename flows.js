@@ -92,14 +92,14 @@ async function pdfPage(file) { const lib = await import('./vendor/pdfjs/pdf.min.
 /* ---------- drawing the flow ---------- */
 const col = r => (cur.style.col && cur.style.col[r]) || F.COLORS[cur.roles.indexOf(r)] || '#3CCB7F';
 const NS = 'http://www.w3.org/2000/svg';
-function pathD(a, b) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy) || 1, k = Math.min(40, L0 * 0.12);
+function pathD(a, b) { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy) || 1, k = Math.min(40, L0 * 0.12) * (b.bend == null ? 1 : b.bend);
   const cx = mx - dy / L0 * k, cy = my + dx / L0 * k, r = 15 * cur.style.ls, ta = r / L0, tb = 1 - (r + 4) / L0;
   const q = t => [(1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cx + t * t * b.x, (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cy + t * t * b.y];
   const p0 = q(Math.min(.45, ta)), p1 = q(Math.max(.55, tb)); return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`; }
 /* draw(o): o.upto = number of steps shown (watch), o.only = set of step ids shown (practise), o.hideAll, o.lines = draw the lines even in view mode */
 /* the cockpit stays clean until you ask for the flow: no numbers or path in 'view' until Play, Practise, a tapped step or See the whole flow */
 let SHOWALL = false;
-function draw(o) { o = o || {}; marksDraw(); const g = $('ov'); if (!cur) { g.innerHTML = ''; return; } if (mode === 'view' && !SHOWALL && !sel && !o.lines) { g.innerHTML = ''; return; } const ls = cur.style.ls, lw = cur.style.lw, out = [];
+function draw(o) { o = o || {}; marksDraw(); if (QD.on) setTimeout(qdBends, 0); const g = $('ov'); if (!cur) { g.innerHTML = ''; return; } if (mode === 'view' && !SHOWALL && !sel && !o.lines) { g.innerHTML = ''; return; } const ls = cur.style.ls, lw = cur.style.lw, out = [];
   const shown = cur.steps.filter((s, i) => (o.upto == null || i < o.upto) && (!o.only || o.only.has(s.id)) && !hidden[s.r] && F.placed(s) && (!o.role || s.r === o.role));
   out.push('<defs>' + cur.roles.map(r => `<marker id="ah-${r}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="${3.2}" markerHeight="${3.2}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col(r)}"/></marker>`).join('') + '</defs>');
   if (!o.hideAll) {
@@ -111,7 +111,9 @@ function draw(o) { o = o || {}; marksDraw(); const g = $('ov'); if (!cur) { g.in
         (call ? `<rect x="${-R}" y="${-R}" width="${2 * R}" height="${2 * R}" rx="4" fill="${c}" stroke="#0B0F12" stroke-width="2.5"/>` : `<circle r="${R}" fill="${c}" stroke="#0B0F12" stroke-width="2.5"/>`) +
         `<text y="${5.5 * ls}" text-anchor="middle" class="bn" style="font-size:${(b.length > 2 ? 11 : 15) * ls}px">${esc(call ? '☑' : b)}</text>` +
         (cur.style.lab && s.t ? `<text x="${R + 6}" y="${4 * ls}" class="bl" style="font-size:${13 * ls}px">${esc(s.t.slice(0, 40))}</text>` : '') + '</g>'); }); }
-  if (mode === 'build' || o.notes) cur.notes.forEach(n => { const t = String(n.t || '').split('\n')[0].slice(0, 28) || '…';
+  if (mode === 'build' || o.notes || cur.notes.some(n => n.k === 'inop')) cur.notes.forEach(n => { const t = String(n.t || '').split('\n')[0].slice(0, 28) || '…';
+    if (n.k === 'inop') { const tt = String(n.t || '').split('\n')[0].slice(0, 22), w = Math.max(54, tt.length * 6.6 + 52); out.push(`<g class="note inop" data-n="${n.id}" transform="translate(${n.x} ${n.y})"><rect x="0" y="0" width="${w}" height="26" rx="3" fill="#D63B3B" stroke="#fff" stroke-width="1.5"/><text x="8" y="17.5" class="ni">INOP</text>${tt ? `<text x="46" y="17.5" class="nt2">${esc(tt)}</text>` : ''}</g>`); return; }
+    if (mode !== 'build' && !o.notes) return;
     out.push(`<g class="note" data-n="${n.id}" transform="translate(${n.x} ${n.y})"><rect x="0" y="0" width="${Math.max(70, t.length * 7.2 + 18)}" height="30" rx="3" fill="#FFE27A" stroke="#C9A400"/><text x="9" y="20" class="nt">${esc(t)}</text></g>`); });
   g.innerHTML = out.join(''); }
 function ripple(x, y, ok, keep) { const g = $('fx'), c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 10); c.setAttribute('class', 'rip ' + (ok === true ? 'ok' : ok === false ? 'bad' : 'hint')); g.appendChild(c); setTimeout(() => c.remove(), keep || 1100); }
@@ -214,11 +216,18 @@ async function qdStart() { if (!cur) return; stopAll();
     const f = F.newFlow(acv, { roles: cur.rs || 'pfpm', name: nm.slice(0, 80) }); if (cur.phase) f.phase = cur.phase; if (cur.img) f.img = cur.img;
     FL.unshift(f); save(); mode = 'build'; await open(f); }
   QD.on = true; if (!role || !cur.roles.includes(role)) role = cur.roles[0]; setMode('build'); QD.on = true; $('cv').classList.add('qd'); qdBar(); panel(); toStage(); qdTour();
-  msg(L({ en: 'Tap the controls in the order you do them, or draw one line across them. Then write the names in the list. Q switches PF/PM.', no: 'Trykk på bryterne i den rekkefølgen du gjør dem, eller tegn én linje over dem. Skriv så navnene i listen. Q bytter PF/PM.' })); }
+  msg(L({ en: 'Tap the controls in the order you do them, or draw one line across them. Then write the names in the list.' + (matchMedia('(hover:hover)').matches ? ' Q switches PF/PM.' : ''), no: 'Trykk på bryterne i den rekkefølgen du gjør dem, eller tegn én linje over dem. Skriv så navnene i listen.' + (matchMedia('(hover:hover)').matches ? ' Q bytter PF/PM.' : '') })); }
 document.addEventListener('keydown', e => { if (!QD.on) return; const typing = /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''));
   if (!typing && (e.key === 'q' || e.key === 'Q') && cur && cur.roles.length > 1) { const i = cur.roles.indexOf(role); role = cur.roles[(i + 1) % cur.roles.length]; qdBar(); panel(); e.preventDefault(); }
   else if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z') && !typing) { e.preventDefault(); undo(); qdBar(); qdPop(); }
-  else if (e.key === 'Escape' && !typing) { qdPop(); } });
+  else if (e.key === 'Escape' && !typing) { qdPop(); QD.place = null; }
+  else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey) { const k = e.key;
+    if (k === '+' || k === '=') { e.preventDefault(); setZoom(zoom * 1.3); } else if (k === '-') { e.preventDefault(); setZoom(zoom / 1.3); } else if (k === '0') { e.preventDefault(); fit(); }
+    else if (k === 'i' || k === 'I') { QD.place = 'inop'; panel(); msg(L({ en: 'Tap where the INOP sticker goes.', no: 'Trykk der INOP-merket skal stå.' })); }
+    else if (k === 't' || k === 'T') { QD.place = 'note'; panel(); msg(L({ en: 'Tap where the note goes.', no: 'Trykk der notatet skal stå.' })); }
+    else if ((k === 'Delete' || k === 'Backspace') && QD.hiId) { const s = cur.steps.find(x => x.id === QD.hiId); if (s) { e.preventDefault(); cur.steps = cur.steps.filter(x => x !== s); save(); qdHi(); qdPop(); draw(); panel(); qdBar(); } }
+    else if (k === ' ') { e.preventDefault(); QD.space = true; $('cv').classList.add('qpan'); } } });
+document.addEventListener('keyup', e => { if (e.key === ' ' && QD.space) { QD.space = false; const c = $('cv'); if (c) c.classList.remove('qpan'); } });
 function qdSet() { qdPop(); let d = $('dqset'); if (!d) { d = document.createElement('dialog'); d.className = 'fd'; d.id = 'dqset'; document.body.appendChild(d); }
   const ph = F.PHASES.map(p => `<option value="${p[0]}"${cur.phase === p[0] ? ' selected' : ''}>${esc(LAB.lang === 'no' ? p[2] : p[1])}</option>`).join('');
   d.innerHTML = `<form method="dialog"><h3>${esc(L({ en: 'Flow settings', no: 'Innstillinger for flowen' }))}</h3>
@@ -235,24 +244,37 @@ function qdPanel(p) { const S = cur.steps, un = qdUnnamed().length, ph = cur.pha
   const row = (s, i) => { const b = s.k === 'event' ? '⚑' : s.k === 'call' ? '📋' : esc(F.badge(cur, s));
     return `<li class="qli" data-qs="${s.id}" style="--c:${col(s.r)}"><span class="qh2" title="${esc(L({ en: 'Drag to move', no: 'Dra for å flytte' }))}">⋮⋮</span><span class="qbd">${b}</span>`
       + `<input class="qtx" value="${esc(s.t || '')}" maxlength="120" spellcheck="false" autocomplete="off" placeholder="${esc(s.k === 'act' ? L({ en: 'Control – action, e.g. BEACON – ON', no: 'Bryter – handling, f.eks. BEACON – ON' }) : L({ en: 'Text', no: 'Tekst' }))}" aria-label="${esc(L({ en: 'Step', no: 'Steg' }))} ${i + 1}">`
-      + `<span class="qrl">${esc(s.r)}</span><button type="button" class="qdel" data-qa="del" aria-label="${esc(L({ en: 'Delete step', no: 'Slett steg' }))}">✕</button></li>`; };
+      + `<span class="qrl">${esc(s.r)}</span><button type="button" class="qdel" data-qa="del" aria-label="${esc(L({ en: 'Delete step', no: 'Slett steg' }))}">✕</button>`
+      + `<div class="qsubs">${(s.sub || []).map((x, j) => `<div class="qsr"><input class="qsub" data-j="${j}" value="${esc(x)}" maxlength="80" spellcheck="false" placeholder="${esc(L({ en: 'Detail', no: 'Detalj' }))}"><button type="button" class="qdel" data-qa="subdel" data-j="${j}" aria-label="${esc(L({ en: 'Delete detail', no: 'Slett detalj' }))}">✕</button></div>`).join('')}`
+      + `<button type="button" class="qadd" data-qa="sub">+ ${esc(L({ en: 'detail', no: 'detalj' }))}</button></div></li>`; };
   p.innerHTML = `<div class="qpn"><div class="qph"><button type="button" class="qnm" data-qa="set"><b>${esc(cur.name)}</b><span>${esc(ph ? (LAB.lang === 'no' ? ph[2] : ph[1]) : L({ en: 'No phase set', no: 'Ingen fase valgt' }))} · ${esc(cur.roles.join(' / '))}</span><i>⚙</i></button></div>
     ${S.length ? `<ol class="qlst">${S.map(row).join('')}</ol>` : `<div class="qempty"><b>${esc(L({ en: 'No steps yet', no: 'Ingen steg ennå' }))}</b><span>${esc(L({ en: 'Tap the first control on the cockpit.', no: 'Trykk på den første bryteren på cockpiten.' }))}</span></div>`}
     ${un ? `<p class="qun">${esc(L({ en: `${un} step${un === 1 ? '' : 's'} without a name: write them in the list, or press ✎ Write names.`, no: `${un} steg uten navn: skriv dem i listen, eller trykk ✎ Skriv navn.` }))}</p>` : ''}
-    <details class="qadv"><summary>${esc(L({ en: 'More: checklist calls, notes, SOP text, manual, line style', no: 'Mer: sjekklisteoppkall, notater, SOP-tekst, manual, linjestil' }))}</summary>
+    <div class="qput"><span>${esc(L({ en: 'On the panel:', no: 'På panelet:' }))}</span><button type="button" data-qa="inop" aria-pressed="${QD.place === 'inop'}"><b class="qi">INOP</b> ${esc(L({ en: 'sticker', no: 'merke' }))}</button><button type="button" data-qa="note" aria-pressed="${QD.place === 'note'}">📝 ${esc(L({ en: 'Note', no: 'Notat' }))}</button></div>
+    <details class="qadv"><summary>${esc(L({ en: 'More: checklist calls, SOP text, manual, line style, shortcuts', no: 'Mer: sjekklisteoppkall, SOP-tekst, manual, linjestil, hurtigtaster' }))}</summary>
+      <p class="qkeys">${esc(L({ en: 'Shortcuts: Q PF/PM · Ctrl/⌘Z undo · + − zoom · 0 whole cockpit · Space + drag to move · I INOP · T note · Delete removes the ringed step. Drag the dot in the middle of a line to curve it; double-tap the dot to straighten it.', no: 'Hurtigtaster: Q PF/PM · Ctrl/⌘Z angre · + − zoom · 0 hele cockpiten · Mellomrom + dra for å flytte · I INOP · T notat · Delete sletter steget med ring. Dra i prikken midt på en linje for å bøye den; dobbelttrykk på prikken for å rette den ut.' }))}</p>
       <p>${esc(L({ en: 'These are in the full editor. Your steps stay as they are.', no: 'Disse ligger i full redigering. Stegene dine blir som de er.' }))}</p><button type="button" class="btn sm" data-qa="full">${esc(L({ en: 'Open the full editor', no: 'Åpne full redigering' }))}</button></details>
     <button type="button" class="btn pri qfin" data-qa="done">✓ ${esc(L({ en: 'Done: save the flow', no: 'Ferdig: lagre flowen' }))}</button></div>`; }
 function qdPanelWire() { const p = $('fpanel');
   p.addEventListener('click', e => { if (!QD.on) return; const b = e.target.closest('[data-qa]'), li = e.target.closest('li.qli'); if (!b && !li) return; e.stopPropagation();
     if (b) { const a = b.dataset.qa;
       if (a === 'set') return qdSet(); if (a === 'done') return qdDone(); if (a === 'full') { qdStop(); setMode('build'); msg(L({ en: 'Full editor: every setting for the flow and each step.', no: 'Full redigering: alle innstillinger for flowen og hvert steg.' })); return; }
-      if (a === 'del' && li) { const s = cur.steps.find(x => x.id === li.dataset.qs); if (!s) return; cur.steps = cur.steps.filter(x => x !== s); save(); draw(); panel(); qdBar(); qdHi(); return; } }
+      if (a === 'del' && li) { const s = cur.steps.find(x => x.id === li.dataset.qs); if (!s) return; cur.steps = cur.steps.filter(x => x !== s); save(); draw(); panel(); qdBar(); qdHi(); return; }
+      if (a === 'inop' || a === 'note') { QD.place = QD.place === a ? null : a; panel(); msg(QD.place ? L(a === 'inop' ? { en: 'Tap where the INOP sticker goes.', no: 'Trykk der INOP-merket skal stå.' } : { en: 'Tap where the note goes.', no: 'Trykk der notatet skal stå.' }) : ''); return; }
+      if ((a === 'sub' || a === 'subdel') && li) { const s = cur.steps.find(x => x.id === li.dataset.qs); if (!s) return;
+        if (a === 'sub') { s.sub = (s.sub || []).concat(['']).slice(0, 8); panel(); const ins = $('fpanel').querySelectorAll(`li.qli[data-qs="${s.id}"] .qsub`); if (ins.length) ins[ins.length - 1].focus(); return; }
+        s.sub.splice(+b.dataset.j, 1); if (!s.sub.length) delete s.sub; save(); draw(); panel(); return; } }
     if (li && !e.target.closest('input')) { const s = cur.steps.find(x => x.id === li.dataset.qs); if (s) { qdHi(s); role = s.r; qdBar(); } } }, true);
   p.addEventListener('focusin', e => { if (!QD.on) return; const li = e.target.closest('li.qli'); if (!li) return; const s = cur.steps.find(x => x.id === li.dataset.qs); if (s) qdHi(s); });
+  p.addEventListener('input', e => { if (!QD.on || !e.target.classList.contains('qsub')) return; e.stopPropagation(); const li = e.target.closest('li.qli'), s = cur.steps.find(x => x.id === li.dataset.qs); if (!s || !s.sub) return; s.sub[+e.target.dataset.j] = e.target.value.slice(0, 80); save(); }, true);
+  p.addEventListener('focusout', e => { if (!QD.on || !e.target.classList.contains('qsub') || e.target.value.trim()) return; const li = e.target.closest('li.qli'), s = li && cur.steps.find(x => x.id === li.dataset.qs); if (!s || !s.sub) return;
+    const inp = e.target; setTimeout(() => { if (!inp.isConnected || inp.value.trim() || document.activeElement === inp) return; const j = [...li.querySelectorAll('.qsub')].indexOf(inp); if (j < 0 || !s.sub) return;
+      s.sub.splice(j, 1); if (!s.sub.length) delete s.sub; save(); inp.closest('.qsr').remove(); li.querySelectorAll('.qsub').forEach((x, k) => { x.dataset.j = k; x.nextElementSibling.dataset.j = k; }); }, 250); });
   p.addEventListener('input', e => { if (!QD.on || !e.target.classList.contains('qtx')) return; e.stopPropagation(); const li = e.target.closest('li.qli'), s = cur.steps.find(x => x.id === li.dataset.qs); if (!s) return;
     s.t = e.target.value.slice(0, 120); save(); draw(); clearTimeout(qdPanelWire.t); qdPanelWire.t = setTimeout(() => { if (QD.on) qdBar(); }, 300); }, true);
   p.addEventListener('change', e => { if (QD.on && e.target.classList.contains('qtx')) { e.stopPropagation(); const li = e.target.closest('li.qli'), s = cur.steps.find(x => x.id === li.dataset.qs), tg = s && s.tg && ac && A.byId(ac, s.tg), v = e.target.value.trim();
     if (v && tg && !qdAuto()) { const a = qdNorm(qdBase(s)), b2 = qdNorm(tg.name); msg(a && (a === b2 || a.includes(b2)) ? L({ en: `✓ Right: NORDAP calls it ${tg.name}.`, no: `✓ Riktig: NORDAP kaller den ${tg.name}.` }) : L({ en: `Saved as you wrote it. Check: NORDAP calls this control ${tg.name}.`, no: `Lagret slik du skrev. Sjekk: NORDAP kaller denne bryteren ${tg.name}.` })); } } }, true);
+  p.addEventListener('keydown', e => { if (QD.on && e.target.classList.contains('qsub') && e.key === 'Enter') { e.preventDefault(); const li = e.target.closest('li.qli'), a = li.querySelector('.qadd'); if (e.target.value.trim()) a.click(); else e.target.blur(); } }, true);
   p.addEventListener('keydown', e => { if (!QD.on || !e.target.classList.contains('qtx') || e.key !== 'Enter') return; e.preventDefault(); e.target.dispatchEvent(new Event('change', { bubbles: true }));
     const all = [...p.querySelectorAll('.qtx')], i = all.indexOf(e.target), n = all[i + (e.shiftKey ? -1 : 1)]; if (n) n.focus(); else e.target.blur(); }, true);
   /* drag ⋮⋮ to reorder */
@@ -273,10 +295,16 @@ function qdTour() { try { if (localStorage.getItem('bb-flows-qdtour')) return; }
     <li><b>${esc(L({ en: 'Press Done', no: 'Trykk Ferdig' }))}</b> ${esc(L({ en: 'and play it, practise it, do it from memory.', no: 'og spill den av, øv på den, gjør den fra hukommelsen.' }))}</li></ol>
     <button type="button" class="btn pri">${esc(L({ en: 'Start', no: 'Start' }))}</button></div>`;
   d.querySelector('button').onclick = () => { try { localStorage.setItem('bb-flows-qdtour', '1'); } catch (x) {} d.remove(); }; w.appendChild(d); }
-function qdStop() { QD.on = false; QD.stroke = null; QD.pend = []; const c = $('cv'); if (c) c.classList.remove('qd'); const g = $('qdfx'); if (g) g.remove(); qdHi(); qdBar(); const t = $('fqdtour'); if (t) t.remove(); }
-function qdDone() { const n = cur ? cur.steps.length : 0; qdStop(); setMode('view'); msg(n ? L({ en: `Saved: ${n} steps. Press Play flow to watch it, then Practise.`, no: `Lagret: ${n} steg. Trykk Play flow for å se den, og så Øv.` }) : ''); }
-function qdHi(s) { let c = $('qdhi'); if (!s) { if (c) c.remove(); return; } if (!c) { c = document.createElementNS(NS, 'circle'); c.id = 'qdhi'; c.setAttribute('class', 'qdhi'); $('fx').appendChild(c); }
+function qdStop() { QD.on = false; QD.stroke = null; QD.pend = []; const c = $('cv'); if (c) c.classList.remove('qd', 'qpan'); const g = $('qdfx'); if (g) g.remove(); const gb = $('qdbend'); if (gb) gb.remove(); QD.place = null; qdHi(); qdBar(); const t = $('fqdtour'); if (t) t.remove(); }
+function qdDone() { const n = cur ? cur.steps.length : 0; if (cur) { cur.steps.forEach(x => { if (x.sub) { x.sub = x.sub.filter(t => String(t).trim()); if (!x.sub.length) delete x.sub; } }); save(); } qdStop(); setMode('view'); msg(n ? L({ en: `Saved: ${n} steps. Press Play flow to watch it, then Practise.`, no: `Lagret: ${n} steg. Trykk Play flow for å se den, og så Øv.` }) : ''); }
+function qdHi(s) { QD.hiId = s ? s.id : null; let c = $('qdhi'); if (!s) { if (c) c.remove(); return; } if (!c) { c = document.createElementNS(NS, 'circle'); c.id = 'qdhi'; c.setAttribute('class', 'qdhi'); $('fx').appendChild(c); }
   const r = 24 * ((cur && cur.style && cur.style.ls) || 1); c.setAttribute('cx', s.x); c.setAttribute('cy', s.y); c.setAttribute('r', r); c.setAttribute('stroke', col(s.r)); }
+function qdPrev(s) { const R = cur.steps.filter(x => x.r === s.r && x.k === 'act' && F.placed(x)), i = R.indexOf(s); return i > 0 ? R[i - 1] : null; }
+function qdBends() { let g = $('qdbend'); if (!QD.on || !cur) { if (g) g.remove(); return; } if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'qdbend'; $('fx').appendChild(g); }
+  const r = 5.5 * ((cur.style && cur.style.ls) || 1); g.innerHTML = cur.steps.filter(s => s.k === 'act' && F.placed(s)).map(s => { const a = qdPrev(s); if (!a) return '';
+    const mx = (a.x + s.x) / 2, my = (a.y + s.y) / 2, dx = s.x - a.x, dy = s.y - a.y, L0 = Math.hypot(dx, dy) || 1, k = Math.min(40, L0 * 0.12) * (s.bend == null ? 1 : s.bend);
+    if (L0 < 40) return ''; const cx = mx - dy / L0 * k, cy = my + dx / L0 * k, x = .25 * a.x + .5 * cx + .25 * s.x, y = .25 * a.y + .5 * cy + .25 * s.y;
+    return `<circle class="qbend" data-b="${s.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="#fff" stroke="${col(s.r)}" stroke-width="2"><title>${esc(L({ en: 'Drag to curve the line; double-tap to straighten', no: 'Dra for å bøye linjen; dobbelttrykk for å rette den ut' }))}</title></circle>`; }).join(''); }
 function qdFx() { let g = $('qdfx'); if (!g) { g = document.createElementNS(NS, 'g'); g.id = 'qdfx'; $('fx').appendChild(g); } return g; }
 function qdPaint() { const g = qdFx(), S = QD.stroke; if (!S) { g.innerHTML = ''; qdTip(); return; } const c = col(role), lw = 4 / Math.max(.3, ($('cv').clientWidth / 1000) || 1);
   g.innerHTML = S.hits.map(t => `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.h}" rx="3" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="${lw * .5}"/>`).join('')
@@ -290,16 +318,26 @@ function qdAdd(t, p) { if (cur.ex) adoptExample(); let s;
   else s = F.addStep(cur, { r: role, t: '', x: p.x, y: p.y });
   return s; }
 function qdDown(e) { if (!QD.on || mode !== 'build' || !cur) return; QD.ptrs.add(e.pointerId); if (QD.ptrs.size > 1) { QD.stroke = null; qdPaint(); return; }
+  if (QD.space) { e.preventDefault(); e.stopPropagation(); const st = $('stage'); QD.pan = { id: e.pointerId, x: e.clientX, y: e.clientY, l: st.scrollLeft, t: st.scrollTop }; try { $('cv').setPointerCapture(e.pointerId); } catch (x) {} return; }
+  const hb = e.target.closest('.qbend'); if (hb) { e.preventDefault(); e.stopPropagation(); const s = cur.steps.find(x => x.id === hb.dataset.b); if (!s) return;
+    const now = Date.now(); if (QD.lastBend && QD.lastBend.id === s.id && now - QD.lastBend.t < 350) { s.bend = 0; save(); draw(); qdBends(); QD.lastBend = null; return; } QD.lastBend = { id: s.id, t: now };
+    QD.bend = { id: e.pointerId, s }; try { $('cv').setPointerCapture(e.pointerId); } catch (x) {} return; }
   if (e.target.closest('.bdg,.note')) return; e.preventDefault(); e.stopPropagation(); qdPop();
   const p = pt(e); QD.stroke = { id: e.pointerId, pts: [p], hits: [], hov: qdNear(p, true), moved: 0 }; try { $('cv').setPointerCapture(e.pointerId); } catch (x) {} qdPaint(); }
-function qdMove(e) { const S = QD.stroke; if (!S || S.id !== e.pointerId) return; e.preventDefault(); const p = pt(e), q = S.pts[S.pts.length - 1];
+function qdMove(e) { if (QD.pan && QD.pan.id === e.pointerId) { const st = $('stage'); st.scrollLeft = QD.pan.l - (e.clientX - QD.pan.x); st.scrollTop = QD.pan.t - (e.clientY - QD.pan.y); return; }
+  if (QD.bend && QD.bend.id === e.pointerId) { e.preventDefault(); const s = QD.bend.s, i = cur.steps.indexOf(s), a = qdPrev(s); if (!a) return; const p = pt(e), dx = s.x - a.x, dy = s.y - a.y, L0 = Math.hypot(dx, dy) || 1, k0 = Math.min(40, L0 * 0.12) || 1;
+    const off = ((p.x - (a.x + s.x) / 2) * (-dy / L0) + (p.y - (a.y + s.y) / 2) * (dx / L0)); s.bend = Math.max(-4, Math.min(4, Math.round(off * 2 / k0 * 100) / 100)); draw(); qdBends(); return; }
+  const S = QD.stroke; if (!S || S.id !== e.pointerId) return; e.preventDefault(); const p = pt(e), q = S.pts[S.pts.length - 1];
   S.moved += Math.hypot(p.x - q.x, p.y - q.y); S.pts.push(p);
   if (S.moved > tol() * .6) { if (!S.started) { S.started = 1; const t0 = qdNear(S.pts[0], false); if (t0) S.hits.push(t0); } const t = qdNear(p, false); if (t && (!S.hits.length || S.hits[S.hits.length - 1].id !== t.id)) { S.hits.push(t); if (navigator.vibrate) try { navigator.vibrate(5); } catch (x) {} } S.hov = t; }
   else S.hov = qdNear(p, true); qdPaint(); }
-function qdUp(e) { QD.ptrs.delete(e.pointerId); const S = QD.stroke; if (!S || S.id !== e.pointerId) return; QD.stroke = null; e.preventDefault(); PZ.at = Date.now();
+function qdUp(e) { QD.ptrs.delete(e.pointerId); if (QD.pan && QD.pan.id === e.pointerId) { QD.pan = null; return; } if (QD.bend && QD.bend.id === e.pointerId) { QD.bend = null; save(); PZ.at = Date.now(); return; }
+  const S = QD.stroke; if (!S || S.id !== e.pointerId) return; QD.stroke = null; e.preventDefault(); PZ.at = Date.now();
   let added = [];
   if (S.moved <= tol() * .6 || !S.hits.length) { const p = S.pts[0], k = $('cv').clientWidth / 1000;
     if (SZ.on && k < 0.62 && zoom < 1.5) { qdPaint(); const st = $('stage'), r = st.getBoundingClientRect(); setZoom(2.4, e.clientX - r.left, e.clientY - r.top); msg(L({ en: 'Zoomed in. Tap the control again to place it. ⤢ shows the whole cockpit.', no: 'Zoomet inn. Trykk på bryteren igjen for å plassere den. ⤢ viser hele cockpiten.' })); qdZoomTip(e); return; }
+    if (QD.place) { const k = QD.place; QD.place = null; const n = Object.assign({ id: F.uid(), x: Math.round(p.x), y: Math.round(p.y), t: '' }, k === 'inop' ? { k: 'inop' } : {}); cur.notes.push(n); save(); draw(); panel(); qdPaint();
+      if (k === 'note') editNote(n); else { const v = prompt(L({ en: 'What is inoperative? (optional, e.g. PACK 1)', no: 'Hva er ute av drift? (valgfritt, f.eks. PACK 1)' }), ''); if (v) { n.t = v.trim().slice(0, 60); save(); draw(); } } return; }
     const t = qdNear(p, true);
     if (t) added.push(qdAdd(t)); else if (cur.ac === 'img' || (ac && ac.own)) added.push(qdAdd(null, p));
     else { qdPaint(); msg(L({ en: 'No control there: tap on a switch, knob or button.', no: 'Ingen bryter der: trykk på en bryter, et ratt eller en knapp.' })); return; } }
@@ -456,7 +494,7 @@ function panel(scroll) { modeHint(); stepSync(); const p = $('fpanel'); $('app')
       (R.length > 1 ? `<div class="fvr" role="group" aria-label="${esc(L({ en: 'Show', no: 'Vis' }))}"><button data-vr=""${all ? ' class="on"' : ''}>${L({ en: 'Both pilots', no: 'Begge pilotene' })}</button>${R.map(r => `<button data-vr="${r}" style="--c:${col(r)}"${!all && one[0] === r ? ' class="on"' : ''}><i></i>${r}</button>`).join('')}</div>` : '') +
       `<div class="frow"><button class="btn sm" id="vwatch">▶ ${L({ en: 'Play flow', no: 'Spill av flow' })}</button><button class="btn sm" id="vpart">👥 ${L({ en: 'With a partner', no: 'Med partner' })}</button><button class="btn sm" id="vprint">${L({ en: 'Print', no: 'Skriv ut' })}</button><button class="btn sm fqdv" id="vqd">✏ ${cur.ex || cur.tmp ? L({ en: 'Make your own', no: 'Lag din egen' }) : L({ en: 'Add steps', no: 'Legg til steg' })}</button></div>` +
       (cur.std ? `<details class="fvsrc"><summary>NORDAP · ${L({ en: 'not your operator’s SOP', no: 'ikke operatørens SOP' })}</summary>${L({ en: 'From: ', no: 'Fra: ' })}${esc(cur.stdSrc || '')}.</details>` : '') +
-      `<ol class="fsteps ro fvl">${S.map(s => `<li class="fs${sel === s.id ? ' on' : ''}" data-s="${s.id}" style="--c:${col(s.r)}"><span class="fbdg${s.k === 'call' ? ' call' : s.k === 'event' ? ' ev' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><span class="fx">${R.length > 1 ? `<b>${s.r}</b> ` : ''}${esc(s.t || '…')}</span></li>`).join('')}</ol>`;
+      `<ol class="fsteps ro fvl">${S.map(s => `<li class="fs${sel === s.id ? ' on' : ''}" data-s="${s.id}" style="--c:${col(s.r)}"><span class="fbdg${s.k === 'call' ? ' call' : s.k === 'event' ? ' ev' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><span class="fx">${R.length > 1 ? `<b>${s.r}</b> ` : ''}${esc(s.t || '…')}${s.sub ? `<span class="fsub">${s.sub.map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}</span></li>`).join('')}</ol>`;
     const go = d => { const o = fo[vi + d]; if (!o) return; $('fsel').value = o.value; $('fsel').dispatchEvent(new Event('change')); };
     $('vprev').onclick = () => go(-1); $('vnext').onclick = () => go(1);
     p.querySelectorAll('[data-vr]').forEach(b => b.onclick = () => { const r = b.dataset.vr; hidden = {}; if (r) R.forEach(x => { if (x !== r) hidden[x] = true; }); sel = null; draw(); panel(); });
@@ -467,7 +505,7 @@ function panel(scroll) { modeHint(); stepSync(); const p = $('fpanel'); $('app')
       `<label>${L({ en: 'Show', no: 'Vis' })} <select id="wrole"><option value="">${L({ en: 'All roles', no: 'Alle roller' })}</option>${cur.roles.map(r => `<option${W.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select></label>` +
       `<label>${L({ en: 'Speed', no: 'Fart' })} <select id="wsp">${[[2.6, L({ en: 'Slow', no: 'Sakte' })], [1.6, L({ en: 'Normal', no: 'Normal' })], [0.9, L({ en: 'Fast', no: 'Rask' })]].map(([v, n]) => `<option value="${v}"${W.dt == v ? ' selected' : ''}>${n}</option>`).join('')}</select></label>` +
       `<label><input type="checkbox" id="wspk"${W.speak ? ' checked' : ''}> ${L({ en: 'Read aloud', no: 'Les høyt' })}</label></div>` +
-      `<ol class="fsteps ro">${cur.steps.filter(s => !W.role || s.r === W.role).map((s, i) => `<li class="fs${W.cur === s.id ? ' on' : ''}" data-s="${s.id}" style="--c:${col(s.r)}"><span class="fbdg${s.k === 'call' ? ' call' : s.k === 'event' ? ' ev' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><span class="fx"><b>${s.r}</b> ${esc(s.t || '…')}${s.after ? ` <small>⏸ ${L({ en: 'waits for', no: 'venter på' })} ${esc(stepName(s.after))}</small>` : ''}</span></li>`).join('')}</ol>`;
+      `<ol class="fsteps ro">${cur.steps.filter(s => !W.role || s.r === W.role).map((s, i) => `<li class="fs${W.cur === s.id ? ' on' : ''}" data-s="${s.id}" style="--c:${col(s.r)}"><span class="fbdg${s.k === 'call' ? ' call' : s.k === 'event' ? ' ev' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><span class="fx"><b>${s.r}</b> ${esc(s.t || '…')}${s.sub ? `<span class="fsub">${s.sub.map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}${s.after ? ` <small>⏸ ${L({ en: 'waits for', no: 'venter på' })} ${esc(stepName(s.after))}</small>` : ''}</span></li>`).join('')}</ol>`;
   } else if (mode === 'together') {
     pq(); p.innerHTML = RM.code ? roomCard() + (P.live && P.i >= P.q.length ? pResult() : '') : roomForm();
   } else if (mode === 'practise') {
@@ -566,7 +604,7 @@ function wStep() { if (!W.on) return; const S = wList(); if (W.i >= S.length) { 
   if (F.placed(s)) follow(s);
   if (W.speak && window.speechSynthesis && s.t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s.t.replace(/–/g, ',')); u.lang = 'en-GB'; u.rate = 1.05; speechSynthesis.speak(u); } catch (e) {} }
   W.t = setTimeout(wStep, W.dt * 1000 * (s.k === 'call' ? 1.6 : 1)); }
-function now(s) { const n = $('fnow'); if (!s) { n.hidden = true; return; } n.hidden = false; n.style.setProperty('--c', col(s.r)); n.innerHTML = `<span class="fbdg${s.k === 'call' ? ' call' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><b>${esc(s.r)}</b> ${esc(s.t || '')}${s.n ? `<small>${esc(s.n)}</small>` : whyOf(s) ? `<small class="why">${esc(whyOf(s))}</small>` : ''}`; }
+function now(s) { const n = $('fnow'); if (!s) { n.hidden = true; return; } n.hidden = false; n.style.setProperty('--c', col(s.r)); n.innerHTML = `<span class="fbdg${s.k === 'call' ? ' call' : ''}">${s.k === 'event' ? '⚑' : esc(F.badge(cur, s))}</span><b>${esc(s.r)}</b> ${esc(s.t || '')}${s.sub ? `<span class="fsub">${s.sub.map(x => `<i>${esc(x)}</i>`).join('')}</span>` : ''}${s.n ? `<small>${esc(s.n)}</small>` : whyOf(s) ? `<small class="why">${esc(whyOf(s))}</small>` : ''}`; }
 function banner(h, t, c) { const b = $('fban'); if (!h) { b.hidden = true; return; } b.hidden = false; b.style.setProperty('--c', c || '#3CCB7F'); b.innerHTML = `<i>⇆</i><b>${esc(h)}</b><span>${esc(t || '')}</span>`; }
 function follow(s) { const st0 = $('stage'); if (zoom <= 1.05 && st0.scrollHeight <= st0.clientHeight + 4 && st0.scrollWidth <= st0.clientWidth + 4) return; const st = $('stage'), svg = $('cv'), k = svg.clientWidth / 1000; const x = s.x * k - st.clientWidth / 2, y = s.y * k - st.clientHeight / 2; st.scrollTo({ left: x, top: y, behavior: 'smooth' }); }
 
@@ -794,7 +832,7 @@ async function video() { if (!window.MediaRecorder || !HTMLCanvasElement.prototy
   const css = '.fz{font:700 11px sans-serif;fill:#9AA5B1;letter-spacing:.08em}.phc{font:600 12px sans-serif;fill:#fff;paint-order:stroke;stroke:#000;stroke-width:3px;opacity:.85}.fpn{font:700 11px sans-serif;fill:#D7DCE1}.fpn.scr{fill:#7FD1A0}.ftn{font-family:sans-serif;fill:#E9ECEF}.nophoto{font:600 26px sans-serif;fill:#9AA5B1}';
   const bgImg = await new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 ${Hh}" width="${Wd}" height="${Math.round(Hh * k)}"><style>${css}</style>${bgs}</svg>`); });
   const c = document.createElement('canvas'); c.width = Wd; c.height = Ht; const x = c.getContext('2d'), X = v => v * k, Y = v => top + v * k;
-  const quad = (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy) || 1, kk = Math.min(40, L0 * 0.12); return { cx: mx - dy / L0 * kk, cy: my + dx / L0 * kk, L0 }; };
+  const quad = (a, b) => { const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, L0 = Math.hypot(dx, dy) || 1, kk = Math.min(40, L0 * 0.12) * (b.bend == null ? 1 : b.bend); return { cx: mx - dy / L0 * kk, cy: my + dx / L0 * kk, L0 }; };
   const qp = (a, b, q, t) => [(1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * q.cx + t * t * b.x, (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * q.cy + t * t * b.y];
   function line(a, b, col, prog) { const q = quad(a, b), r = 15 * cur.style.ls, t0 = Math.min(.45, r / q.L0), t1 = t0 + (Math.max(.55, 1 - (r + 4) / q.L0) - t0) * prog, n = 24;
     x.lineCap = 'round'; [[ 'rgba(0,0,0,.45)', cur.style.lw + 3 ], [col, cur.style.lw]].forEach(([cc, w]) => { x.strokeStyle = cc; x.lineWidth = w * k; x.beginPath(); for (let i = 0; i <= n; i++) { const p = qp(a, b, q, t0 + (t1 - t0) * i / n); i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1])); } x.stroke(); });
