@@ -77,20 +77,20 @@ const ch1={k:'prop',lo:'081 07',t:t2('The propeller','Propellen'),
   fx:t2('tan φ = V ÷ (ω·r)   ·   α = β − φ   ·   faster flight → larger φ → smaller α','tan φ = V ÷ (ω·r)   ·   α = β − φ   ·   raskere flyging → større φ → mindre α'),
   look:t2('A blade section at 75 % radius. Cyan: rotation; blue: forward speed; white: the relative airflow they make. Amber: the blade angle. Green: thrust; violet: the torque force.','Et bladsnitt ved 75 % radius. Cyan: rotasjon; blått: fart framover; hvitt: den relative luftstrømmen de gir. Gult: bladvinkelen. Grønt: skyvekraft; fiolett: dreiemomentkraften.'),
   ctl:[{k:'tas',label:t2('True airspeed','Sann fart'),min:0,max:220,step:5,f:v=>fmtKt(v)},{k:'beta',label:t2('Blade angle β','Bladvinkel β'),min:8,max:50,step:1,f:v=>nf(v)+'°'}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, ph=X.ph, cx=ph?W*.55:W*.42, cy=H*.42, sc=(ph?W*.36:H*.36)/OMR, V=ms(S.tas), phi=helix(S.tas), al=S.beta-phi;
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, ph=X.ph, cx=ph?W*.55:W*.5, cy=ph?H*.42:H*.56, sc=(ph?W*.36:H*.36)/OMR, V=ms(S.tas), phi=helix(S.tas), al=S.beta-phi;
     /* rotation to the left on screen, forward = up */
     const rx=cx-OMR*sc, ry=cy, fx=cx, fy=cy-V*sc;
-    const bl=Math.min(W*.2,H*.32), b=S.beta*D2R, E=(ang,r)=>[cx+Math.cos(ang*D2R)*r,cy+Math.sin(ang*D2R)*r];
-    K.ann.line(g,[cx+W*.08,cy],[cx-W*.38,cy],'#C9D2DA',L(t2('plane of rotation','rotasjonsplan')),null,{w:1.6,dash:[6,5],dy:18,al:'left'});
+    const bl=Math.min(W*.22,H*.34), b=S.beta*D2R, E=(ang,r)=>[cx+Math.cos(ang*D2R)*r,cy+Math.sin(ang*D2R)*r];
+    K.ann.line(g,[cx+W*.08,cy],[cx-W*.38,cy],'#C9D2DA',L(t2('plane of rotation','rotasjonsplan')),null,{w:1.6,dash:[6,5],at:1,dy:20,al:'left'});
     vec(g,cx,cy,180,OMR*sc*seg(a,0,.4),C.cyan,'ω·r',{off:16,lw:2.5});
     if(V>1) vec(g,cx,cy,-90,V*sc*seg(a,.2,.5),C.blue,'V',{off:12,lw:2.5});
     /* the blade section at angle β to the plane of rotation, leading edge to the left */
     g.save(); g.translate(cx,cy); g.rotate(b); g.fillStyle='#D8E0E6'; g.beginPath(); g.ellipse(0,0,bl*.5,bl*.075,0,0,7); g.fill(); g.restore();
     K.ann.line(g,E(S.beta,bl*.6),E(180+S.beta,bl*1.5),C.amber,L(t2('chord line','kordelinje')),'chord',{w:2.6,dy:-14,al:'right'});
-    if(S.tas>0) K.ann.line(g,E(180+phi,Math.hypot(rx-cx,fy-cy)),[cx,cy],C.blue,L(t2('relative airflow','relativ luftstrøm')),'relwind',{w:2.6,arrow:true,at:0,dy:-16,al:'left'});
-    K.ann.angle(g,[cx,cy],bl*.7,180,180+S.beta,C.amber,'β '+nf(S.beta)+'°','blade',{off:20,dx:-20});
-    if(S.tas>0) K.ann.angle(g,[cx,cy],bl*1.25,180,180+phi,'#E9EEF2','φ '+nf(phi,1)+'°','helix',{off:22,dx:-24});
-    if(Math.abs(al)>.5) K.ann.angle(g,[cx,cy],bl*.98,180+phi,180+S.beta,al>15?C.red:al<0?C.amber:C.green,'α '+nf(al,1)+'°','aoa',{off:18,dx:24,dy:-6});
+    if(S.tas>0) K.ann.line(g,E(180+phi,Math.hypot(rx-cx,fy-cy)),[cx,cy],C.blue,L(t2('relative airflow','relativ luftstrøm')),'relwind',{w:2.6,arrow:true,at:0,dx:-10,dy:0,al:'right'});
+    K.ann.angle(g,[cx,cy],bl*.6,180,180+S.beta,C.amber,'β '+nf(S.beta)+'°','blade',{to:[cx-bl*.35,cy+bl*.42]});
+    if(S.tas>0) K.ann.angle(g,[cx,cy],bl*1.25,180,180+phi,'#E9EEF2','φ '+nf(phi,1)+'°','helix',{to:[cx-bl*1.15,cy+bl*.42]});
+    if(Math.abs(al)>.5) K.ann.angle(g,[cx,cy],bl*.98,180+phi,180+S.beta,al>15?C.red:al<0?C.amber:C.green,'α '+nf(al,1)+'°','aoa',{to:[cx-bl*.55,cy-bl*.95]});
     /* lift ⟂ relative airflow, drag along it */
     const c=cl(al), d=cd(al), Lm=H*.22*Math.max(0,c)/1.5, ang=-90-phi;   /* screen angle of lift: perpendicular to airflow, forward-ish */
     const Tf=(c*Math.cos(phi*D2R)-d*Math.sin(phi*D2R)), Qf=(c*Math.sin(phi*D2R)+d*Math.cos(phi*D2R));
@@ -98,7 +98,7 @@ const ch1={k:'prop',lo:'081 07',t:t2('The propeller','Propellen'),
       vec(g,cx,cy,-90,Math.max(0,Tf)/1.5*H*.22*seg(a,.6,1),C.green,L(t2('thrust','skyvekraft')),{off:14});
       vec(g,cx,cy,180,Qf/1.5*H*.22*seg(a,.6,1),C.violet,'',{lw:2.4}); }
     const col=al>15?C.red:al<0?C.amber:C.green;
-    const nx=ph?14:W*.66, ny=ph?H*.78:H*.3; U.txt(g,'α = β − φ',nx,ny,{size:13,col:C.ink,w:700,mono:true});
+    const nx=ph?14:W*.7, ny=ph?H*.78:H*.62; U.txt(g,'α = β − φ',nx,ny,{size:13,col:C.ink,w:700,mono:true});
     U.txt(g,nf(S.beta)+'° − '+nf(phi,1)+'° = '+nf(al,1)+'°',nx,ny+22*U.fs,{size:13,col,w:700,mono:true});
     U.txt(g,al>15?L(t2('blade stalled','bladet staller')):al<0?L(t2('negative α: windmilling, drag not thrust','negativ α: vindmølle, motstand og ikke skyvekraft')):L(t2('working: thrust forward','arbeider: skyvekraft framover')),nx,ny+44*U.fs,{size:11.5,col,w:600}); },
   chip:S=>{ const p=helix(S.tas), al=S.beta-p; return [[t2('Helix angle φ','Spiralvinkel φ'),nf(p,1)+'°'],[t2('Blade α','Bladets α'),nf(al,1)+'°',al>15||al<0?'r':'g'],[t2('Efficiency','Virkningsgrad'),nf(eff(S.tas,S.beta)*100)+' %']]; }},
@@ -279,7 +279,7 @@ const ch3={k:'oei',lo:'081 08',t:t2('Engine failure on a twin','Motorstans på t
  ]};
 
 const spec={
- kmap:{wing:['prop','p-blade'],blade:['prop','p-blade'],fpcs:['prop','p-cs'],wm:['prop','p-wm',{pr:'wm'}],feather:['prop','p-wm',{pr:'fe'}],tend:['single','p-pfactor'],pf:['single','p-pfactor'],gyro:['single','p-gyro'],crit:['oei','p-critical'],past:['oei','p-critical'],vmca:['oei','p-vmc'],dead:['oei','p-asym']},
+ kmap:{wing:['prop','p-blade',null,'relwind'],blade:['prop','p-blade',null,'aoa'],fpcs:['prop','p-cs'],wm:['prop','p-wm',{pr:'wm'}],feather:['prop','p-wm',{pr:'fe'}],tend:['single','p-pfactor'],pf:['single','p-pfactor'],gyro:['single','p-gyro'],crit:['oei','p-critical'],past:['oei','p-critical'],vmca:['oei','p-vmc',null,'vmca'],dead:['oei','p-asym',null,'rudder']},
  model:t2('Three chapters in EASA 081 order: the propeller, propeller effects and engine failure on a twin. Each step shows one principle.','Tre kapitler i EASA 081-rekkefølge: propellen, propelleffekter og motorstans på tomotors. Hvert steg viser ett prinsipp.'),
  theory:{
   'p-blade':{more:[t2('The blade angle is measured between the chord of the blade section and the plane of rotation. The geometric pitch is the distance the propeller would move forward in one turn if it moved like a screw in a solid; the effective pitch is the distance it really moves, and the difference is the slip.','Bladvinkelen måles mellom korden i bladsnittet og rotasjonsplanet. Geometrisk stigning er distansen propellen ville gått framover på én omdreining hvis den gikk som en skrue i et fast stoff; effektiv stigning er distansen den faktisk går, og forskjellen er slippet.')],tip:t2('Same blade angle, higher speed → larger helix angle → smaller angle of attack and less thrust.','Samme bladvinkel, høyere fart → større spiralvinkel → mindre angrepsvinkel og mindre skyvekraft.')},

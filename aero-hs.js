@@ -248,7 +248,7 @@ const ch3={k:'lim',lo:'081 03 · 081 06',t:t2('Mach tuck, buffet and limits','Ma
  ]};
 
 const spec={
- kmap:{drag:['trans','h-shock'],ia:['mach','h-cross'],mach:['mach','h-sound'],xover:['mach','h-cross'],mcrit:['trans','h-mcrit'],shock:['trans','h-shock'],sweep:['trans','h-sweep'],tuck:['lim','h-tuck',{m:.86,trim:0}],buffet:['lim','h-buffet'],coffin:['lim','h-buffet',{n:1.3,ft:41000}]},
+ kmap:{mach:['mach','h-sound'],xover:['mach','h-cross'],mcrit:['trans','h-mcrit'],shock:['trans','h-shock'],sweep:['trans','h-sweep'],tuck:['lim','h-tuck',{m:.86,trim:0}],buffet:['lim','h-buffet'],coffin:['lim','h-buffet',{n:1.3,ft:41000}]},
  model:t2('Three chapters in EASA 081 order: Mach and the speeds, transonic flow and sweep, then Mach tuck, buffet and the limits. Each step shows one principle.','Tre kapitler i EASA 081-rekkefølge: mach og fartene, transonisk strømning og pilform, så mach tuck, buffet og grensene. Hvert steg viser ett prinsipp.'),
  theory:{
   'h-sound':{tip:t2('The speed of sound depends only on temperature: not on pressure or density.','Lydhastigheten avhenger bare av temperaturen: ikke av trykk eller tetthet.')},

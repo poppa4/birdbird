@@ -131,7 +131,9 @@ const ann={
   angle(g,c,r,a1,a2,col,label,k,o){ o=o||{}; if(!c) return; const on=lit(k), lo=Math.min(a1,a2)*D2R, hi=Math.max(a1,a2)*D2R;
     g.save(); g.fillStyle=col; g.globalAlpha=on?.25+.25*pulse():.22; g.beginPath(); g.moveTo(c[0],c[1]); g.arc(c[0],c[1],r,lo,hi); g.closePath(); g.fill(); g.restore();
     g.save(); g.strokeStyle=col; g.lineWidth=on?4:2.6; g.beginPath(); g.arc(c[0],c[1],r,lo,hi); g.stroke(); g.restore();
-    if(label){ const m=(lo+hi)/2, rr=r+(o.off||22); U.pill(g,label,c[0]+Math.cos(m)*rr+(o.dx||0),c[1]+Math.sin(m)*rr+(o.dy||0),{al:o.al||'center',col,size:on?15:14,w:700,mono:true,fit:o.fit}); } },
+    if(label){ const m=(lo+hi)/2, rr=r+(o.off||22);
+      if(o.to){ const ax=c[0]+Math.cos(m)*r, ay=c[1]+Math.sin(m)*r; U.line(g,ax,ay,o.to[0],o.to[1],col,on?2:1.2); U.dot(g,ax,ay,3,col); U.pill(g,label,o.to[0],o.to[1],{al:o.al||'center',col,size:on?15:14,w:700,mono:true,fit:o.fit}); }
+      else U.pill(g,label,c[0]+Math.cos(m)*rr+(o.dx||0),c[1]+Math.sin(m)*rr+(o.dy||0),{al:o.al||'center',col,size:on?15:14,w:700,mono:true,fit:o.fit}); } },
   /* a label pill that pulses when its word is pointed at */
   tag(g,q,txt,col,k,o){ o=o||{}; if(!q) return; const on=lit(k); U.pill(g,txt,q[0]+(o.dx||0),q[1]+(o.dy||0),{al:o.al||'center',col,size:on?15:(o.size||12.5),w:700,fit:o.fit}); if(on){ g.save(); g.globalAlpha=.6*pulse(); U.dot(g,q[0],q[1],14,null,col,3); g.restore(); } }
 };
@@ -167,7 +169,7 @@ function linkTerms(root){ if(!root) return; const no=window.LAB&&LAB.lang==='no'
       f.appendChild(document.createTextNode(t.slice(last))); n.parentNode.replaceChild(f,n); return; }
     if(n.nodeType===1&&!/^(BUTTON|SUMMARY|SCRIPT|STYLE)$/.test(n.tagName)&&!n.classList.contains('aterm')&&!n.classList.contains('fx')) [...n.childNodes].forEach(walk); };
   walk(root); }
-function hookTerms(course){ const css=document.createElement('style'); css.textContent='.aterm{color:var(--tc);font-weight:600;border-bottom:2px solid var(--tc);cursor:pointer;padding:0 1px}.ac-vp .aterm{color:var(--tc)}.th-list .aterm{color:inherit;border-bottom-color:var(--tc)}.aterm:hover{background:rgba(255,255,255,.08)}'; document.head.appendChild(css);
+function hookTerms(course){ const css=document.createElement('style'); css.textContent='.aterm{color:var(--tc);font-weight:600;border-bottom:2px solid var(--tc);cursor:pointer;padding:0 1px}.ac-vp .aterm{color:var(--tc)}.th-list .aterm,.xsee .aterm,#acSee .aterm{color:inherit;border-bottom-color:var(--tc)}.xsee .aterm[data-k=weight],.xsee .aterm[data-k=cg],.th-list .aterm[data-k=weight],.th-list .aterm[data-k=cg]{border-bottom-color:#5F6D77}.aterm:hover{background:rgba(255,255,255,.08)}'; document.head.appendChild(css);
   const go=e=>{ const t=e.target.closest&&e.target.closest('.aterm'); if(!t) return; HL.k=t.dataset.k; HL.t=performance.now(); if(course&&course.redraw) course.redraw(); };
   document.addEventListener('mouseover',go); document.addEventListener('click',go);
   const roots=['acList','acCap','thList','acSee'].map(id=>document.getElementById(id)).filter(Boolean);
@@ -187,7 +189,7 @@ function build(key){ const r=REG[key]; if(!r||!window.ATPLLAB) return null;
   const course=ATPLLAB.build({data:{CHAPTERS:CH,CARD:{},ILL:{},CARDKEY:{}},chapters:r.chapters.map(c=>c.k),spec:r.spec||{},cards:false,quizKey:key});
   /* a Key concepts card opens its own scene in the step-by-step model (spec.kmap: cardKey → [chapter, step, {values}]) */
   const km=(r.spec||{}).kmap; if(course&&km) document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.kgo[data-k]'); if(!b||!km[b.dataset.k]) return;
-    e.preventDefault(); e.stopImmediatePropagation(); const [c,st,vals]=km[b.dataset.k]; if(vals){ const S=course.S(c); if(S) Object.assign(S,vals); } course.go(c,st,{scroll:true}); },true);
+    e.preventDefault(); e.stopImmediatePropagation(); const [c,st,vals,hk]=km[b.dataset.k]; if(vals){ const S=course.S(c); if(S) Object.assign(S,vals); } course.go(c,st,{scroll:true}); if(hk){ setTimeout(()=>{ HL.k=hk; HL.t=performance.now(); course.redraw(); },700); } },true);
   hookTerms(course);
   return course; }
 
