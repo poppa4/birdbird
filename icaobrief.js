@@ -177,7 +177,7 @@ const CSS = '.icb{display:flex;gap:12px;align-items:flex-start;width:100%}.icb-l
 if (typeof document !== 'undefined' && !document.getElementById('icb-css')) { const s = document.createElement('style'); s.id = 'icb-css'; s.textContent = CSS; document.head.appendChild(s); }
 /* NOTAM: no free, open NOTAM feed for Europe, so the site links to the state's official briefing (same list as the
    briefing pack's NOTAM page); elsewhere the FAA NOTAM Search, which is free and takes ICAO codes worldwide.
-   Used by the search bar and by the aerodrome panel in Route Explorer. notam(icao) → { name, url, direct } */
+   Used by the search bar and by the aerodrome panel in VFR Route Explorer. notam(icao) → { name, url, direct } */
 const NOTAMSRC = { EN: ['Avinor IPPC → Briefing → Aerodrome and/or FIR', 'https://www.ippc.no/ippc/index.jsp'], ES: ['LFV AROWeb', 'https://aro.lfv.se/'],
   EK: ['Naviair briefing', 'https://briefing.naviair.dk'], EF: ['Fintraffic AIS bulletins', 'https://www.ais.fi/ais/bulletins/'] };
 function notam(icao) { const s = NOTAMSRC[String(icao || '').slice(0, 2).toUpperCase()]; return s ? { name: s[0], url: s[1], direct: true } : { name: 'FAA NOTAM Search', url: 'https://notams.aim.faa.gov/notamSearch/', direct: false }; }

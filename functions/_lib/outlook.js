@@ -5,16 +5,20 @@
 
    Sources (all free, all credited on the page):
      MET Norway locationforecast 2.0 (CC BY 4.0) — the Norwegian met service; MEPS 2.5 km over the Nordics, ECMWF beyond.
-     Open-Meteo (CC BY 4.0, free for non-commercial use; a paid Open-Meteo plan is needed once NORDAP charges money), one call
+     Open-Meteo: SWITCHED OFF (Dec 2026, OPEN_METEO below). Its free API is for non-commercial use only and NORDAP is to be
+       used commercially. Switch it back on only with a paid Open-Meteo plan. When on: one call
        per model so a model that is down or unknown only drops itself:
        ECMWF IFS, DWD ICON, UK Met Office, DMI HARMONIE-AROME (2 km, Northern Europe, ~2.5 days), NOAA GFS.
        Each gives a vertical profile on pressure levels (height, temperature, humidity, cloud), from which the layers are found.
-     NOAA GFS cloud base/top as the model itself diagnoses them (this site's /api/clouds), used for the GFS member's layers.
+     NOAA GFS (public domain) cloud base/top, ceiling, visibility, freezing level and CAPE as the model itself diagnoses them
+       (this site's /api/clouds). With Open-Meteo off it is its own member next to MET Norway.
    The official TAF is added when it covers the hour asked for: then that is the forecast to plan with.
 
    A model estimate, never an official forecast or briefing. The page and the search bar say so every time. */
 
 export const FT = 3.28084;
+/* Open-Meteo's free API is non-commercial only: off, so every source used here may be used commercially. */
+export const OPEN_METEO = false;
 export const SPAN = 6; // hours either side of the hour asked for
 export const LEVELS = [1000, 975, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300];
 export const MODELS = [
@@ -158,6 +162,24 @@ export function gfsLayers(tile, lat, lon, elevFt) {
   return { layers: out.sort((a, b) => a.base - b.base), ceil: ceil != null ? Math.max(elevFt, ceil) : null, valid: tile.valid || null, run: tile.run || null };
 }
 
+/* GFS as a member of its own (when Open-Meteo is off): what /api/clouds gives for the grid point, no vertical profile */
+export function gfsMember(tile, lat, lon, elevFt) {
+  const gl = gfsLayers(tile, lat, lon, elevFt); if (!gl) return null;
+  const i = clamp(Math.round((tile.la0 - lat) / tile.d), 0, (tile.ny || tile.lc.length) - 1), k = clamp(Math.round((lon - tile.lo0) / tile.d), 0, (tile.nx || tile.lc[0].length) - 1);
+  const v = key => tile[key] && tile[key][i] ? num(tile[key][i][k]) : null;
+  /* no temperature profile: estimate the cloud temperature from the freezing level with the standard lapse rate (≈2 °C per 1000 ft) */
+  const frz = v('frz'), tAt = z => frz == null ? null : Math.round((frz - z) * 1.98 / 1000);
+  const layers = gl.layers.map(l => ({ ...l, tBase: tAt(l.base), tTop: tAt(l.top) }));
+  if (gl.ceil != null && !layers.some(l => isCeil(l.amt) && Math.abs(l.base - gl.ceil) < 300)) layers.push({ base: gl.ceil, top: gl.ceil + 1500, cover: 70, amt: 'BKN', est: null, tBase: tAt(gl.ceil), tTop: tAt(gl.ceil + 1500) });
+  layers.sort((a, b) => a.base - b.base);
+  const cape = v('cape'), vis = v('vis');
+  return {
+    t2: null, td: null, rh: null, vis: vis == null ? null : Math.min(vis, 24000), precip: null, snow: 0, showers: 0, cape, code: null, sym: '', thunder: null, pop: null,
+    wind: { dir: null, kt: null, gust: null }, w850: {}, w700: {}, frz, m10: frz == null ? null : frz + 5000, m20: frz == null ? null : frz + 10000, cov: { low: v('lc'), mid: v('mc'), high: v('hc'), total: v('tc') }, fog: null,
+    layers, lcl: null, conv: cape != null && cape >= 500, warmAloft: false, profile: false, lv: [], qnh: null
+  };
+}
+
 /* ---------- what each member means for the pilot ---------- */
 export function sera(ceilAgl, vis) {
   if (vis == null) return null; const c = ceilAgl == null ? Infinity : ceilAgl;
@@ -294,7 +316,7 @@ export async function buildOutlook(p, deps) {
   const H = 36e5, T = Date.parse(t);
   const hours = []; for (let k = -SPAN; k <= SPAN; k++) hours.push(new Date(T + k * H).toISOString().slice(0, 13) + ':00Z');
   const t0 = T - SPAN * H, t1 = T + SPAN * H;
-  const jobs = MODELS.map(M => fetchModel(fetchFn, M, lat, lon, elevFt, t0, t1).then(r => ({ M, ...r })));
+  const jobs = (OPEN_METEO ? MODELS : []).map(M => fetchModel(fetchFn, M, lat, lon, elevFt, t0, t1).then(r => ({ M, ...r })));
   const metJob = getJ(fetchFn, `${MET}?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&altitude=${Math.round(elevFt / FT)}`, 1800).catch(() => ({ status: 0, j: null }));
   const tileLa = Math.floor(lat / 5) * 5, tileLo = Math.floor(lon / 5) * 5;
   const gfsJob = origin && T - now < 120 * H ? getJ(fetchFn, `${origin}/api/clouds?tile=${tileLa},${tileLo}&t=${new Date(T).toISOString().slice(0, 13)}:00Z`, 1800, 20000).catch(() => ({ status: 0, j: null })) : Promise.resolve({ status: 0, j: null });
@@ -315,7 +337,8 @@ export async function buildOutlook(p, deps) {
   const gl = gfs.status === 200 ? gfsLayers(gfs.j, lat, lon, elevFt) : null;
   const tIdx = SPAN;
   if (gl) { const gm = perHour[tIdx].find(m => m.id === 'gfs');
-    if (gm) { gm.x.layers = gl.layers.map(l => ({ ...l, tBase: tempAt(gm.x.pts, l.base), tTop: tempAt(gm.x.pts, l.top) })); gm.native = true; } }
+    if (gm) { gm.x.layers = gl.layers.map(l => ({ ...l, tBase: tempAt(gm.x.pts, l.base), tTop: tempAt(gm.x.pts, l.top) })); gm.native = true; }
+    else { const x = gfsMember(gfs.j, lat, lon, elevFt); if (x) perHour[tIdx].push({ id: 'gfs', x, native: true }); } }
   /* MET Norway */
   let metOk = false;
   const mts = met.status === 200 && met.j && met.j.properties && met.j.properties.timeseries || [];
@@ -348,7 +371,9 @@ export async function buildOutlook(p, deps) {
 /* ---------- the area around the aerodrome ---------- */
 /* The same analysis at 17 points around the aerodrome (the centre, then 8 bearings at half the radius and at the radius),
    from one high-resolution model in one call: ICON (DWD; ICON-D2 2 km, ICON-EU 7 km) up to 7 days, ECMWF beyond.
-   Each point uses its own ground height (Open-Meteo's terrain), so cloud base is above the ground there. */
+   Each point uses its own ground height (Open-Meteo's terrain), so cloud base is above the ground there.
+   With Open-Meteo off: MET Norway locationforecast at each point (its own ground height), plus GFS from /api/clouds for
+   the hour asked for (GFS gives the visibility, ceiling and freezing level that MET's point forecast lacks). */
 export function areaPoints(lat, lon, rNm) {
   const pts = [{ lat, lon, brg: null, d: 0 }];
   for (const f of [0.5, 1]) for (let b = 0; b < 360; b += 45) {
@@ -363,6 +388,7 @@ export async function buildArea(p, deps) {
   const pts = areaPoints(lat, lon, rNm);
   const hours = []; for (let k = -SPAN; k <= SPAN; k++) hours.push(new Date(T + k * H).toISOString().slice(0, 13) + ':00Z');
   const lead = (T - now) / H;
+  if (!OPEN_METEO) return buildAreaFree({ ...p, pts, hours }, deps, lead);
   const models = lead <= 7 * 24 ? ['icon_seamless', 'ecmwf_ifs025', 'ecmwf_ifs'] : ['ecmwf_ifs025', 'ecmwf_ifs'];
   let arr = null, used = null, note = null;
   outer: for (const om of models) for (const vars of VAR_TIERS) {
@@ -386,4 +412,36 @@ export async function buildArea(p, deps) {
         wind: c.wind, precip: c.precip, ptype: c.ptype, cb: c.cb, cape: c.cape, frz: c.frz, t2: c.t2, cov: c.cov && c.cov.total, icing: c.icing, turb: c.turb }); });
   });
   return { ok: true, model: name, rNm, t: hours[SPAN], tIdx: SPAN, hours: out, generated: new Date(now).toISOString() };
+}
+
+/* the area without Open-Meteo: MET Norway at every point, GFS added for the hour asked for */
+async function buildAreaFree(p, deps, lead) {
+  const fetchFn = deps.fetch, now = deps.now ? deps.now() : Date.now();
+  const { pts, hours, origin, t, rNm } = p; const H = 36e5, T = Date.parse(t);
+  const mets = await Promise.all(pts.map(q => getJ(fetchFn, `${MET}?lat=${q.lat.toFixed(4)}&lon=${q.lon.toFixed(4)}`, 1800, 12000).catch(() => ({ status: 0, j: null }))));
+  const tiles = {};
+  if (origin && lead < 120) {
+    const keys = [...new Set(pts.map(q => Math.floor(q.lat / 5) * 5 + ',' + Math.floor(q.lon / 5) * 5))];
+    await Promise.all(keys.map(k => getJ(fetchFn, `${origin}/api/clouds?tile=${k}&t=${new Date(T).toISOString().slice(0, 13)}:00Z`, 1800, 20000)
+      .then(r => { if (r.status === 200 && r.j && r.j.ok) tiles[k] = r.j; }).catch(() => {})));
+  }
+  if (!mets.some(m => m.status === 200 && m.j)) return { ok: false, error: 'upstream', message: 'The model for the area could not be read right now.', note: 'MET Norway' };
+  const out = hours.map(h => ({ t: h, pts: [] }));
+  pts.forEach((q, pi) => {
+    const mj = mets[pi].status === 200 && mets[pi].j; const ts = mj && mj.properties && mj.properties.timeseries || [];
+    const g = mj && mj.geometry && mj.geometry.coordinates; const elevFt = g && g[2] != null ? g[2] * FT : 0;
+    const tile = tiles[Math.floor(q.lat / 5) * 5 + ',' + Math.floor(q.lon / 5) * 5];
+    hours.forEach((h, hi) => {
+      const target = Date.parse(h); let best = null, bd = Infinity;
+      for (const x of ts) { const d = Math.abs(Date.parse(x.time) - target); if (d < bd) { bd = d; best = x; } }
+      const mem = [];
+      if (best && bd <= (hi === SPAN ? 3 * H : 0.5 * H)) mem.push({ id: 'met', x: metMember(best, elevFt) });
+      if (hi === SPAN && tile) { const x = gfsMember(tile, q.lat, q.lon, elevFt); if (x) mem.push({ id: 'gfs', x, native: true }); }
+      if (!mem.length) { out[hi].pts.push(null); return; }
+      const c = consensus(mem, elevFt, lead + hi - SPAN);
+      out[hi].pts.push({ ...q, el: Math.round(elevFt), sera: c.sera, lowest: c.lowest, lowestAmt: c.lowestAmt, ceil: c.ceil, vis: c.vis, fog: c.fog,
+        wind: c.wind, precip: c.precip, ptype: c.ptype, cb: c.cb, cape: c.cape, frz: c.frz, t2: c.t2, cov: c.cov && c.cov.total, icing: c.icing, turb: c.turb });
+    });
+  });
+  return { ok: true, model: Object.keys(tiles).length ? 'MET Norway + GFS (NOAA)' : 'MET Norway', rNm, t: hours[SPAN], tIdx: SPAN, hours: out, generated: new Date(now).toISOString() };
 }

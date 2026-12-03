@@ -14,7 +14,7 @@ Every `birdbird.eu` in pages, scripts, Functions (passkey host, User-Agents, cac
 `nordap.eu`. Download names start with `nordap-`. The Pages project, the D1 database and the GitHub repository keep the name `birdbird`.
 
 ## Still to do by the owner
-- ArcGIS API key (Route Explorer high-resolution satellite): add `https://nordap.eu/*` and `https://www.nordap.eu/*` as referrers.
+- ArcGIS API key (VFR Route Explorer high-resolution satellite): add `https://nordap.eu/*` and `https://www.nordap.eu/*` as referrers.
   Until then the map falls back to EOX Sentinel-2 imagery on nordap.eu.
 
 ## What changes for a user

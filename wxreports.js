@@ -34,7 +34,7 @@ const STN={ENGM:'Oslo/Gardermoen',ENBR:'Bergen/Flesland',ENVA:'Trondheim/Værnes
 const S={tab:'dec',k:'tBR',raw:SAMPLES[5].raw,ref:REF,sel:-1,t:null,col:true,cat:true,lay:{sig:true,wt:true},sym:null};
 let D=null; // decoded report
 
-/* ---------------- flight category (SERA, as on the Route Explorer) ---------------- */
+/* ---------------- flight category (SERA, as on the VFR Route Explorer) ---------------- */
 function catOf(vis,ceil,cavok){ if(cavok) return 'VFR'; if((ceil!=null&&ceil<600)||(vis!=null&&vis<1500)) return 'IFR'; if((ceil!=null&&ceil<1500)||(vis!=null&&vis<5000)) return 'SVFR'; return 'VFR'; }
 const catChip=c=>c?`<span class="cat" style="--c:${CATC[c]}">${c}</span>`:'';
 const fmtVis=v=>v==null?'–':v>=10000?L(t2('10 km or more','10 km eller mer')):v>=5000?nf(v/1000,0)+' km':nf(v,0)+' m';

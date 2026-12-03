@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Route Explorer: build a route on the map, see the terrain under it in profile and 3D, and send it to your briefing pack.">
+<meta name="description" content="VFR Route Explorer: build a route on the map, see the terrain under it in profile and 3D, and send it to your briefing pack.">
 <link rel="canonical" href="https://nordap.eu/route">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NORDAP">
-<meta property="og:title" content="Route Explorer · NORDAP">
-<meta property="og:description" content="Route Explorer: build a route on the map, see the terrain under it in profile and 3D, and send it to your briefing pack.">
+<meta property="og:title" content="VFR Route Explorer · NORDAP">
+<meta property="og:description" content="VFR Route Explorer: build a route on the map, see the terrain under it in profile and 3D, and send it to your briefing pack.">
 <meta property="og:url" content="https://nordap.eu/route">
 <meta property="og:image" content="https://nordap.eu/img/og-nordap.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Route Explorer · NORDAP</title>
+<title>VFR Route Explorer · NORDAP</title>
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=45">
 <style>
@@ -128,7 +128,7 @@
 .mkrow button{border:0;background:none;cursor:pointer;color:var(--ink-2)}
 .mappop .warn,.sugg .warn{color:#8A5A00}
 
-/* ---------- Route Explorer 2.0: kartet først ---------- */
+/* ---------- VFR Route Explorer 2.0: kartet først ---------- */
 .updlg{width:min(520px,calc(100vw - 24px));max-width:none}.updlg h3{margin:0 0 10px}.upprev{background:#F3F5F5;border:1px solid var(--rule);border-radius:4px;max-height:260px;overflow:auto;margin-bottom:10px;text-align:center}.upprev img{max-width:100%;display:block;margin:0 auto}.updlg .f{display:flex;flex-direction:column;gap:3px;font-size:13px;margin:0 0 8px}.updlg input,.updlg select{font:inherit;font-size:15px;padding:6px 8px;border:1px solid var(--rule);border-radius:4px}.updlg .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#upnote:empty{display:none}
 .rx{position:relative;height:calc(100dvh - var(--rxtop,112px));min-height:520px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);overflow:hidden;background:#D9E6EE}
 .rx .mapw{position:absolute;inset:0;height:auto;border:0}
@@ -551,10 +551,10 @@
 <link rel="preload" as="style" href="vendor/maplibre/maplibre-gl.css?v=5.24.0">
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
-<body data-title="Route Explorer">
-<script src="site.js?v=171"></script>
+<body data-title="VFR Route Explorer">
+<script src="site.js?v=172"></script>
 <main id="main">
-<h1 class="sr">Route Explorer</h1>
+<h1 class="sr">VFR Route Explorer</h1>
 <dialog class="updlg" id="updlg"><form method="dialog"><h3>Add to the briefing pack</h3><div class="upprev"><img id="upimg" alt=""></div><label class="f">Name<input id="upname" autocomplete="off"></label><label class="f">Briefing pack<select id="uppack"></select></label><p class="note" id="upnote"></p><div class="btns"><button class="btn pri" id="upok" value="ok" autofocus>Add to briefing pack</button><button class="btn" value="cancel" id="upcancel">Cancel</button></div></form></dialog>
 <div class="rx" id="rx">
   <div class="mapw" id="map"><canvas id="mcv"></canvas><div class="mlload" aria-hidden="true"><i></i><span id="mlloadT">Loading VFR chart…</span></div>
@@ -601,16 +601,14 @@
     <div class="rx-m"><div class="seg3" id="v23" role="group" aria-label="2D or 3D"><button data-v="2" class="on">2D</button><button data-v="3">3D</button></div> <button class="btn lybtn" id="lybtn" aria-expanded="false">Layers</button></div>
   </div>
   <div class="rx-ly noprint" id="layers" hidden>
-    <div class="lymm"><span class="lysub">Chart style</span> <div class="seg3" id="mmode" role="group" aria-label="Chart style"><button data-m="vfr" class="on" title="VFR chart: terrain colours, relief and contours">VFR</button><button data-m="ifr" title="IFR chart: low ink, faint relief">IFR</button></div></div>
-    <div class="lypre" role="group" aria-label="Layer presets"><button type="button" data-pre="clean" title="VFR chart with CTR, TMA and R/D/P airspace, airports and reporting points. Obstacles, navaids and contours off.">Clean VFR</button><button type="button" data-pre="all" title="Every layer on">Everything</button></div>
-    <details class="lyg mlonly" data-g="base" id="bmsel" hidden><summary>Base map</summary><div class="bmg" role="group" aria-label="Base map"><button type="button" data-b="vfr" class="on">VFR chart</button><button type="button" data-b="ifr">IFR (low ink)</button><button type="button" data-b="chart">Plain</button><button type="button" data-b="terrain">Terrain</button><button type="button" data-b="sat">Satellite</button><button type="button" data-b="topo" title="Topographic map: Kartverket in Norway, BKG TopPlusOpen in the rest of Europe">Topo</button></div></details>
+    <div class="lymm"><span class="lysub">Chart style</span> <div class="seg3" id="mmode" role="group" aria-label="Chart style"><button data-m="vfr" class="on" title="VFR chart: terrain colours, relief and contours">VFR</button><button data-m="ifr" title="Low-ink chart: faint relief, little colour">Low ink</button></div></div>
+    <div class="lypre" role="group" aria-label="Layer presets"><button type="button" data-pre="clean" title="VFR chart with airports. Navaids and contours off.">Clean VFR</button><button type="button" data-pre="all" title="Every layer on">Everything</button></div>
+    <details class="lyg mlonly" data-g="base" id="bmsel" hidden><summary>Base map</summary><div class="bmg" role="group" aria-label="Base map"><button type="button" data-b="vfr" class="on">VFR chart</button><button type="button" data-b="ifr">Low ink</button><button type="button" data-b="chart">Plain</button><button type="button" data-b="terrain">Terrain</button><button type="button" data-b="sat">Satellite</button><button type="button" data-b="topo" title="Topographic map: Kartverket in Norway, BKG TopPlusOpen in the rest of Europe">Topo</button></div></details>
     <details class="lyg" data-g="relief"><summary>Relief <span class="lyc"></span></summary>
     <label class="chk"><input type="checkbox" data-ly="ter"> Terrain colours and shading</label>
     <label class="chk mlonly" hidden><input type="checkbox" data-ly="ct"> Contour lines (ft)</label>
     <label class="chk"><input type="checkbox" data-ly="mef"> Highest terrain per square (e.g. <b style="font-size:15px">4</b><small>5</small> = 4,500 ft)</label></details>
-    <details class="lyg mlonly" data-g="as" hidden><summary>Airspace <span class="lyc"></span></summary>
-    <label class="chk" id="lyas"><input type="checkbox" data-ly="as"> <span>Airspace (openAIP) <span class="lyn" id="asnote"></span></span></label><label class="chk sub asub"><input type="checkbox" data-ly="asCtr"> Control zones (CTR)</label><label class="chk sub asub"><input type="checkbox" data-ly="asTma"> TMA / CTA</label><label class="chk sub asub"><input type="checkbox" data-ly="asRes"> Restricted, danger, prohibited</label><label class="chk sub asub"><input type="checkbox" data-ly="asTiz"> TIZ / TIA / RMZ / TMZ</label><label class="chk sub asub"><input type="checkbox" data-ly="asAtz"> ATZ / MATZ / HTZ</label><label class="chk sub asub"><input type="checkbox" data-ly="asTra"> TRA / TSA and temporary areas</label></details>
-    <details class="lyg" data-g="pts"><summary>Points and weather <span class="lyc"></span></summary>
+        <details class="lyg" data-g="pts"><summary>Points and weather <span class="lyc"></span></summary>
     <label class="chk"><input type="checkbox" data-ly="ap"> Airports</label>
     <label class="chk mlonly" hidden><input type="checkbox" data-ly="wx"> Weather (METAR) <span class="wxkey" aria-hidden="true"><i style="background:#2E7D32"></i><i style="background:#1D4E9E"></i><i style="background:#C62828"></i><i style="background:#C2189B"></i></span></label>
     <label class="chk mlonly" hidden><input type="checkbox" data-ly="sig"> SIGMET and AIRMET <span class="wxkey" aria-hidden="true"><i style="background:#C62828"></i><i style="background:#C77700"></i><i style="background:#1D63B8"></i><i style="background:#7B3FA0"></i><i style="background:#4E6B2E"></i></span></label>
@@ -621,19 +619,11 @@
     <label class="chk mlonly" hidden><input type="checkbox" data-ly="ntm"> NOTAM (pasted in the route)</label>
     <label class="chk mlonly" hidden><input type="checkbox" data-ly="wa"> Winds aloft (forecast) <select id="waLev" aria-label="Level for the wind barbs" style="font-size:12px;margin-left:4px"><option value="frz">Freezing level (0 °C, 100 ft)</option><option value="850">FL050 · 850 hPa</option><option value="700">FL100 · 700 hPa</option><option value="600">FL140 · 600 hPa</option><option value="500">FL180 · 500 hPa</option><option value="400">FL240 · 400 hPa</option><option value="300">FL300 · 300 hPa</option><option value="250">FL340 · 250 hPa</option><option value="200">FL390 · 200 hPa</option></select></label>
     <label class="chk"><input type="checkbox" data-ly="nv"> VOR, DME and NDB</label>
-    <label class="chk"><input type="checkbox" data-ly="fx"> IFR points (Finland, Iceland)</label>
-    <div class="mlonly lyoa" id="lyoa" hidden><span class="lysub">openAIP <span class="lyn" id="oanote"></span></span>
-    <label class="chk"><input type="checkbox" data-ly="rp"> VFR reporting points</label>
-    <label class="chk"><input type="checkbox" data-ly="ob"> Obstacles</label>
-    <label class="chk"><input type="checkbox" data-ly="oa"> Small airfields, heliports, glider sites</label>
-    <label class="chk"><input type="checkbox" data-ly="on"> openAIP navaids</label>
-    <label class="chk"><input type="checkbox" data-ly="hs"> Thermal hotspots</label>
-    <label class="chk"><input type="checkbox" data-ly="hg"> Hang gliding sites</label>
-    <label class="chk"><input type="checkbox" data-ly="rc"> RC model airfields</label></div></details>
+    </details>
     <details class="lyg" data-g="mine"><summary>My stuff <span class="lyc"></span></summary>
     <label class="chk"><input type="checkbox" data-ly="my"> My fixes</label>
     <label class="chk"><input type="checkbox" data-ly="nt"> My notes</label></details>
-    <p class="note">Highest terrain per square: our own figure from the terrain data, highest point + 300 ft for unknown obstacles, rounded up to 100 ft. Not an official MEF. Airspace comes from openAIP, a community database: it can be incomplete or out of date, so check the AIP and NOTAM. METAR from MET Norway (Norwegian aerodromes) and aviationweather.gov, for training: check the official briefing. Not shown: airways, obstacles and IFR points for Norway, Sweden and Denmark. Not an official VFR or IFR chart.</p>
+    <p class="note">Highest terrain per square: our own figure from the terrain data, highest point + 300 ft for unknown obstacles, rounded up to 100 ft. Not an official MEF. Airspace, VFR reporting points and obstacles are not shown: we only use data that is free for commercial use without permission, and there is no such source for them. Take them from the AIP and the official VFR chart. METAR from MET Norway (Norwegian aerodromes) and aviationweather.gov, for training: check the official briefing. Not an official VFR chart.</p>
   </div>
   <aside class="rx-side noprint" id="side" hidden></aside>
   <aside class="rx-side rx-lib noprint" id="lib" hidden></aside>
@@ -772,12 +762,10 @@
     <div class="wrapx"><table class="tb" id="ptb"></table></div>
     <div class="row noprint" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="padd">Add point</button><button class="btn" id="pclr">Clear route</button><span class="note" id="pnote"></span></div>
   </div>
-
-
     </details>
     <div class="legs" id="legs"></div>
   </section>
-  <details class="note srcd"><summary>Data sources and limits</summary><p id="srcdates" style="margin:6px 0 0;font-weight:500"></p><p style="margin:6px 0 0">Airports and navaids: OurAirports. IFR points for Finland (Fintraffic eAIP ENR 4.4, free reuse) and Iceland (Isavia eAIP ENR 4.4, non-commercial use). Norway, Sweden and Denmark are left out until the AIP publishers give permission: add the points you need under My fixes. Map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap (ODbL). Satellite: Esri World Imagery through ArcGIS Location Platform (Powered by Esri; sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community); without it, Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 (CC BY 4.0); if neither loads, NASA GIBS Blue Marble at low resolution. The relief shading over the satellite map in 3D is computed from the terrain tiles. Topo: © Kartverket (CC BY 4.0) in Norway; © BKG TopPlusOpen (dl-de/by-2-0) in the rest of Europe. Map library: MapLibre GL JS (BSD-3). Contour lines: computed in your browser from the terrain tiles with maplibre-contour (BSD-3). Airspace, VFR reporting points, obstacles and small airfields: © openAIP contributors (CC BY-NC 4.0), a community database that is not official and can be incomplete or out of date. Coastline when the map works offline: Natural Earth. Terrain, relief and 3D: Mapzen/AWS Terrain Tiles; Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; Norway terrain data © Kartverket; SRTM and GMTED2010 (USGS); ETOPO1 (NOAA). For planning only. Always check positions against the AIP and current charts.</p></details>
+  <details class="note srcd"><summary>Data sources and limits</summary><p id="srcdates" style="margin:6px 0 0;font-weight:500"></p><p style="margin:6px 0 0">Airports and navaids: OurAirports. No AIP data: add the points you need, such as VFR reporting points, under My fixes. Map: OpenFreeMap © OpenMapTiles, data from OpenStreetMap (ODbL). Satellite: Esri World Imagery through ArcGIS Location Platform (Powered by Esri; sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community); without it, Sentinel-2 cloudless 2016 by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 (CC BY 4.0); if neither loads, NASA GIBS Blue Marble at low resolution. The relief shading over the satellite map in 3D is computed from the terrain tiles. Topo: © Kartverket (CC BY 4.0) in Norway; © BKG TopPlusOpen (dl-de/by-2-0) in the rest of Europe. Map library: MapLibre GL JS (BSD-3). Contour lines: computed in your browser from the terrain tiles with maplibre-contour (BSD-3). Airspace, VFR reporting points and obstacles are not shown: there is no free source for them that allows commercial use without permission. Coastline when the map works offline: Natural Earth. Terrain, relief and 3D: Mapzen/AWS Terrain Tiles; Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers; Norway terrain data © Kartverket; SRTM and GMTED2010 (USGS); ETOPO1 (NOAA). For planning only. Always check positions against the AIP and current charts.</p></details>
   </div>
 
   <div id="drawMode" hidden>
@@ -817,17 +805,17 @@
 </div>
 </main>
 <script src="lab.js?v=78"></script>
-<script>/* offline for the ground briefing: sw.js */ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=3').catch(()=>{}));</script>
+<script>/* offline for the ground briefing: sw.js */ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=4').catch(()=>{}));</script>
 <script src="ai.js?v=9"></script>
 <script src="store.js?v=4"></script>
-<script src="flightlink.js?v=5"></script>
+<script src="flightlink.js?v=6"></script>
 <script src="terrain.js?v=3"></script>
 <script src="wmm.js?v=2"></script>
-<script src="rxmap.js?v=32"></script>
+<script src="rxmap.js?v=33"></script>
 <script src="aip.js?v=7"></script>
 <script src="windsaloft.js?v=4"></script>
-<script src="cloudcol.js?v=3"></script>
-<script src="route.js?v=3"></script>
+<script src="cloudcol.js?v=4"></script>
+<script src="route.js?v=4"></script>
 <script>try{ if(matchMedia("(max-width:520px)").matches){ const r=document.getElementById("rtxt"); const f=()=>{ r.placeholder=LAB.lang==="no"?"Flyplass / rute":"Airport or route"; }; f(); LAB.onLang(f); } }catch(e){}</script>
 </body>
 </html>

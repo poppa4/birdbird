@@ -301,7 +301,7 @@ const PT={cv:document.createElement('canvas'),tex:null,key:'',z:0,cx:0,cy:0,n:8,
 PT.cv.width=PT.cv.height=2048; PT.g=PT.cv.getContext('2d');
 PT.tex=new THREE.CanvasTexture(PT.cv); PT.tex.encoding=THREE.sRGBEncoding; PT.tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); PT.tex.minFilter=THREE.LinearMipmapLinearFilter; U.patchT.value=PT.tex;
 const TILE_URL=(z,x,y)=>`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/${z}/${y}/${x}.jpg`;
-/* Esri World Imagery (0.3–1 m) for the close zooms: same ArcGIS Location Platform key as Route Explorer (rxmap.js), referrer-locked
+/* Esri World Imagery (0.3–1 m) for the close zooms: same ArcGIS Location Platform key as VFR Route Explorer (rxmap.js), referrer-locked
    to nordap.eu; free tier 2 000 000 tiles a month; 'Powered by Esri' and the sources are shown under the model. */
 const ESRI_KEY='AAPTamOqJahdiG5hx-LJJrV14bQ..4H3SjfgIkqyiqOSI7WakYUlx7B9U_aoigNyEnMl9rIokPOuZPPCWtQCQHpo4TvX3j02yGqOWd-4JOfjLK-cf5DsCew2UXuurD6sNfc_B4EvHVTVBV8k3RoyI7cXn259EDvoDXOewsHHRZlGD5T4NDHJNJZ42ZJq46UzUj49tgn-sdbJFVEzl0Sb_hDBHmqKaP8oR_EBvBNnB4WlftqK24U6_4pz-iPLV58vGeOlPXyuqHgw2bK4MAT1_BviSZTam';
 const esriKey=()=>{ let k=ESRI_KEY; try{ const s=localStorage.getItem('bb-imagery-key'); if(s) k=s==='off'?'':s; }catch(e){} return k; };

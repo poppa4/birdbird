@@ -901,8 +901,8 @@
   /* routes, trash, storage, search */
   function viewRoutes() {
     const l = S.routes.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
-    main.innerHTML = `<div class="ws-h"><h2>${t('Routes', 'Ruter')}</h2><div class="acts"><a class="btn pri" href="route.html">${t('Open Route Explorer', 'Åpne Route Explorer')}</a></div><p>${t('Routes you have drawn and saved in Route Explorer.', 'Ruter du har tegnet og lagret i Route Explorer.')}</p></div>
-      ${l.length ? `<ul class="rows">${l.map(routeRow).join('')}</ul>` : empty(t('<b>No saved routes yet.</b> Draw a route in Route Explorer and it is saved here automatically.', '<b>Ingen lagrede ruter ennå.</b> Tegn en rute i Route Explorer, så lagres den her automatisk.'))}`;
+    main.innerHTML = `<div class="ws-h"><h2>${t('Routes', 'Ruter')}</h2><div class="acts"><a class="btn pri" href="route.html">${t('Open VFR Route Explorer', 'Åpne VFR Route Explorer')}</a></div><p>${t('Routes you have drawn and saved in VFR Route Explorer.', 'Ruter du har tegnet og lagret i VFR Route Explorer.')}</p></div>
+      ${l.length ? `<ul class="rows">${l.map(routeRow).join('')}</ul>` : empty(t('<b>No saved routes yet.</b> Draw a route in VFR Route Explorer and it is saved here automatically.', '<b>Ingen lagrede ruter ennå.</b> Tegn en rute i VFR Route Explorer, så lagres den her automatisk.'))}`;
   }
   const itemName = it => it.kind === 'aircraft' ? acName(it) : it.kind === 'doc' ? it.name : it.kind === 'note' ? noteTitle(it) : it.kind === 'desk' ? (it.name || t('Desk', 'Arbeidsflate')) : it.kind === 'notebook' ? (it.title || t('Notebook', 'Notatbok')) : it.kind === 'topic' ? (it.name || t('Group', 'Gruppe')) : it.id;
   function viewTrash() {

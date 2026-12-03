@@ -1,5 +1,5 @@
 /* Forecast outlook (functions/_lib/outlook.js, functions/api/outlook.js, outlook.js): node --test tests/outlook.test.mjs
-   Weather models mocked: a stratus deck over ENTO, one model without per-level cloud, ECMWF under its second model name. */
+   Weather models mocked: MET Norway and a GFS cloud tile (Open-Meteo is switched off: its free API is non-commercial). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -23,19 +23,20 @@ test('layers from a humidity profile, with the base between the levels', () => {
   assert.ok(L[1].base > 3000 && L[1].base < 6000);
 });
 
-test('the endpoint: stratus deck, IFR, icing above the freezing level, sources listed', async () => {
+test('the endpoint: MET Norway + GFS, low ceiling, icing above the freezing level, sources listed', async () => {
   const r = await handleOutlook(new Request('https://nordap.eu/api/outlook?icao=ENTO&lat=59.1867&lon=10.2586&el=286&t=2026-11-23T09:00Z'), {}, { fetch: mockFetch('2026-11-23T09:00:00.000Z'), now: () => NOW });
   assert.equal(r.status, 200); const j = await r.json();
   assert.equal(j.hours.length, 13); assert.equal(j.t, '2026-11-23T09:00Z');
   const c = j.hours[j.tIdx].cons;
-  assert.ok(c.ceil >= 300 && c.ceil <= 800, 'ceiling ' + c.ceil); assert.equal(c.sera, 'ifr');
+  assert.equal(c.ceil, 1100, 'GFS ceiling 1400 ft MSL over a 286 ft aerodrome'); assert.equal(c.vis, 2500); assert.equal(c.sera, 'svfr');
   assert.equal(c.frz, 3300); assert.ok(c.icing && c.icing.from === 3300);
-  assert.equal(c.wind.dir, 220); assert.equal(c.wind.gust, 24); assert.equal(c.ptype, 'rain');
-  assert.ok(j.sources.find(s => s.id === 'ecmwf').ok, 'ECMWF read under its second name');
+  assert.equal(c.wind.dir, 210); assert.equal(c.wind.gust, 23); assert.equal(c.ptype, 'rain');
+  assert.ok(!j.sources.some(s => ['ecmwf', 'icon', 'ukmo', 'harmonie'].includes(s.id)), 'no Open-Meteo models');
+  assert.ok(j.sources.find(s => s.id === 'met').ok);
   assert.ok(j.members.find(m => m.id === 'gfs').native, 'GFS layers from its own base/top');
   assert.equal(j.taf.covers, false);
   const w = OUT.words(c, o => o.no, { elevFt: 286 });
-  assert.equal(w.status, 'Kun IFR'); assert.match(w.lines.join(' '), /Frysenivå rundt 3 300 ft/);
+  assert.match(w.lines.join(' '), /Frysenivå rundt 3\s300 ft/);
 });
 
 test('the endpoint refuses what it cannot answer', async () => {
@@ -64,11 +65,11 @@ test('"ENTO mandag kl 10" and friends', () => {
   assert.equal(new Date(OUT.parseWhen('15.07.2027 10', NOW, TZ).ms).toISOString().slice(0, 16), '2027-07-15T08:00');
 });
 
-test('the area: 17 points around the aerodrome from one call', async () => {
+test('the area: 17 points around the aerodrome, MET Norway at each point + GFS', async () => {
   const { handleArea } = await import('../functions/api/outlook-area.js');
   const r = await handleArea(new Request('https://nordap.eu/api/outlook-area?lat=59.1867&lon=10.2586&el=286&t=2026-11-23T09:00Z&r=50'), {}, { fetch: mockFetch('2026-11-23T09:00:00.000Z'), now: () => NOW });
   assert.equal(r.status, 200); const j = await r.json();
-  assert.equal(j.model, 'ICON (DWD)'); const pts = j.hours[j.tIdx].pts;
+  assert.equal(j.model, 'MET Norway + GFS (NOAA)'); const pts = j.hours[j.tIdx].pts;
   assert.equal(pts.length, 17); assert.equal(pts[0].d, 0); assert.equal(pts[16].d, 50); assert.equal(pts[16].brg, 315);
   assert.ok(pts.every(p => p && p.sera));
   assert.ok(Math.abs(pts[9].lat - (59.1867 + 50 / 60)) < 1e-3, 'north point 50 NM away');

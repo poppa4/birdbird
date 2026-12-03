@@ -933,7 +933,7 @@
       const r = card(box, ctx, `<p class="eb">${esc(t('Route', 'Rute'))}</p><h2>${esc(A.routeTitle(x))}</h2>
         <dl class="cv-f"><div><dt>${esc(t('Points', 'Punkter'))}</dt><dd class="mono">${(x.pts || []).length}</dd></div>${x.s && x.s.cr ? `<div><dt>${esc(t('Cruise', 'Marsjhøyde'))}</dt><dd class="mono">${esc(x.s.cr)} ft</dd></div>` : ''}<div><dt>${esc(t('Saved', 'Lagret'))}</dt><dd>${esc(A.ago(x.updated))}</dd></div></dl>
         ${pts.length ? `<p class="cv-pts mono">${pts.map(esc).join(' <span>›</span> ')}</p>` : ''}
-        <div class="row"><a class="btn pri" href="route.html?id=${encodeURIComponent(x.id)}">${esc(t('Open in Route Explorer', 'Åpne i Route Explorer'))}</a>${pk ? `<button type="button" class="btn" data-open="pack:${esc(pk.id)}">${esc(t('Briefing pack', 'Briefingpakke'))}: ${esc(A.packTitle(pk))}</button>` : ''}</div>`);
+        <div class="row"><a class="btn pri" href="route.html?id=${encodeURIComponent(x.id)}">${esc(t('Open in VFR Route Explorer', 'Åpne i VFR Route Explorer'))}</a>${pk ? `<button type="button" class="btn" data-open="pack:${esc(pk.id)}">${esc(t('Briefing pack', 'Briefingpakke'))}: ${esc(A.packTitle(pk))}</button>` : ''}</div>`);
       r.addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) ctx.open('pack', o.dataset.open.slice(5), { beside: true }); });
       return {};
     }

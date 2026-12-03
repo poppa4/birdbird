@@ -10,7 +10,8 @@
      ceil              cloud ceiling, ft above mean sea level; null where there is none
      frz               freezing level (0 °C), ft above mean sea level
      sfc               model ground height, ft
-     cape              CAPE at the surface, J/kg }      (each an array, rows north → south, columns west → east)
+     cape              CAPE at the surface, J/kg
+     vis               visibility at the surface, m }      (each an array, rows north → south, columns west → east)
    For understanding and planning practice: the page always points to the official forecast and the METAR/TAF. */
 
 import { readGrib2 } from '../_lib/grib2.js';
@@ -33,7 +34,7 @@ export function nomadsUrl(run, fh, tile) {
   const lev = ['low_cloud_layer', 'middle_cloud_layer', 'high_cloud_layer', 'low_cloud_bottom_level', 'low_cloud_top_level', 'middle_cloud_bottom_level',
     'middle_cloud_top_level', 'high_cloud_bottom_level', 'high_cloud_top_level', 'cloud_ceiling', '0C_isotherm', 'surface', 'entire_atmosphere'];
   const q = ['dir=' + encodeURIComponent('/gfs.' + ymd + '/' + hh + '/atmos'), 'file=gfs.t' + hh + 'z.pgrb2.0p25.f' + String(fh).padStart(3, '0'),
-    'var_LCDC=on', 'var_MCDC=on', 'var_HCDC=on', 'var_TCDC=on', 'var_PRES=on', 'var_HGT=on', 'var_CAPE=on'].concat(lev.map(l => 'lev_' + l + '=on'))
+    'var_LCDC=on', 'var_MCDC=on', 'var_HCDC=on', 'var_TCDC=on', 'var_PRES=on', 'var_HGT=on', 'var_CAPE=on', 'var_VIS=on'].concat(lev.map(l => 'lev_' + l + '=on'))
     .concat(['subregion=', 'toplat=' + (tile.la + TILE), 'bottomlat=' + tile.la, 'leftlon=' + w, 'rightlon=' + e]);
   return NOMADS + '?' + q.join('&');
 }
@@ -42,14 +43,14 @@ export function nomadsUrl(run, fh, tile) {
 const FIELDS = {
   lc: ['6/3', 214], mc: ['6/4', 224], hc: ['6/5', 234], tc: ['6/1', 10],
   lb: ['3/0', 212], lt: ['3/0', 213], mb: ['3/0', 222], mt: ['3/0', 223], hb: ['3/0', 232], ht: ['3/0', 233],
-  ceil: ['3/5', 215], frz: ['3/5', 4], sfc: ['3/5', 1], cape: ['7/6', 1]
+  ceil: ['3/5', 215], frz: ['3/5', 4], sfc: ['3/5', 1], cape: ['7/6', 1], vis: ['19/0', 1]
 };
 const ok = v => v != null && isFinite(v);
 const CONV = {
   lc: v => Math.round(v), mc: v => Math.round(v), hc: v => Math.round(v), tc: v => Math.round(v),
   lb: v => Math.round(pressAlt(v) / 100) * 100, lt: v => Math.round(pressAlt(v) / 100) * 100, mb: v => Math.round(pressAlt(v) / 100) * 100,
   mt: v => Math.round(pressAlt(v) / 100) * 100, hb: v => Math.round(pressAlt(v) / 100) * 100, ht: v => Math.round(pressAlt(v) / 100) * 100,
-  ceil: v => v > 0 && v < 30000 ? Math.round(v * FT / 100) * 100 : null, frz: v => Math.round(v * FT / 100) * 100, sfc: v => Math.round(v * FT), cape: v => Math.round(v)
+  ceil: v => v > 0 && v < 30000 ? Math.round(v * FT / 100) * 100 : null, frz: v => Math.round(v * FT / 100) * 100, sfc: v => Math.round(v * FT), cape: v => Math.round(v), vis: v => Math.round(v)
 };
 
 export function toTile(msgs) {

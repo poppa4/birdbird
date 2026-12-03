@@ -20,7 +20,7 @@ const norm=a=>{ a=a%360; if(a<0) a+=360; return a; };
 const d3=a=>{ const v=Math.round(norm(a))%360; return String(v===0?360:v).padStart(3,'0'); };
 const proj=(lat,lon,lat0,lon0)=>({x:(lon-lon0)*60*Math.cos(lat0*D2R),y:(lat-lat0)*60});
 
-/* ---------- regions: navaids (OurAirports, public domain, as used by Route Explorer) ---------- */
+/* ---------- regions: navaids (OurAirports, public domain, as used by VFR Route Explorer) ---------- */
 const REGIONS={
  bergen:{n:t2('Bergen (ENBR)','Bergen (ENBR)'),ref:[60.3113,5.2122],varW:2.8,
   nav:[['FLS','Flesland','VOR',115.55,60.3113,5.2122,213],['VOO','Vollo','VOR',114.85,60.5489,5.1288,1050],['STD','Stord','VOR',113.40,59.7873,5.3443,222],
