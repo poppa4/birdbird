@@ -1,88 +1,44 @@
-/* NORDAP – groundfx.js: Wingtip vortices and ground effect, a section of the wind-tunnel lab (cfd.html, #ground).
-   The aircraft seen from behind over the runway (geometry from physics.js, the same as the 3D models), with its two tip
-   vortices drawn as smoke, the downwash between them, and the mirror vortices below the ground that make the ground a wall.
-   Speed, mass and height change the picture: slow and heavy makes strong vortices; low makes the ground push them
-   outwards and weakens the downwash. Buttons fly the flare and the take-off.
-   MODEL, not CFD. Elliptic loading: vortex spacing b' = (π/4)b, circulation Γ = W / (ρ V b'), sink rate of the pair
-   w = Γ / (2π b'), downwash angle ε = CL / (π e AR). Ground effect on induced drag φ = 33(h/b)^1.5 / (1 + 33(h/b)^1.5),
-   a fit to the FAA handbook figures (−48 % at h = b/10, −24 % at b/4, −1.4 % at h = b). Typical values, not AFM data. */
+/* NORDAP – groundfx.js (section #ground of cfd.html): the wake vortex lab.
+   Two tip vortices behind the aircraft, seen from behind, drawn to the SAME scale for every aircraft so the differences
+   are real: an A320 slow and heavy at the threshold against a DA42. The colour is the swirl speed in knots (fixed scale),
+   the rings mark where the swirl exceeds 10 and 30 kt, and a following aircraft shows the roll the wake forces on it
+   compared with what its ailerons can hold. Time behind the aircraft lets the pair sink and decay.
+   MODEL, deliberately strong on screen (the swirl is drawn with a ×2 colour gain). Physics:
+   elliptic loading, vortex spacing b' = (π/4)b, circulation Γ0 = W / (ρ V b'); Lamb–Oseen vortex
+   v(r) = Γ/(2πr)·(1 − e^(−r²/rc²)), core radius rc = 0.02b growing with time; the pair sinks at w = Γ/(2π b');
+   decay Γ(t) = Γ0·e^(−t/T), T = 120 s clean, 70 s with flaps and gear (a dirty configuration hastens decay, FAA AIM 7-4-3).
+   Follower roll: strip theory on the follower's wing in the vortex flow, C_l = ∫ c·a0·(w/V)·y dy / (S·b), compared with a
+   typical full-aileron C_l of 0.06. Typical values, not AFM data. Sources: FAA AIM 7-4 (heavy, clean and slow; sink rate
+   of several hundred ft/min; lateral drift of 2–3 kt near the ground), ICAO Doc 4444 wake categories. */
 (function(){
 'use strict';
 if(!window.LAB||!window.VLab) return;
 const {L,nf}=LAB, el=id=>document.getElementById(id), P=window.VLab, DEG=Math.PI/180;
 const FT=3.2808, KT=0.514444, G0=9.81, RHO=1.225;
-/* landing values: wing height on the ground h0 (m), wing area S, CD0 landing config, threshold speed (kt) and speed range */
-/* per phase: speed range and typical speed (kt), CD0 with gear and flaps out */
 const AC={
-  a320:{n:'Airbus A320',S:122.6,h0:2.3,e:0.8,ph:{to:{vr:[130,190],v:150,cd0:0.055},ldg:{vr:[115,170],v:135,cd0:0.085}}},
-  b200:{n:'King Air B200',S:28.2,h0:1.25,e:0.8,ph:{to:{vr:[90,150],v:110,cd0:0.045},ldg:{vr:[80,140],v:100,cd0:0.065}}},
-  da42:{n:'Diamond DA42',S:16.29,h0:0.75,e:0.8,ph:{to:{vr:[65,110],v:80,cd0:0.04},ldg:{vr:[60,105],v:78,cd0:0.055}}}
+  a320:{n:'Airbus A320',S:122.6,h0:2.3,cat:'M',v:{clean:[140,250,210],dirty:[115,170,135]}},
+  b200:{n:'King Air B200',S:28.2,h0:1.25,cat:'L',v:{clean:[110,250,160],dirty:[80,140,100]}},
+  da42:{n:'Diamond DA42',S:16.29,h0:0.75,cat:'L',v:{clean:[80,180,110],dirty:[60,105,78]}}
 };
-Object.keys(AC).forEach(k=>{ const A=P.AIRCRAFT[k]; AC[k].b=A.b; AC[k].mr=A.massRange; AC[k].m=Math.round((A.massRange[0]+A.massRange[1])/2/100)*100; AC[k].kt=AC[k].ph.ldg.v; });
-const S={ac:'a320',hb:0.3,phase:'ldg',mirror:true};
-const PH=()=>ac().ph[S.phase];
-const ac=()=>AC[S.ac];
-const phi=hb=>{ const k=33*Math.pow(Math.max(hb,0),1.5); return k/(1+k); };
-function vals(){
-  const a=ac(), AR=a.b*a.b/a.S, p=phi(S.hb), V=a.kt*KT, W=a.m*G0, q=0.5*RHO*V*V, CL=W/(q*a.S);
-  const bp=Math.PI/4*a.b, Gam=W/(RHO*V*bp), sink=Gam/(2*Math.PI*bp), eps=CL/(Math.PI*a.e*AR)/DEG;
-  const cdiO=CL*CL/(Math.PI*a.e*AR), cdiI=cdiO*p, DiI=cdiI*q*a.S;
-  const sl=ar=>{ const a0=2*Math.PI*0.95; return a0/(1+a0/(Math.PI*a.e*ar)); }, aO=sl(AR), aI=sl(AR/Math.max(p,1e-3));
-  const cd0=PH().cd0, ldO=CL/(cd0+cdiO), ldI=CL/(cd0+cdiI), v1=V+10*KT, dE=(v1*v1-V*V)/(2*G0);
-  return {p,AR,CL,Gam,sink,eps,epsI:eps*p,DiI,dA:(CL/aO-CL/aI)/DEG,h:S.hb*a.b,floatI:dE*ldI,floatO:dE*ldO,stall:CL>2.6};
+Object.keys(AC).forEach(k=>{ const A=P.AIRCRAFT[k]; Object.assign(AC[k],{b:A.b,mr:A.massRange,m:A.massRange[1]}); AC[k].kt=AC[k].v.dirty[2]; });
+const S={gen:'a320',cfg:'dirty',t:30,fol:'da42',fx:-14,gain:2};
+const G=()=>AC[S.gen];
+function wake(){
+  const a=G(), V=a.kt*KT, W=a.m*G0, bp=Math.PI/4*a.b, G0v=W/(RHO*V*bp), T=S.cfg==='clean'?120:70, Gam=G0v*Math.exp(-S.t/T);
+  const rc=0.02*a.b*Math.sqrt(1+S.t/20), w0=G0v/(2*Math.PI*bp);
+  /* sink: the pair descends and slows as it decays (integral of w0·e^(−t/T)) */
+  const depth=w0*T*(1-Math.exp(-S.t/T));
+  const vmax=0.638*Gam/(2*Math.PI*rc), r10=Gam/(2*Math.PI*10*KT), r30=Gam/(2*Math.PI*30*KT);
+  const q=0.5*RHO*V*V, CL=W/(q*a.S);
+  return {V,W,bp,G0v,Gam,rc,w0,depth,vmax,r10,r30,CL,decay:Gam/G0v};
 }
-/* vortex strength of a reference case (A320, 60 t, 135 kt), so the drawn vortices grow and shrink with Γ */
-const GREF=(()=>{ const W=60000*G0, V=135*KT, bp=Math.PI/4*35.8; return W/(RHO*V*bp); })();
-
-/* ---------- markup ---------- */
-const css=`
-.gfx{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;margin-top:14px;align-items:start}
-@media (max-width:1000px){.gfx{grid-template-columns:minmax(0,1fr)}}
-.gfx-vp{position:relative;background:#0a1017;border-radius:6px;overflow:hidden;border:1px solid #1c2731}
-.gfx-vp canvas{display:block;width:100%;aspect-ratio:16/9}
-@media (max-width:640px){.gfx-vp canvas{aspect-ratio:4/4}}
-.gfx-tag{position:absolute;right:10px;bottom:10px;font:600 10px/1 var(--f-mono,monospace);letter-spacing:.08em;color:#c9a227;border:1px solid rgba(201,162,39,.45);border-radius:2px;padding:3px 5px}
-.gfx-side{background:var(--sheet,#fff);border:1px solid var(--rule-2,#DCE3E6);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.gfx-side .seg{display:flex;flex-wrap:wrap}
-#gfxPh .seg,#gfxPh{display:flex}
-.gfx-btns button{flex:1;min-width:120px;border:1px solid var(--ink,#13202A);background:var(--ink,#13202A);color:#fff;border-radius:6px;padding:9px 12px;font:600 13.5px/1.2 var(--f-body,inherit);cursor:pointer}
-.gfx-btns button.sec{background:transparent;color:var(--ink,#13202A)}
-.gfx-btns button[aria-pressed="true"]{background:#1F5A8F;border-color:#1F5A8F;color:#fff}
-.gfx-z{font:600 14px/1.3 var(--f-body,inherit);display:flex;align-items:center;gap:8px}
-.gfx-z i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.gfx-rd{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13.5px;border-top:1px solid var(--rule-2,#DCE3E6);padding-top:10px}
-.gfx-rd .h{grid-column:1/-1;font:600 11px/1 var(--f-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#6A7884);margin-top:6px}
-.gfx-rd span{color:var(--ink-2,#4C5B66)}.gfx-rd b{font:600 14px/1.3 var(--f-mono,monospace);text-align:right;color:var(--ink,#13202A)}
-.gfx-rd b.hl{color:#b3261e}
-.gfx-chw canvas{display:block;width:100%;aspect-ratio:16/10}
-.gfx-cap{margin:4px 0 0;font-size:12px;line-height:1.45;color:var(--ink-3,#6A7884)}
-.gfx-chk{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2,#4C5B66);cursor:pointer}
-.gfx-see{font-size:15px;line-height:1.55;margin:10px 0 0;max-width:90ch}
-.gfx-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:16px;border-top:1px solid var(--ink,#13202A)}
-@media (max-width:900px){.gfx-notes{grid-template-columns:minmax(0,1fr)}}
-.gfx-notes div{padding:12px 0;border-bottom:1px solid var(--rule-2,#DCE3E6);font-size:14px;line-height:1.55;color:var(--ink-2,#4C5B66)}
-.gfx-notes b{display:block;color:var(--ink,#13202A);font-size:15px;margin-bottom:3px}
-`;
-const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
-
-let sec=el('ground'); if(!sec){ sec=document.createElement('section'); sec.className='card'; sec.id='ground'; sec.dataset.step='explore'; }
-sec.innerHTML=`<div class="eyebrow"></div><h2 id="gfxH"></h2><p class="lead" id="gfxL"></p>
-<div class="gfx">
-  <div><div class="gfx-vp"><canvas id="gfxCv" role="img"></canvas><span class="gfx-tag">MODEL</span></div><p class="gfx-see" id="gfxSee"></p></div>
-  <aside class="gfx-side" aria-label="Ground effect controls">
-    <div id="gfxAc"></div>
-    <div id="gfxPh"></div>
-    <div id="gfxCtl"></div>
-    <div class="gfx-z" id="gfxZ"></div>
-    <div class="gfx-rd" id="gfxRd"></div>
-    <div class="gfx-chw"><canvas id="gfxCh" aria-label="Induced drag against height"></canvas><p class="gfx-cap" id="gfxCap"></p></div>
-    <label class="gfx-chk"><input type="checkbox" id="gfxMir" checked> <span id="gfxMirL"></span></label>
-  </aside>
-</div>
-<div class="gfx-notes" id="gfxNotes"></div>`;
-if(!sec.parentNode){ const quiz=el('quiz'); if(quiz) quiz.before(sec); else (document.querySelector('.atl-main')||document.body).appendChild(sec); }
-
-/* ---------- the aircraft seen from behind (same geometry as the 3D models; from the old wind tunnel) ---------- */
+/* swirl speed (m/s) at (x,y) relative to the pair centre */
+function swirl(x,y,wk){ let u=0,v=0; for(const [xv,sg] of [[-wk.bp/2,-1],[wk.bp/2,1]]){ const dx=x-xv, dy=y, r2=dx*dx+dy*dy+1e-6, f=(1-Math.exp(-r2/(wk.rc*wk.rc)))/(2*Math.PI*r2);
+  u+=-sg*wk.Gam*dy*f; v+=sg*wk.Gam*dx*f; } return [u,v]; }
+/* follower roll: strip theory over the follower's span, centred at (fx, 0) in the pair frame */
+function rollRatio(wk){ const f=AC[S.fol], bf=f.b, c=f.S/bf, Vf=f.v.dirty[2]*KT, a0=5.7; let M=0; const n=60;
+  for(let i=0;i<n;i++){ const y=-bf/2+(i+0.5)/n*bf, w=swirl(S.fx+y,0,wk)[1]; M+=c*a0*(w/Vf)*y*(bf/n); }
+  const Cl=M/(f.S*bf); return {Cl,ratio:Math.abs(Cl)/0.06,dir:Cl>0?1:-1}; }
 function rearview(g,cx,cy,k,key,gear,col){
   const A=P.AIRCRAFT[key], m=A.model, s=A.b/2, td=Math.tan(A.dih*DEG); col=col||'#d5dbe0';
   let hw=0,hh=0; for(const r of m.st){ hw=Math.max(hw,r[1]); hh=Math.max(hh,0.5*(r[2]-r[3])); }
@@ -103,116 +59,171 @@ function rearview(g,cx,cy,k,key,gear,col){
   g.restore();
 }
 
+/* ---------- markup ---------- */
+const css=`
+.wk{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:14px;align-items:start}
+@media (max-width:1000px){.wk{grid-template-columns:minmax(0,1fr)}}
+.wk-vp{position:relative;background:#070b10;border-radius:6px;overflow:hidden;border:1px solid #1c2731}
+.wk-vp canvas{display:block;width:100%;aspect-ratio:16/9}
+@media (max-width:640px){.wk-vp canvas{aspect-ratio:4/4.4}}
+.wk-tag{position:absolute;right:10px;bottom:10px;font:600 10px/1 var(--f-mono,monospace);letter-spacing:.08em;color:#c9a227;border:1px solid rgba(201,162,39,.45);border-radius:2px;padding:3px 5px}
+.wk-side{background:var(--sheet,#fff);border:1px solid var(--rule-2,#DCE3E6);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.wk-side .seg{display:flex;flex-wrap:wrap}
+.wk-k{font:600 11px/1 var(--f-mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3,#6A7884);margin-top:4px}
+.wk-rd{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:13.5px;border-top:1px solid var(--rule-2,#DCE3E6);padding-top:10px}
+.wk-rd span{color:var(--ink-2,#4C5B66)}.wk-rd b{font:600 14px/1.3 var(--f-mono,monospace);text-align:right;color:var(--ink,#13202A)}
+.wk-rd b.hl{color:#b3261e}
+.wk-roll{border-radius:6px;padding:10px 12px;font-size:14px;line-height:1.45;background:#f3f5f6;border-left:4px solid #6A7884}
+.wk-roll b{display:block;font-size:15px}
+.wk-roll.bad{background:#fdecea;border-left-color:#b3261e}.wk-roll.warn{background:#fff6e5;border-left-color:#c77700}.wk-roll.ok{background:#eaf5ee;border-left-color:#2e7d32}
+.wk-meter{margin-top:14px}
+.wk-meter canvas{display:block;width:100%;height:84px}
+.wk-see{font-size:15px;line-height:1.55;margin:10px 0 0;max-width:90ch}
+.wk-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin-top:16px;border-top:1px solid var(--ink,#13202A)}
+@media (max-width:900px){.wk-notes{grid-template-columns:minmax(0,1fr)}}
+.wk-notes div{padding:12px 0;border-bottom:1px solid var(--rule-2,#DCE3E6);font-size:14px;line-height:1.55;color:var(--ink-2,#4C5B66)}
+.wk-notes b{display:block;color:var(--ink,#13202A);font-size:15px;margin-bottom:3px}
+`;
+const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+let sec=el('ground'); if(!sec){ sec=document.createElement('section'); sec.className='card'; sec.id='ground'; sec.dataset.step='explore'; }
+sec.innerHTML=`<div class="eyebrow"></div><h2 id="wkH"></h2><p class="lead" id="wkL"></p>
+<div class="wk">
+  <div><div class="wk-vp"><canvas id="wkCv" role="img"></canvas><span class="wk-tag">MODEL</span></div>
+    <div class="wk-meter"><canvas id="wkMt" aria-label="Vortex strength compared"></canvas></div>
+    <p class="wk-see" id="wkSee"></p></div>
+  <aside class="wk-side" aria-label="Wake vortex controls">
+    <div class="wk-k" id="wkK1"></div><div id="wkGen"></div><div id="wkCfg"></div><div id="wkCtl"></div>
+    <div class="wk-rd" id="wkRd"></div>
+    <div class="wk-k" id="wkK2"></div><div id="wkFol"></div><div id="wkCtl2"></div>
+    <div class="wk-roll" id="wkRoll" aria-live="polite"></div>
+  </aside>
+</div>
+<div class="wk-notes" id="wkNotes"></div>`;
+if(!sec.parentNode){ const quiz=el('quiz'); if(quiz) quiz.before(sec); else (document.querySelector('.atl-main')||document.body).appendChild(sec); }
+
 /* ---------- controls ---------- */
-const acSeg=document.createElement('div'); el('gfxAc').appendChild(acSeg);
-LAB.seg(acSeg,Object.keys(AC).map(k=>[k,AC[k].n.replace('Airbus ','').replace('Diamond ','')]),S.ac,v=>{ S.ac=v; ac().kt=PH().v; S.hb=Math.max(S.hb,minHb()); mkCtl(); upd(); });
-const minHb=()=>Math.round(ac().h0/ac().b*1000)/1000;
-let hs=null;
-function mkCtl(){ const box=el('gfxCtl'); box.innerHTML=''; const a=ac();
-  hs=LAB.slider(box,{label:L({en:'Wing height above the runway',no:'Vingens høyde over banen'}),min:minHb(),max:1.5,step:0.005,v:S.hb,f:v=>nf(v*a.b*FT,0)+' ft · h/b '+nf(v,2),on:v=>{ S.hb=v; upd(); }});
-  LAB.slider(box,{label:L({en:'Airspeed',no:'Fart'}),min:PH().vr[0],max:PH().vr[1],step:1,v:a.kt,f:v=>nf(v,0)+' kt',on:v=>{ a.kt=v; upd(); }});
-  LAB.slider(box,{label:L({en:'Mass',no:'Masse'}),min:a.mr[0],max:a.mr[1],step:a.mr[1]>10000?500:10,v:a.m,f:v=>a.mr[1]>10000?nf(v/1000,1)+' t':nf(v,0)+' kg',on:v=>{ a.m=v; upd(); }}); }
-el('gfxMir').addEventListener('change',e=>{ S.mirror=e.target.checked; });
-const phSeg=document.createElement('div'); el('gfxPh').appendChild(phSeg);
-let phApi=null; function mkPh(){ phSeg.innerHTML=''; phSeg.className=''; phApi=LAB.seg(phSeg,[['to',L({en:'Take-off',no:'Avgang'})],['ldg',L({en:'Landing',no:'Landing'})]],S.phase,v=>{ S.phase=v; ac().kt=PH().v; mkCtl(); upd(); }); }
+const short=k=>AC[k].n.replace('Airbus ','').replace('Diamond ','');
+let genS,cfgS,folS;
+function mkSeg(){
+  el('wkGen').innerHTML=''; el('wkCfg').innerHTML=''; el('wkFol').innerHTML='';
+  const a=document.createElement('div'); el('wkGen').appendChild(a);
+  genS=LAB.seg(a,Object.keys(AC).map(k=>[k,short(k)]),S.gen,v=>{ S.gen=v; G().kt=G().v[S.cfg][2]; mkCtl(); upd(); });
+  const b=document.createElement('div'); el('wkCfg').appendChild(b);
+  cfgS=LAB.seg(b,[['clean',L({en:'Clean',no:'Ren'})],['dirty',L({en:'Flaps and gear',no:'Klaffer og understell'})]],S.cfg,v=>{ S.cfg=v; G().kt=G().v[S.cfg][2]; mkCtl(); upd(); });
+  const c=document.createElement('div'); el('wkFol').appendChild(c);
+  folS=LAB.seg(c,Object.keys(AC).map(k=>[k,short(k)]),S.fol,v=>{ S.fol=v; upd(); });
+}
+function mkCtl(){ const box=el('wkCtl'), a=G(), r=a.v[S.cfg]; box.innerHTML=''; a.kt=Math.min(r[1],Math.max(r[0],a.kt));
+  LAB.slider(box,{label:L({en:'Mass',no:'Masse'}),min:a.mr[0],max:a.mr[1],step:a.mr[1]>10000?500:10,v:a.m,f:v=>a.mr[1]>10000?nf(v/1000,1)+' t':nf(v,0)+' kg',on:v=>{ a.m=v; upd(); }});
+  LAB.slider(box,{label:L({en:'Airspeed',no:'Fart'}),min:r[0],max:r[1],step:1,v:a.kt,f:v=>nf(v,0)+' kt',on:v=>{ a.kt=v; upd(); }});
+  LAB.slider(box,{label:L({en:'Time behind the aircraft',no:'Tid bak flyet'}),min:0,max:180,step:1,v:S.t,f:v=>nf(v,0)+' s · '+nf(v*a.kt/3600,1)+' NM',on:v=>{ S.t=v; upd(); }});
+  const b2=el('wkCtl2'); b2.innerHTML='';
+  LAB.slider(b2,{label:L({en:'Your position across the wake',no:'Din posisjon på tvers av vaken'}),min:-60,max:60,step:0.5,v:S.fx,f:v=>v===0?L({en:'centre',no:'midten'}):(v<0?L({en:'left ',no:'venstre '}):L({en:'right ',no:'høyre '}))+nf(Math.abs(v),1)+' m',on:v=>{ S.fx=v; upd(); }});
+}
 
 /* ---------- drawing ---------- */
-const CV=LAB.fit(el('gfxCv'),()=>draw(),2), CH=LAB.fit(el('gfxCh'),()=>chart(),2);
-const zone=hb=>hb<0.1?{en:'Deep in ground effect',no:'Dypt i bakkeeffekt',c:'#ec5a47'}:hb<0.25?{en:'In ground effect',no:'I bakkeeffekt',c:'#f0a33a'}:hb<1?{en:'Edge of ground effect',no:'I ytterkanten av bakkeeffekten',c:'#7fcbe8'}:{en:'Free air',no:'Fri luft',c:'#8b99a7'};
+const CV=LAB.fit(el('wkCv'),()=>draw(),2), MT=LAB.fit(el('wkMt'),()=>meter(),2);
+const CM=[[0,[7,11,16]],[4,[16,40,66]],[10,[20,92,128]],[20,[42,150,150]],[32,[214,160,56]],[50,[226,84,52]],[75,[246,210,190]],[110,[255,255,255]]];
+const col=kt=>{ for(let i=1;i<CM.length;i++){ if(kt<=CM[i][0]){ const [k0,c0]=CM[i-1],[k1,c1]=CM[i], f=(kt-k0)/(k1-k0); return c0.map((c,j)=>c+(c1[j]-c)*f); } } return CM[CM.length-1][1]; };
+let heat=null, heatKey='';
 function draw(){
-  const g=CV.ctx, W=CV.w, H=CV.h; if(!W) return; const a=ac(), v=vals(), narrow=W<560, tt=performance.now()/1000;
-  const str=Math.max(0.35,Math.min(2.2,v.Gam/GREF));
-  /* sky and runway, seen from behind */
-  const sky=g.createLinearGradient(0,0,0,H); sky.addColorStop(0,'#08101a'); sky.addColorStop(0.75,'#142130'); sky.addColorStop(1,'#1b2735'); g.fillStyle=sky; g.fillRect(0,0,W,H);
-  const gy=H*0.8, top=narrow?54:56, sc=Math.min(W/(1.75*a.b),(gy-top)/(Math.max(0.75,S.hb+0.42)*a.b)), cx=W/2;
-  const gg=g.createLinearGradient(0,gy,0,H); gg.addColorStop(0,'#262d2b'); gg.addColorStop(1,'#0e1311'); g.fillStyle=gg; g.fillRect(0,gy,W,H-gy);
-  const rw=Math.min(W*0.94,45*sc); g.fillStyle='#2f363b'; g.beginPath(); g.moveTo(cx-rw/2,gy); g.lineTo(cx+rw/2,gy); g.lineTo(cx+rw*0.75,H); g.lineTo(cx-rw*0.75,H); g.closePath(); g.fill();
-  g.fillStyle='#dfe3e6'; for(const f of [-0.47,0.47]){ g.beginPath(); g.moveTo(cx+f*rw-1,gy); g.lineTo(cx+f*rw+1,gy); g.lineTo(cx+f*rw*1.5+1.5,H); g.lineTo(cx+f*rw*1.5-1.5,H); g.closePath(); g.fill(); }
-  for(let i=0;i<4;i++){ const y0=gy+(H-gy)*(i/4+0.06); const w2=1+i*0.6; g.fillRect(cx-w2,y0,2*w2,(H-gy)/10); }
-  g.fillStyle='#ffd88a'; for(const f of [-0.5,0.5]){ g.beginPath(); g.arc(cx+f*rw,gy-1,2.2,0,7); g.fill(); }
-  /* ground-effect bands */
-  g.setLineDash([4,6]); g.strokeStyle='rgba(240,163,58,.35)'; g.lineWidth=1;
-  for(const hb of [0.25,1]){ const y=gy-hb*a.b*sc; if(y>top-4){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke(); } }
-  g.setLineDash([]); g.font=(narrow?'10px':'11px')+' IBM Plex Mono, monospace'; g.fillStyle='rgba(240,163,58,.75)'; g.textAlign='right';
-  if(gy-a.b*sc>top) g.fillText(L({en:'1 wingspan',no:'1 spennvidde'}),W-10,gy-a.b*sc-5);
-  g.fillText(L({en:'¼ wingspan',no:'¼ spennvidde'}),W-10,gy-0.25*a.b*sc-5); g.textAlign='start';
-  /* vortex positions: spacing (π/4)b in free air, pushed outwards near the ground */
-  const wy=gy-v.h*sc, out=1+0.45*(1-v.p), vx=Math.PI/8*a.b*sc*out, vy=wy+0.35*sc;
-  if(S.mirror){ const iy=gy+(gy-vy); g.save(); g.beginPath(); g.rect(0,gy,W,H-gy); g.clip(); g.globalAlpha=0.55; g.setLineDash([5,4]); g.strokeStyle='#7fcbe8'; g.lineWidth=1.5;
-    [-1,1].forEach(sg=>{ const r=Math.max(7,0.05*a.b*sc*Math.sqrt(str)); g.beginPath(); g.arc(cx+sg*vx,iy,r,0,7); g.stroke(); g.beginPath(); g.arc(cx+sg*vx,iy,r*1.9,sg>0?0.4:Math.PI+0.4,sg>0?2.2:Math.PI+2.2); g.stroke(); });
-    g.restore(); g.setLineDash([]); }
-  /* downwash between the vortices: steady arrows, shorter near the ground; near the ground it turns outwards along the runway */
-  const dwn=Math.min(1.5,v.epsI/5), room=Math.max(8,gy-wy-10), arrow=(x1,y1,x2,y2,al)=>{ g.strokeStyle=`rgba(236,110,86,${al})`; g.fillStyle=g.strokeStyle; g.lineWidth=1.6;
-    g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke(); const an=Math.atan2(y2-y1,x2-x1); g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2-6*Math.cos(an-0.45),y2-6*Math.sin(an-0.45)); g.lineTo(x2-6*Math.cos(an+0.45),y2-6*Math.sin(an+0.45)); g.closePath(); g.fill(); };
-  for(let k=-4;k<=4;k++){ if(k===0) continue; const x=cx+k*vx*0.2, len=Math.min(room,(14+46*dwn)*(narrow?0.7:1)); arrow(x,wy+10,x,wy+10+len,0.35+0.45*Math.min(1,dwn)); }
-  if(v.p<0.9) for(const sg of [-1,1]) arrow(cx+sg*vx*0.35,gy-6,cx+sg*vx*(0.35+0.55*(1-v.p)),gy-6,0.7*(1-v.p)+0.2);
-  rearview(g,cx,wy,sc,S.ac,S.hb<0.35,'#d5dbe0');
-  /* tip vortices: a soft core and smooth spiral arms; size and turning rate from the circulation (slow and steady) */
-  [-1,1].forEach(sg=>{ const x0=cx+sg*vx, y0=vy, R=Math.max(12,0.12*a.b*sc*Math.sqrt(str)), rot=sg*tt*(0.35+0.35*str);
-    const gl=g.createRadialGradient(x0,y0,0,x0,y0,R*1.25); gl.addColorStop(0,`rgba(225,232,238,${0.30+0.15*Math.min(1.5,str)})`); gl.addColorStop(0.45,'rgba(200,212,222,.10)'); gl.addColorStop(1,'rgba(200,212,222,0)');
-    g.fillStyle=gl; g.beginPath(); g.arc(x0,y0,R*1.25,0,7); g.fill();
-    for(let arm=0;arm<3;arm++){ g.beginPath(); for(let i=0;i<=60;i++){ const u=i/60, r=R*(0.08+0.92*u), an=rot+arm*2.094+sg*u*4.2; const px=x0+r*Math.cos(an), py=y0+r*Math.sin(an)*0.92; i?g.lineTo(px,py):g.moveTo(px,py); }
-      g.strokeStyle=`rgba(235,240,245,${0.35+0.2*Math.min(1.5,str)})`; g.lineWidth=1.3; g.stroke(); }
-    g.fillStyle='#f4f6f8'; g.beginPath(); g.arc(x0,y0,2.2,0,7); g.fill(); });
-  /* height dimension */
-  const dx=cx-a.b/2*sc-16; if(dx>30){ g.strokeStyle='rgba(230,235,239,.6)'; g.lineWidth=1; g.beginPath(); g.moveTo(dx,wy); g.lineTo(dx,gy); g.moveTo(dx-4,wy); g.lineTo(dx+4,wy); g.moveTo(dx-4,gy); g.lineTo(dx+4,gy); g.stroke();
-    g.save(); g.translate(dx-6,(wy+gy)/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillStyle='#e6ebef'; g.font=(narrow?'10px':'11px')+' IBM Plex Mono, monospace'; g.fillText(nf(v.h*FT,0)+' ft',0,0); g.restore(); }
+  const g=CV.ctx, W=CV.w, H=CV.h; if(!W) return; const a=G(), wk=wake(), narrow=W<560, tt=performance.now()/1000;
+  const Wm=narrow?52:74, sc=W/Wm, Hm=H/sc, cx=W/2, cy=H*0.56, X=x=>cx+x*sc, Y=y=>cy-y*sc;   // world frame: origin at the pair centre
+  /* swirl-speed field (fixed scale in kt for every aircraft) */
+  const nx=narrow?110:170, ny=Math.round(nx*H/W), key=[S.gen,S.cfg,a.m,a.kt,S.t,nx,ny,S.gain].join();
+  if(key!==heatKey){ const c=document.createElement('canvas'); c.width=nx; c.height=ny; const x2=c.getContext('2d'), id=x2.createImageData(nx,ny);
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const x=((i+0.5)/nx-0.5)*Wm, y=(cy-(j+0.5)/ny*H)/sc, [u,v]=swirl(x,y,wk), kt=Math.hypot(u,v)/KT*S.gain, c3=col(kt), k=(j*nx+i)*4;
+      id.data[k]=c3[0]; id.data[k+1]=c3[1]; id.data[k+2]=c3[2]; id.data[k+3]=255; }
+    x2.putImageData(id,0,0); heat=c; heatKey=key; }
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(heat,0,0,W,H);
+  /* rings: swirl faster than 10 kt and 30 kt (real speeds, not the colour gain) */
+  g.setLineDash([5,5]); g.lineWidth=1.2;
+  for(const sx of [-1,1]){ const x0=X(sx*wk.bp/2), y0=Y(0);
+    if(wk.r10>wk.rc){ g.strokeStyle='rgba(240,200,120,.75)'; g.beginPath(); g.arc(x0,y0,wk.r10*sc,0,7); g.stroke(); }
+    if(wk.r30>wk.rc){ g.strokeStyle='rgba(255,120,90,.9)'; g.beginPath(); g.arc(x0,y0,wk.r30*sc,0,7); g.stroke(); } }
+  g.setLineDash([]);
+  /* spiral streamlines turning with the vortex (turning rate scaled from the peak swirl, slowed for the eye) */
+  const omega=Math.max(0.12,Math.min(3.2,wk.vmax/KT/35));
+  for(const sx of [-1,1]){ const x0=X(sx*wk.bp/2), y0=Y(0), R=Math.max(wk.rc*2.2,Math.min(wk.r10,Wm*0.3))*sc, rot=-sx*tt*omega;
+    for(let arm=0;arm<4;arm++){ g.beginPath(); for(let i=0;i<=70;i++){ const u=i/70, r=R*(0.06+0.94*u), an=rot+arm*Math.PI/2-sx*u*5.2; const px=x0+r*Math.cos(an), py=y0+r*Math.sin(an); i?g.lineTo(px,py):g.moveTo(px,py); }
+      g.strokeStyle='rgba(255,255,255,.42)'; g.lineWidth=1.2; g.stroke(); }
+    g.fillStyle='#fff'; g.beginPath(); g.arc(x0,y0,2.4,0,7); g.fill(); }
+  /* the aircraft that made the wake, on its flight path above the pair */
+  const pathY=Y(wk.depth);
+  if(pathY>24){ g.save(); g.globalAlpha=0.95; rearview(g,X(0),pathY,sc,S.gen,S.cfg==='dirty','#dfe4e8'); g.restore();
+    g.setLineDash([2,6]); g.strokeStyle='rgba(200,215,228,.5)'; g.beginPath(); g.moveTo(0,pathY); g.lineTo(W,pathY); g.stroke(); g.setLineDash([]);
+    g.fillStyle='rgba(200,215,228,.8)'; g.font='10.5px IBM Plex Mono, monospace'; g.fillText(L({en:'flight path',no:'flybanen'}),10,pathY-5); }
+  else { g.fillStyle='rgba(200,215,228,.9)'; g.font=(narrow?'11px':'12px')+' IBM Plex Mono, monospace'; g.textAlign='center';
+    g.fillText('↑ '+L({en:'flight path ',no:'flybanen '})+nf(wk.depth*FT,0)+L({en:' ft above the wake',no:' ft over vaken'}),cx,narrow?88:62); g.textAlign='start'; }
+  /* you: the following aircraft on the leader's path, rolled by the wake */
+  const rr=rollRatio(wk), f=AC[S.fol], fy=Y(0), fx=X(S.fx), tilt=Math.max(-1,Math.min(1,rr.Cl/0.06/2.5))*35*DEG;
+  g.save(); g.translate(fx,fy); g.rotate(tilt); g.shadowColor='rgba(0,0,0,.85)'; g.shadowBlur=8; rearview(g,0,0,sc,S.fol,false,'#ffffff'); g.restore();
+  g.strokeStyle=rr.ratio>1?'#ff8f7a':rr.ratio>0.5?'#ffd27a':'#9fd3a8'; g.lineWidth=2; g.setLineDash([]); g.beginPath(); g.arc(fx,fy,Math.max(16,f.b/2*sc+8),Math.PI*1.15,Math.PI*1.85); g.stroke();
+  g.font='600 11px Public Sans, sans-serif'; g.fillStyle=rr.ratio>1?'#ff8f7a':rr.ratio>0.5?'#ffd27a':'#9fd3a8'; g.textAlign='center'; g.fillText(L({en:'you',no:'deg'})+' · '+short(S.fol)+' · '+L({en:'roll ',no:'rull '})+nf(rr.ratio*100,0)+' %',fx,fy+Math.max(16,f.b/2*sc+8)+14); g.textAlign='start';
   /* header */
-  const z=zone(S.hb); g.font='600 '+(narrow?'12px':'13.5px')+' Public Sans, sans-serif'; g.fillStyle=z.c; g.fillText(L(z),12,22);
-  g.font=(narrow?'10.5px':'11.5px')+' IBM Plex Mono, monospace'; g.fillStyle='#c4ccd3';
-  g.fillText(`${nf(a.kt,0)} kt · ${a.mr[1]>10000?nf(a.m/1000,1)+' t':nf(a.m,0)+' kg'} · CL ${nf(v.CL,2)}`,12,40);
-  g.textAlign='right'; g.fillStyle='#e6ebef'; g.fillText(L({en:'vortex strength ',no:'virvelstyrke '})+nf(v.Gam,0)+' m²/s',W-12,22);
-  g.fillStyle='#c4ccd3'; g.fillText(L({en:'induced drag ',no:'indusert motstand '})+nf(v.p*100,0)+' %',W-12,40); g.textAlign='start';
-  if(S.mirror){ g.font='10.5px IBM Plex Mono, monospace'; g.fillStyle='rgba(127,203,232,.9)'; g.fillText(L({en:'mirror vortices: the ground as a wall',no:'speilvirvler: bakken som en vegg'}),12,H-10); }
+  g.fillStyle='rgba(7,11,16,.72)'; g.fillRect(0,0,W,narrow?72:46);
+  g.font='600 '+(narrow?'12.5px':'14px')+' Public Sans, sans-serif'; g.fillStyle='#eef2f5';
+  g.fillText(`${short(S.gen)} · ${a.mr[1]>10000?nf(a.m/1000,1)+' t':nf(a.m,0)+' kg'} · ${nf(a.kt,0)} kt · ${S.cfg==='clean'?L({en:'clean',no:'ren'}):L({en:'flaps and gear',no:'klaffer og understell'})}`,12,19);
+  g.font=(narrow?'10.5px':'11.5px')+' IBM Plex Mono, monospace'; g.fillStyle='#aab6c1';
+  g.fillText(`Γ ${nf(wk.Gam,0)} m²/s · ${L({en:'peak swirl',no:'maks virvelfart'})} ${nf(wk.vmax/KT,0)} kt · t = ${nf(S.t,0)} s`,12,37);
+  /* legend: swirl speed */
+  const lw=narrow?140:180, lx=narrow?12:W-lw-14, ly=narrow?48:12, gr=g.createLinearGradient(lx,0,lx+lw,0); for(let i=0;i<=10;i++){ const c3=col(i*8); gr.addColorStop(i/10,`rgb(${c3.map(Math.round).join(',')})`); }
+  g.fillStyle=gr; g.fillRect(lx,ly,lw,8); g.fillStyle='#aab6c1'; g.font='10px IBM Plex Mono, monospace';
+  g.fillText('0',lx,ly+21); g.textAlign='right'; g.fillText(L({en:'swirl, kt (×',no:'virvelfart, kt (×'})+S.gain+')',lx+lw,ly+21); g.textAlign='start';
+  /* scale bar */
+  const sb=10*sc; g.strokeStyle='#cfd8df'; g.lineWidth=1.5; g.beginPath(); g.moveTo(14,H-16); g.lineTo(14+sb,H-16); g.moveTo(14,H-20); g.lineTo(14,H-12); g.moveTo(14+sb,H-20); g.lineTo(14+sb,H-12); g.stroke();
+  g.fillStyle='#cfd8df'; g.fillText('10 m',18+sb,H-12);
+  g.fillStyle='rgba(240,200,120,.9)'; g.fillText(narrow?'- - 10 kt':'- - - '+L({en:'swirl > 10 kt',no:'virvelfart > 10 kt'}),70+sb,H-12);
+  g.fillStyle='rgba(255,120,90,.95)'; g.fillText(narrow?'- - 30 kt':'- - - '+L({en:'swirl > 30 kt',no:'virvelfart > 30 kt'}),(narrow?140:210)+sb,H-12);
 }
-function chart(){
-  const g=CH.ctx, W=CH.w, H=CH.h; if(!W) return; const p=vals().p;
-  g.clearRect(0,0,W,H); const l=34,r=8,t=10,b=26, pw=W-l-r, ph=H-t-b, X=hb=>l+hb/1.5*pw, Y=f=>t+(1-f)*ph;
-  g.strokeStyle='#C6D0D3'; g.lineWidth=1; g.strokeRect(l,t,pw,ph);
-  g.font='10px IBM Plex Mono, monospace'; g.fillStyle='#6A7884';
-  [0,0.5,1].forEach(f=>{ g.fillText(nf(f*100,0)+'%',2,Y(f)+3); g.strokeStyle='#E3E8EA'; g.beginPath(); g.moveTo(l,Y(f)); g.lineTo(l+pw,Y(f)); g.stroke(); });
-  g.textAlign='center'; [0,0.25,0.5,1,1.5].forEach(hb=>g.fillText(String(hb),X(hb),H-12)); g.fillText('h / b',l+pw/2,H-1); g.textAlign='start';
-  g.fillStyle='rgba(201,162,39,.12)'; g.fillRect(X(0),t,X(0.25)-X(0),ph);
-  g.strokeStyle='#1F5A8F'; g.lineWidth=2; g.beginPath(); for(let i=0;i<=150;i++){ const hb=i/100; i?g.lineTo(X(hb),Y(phi(hb))):g.moveTo(X(hb),Y(phi(hb))); } g.stroke();
-  g.fillStyle='#13202A'; [[0.1,0.524],[0.25,0.765],[1,0.986]].forEach(([hb,f])=>{ g.beginPath(); g.rect(X(hb)-2.5,Y(f)-2.5,5,5); g.fill(); });
-  g.setLineDash([3,3]); g.strokeStyle='#6A7884'; g.beginPath(); g.moveTo(X(minHb()),t); g.lineTo(X(minHb()),t+ph); g.stroke(); g.setLineDash([]);
-  g.fillStyle='#B3261E'; g.beginPath(); g.arc(X(Math.min(1.5,S.hb)),Y(p),4.5,0,7); g.fill();
+/* strength compared: log scale of Γ, the three aircraft at maximum mass, slow and clean, and the case on screen */
+function meter(){
+  const g=MT.ctx, W=MT.w, H=MT.h; if(!W) return; g.clearRect(0,0,W,H);
+  const lo=Math.log10(5), hi=Math.log10(800), X=v=>14+(Math.log10(Math.max(5,Math.min(800,v)))-lo)/(hi-lo)*(W-28), y=36;
+  const gr=g.createLinearGradient(14,0,W-14,0); [[0,'#14324f'],[0.4,'#2a9696'],[0.7,'#d6a038'],[1,'#e25434']].forEach(([o,c])=>gr.addColorStop(o,c));
+  g.fillStyle=gr; g.fillRect(14,y-4,W-28,8);
+  g.font='10px IBM Plex Mono, monospace'; g.fillStyle='#6A7884'; g.textAlign='center';
+  [10,30,100,300].forEach(v=>{ g.fillRect(X(v)-0.5,y+5,1,5); g.fillText(v+' m²/s',X(v),y+21); });
+  const ref=k=>{ const a=AC[k], V=a.v.clean[0]*KT, W0=a.mr[1]*G0, bp=Math.PI/4*a.b; return W0/(RHO*V*bp); };
+  Object.keys(AC).forEach((k,i)=>{ const v=ref(k), nm=W<500?short(k).replace('King Air ',''):short(k), dy=W<500&&i===1?12:0; g.fillStyle='#13202A'; g.beginPath(); g.moveTo(X(v),y-6); g.lineTo(X(v)-4,y-12); g.lineTo(X(v)+4,y-12); g.closePath(); g.fill(); g.fillText(nm,X(v),y-15-dy); });
+  const cur=wake().Gam; g.fillStyle='#B3261E'; g.beginPath(); g.arc(X(cur),y,6,0,7); g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+  g.textAlign='start'; g.fillStyle='#4C5B66'; g.font='600 11px Public Sans, sans-serif'; g.fillText(L({en:'Vortex strength Γ · triangles: heaviest, slowest, clean · red: now',no:'Virvelstyrke Γ · trekanter: tyngst, saktest, ren · rød: nå'}),14,H-4);
 }
-function readouts(){ const v=vals(), z=zone(S.hb);
-  el('gfxZ').innerHTML=`<i style="background:${z.c}"></i>${L(z)}`;
-  const r=(k,val,c)=>`<span>${L(k)}</span><b class="${c||''}">${val}</b>`, h=k=>`<div class="h">${L(k)}</div>`;
-  el('gfxRd').innerHTML=
-    h({en:'Tip vortices',no:'Tippvirvler'})+
-    r({en:'Lift coefficient CL',no:'Løftekoeffisient CL'},nf(v.CL,2),v.stall?'hl':'')+
-    r({en:'Vortex strength Γ',no:'Virvelstyrke Γ'},nf(v.Gam,0)+' m²/s')+
-    r({en:'Sink rate in free air',no:'Synkerate i fri luft'},nf(v.sink*196.85,0)+' ft/min')+
-    r({en:'Downwash angle',no:'Nedvindsvinkel'},nf(v.eps,1)+'° → '+nf(v.epsI,1)+'°')+
-    h({en:'Ground effect',no:'Bakkeeffekt'})+
-    r({en:'Induced drag vs free air',no:'Indusert motstand mot fri luft'},nf(v.p*100,0)+' %',v.p<0.6?'hl':'')+
-    r({en:'Induced drag',no:'Indusert motstand'},nf(v.DiI/1000,1)+' kN')+
-    r({en:'α needed for the same lift',no:'α som trengs for samme løft'},'−'+nf(v.dA,1)+'°')+
-    (S.phase==='ldg'
-      ? r({en:'Float from 10 kt too fast',no:'Flyter ved 10 kt for fort'},nf(v.floatI,0)+' m',v.floatI>v.floatO*1.15?'hl':'')+r({en:'… without ground effect',no:'… uten bakkeeffekt'},nf(v.floatO,0)+' m')
-      : r({en:'Induced drag when you climb out',no:'Indusert motstand når du stiger ut'},'+'+nf((1/Math.max(v.p,0.05)-1)*100,0)+' %',v.p<0.7?'hl':''));
-  el('gfxSee').innerHTML=L({en:`<b>What to see:</b> slow and heavy gives the strongest vortices (now Γ ≈ ${nf(v.Gam,0)} m²/s). Lower the aircraft below a quarter of the span: the ground pushes the vortices outwards, the downwash between them weakens and spreads along the runway, and induced drag falls to ${nf(v.p*100,0)} %. ${S.phase==='ldg'?`That is why 10 kt too fast floats about ${nf(v.floatI,0)} m instead of ${nf(v.floatO,0)} m.`:`On take-off it works the other way: climbing out of ground effect, induced drag rises by ${nf((1/Math.max(v.p,0.05)-1)*100,0)} % and the aircraft needs more α for the same lift.`}`,
-    no:`<b>Se etter:</b> sakte og tung gir de sterkeste virvlene (nå Γ ≈ ${nf(v.Gam,0)} m²/s). Senk flyet under en fjerdedel av spennvidden: bakken presser virvlene utover, nedvinden mellom dem svekkes og sprer seg langs banen, og den induserte motstanden faller til ${nf(v.p*100,0)} %. ${S.phase==='ldg'?`Derfor gir 10 kt for fort rundt ${nf(v.floatI,0)} m flyting i stedet for ${nf(v.floatO,0)} m.`:`Ved avgang virker det motsatt: når flyet stiger ut av bakkeeffekten, øker den induserte motstanden med ${nf((1/Math.max(v.p,0.05)-1)*100,0)} %, og flyet trenger mer α for samme løft.`}`});
+
+function readouts(){ const a=G(), wk=wake(), rr=rollRatio(wk);
+  const r=(k,val,c)=>`<span>${L(k)}</span><b class="${c||''}">${val}</b>`;
+  el('wkRd').innerHTML=
+    r({en:'Vortex strength Γ',no:'Virvelstyrke Γ'},nf(wk.Gam,0)+' m²/s')+
+    r({en:'Peak swirl speed',no:'Maks virvelfart'},nf(wk.vmax/KT,0)+' kt',wk.vmax/KT>60?'hl':'')+
+    r({en:'Swirl over 10 kt out to',no:'Virvelfart over 10 kt ut til'},nf(wk.r10,0)+' m')+
+    r({en:'Vortex spacing',no:'Avstand mellom virvlene'},nf(wk.bp,1)+' m')+
+    r({en:'Sink rate now',no:'Synkerate nå'},nf(wk.w0*wk.decay*196.85,0)+' ft/min')+
+    r({en:'Below the flight path',no:'Under flybanen'},nf(wk.depth*FT,0)+' ft')+
+    r({en:'Strength left',no:'Styrke igjen'},nf(wk.decay*100,0)+' %')+
+    r({en:'Wake category (ICAO)',no:'Vakekategori (ICAO)'},a.cat);
+  const box=el('wkRoll'), cls=rr.ratio>1?'bad':rr.ratio>0.5?'warn':'ok';
+  box.className='wk-roll '+cls;
+  box.innerHTML=`<b>${L(cls==='bad'?{en:'The wake rolls you harder than your ailerons can stop',no:'Vaken ruller deg hardere enn balanserorene klarer å stoppe'}:cls==='warn'?{en:'Strong roll: most of your aileron is needed',no:'Kraftig rulling: du trenger det meste av balanserorene'}:{en:'Your ailerons can hold it',no:'Balanserorene klarer å holde det'})}</b>`+
+    L({en:`Roll from the wake on the ${AC[S.fol].n}: ${nf(rr.ratio*100,0)} % of full aileron.`,no:`Rulling fra vaken på ${AC[S.fol].n}: ${nf(rr.ratio*100,0)} % av fullt balanseror.`});
+  el('wkSee').innerHTML=L({en:`<b>What to see:</b> every aircraft is drawn to the same scale. Make the ${short(S.gen)} heavy and slow: the vortex strength rises in direct proportion to mass and falls with speed, and the area swirling faster than 10 kt grows with it. Put flaps and gear out and move time forward: the wake decays faster. The pair always sinks below the flight path, which is why you stay at or above the leader's path.`,
+    no:`<b>Se etter:</b> alle flyene er tegnet i samme målestokk. Gjør ${short(S.gen)} tung og sakte: virvelstyrken øker i takt med massen og faller med farten, og området som virvler raskere enn 10 kt vokser med den. Sett ut klaffer og understell og flytt tiden fram: vaken dør raskere ut. Paret synker alltid under flybanen, og derfor holder du deg på eller over flybanen til flyet foran.`});
 }
 function text(){
-  el('gfxH').textContent=L({en:'Wingtip vortices and ground effect',no:'Vingetippvirvler og bakkeeffekt'});
-  el('gfxL').textContent=L({en:'Choose take-off or landing, then change speed, mass and height and watch the tip vortices grow, shrink and move. Close to the runway the ground blocks part of the downwash: less induced drag and more lift at the same angle of attack.',
-    no:'Velg avgang eller landing, og endre så fart, masse og høyde og se tippvirvlene vokse, krympe og flytte seg. Nær banen stenger bakken for en del av nedvinden: mindre indusert motstand og mer løft ved samme angrepsvinkel.'});
-  el('gfxMirL').textContent=L({en:'Show the mirror vortices below the ground',no:'Vis speilvirvlene under bakken'});
-  el('gfxCap').textContent=L({en:'Induced drag ÷ free air against height. Squares: FAA handbook figures. Dashed: the wing on the ground. Red: now.',no:'Indusert motstand ÷ fri luft mot høyde. Firkanter: tallene i FAA-håndboken. Stiplet: vingen på bakken. Rødt: nå.'});
-  el('gfxCv').setAttribute('aria-label',L({en:'The aircraft seen from behind over the runway with its tip vortices, the downwash and the mirror vortices below the ground',no:'Flyet sett bakfra over banen med tippvirvlene, nedvinden og speilvirvlene under bakken'}));
-  el('gfxNotes').innerHTML=[
-    [{en:'Wake turbulence',no:'Vaketurbulens'},{en:'Heavy, clean and slow makes the strongest vortices. In free air they sink a few hundred ft/min; near the ground they spread sideways at about 2–3 kt and can drift onto a parallel runway with a light crosswind.',no:'Tung, ren og sakte gir de sterkeste virvlene. I fri luft synker de noen hundre ft/min; nær bakken sprer de seg sidelengs med rundt 2–3 kt og kan drive inn på en parallell bane i svak sidevind.'}],
-    [{en:'In the flare',no:'I utflatingen'},{en:'Drag falls as you enter ground effect, so extra speed bleeds off slowly and the aircraft floats. Cross the threshold at the right speed: every extra knot is runway.',no:'Motstanden faller når du kommer inn i bakkeeffekten, så ekstra fart forsvinner sakte og flyet flyter. Kryss terskelen med riktig fart: hver ekstra knop koster bane.'}],
-    [{en:'On take-off',no:'Ved avgang'},{en:'The aircraft can lift off below the speed it needs to climb out of ground effect. As it climbs towards one span induced drag returns, and an aircraft lifted off too early can sink back.',no:'Flyet kan løfte seg under farten det trenger for å stige ut av bakkeeffekten. Når det stiger mot én spennvidde, kommer den induserte motstanden tilbake, og et fly som løftet seg for tidlig kan synke ned igjen.'}]
+  el('wkH').textContent=L({en:'Wingtip vortices and wake turbulence',no:'Vingetippvirvler og vaketurbulens'});
+  el('wkL').textContent=L({en:'The two vortices behind the aircraft, seen from behind and drawn to the same scale for all three aircraft. Change mass, speed and configuration, move time forward, and put your own aircraft into the wake.',
+    no:'De to virvlene bak flyet, sett bakfra og tegnet i samme målestokk for alle tre flyene. Endre masse, fart og konfigurasjon, flytt tiden fram, og sett ditt eget fly inn i vaken.'});
+  el('wkK1').textContent=L({en:'The aircraft ahead',no:'Flyet foran'});
+  el('wkK2').textContent=L({en:'You, behind it',no:'Du, bak det'});
+  el('wkCv').setAttribute('aria-label',L({en:'Wake vortices seen from behind: swirl speed in colour, the aircraft ahead on its flight path and your aircraft in the wake',no:'Vakevirvler sett bakfra: virvelfart i farger, flyet foran på flybanen og ditt fly i vaken'}));
+  el('wkNotes').innerHTML=[
+    [{en:'Heavy, clean and slow',no:'Tung, ren og sakte'},{en:'Vortex strength rises in proportion to weight and falls with speed. Flaps and gear make a messier wake that decays sooner, so the strongest wake comes from a heavy aircraft that is clean and slow (FAA AIM 7-4-3).',no:'Virvelstyrken øker med vekten og faller med farten. Klaffer og understell gir en urolig vake som dør ut tidligere, så den sterkeste vaken kommer fra et tungt fly som er rent og sakte (FAA AIM 7-4-3).'}],
+    [{en:'Where it goes',no:'Hvor den går'},{en:'The pair sinks several hundred ft/min and slows as it decays. Near the ground (within 100–200 ft) it moves sideways at 2–3 kt, so a light crosswind can hold one vortex over the runway.',no:'Paret synker flere hundre ft/min og bremser opp mens det dør ut. Nær bakken (innenfor 100–200 ft) beveger det seg sidelengs med 2–3 kt, så svak sidevind kan holde én virvel over banen.'}],
+    [{en:'How to avoid it',no:'Slik unngår du den'},{en:'Stay at or above the leader\'s flight path, land beyond its touchdown point and lift off before its rotation point. Short-span aircraft are the most exposed: the roll can exceed full aileron.',no:'Hold deg på eller over flybanen til flyet foran, land etter touchdown-punktet og løft av før rotasjonspunktet. Fly med kort spennvidde er mest utsatt: rullingen kan bli større enn fullt balanseror.'}]
   ].map(([t,d])=>`<div><b>${L(t)}</b>${L(d)}</div>`).join('');
 }
-function upd(){ if(hs) hs.set(S.hb); readouts(); draw(); chart(); }
-let vis=false; LAB.visible(el('gfxCv'),on=>vis=on);
-let lastF=0; (function loop(t){ requestAnimationFrame(loop); if(!vis||t-lastF<33) return; lastF=t; draw(); })(0);
-mkPh(); mkCtl(); text(); upd();
-if(LAB.onLang) LAB.onLang(()=>{ mkPh(); mkCtl(); text(); readouts(); draw(); chart(); });
+function upd(){ readouts(); draw(); meter(); }
+let vis=false, lastF=0; LAB.visible(el('wkCv'),on=>vis=on);
+(function loop(t){ requestAnimationFrame(loop); if(!vis||t-lastF<33) return; lastF=t; draw(); })(0);
+mkSeg(); mkCtl(); text(); upd();
+if(LAB.onLang) LAB.onLang(()=>{ mkSeg(); mkCtl(); text(); upd(); });
 })();
