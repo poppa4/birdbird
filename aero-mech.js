@@ -8,7 +8,7 @@ const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,fpm,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,
 const seg=U.seg;
 const tn=m=>nf(m/1000,1)+' t';
 /* chart box that leaves room for the axis words */
-const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||58)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
+const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
 const COL={L:C.green,W:'#F4F7F9',T:C.blue,D:C.red,par:'#E58FB8',ind:C.violet,tot:C.amber,P:C.cyan};
 
 /* =====================================================================================

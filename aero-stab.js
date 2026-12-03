@@ -7,7 +7,7 @@ const K=window.AEROKIT; if(!K) return;
 const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,Vs,bg,jetSide,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt}=K;
 const seg=U.seg;
 const tn=m=>nf(m/1000,1)+' t';
-const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||58)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
+const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
 const NP=48;        /* neutral point, stick fixed, % MAC */
 const FWD=15, AFT=40;
 const STAB=[['pos',t2('Positive','Positiv')],['neu',t2('Neutral','Nøytral')],['neg',t2('Negative','Negativ')]];

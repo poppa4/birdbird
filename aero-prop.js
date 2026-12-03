@@ -6,7 +6,7 @@
 const K=window.AEROKIT; if(!K) return;
 const {U,C,D2R,R2D,G0,L,nf,t2,kt,ms,bg,chart,curve,vec,note,arc,mark,fmtKt}=K;
 const seg=U.seg;
-const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||58)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
+const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
 
 /* ---- blade section aerodynamics (at 75 % radius) ---- */
 const RPM=2200, RAD=1.0, R75=0.75*RAD, OMR=RPM*2*Math.PI/60*R75;   /* ≈ 173 m/s */

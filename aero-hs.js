@@ -1,0 +1,222 @@
+/* NORDAP – aero-hs.js: "Step by step" for High-speed flight (EASA 081 02 High-speed aerodynamics, 081 03 Mach tuck and upset, 081 06 Limitations).
+   Three chapters: Mach and the speeds, transonic flow and sweep, Mach tuck, buffet and the speed limits.
+   ISA atmosphere; the aircraft is the typical twin jet of aerokit.js with teaching buffet and drag-rise values. Not for operational use. */
+(function(){
+'use strict';
+const K=window.AEROKIT; if(!K) return;
+const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,bg,jetSide,jetTop,chart,curve,vec,note,arc,mark,fmtKt}=K;
+const seg=U.seg;
+const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?48:62)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
+const FLf=ft=>'FL'+String(Math.round(ft/100)).padStart(3,'0');
+
+/* ---- ISA ---- */
+const TK=ft=>ft<=36089?288.15-0.0019812*ft:216.65;
+const del=ft=>ft<=36089?Math.pow(TK(ft)/288.15,5.2559):0.22336*Math.exp(-(ft-36089)/20806);
+const aKt=ft=>38.967*Math.sqrt(TK(ft));
+const A0=661.47;
+function casFromM(Mn,ft){ const p=del(ft), qc=p*(Math.pow(1+0.2*Mn*Mn,3.5)-1); return A0*Math.sqrt(5*(Math.pow(qc+1,2/7)-1)); }
+function mFromCas(cas,ft){ const qc=Math.pow(1+0.2*(cas/A0)**2,3.5)-1, p=del(ft); return Math.sqrt(5*(Math.pow(qc/p+1,2/7)-1)); }
+/* ---- transonic teaching numbers ---- */
+const MCRIT0=0.72, SWEEP=25;
+const mcrit=sw=>Math.min(.95,MCRIT0/Math.cos(sw*D2R)*0.97+0.03*(1-Math.cos(sw*D2R)));
+const cdw=(Mn,mc)=>Mn<=mc?0:20*Math.pow(Mn-mc,4)+0.4*Math.pow(Math.max(0,Mn-mc-0.06),2);
+const fLoc=x=>1+0.3*Math.exp(-Math.pow((x-0.28)/0.3,2));      /* local-to-free-stream Mach on the upper surface */
+/* buffet: the CL at which buffet starts, against Mach */
+const CLb=Mn=>Mn<0.6?0.95:Mn<0.78?0.95-(Mn-0.6):Math.max(0.05,0.77-6*(Mn-0.78)-30*Math.max(0,Mn-0.82)**2);
+const CLreq=(Mn,ft,m,n)=>(n||1)*(m||M.m)*G0/(0.7*101325*del(ft)*Mn*Mn*M.S);
+function buffetRange(ft,m,n){ let lo=null, hi=null; for(let Mn=0.1;Mn<=0.95;Mn+=0.001){ const ok=CLreq(Mn,ft,m,n)<=CLb(Mn); if(ok&&lo==null) lo=Mn; if(ok) hi=Mn; } return lo==null?null:[lo,hi]; }
+const VMO=350, MMO=0.82;
+
+/* =====================================================================================
+   CHAPTER 1 · MACH NUMBER AND THE SPEEDS  (081 02 01)
+   ===================================================================================== */
+const ch1={k:'mach',lo:'081 02',t:t2('Mach and the speeds','Mach og fartene'),
+ d:t2('The speed of sound, Mach number, the crossover and the flow regimes.','Lydhastigheten, machtallet, overgangshøyden og strømningsområdene.'),
+ S:{ft:35000,tas:450,cas:300,mn:.78,mm:.8},
+ steps:[
+ {k:'h-sound',t:t2('Speed of sound and Mach number','Lydhastighet og machtall'),
+  d:t2('The speed of sound depends <em>only on the air temperature</em>: about 661 kt at sea level in ISA, falling as the air cools with height to about 573 kt at the tropopause, then constant. The <em>Mach number</em> is the true airspeed divided by the local speed of sound, so the same TAS gives a higher Mach number in colder air.',
+       'Lydhastigheten avhenger <em>bare av lufttemperaturen</em>: omtrent 661 kt ved havnivå i ISA, synkende når luften blir kaldere med høyden til omtrent 573 kt ved tropopausen, deretter konstant. <em>Machtallet</em> er sann fart delt på den lokale lydhastigheten, så samme TAS gir høyere machtall i kaldere luft.'),
+  fx:t2('a = 38.95 × √T (kt, T in kelvin)   ·   M = TAS ÷ a','a = 38,95 × √T (kt, T i kelvin)   ·   M = TAS ÷ a'),
+  look:t2('The speed of sound against altitude in ISA, and your TAS. The gap between them shrinks with height, so the Mach number rises.','Lydhastigheten mot høyden i ISA, og din TAS. Avstanden mellom dem minker med høyden, så machtallet øker.'),
+  ctl:[{k:'tas',label:t2('True airspeed','Sann fart'),min:250,max:560,step:5,f:v=>fmtKt(v)},{k:'ft',label:t2('Altitude','Høyde'),min:0,max:45000,step:500,f:v=>FLf(v)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:250,x1:700,y0:0,y1:45000,xs:50,ys:10000,yf:v=>v?nf(v/1000)+'k':'0',xt:L(t2('speed, kt TAS','fart, kt TAS')),yt:L(t2('altitude, ft','høyde, ft'))});
+    U.line(g,ch.x,ch.Y(36089),ch.x+ch.w,ch.Y(36089),'rgba(255,255,255,.2)',1,[4,4]); U.txt(g,L(t2('tropopause','tropopausen')),ch.x+6,ch.Y(36089)-5,{size:10.5,col:C.dim});
+    const pts=[]; for(let h=0;h<=45000;h+=500) pts.push([ch.X(aKt(h)),ch.Y(h)]); g.save(); g.globalAlpha=seg(a,0,.6); U.poly(g,pts,C.amber,3); g.restore();
+    U.txt(g,L(t2('speed of sound','lydhastighet')),ch.X(aKt(8000))+8,ch.Y(8000),{col:C.amber,size:11.5,halo:true});
+    U.line(g,ch.X(S.tas),ch.y,ch.X(S.tas),ch.y+ch.h,C.cyan,2,[6,4]); U.txt(g,'TAS '+nf(S.tas),ch.X(S.tas)+6,ch.y+ch.h-8,{col:C.cyan,size:11,mono:true,halo:true});
+    const mn=S.tas/aKt(S.ft); U.line(g,ch.X(S.tas),ch.Y(S.ft),ch.X(aKt(S.ft)),ch.Y(S.ft),'rgba(255,255,255,.5)',1.5);
+    U.dot(g,ch.X(S.tas),ch.Y(S.ft),6,C.white,C.cyan,2.5); U.pill(g,'M '+nf(mn,3),ch.X(S.tas),ch.Y(S.ft)-20,{al:'center',col:mn>=1?C.red:C.white,size:12,fit:W}); },
+  chip:S=>[[t2('Temperature','Temperatur'),nf(TK(S.ft)-273.15)+' °C'],[t2('Speed of sound','Lydhastighet'),fmtKt(aKt(S.ft))],['Mach',nf(S.tas/aKt(S.ft),3)]]},
+
+ {k:'h-cross',t:t2('IAS, Mach and the crossover','IAS, mach og overgangshøyden'),
+  d:t2('Climbing at a constant <em>IAS</em>, the TAS and the Mach number both rise. Climbing at a constant <em>Mach number</em>, the IAS falls. A jet climbs at a fixed IAS until the Mach number reaches the planned value, the <em>crossover altitude</em>, then holds the Mach number. Above the crossover the limit that matters is MMO; below it, VMO.',
+       'Stiger du med konstant <em>IAS</em>, øker både TAS og machtallet. Stiger du med konstant <em>machtall</em>, faller IAS. Et jetfly stiger med fast IAS til machtallet når planlagt verdi, <em>overgangshøyden</em>, og holder så machtallet. Over overgangshøyden er det MMO som begrenser; under den VMO.'),
+  fx:t2('Constant IAS in the climb → M rises · constant M in the climb → IAS falls','Konstant IAS i stigning → M øker · konstant M i stigning → IAS faller'),
+  look:t2('Blue: Mach number climbing at your IAS. Amber: your Mach number. They cross at the crossover altitude. Below it the IAS limits you, above it the Mach number.','Blått: machtallet når du stiger med valgt IAS. Gult: valgt machtall. De krysser ved overgangshøyden. Under den er det IAS som begrenser, over den machtallet.'),
+  ctl:[{k:'cas',label:t2('Climb IAS','Stige-IAS'),min:250,max:340,step:5,f:v=>fmtKt(v)},{k:'mn',label:t2('Climb Mach','Stige-mach'),min:.6,max:.85,step:.01,f:v=>'M '+nf(v,2)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:.3,x1:.95,y0:0,y1:45000,xs:.1,ys:10000,xf:v=>nf(v,1),yf:v=>v?nf(v/1000)+'k':'0',xt:L(t2('Mach number','machtall')),yt:L(t2('altitude, ft','høyde, ft'))});
+    const pts=[]; for(let h=0;h<=45000;h+=500) pts.push([ch.X(mFromCas(S.cas,h)),ch.Y(h)]); g.save(); g.globalAlpha=seg(a,0,.6); U.poly(g,pts.filter(p=>p[0]<=ch.x+ch.w),C.blue,3); g.restore();
+    U.line(g,ch.X(S.mn),ch.y,ch.X(S.mn),ch.y+ch.h,C.amber,3);
+    let hx=null; for(let h=0;h<=45000;h+=50){ if(mFromCas(S.cas,h)>=S.mn){ hx=h; break; } }
+    if(hx!=null){ U.line(g,ch.x,ch.Y(hx),ch.x+ch.w,ch.Y(hx),'rgba(255,255,255,.35)',1,[4,4]); U.dot(g,ch.X(S.mn),ch.Y(hx),7,C.white,C.amber,2.5);
+      U.pill(g,L(t2('crossover ','overgang '))+FLf(hx),ch.X(S.mn)+12,ch.Y(hx)-18,{col:C.white,size:11.5,fit:W});
+      /* the profile actually flown */
+      const pr=[]; for(let h=0;h<=45000;h+=500) pr.push([ch.X(h<hx?mFromCas(S.cas,h):S.mn),ch.Y(h)]); U.poly(g,pr,C.white,1.6,[2,3]); }
+    U.txt(g,nf(S.cas)+' kt IAS',ch.X(mFromCas(S.cas,6000))+8,ch.Y(6000),{col:C.blue,size:11.5,halo:true}); },
+  chip:S=>{ let hx=null; for(let h=0;h<=45000;h+=50){ if(mFromCas(S.cas,h)>=S.mn){ hx=h; break; } } return [[t2('Crossover','Overgangshøyde'),hx!=null?FLf(hx):'—'],[t2('IAS at FL390','IAS ved FL390'),fmtKt(casFromM(S.mn,39000))]]; }},
+
+ {k:'h-regimes',t:t2('Subsonic, transonic, supersonic','Subsonisk, transonisk, supersonisk'),
+  d:t2('A moving aircraft sends pressure waves ahead at the speed of sound. Below Mach 1 they run ahead and warn the air, which starts to move aside before the aircraft arrives. At Mach 1 they pile up into a wall: the shock wave. Above Mach 1 they trail behind in a <em>Mach cone</em>. Between about M 0.75 and 1.2 the flow is <em>transonic</em>: partly subsonic and partly supersonic.',
+       'Et fly i bevegelse sender trykkbølger foran seg med lydhastighet. Under mach 1 løper de foran og varsler luften, som begynner å flytte seg før flyet kommer. Ved mach 1 hoper de seg opp til en vegg: sjokkbølgen. Over mach 1 blir de liggende etter i en <em>machkjegle</em>. Mellom omtrent M 0,75 og 1,2 er strømningen <em>transonisk</em>: dels subsonisk og dels supersonisk.'),
+  fx:t2('Subsonic M < 0.75 · transonic 0.75–1.2 · supersonic 1.2–5 · Mach angle μ = arcsin(1/M)','Subsonisk M < 0,75 · transonisk 0,75–1,2 · supersonisk 1,2–5 · machvinkel μ = arcsin(1/M)'),
+  look:t2('Pressure waves sent out by the moving dot at equal time steps. Slide the Mach number past 1 and watch them gather into a cone.','Trykkbølger sendt ut av prikken i like tidssteg. Skyv machtallet forbi 1 og se dem samle seg til en kjegle.'),
+  ctl:[{k:'mm',label:t2('Mach number','Machtall'),min:.3,max:2,step:.05,f:v=>'M '+nf(v,2)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, cy=H*.55, sp=W*.035, per=8, t=(X.tm%per)/per*8, x0=W*.08, Mn=S.mm;
+    const px=x0+Mn*sp*t*2.2; for(let i=0;i<=Math.floor(t);i++){ const ti=i, r=(t-ti)*sp*2.2, cx=x0+Mn*sp*ti*2.2; g.save(); g.strokeStyle='rgba(127,198,238,'+(.6-(t-ti)*.06)+')'; g.lineWidth=1.5; g.beginPath(); g.arc(cx,cy,r,0,7); g.stroke(); g.restore(); }
+    if(px<W*1.2) U.dot(g,Math.min(px,W-10),cy,6,C.amber);
+    if(Mn>1&&px<W){ const mu=Math.asin(1/Mn); const L2=W*.5; U.line(g,px,cy,px-Math.cos(mu)*L2,cy-Math.sin(mu)*L2,C.red,2); U.line(g,px,cy,px-Math.cos(mu)*L2,cy+Math.sin(mu)*L2,C.red,2);
+      U.txt(g,'μ '+nf(mu*R2D,1)+'°',px-40,cy-10,{col:C.red,size:11.5,mono:true,halo:true}); }
+    const reg=Mn<.75?t2('subsonic','subsonisk'):Mn<1.2?t2('transonic','transonisk'):t2('supersonic','supersonisk');
+    U.pill(g,'M '+nf(Mn,2)+' · '+L(reg),W/2,H-24,{al:'center',col:Mn<.75?C.green:Mn<1.2?C.amber:C.red,size:12}); },
+  chip:S=>[[t2('Regime','Område'),L(S.mm<.75?t2('subsonic','subsonisk'):S.mm<1.2?t2('transonic','transonisk'):t2('supersonic','supersonisk'))],[t2('Mach angle','Machvinkel'),S.mm>1?nf(Math.asin(1/S.mm)*R2D,1)+'°':'—']]}
+ ]};
+
+/* =====================================================================================
+   CHAPTER 2 · TRANSONIC FLOW AND SWEEP  (081 02 02, 081 02 03)
+   ===================================================================================== */
+const ch2={k:'trans',lo:'081 02',t:t2('Transonic flow and sweep','Transonisk strømning og pilform'),
+ d:t2('Critical Mach number, the shock wave and its drag, and why airliners have swept wings.','Kritisk machtall, sjokkbølgen og motstanden den gir, og hvorfor trafikkfly har pilvinger.'),
+ S:{m:.8,sw:25},
+ steps:[
+ {k:'h-mcrit',t:t2('Critical Mach number','Kritisk machtall'),
+  d:t2('Air speeds up over the curved upper surface, so locally it moves faster than the aircraft. The free-stream Mach number at which the local flow first reaches <em>Mach 1</em> somewhere on the wing is the <em>critical Mach number, MCRIT</em>. Above it a pocket of supersonic flow sits on the upper surface.',
+       'Luften akselererer over den krumme oversiden, så lokalt går den fortere enn flyet. Det frie machtallet der den lokale strømmen først når <em>mach 1</em> et sted på vingen, er det <em>kritiske machtallet, MCRIT</em>. Over det ligger en lomme med supersonisk strømning på oversiden.'),
+  fx:t2('Local M = free-stream M × speed-up over the surface   ·   MCRIT: local M first reaches 1','Lokal M = fri M × akselerasjonen over flaten   ·   MCRIT: lokal M når 1 for første gang'),
+  look:t2('Top: the wing section with the supersonic pocket (red) and the shock at its back. Bottom: the local Mach number along the upper surface; it is supersonic where it rises above the line at 1.','Øverst: vingesnittet med den supersoniske lommen (rødt) og sjokket bak den. Nederst: lokalt machtall langs oversiden; det er supersonisk der det går over linjen ved 1.'),
+  ctl:[{k:'m',label:t2('Free-stream Mach','Fritt machtall'),min:.5,max:.9,step:.005,f:v=>'M '+nf(v,3)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, ph=X.ph, cx0=W*.12, cw=W*.76, yf=H*.3, th=cw*.06;
+    const up=x=>yf-th*(1.2*Math.sqrt(x)-.3*x-1.1*x*x+.2*x*x*x)*2.2, lo=x=>yf+th*(.9*Math.sqrt(x)-.4*x-.5*x*x)*1.2;
+    const sup=[]; for(let x=0;x<=1;x+=.01) if(fLoc(x)*S.m>=1) sup.push(x);
+    if(sup.length){ const x1=sup[0], x2=sup[sup.length-1]; g.save(); g.fillStyle='rgba(236,90,71,.25)'; g.beginPath(); g.moveTo(cx0+x1*cw,up(x1)); for(let x=x1;x<=x2;x+=.01){ const h=(fLoc(x)*S.m-1)*cw*.9+6; g.lineTo(cx0+x*cw,up(x)-h); } g.lineTo(cx0+x2*cw,up(x2)); g.closePath(); g.fill(); g.restore();
+      const hs=(fLoc(sup[Math.floor(sup.length/2)])*S.m-1)*cw*.9+16; U.line(g,cx0+x2*cw,up(x2),cx0+x2*cw,up(x2)-hs,C.red,3); U.txt(g,L(t2('shock','sjokk')),cx0+x2*cw+6,up(x2)-hs+4,{col:C.red,size:11.5,w:700,halo:true}); }
+    g.save(); g.fillStyle='#D8E0E6'; g.beginPath(); for(let x=0;x<=1.0001;x+=.01) g.lineTo(cx0+x*cw,up(x)); for(let x=1;x>=0;x-=.01) g.lineTo(cx0+x*cw,lo(x)); g.closePath(); g.fill(); g.restore();
+    const b=box(W,H,X,{t:H*.5/U.fs,h:H*.36}); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:0,x1:1,y0:.4,y1:1.3,xs:.25,ys:.2,xf:v=>nf(v*100)+'%',yf:v=>nf(v,1),xt:L(t2('position along the chord','posisjon langs korden')),yt:L(t2('local Mach','lokal mach'))});
+    g.save(); g.fillStyle='rgba(236,90,71,.1)'; g.fillRect(ch.x,ch.Y(1.3),ch.w,ch.Y(1)-ch.Y(1.3)); g.restore();
+    U.line(g,ch.x,ch.Y(1),ch.x+ch.w,ch.Y(1),C.red,1.5,[5,4]); U.txt(g,'M 1',ch.x+ch.w-6,ch.Y(1)-6,{al:'right',col:C.red,size:11,mono:true});
+    curve(g,ch,x=>fLoc(x)*S.m,0,1,C.amber,3,{a:seg(a,0,.6)}); U.line(g,ch.x,ch.Y(S.m),ch.x+ch.w,ch.Y(S.m),'rgba(127,198,238,.5)',1.2,[3,3]);
+    U.txt(g,L(t2('free stream','fri strøm')),ch.x+6,ch.Y(S.m)+14,{col:C.blue,size:10.5}); },
+  chip:S=>{ const mc=1/1.3; return [['MCRIT',nf(mc,3)],[t2('Peak local Mach','Høyeste lokale mach'),nf(S.m*1.3,3),S.m>mc?'r':'g']]; }},
+
+ {k:'h-shock',t:t2('Shock wave, wave drag and buffet','Sjokkbølge, bølgemotstand og buffet'),
+  d:t2('Above MCRIT the supersonic pocket ends in a <em>shock wave</em>. Across it the pressure jumps; the boundary layer behind it may separate, giving <em>buffet</em> and a sudden rise in drag, the <em>wave drag</em>. The Mach number where drag starts to climb steeply is the <em>drag divergence Mach number, MDD</em>. As the Mach number rises the shock moves aft and grows stronger.',
+       'Over MCRIT ender den supersoniske lommen i en <em>sjokkbølge</em>. Over den hopper trykket; grensesjiktet bak kan løsne, som gir <em>buffet</em> og en brå økning i motstanden, <em>bølgemotstanden</em>. Machtallet der motstanden begynner å stige bratt, er <em>motstandsdivergensmachtallet, MDD</em>. Når machtallet øker, flytter sjokket seg bakover og blir sterkere.'),
+  fx:t2('MCRIT < MDD < 1   ·   above MDD: drag rises steeply, shock-induced separation → buffet','MCRIT < MDD < 1   ·   over MDD: motstanden stiger bratt, sjokkindusert avløsning → buffet'),
+  look:t2('The drag coefficient against Mach number for a straight wing. Flat up to MCRIT, then the wave drag takes off past MDD.','Motstandskoeffisienten mot machtallet for en rett vinge. Flat opp til MCRIT, så tar bølgemotstanden av forbi MDD.'),
+  ctl:[{k:'m',label:t2('Mach number','Machtall'),min:.5,max:.95,step:.005,f:v=>'M '+nf(v,3)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X), mc=MCRIT0; const ch=chart(g,b.x,b.y,b.w,b.h,{x0:.5,x1:.95,y0:0,y1:.08,xs:.05,ys:.02,xf:v=>nf(v,2),yf:v=>nf(v,2),xt:L(t2('Mach number','machtall')),yt:'CD'});
+    const cd0=.022; curve(g,ch,Mn=>cd0+cdw(Mn,mc),.5,.95,C.amber,3,{a:seg(a,0,.7)});
+    let mdd=mc; for(let Mn=mc;Mn<.95;Mn+=.001){ if((cdw(Mn+.001,mc)-cdw(Mn,mc))/.001>=.1){ mdd=Mn; break; } }
+    mark(g,ch,mc,C.blue,'MCRIT'); mark(g,ch,mdd,C.red,'MDD',{top:34});
+    const cd=cd0+cdw(S.m,mc); U.dot(g,ch.X(S.m),ch.Y(Math.min(.08,cd)),6,C.white,C.amber,2.5);
+    if(S.m>mdd) U.pill(g,L(t2('shock-induced separation: buffet and drag rise','sjokkindusert avløsning: buffet og motstandsøkning')),ch.x+ch.w/2,ch.y+ch.h-18,{al:'center',col:C.red,size:11.5}); },
+  chip:S=>{ const cd=.022+cdw(S.m,MCRIT0); return [['CD',nf(cd,4)],[t2('Wave drag','Bølgemotstand'),nf(cdw(S.m,MCRIT0)/.022*100)+' % '+L(t2('of CD0','av CD0')),S.m>MCRIT0?'r':'']]; }},
+
+ {k:'h-sweep',t:t2('Why swept wings','Hvorfor pilvinger'),
+  d:t2('On a swept wing only the part of the airflow <em>at right angles to the leading edge</em> is accelerated over the section; the part along the span is not. The wing behaves as if the Mach number were <em>M × cos Λ</em>, so MCRIT and MDD rise. The price: lower CLmax, a tendency to tip stall, more dihedral effect and Dutch roll.',
+       'På en pilvinge er det bare den delen av luftstrømmen som står <em>vinkelrett på forkanten</em> som akselereres over profilet; delen langs spennet blir det ikke. Vingen oppfører seg som om machtallet var <em>M × cos Λ</em>, så MCRIT og MDD øker. Prisen: lavere CLmax, tendens til tippstall, mer V-formeffekt og Dutch roll.'),
+  fx:t2('M effective = M × cos Λ   ·   MCRIT swept ≈ MCRIT straight ÷ cos Λ','M effektiv = M × cos Λ   ·   MCRIT pil ≈ MCRIT rett ÷ cos Λ'),
+  look:t2('A wing from above with your sweep angle. The airflow (white) splits into a part across the leading edge (amber), which the section feels, and a part along it (dim), which it does not.','En vinge ovenfra med valgt pilvinkel. Luftstrømmen (hvit) deles i en del på tvers av forkanten (gul), som profilet merker, og en del langs den (svak), som det ikke merker.'),
+  ctl:[{k:'sw',label:t2('Sweep angle Λ','Pilvinkel Λ'),min:0,max:45,step:1,f:v=>nf(v)+'°'},{k:'m',label:t2('Flight Mach','Flymach'),min:.5,max:.9,step:.01,f:v=>'M '+nf(v,2)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, ph=X.ph, rx=ph?W*.2:W*.22, ry=H*.25, span=ph?W*.66:W*.46, cr=H*.2, Lm=S.sw*D2R, tipx=rx+span, tipy=ry+Math.tan(Lm)*span, tc=cr*.45;
+    g.save(); g.fillStyle='#D8E0E6'; g.beginPath(); g.moveTo(rx,ry); g.lineTo(tipx,tipy); g.lineTo(tipx,tipy+tc); g.lineTo(rx,ry+cr); g.closePath(); g.fill(); g.restore();
+    U.line(g,rx-12,ry-H*.1,rx-12,H*.95,'rgba(255,255,255,.2)',1,[4,4]);
+    /* the airflow vector and its parts at mid-span */
+    const mx=rx+span*.5, my=ry+Math.tan(Lm)*span*.5, V=H*.3;
+    U.arrow(g,mx,my-V-8,mx,my-8,C.white,{lw:2.6,head:10}); U.txt(g,'M '+nf(S.m,2),mx+8,my-V,{col:C.white,size:12,w:700,mono:true,halo:true});
+    const nxa=Math.cos(Lm), n=[-Math.sin(Lm),Math.cos(Lm)], vn=V*Math.cos(Lm), tdir=[Math.cos(Lm),Math.sin(Lm)];
+    const s0=[mx-n[0]*vn-0,my-8-n[1]*vn]; U.arrow(g,s0[0],s0[1],mx,my-8,C.amber,{lw:2.6,head:9,a:seg(a,.3,.8)});
+    U.line(g,mx,my-V-8,s0[0],s0[1],'rgba(255,255,255,.35)',1.5,[4,3],seg(a,.3,.8));
+    U.txt(g,'M cos Λ = '+nf(S.m*Math.cos(Lm),3),s0[0]-8,s0[1]+4,{al:'right',col:C.amber,size:12,w:700,mono:true,halo:true});
+    arc(g,rx,ry,40,0,S.sw,C.green,'Λ',{off:12});
+    const mcS=mcrit(S.sw), mc0=MCRIT0; const nx=ph?14:W*.72, ny=ph?H*.86:H*.6;
+    U.txt(g,'MCRIT '+L(t2('straight','rett'))+'  '+nf(mc0,3),nx,ny,{size:12,col:C.dim,mono:true}); U.txt(g,'MCRIT '+L(t2('swept','pil'))+'  '+nf(mcS,3),nx,ny+20*U.fs,{size:12.5,col:C.green,mono:true,w:700});
+    U.txt(g,S.m>mcS?L(t2('above MCRIT: shock on the wing','over MCRIT: sjokk på vingen')):L(t2('below MCRIT: no shock','under MCRIT: intet sjokk')),nx,ny+42*U.fs,{size:11.5,col:S.m>mcS?C.red:C.green,w:600}); },
+  chip:S=>[[t2('Effective Mach','Effektiv mach'),nf(S.m*Math.cos(S.sw*D2R),3)],['MCRIT',nf(mcrit(S.sw),3),S.m>mcrit(S.sw)?'r':'g']]}
+ ]};
+
+/* =====================================================================================
+   CHAPTER 3 · MACH TUCK, BUFFET AND THE LIMITS  (081 02, 081 03, 081 06)
+   ===================================================================================== */
+const ch3={k:'lim',lo:'081 03 · 081 06',t:t2('Mach tuck, buffet and limits','Mach tuck, buffet og grenser'),
+ d:t2('The nose-down tuck, the buffet boundaries, the coffin corner and the speed limits against altitude.','Nesetunge tuck, buffetgrensene, kistehjørnet og fartsgrensene mot høyden.'),
+ S:{m:.8,ft:37000,mass:64000,n:1.3,trim:1},
+ steps:[
+ {k:'h-tuck',t:t2('Mach tuck','Mach tuck'),
+  d:t2('As the Mach number rises past MCRIT the shock moves aft, and with it the <em>centre of pressure</em>; on a swept wing the tips lose lift first, moving it further aft; and the tailplane gets less downwash. All three pitch the nose <em>down</em>, and nose down means more speed: <em>Mach tuck</em>. A <em>Mach trimmer</em> adds nose-up trim automatically with Mach number.',
+       'Når machtallet øker forbi MCRIT, flytter sjokket seg bakover, og med det <em>trykksenteret</em>; på en pilvinge mister tippene løft først, som flytter det enda lenger bak; og haleflaten får mindre nedvask. Alle tre pitcher nesa <em>ned</em>, og nese ned betyr mer fart: <em>mach tuck</em>. En <em>machtrimmer</em> legger automatisk inn trim nese opp med machtallet.'),
+  fx:t2('M > MCRIT → CP moves aft + tip stall (sweep) + less downwash → nose-down moment','M > MCRIT → CP flyttes bakover + tippstall (pil) + mindre nedvask → moment nese ned'),
+  look:t2('The pitching moment against Mach number without and with the Mach trimmer, and the aircraft at your Mach number.','Momentet mot machtallet uten og med machtrimmer, og flyet ved valgt machtall.'),
+  seg:[{k:'trim',label:t2('Mach trimmer','Machtrimmer'),items:[[1,t2('On','På')],[0,t2('Off','Av')]]}],
+  ctl:[{k:'m',label:t2('Mach number','Machtall'),min:.6,max:.92,step:.005,f:v=>'M '+nf(v,3)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X,{t:H*.42/U.fs}); const mc=mcrit(SWEEP);
+    const cm=Mn=>-(Math.max(0,Mn-mc+.03)**2)*9, cmt=Mn=>S.trim?cm(Mn)*.12:cm(Mn);
+    const ch=chart(g,b.x,b.y,b.w,b.h,{x0:.6,x1:.92,y0:-.3,y1:.06,xs:.05,ys:.1,xf:v=>nf(v,2),yf:v=>nf(v,1),xt:L(t2('Mach number','machtall')),yt:L(t2('pitching moment (nose up +)','moment (nese opp +)'))});
+    U.line(g,ch.x,ch.Y(0),ch.x+ch.w,ch.Y(0),'rgba(255,255,255,.3)',1);
+    curve(g,ch,cm,.6,.92,S.trim?'rgba(236,90,71,.35)':C.red,S.trim?1.6:3,{dash:S.trim?[4,4]:null}); if(S.trim) curve(g,ch,cmt,.6,.92,C.green,3);
+    mark(g,ch,mc,C.blue,'MCRIT'); U.dot(g,ch.X(S.m),ch.Y(Math.max(-.3,cmt(S.m))),6,C.white,S.trim?C.green:C.red,2.5);
+    const th=Math.max(-14,cmt(S.m)*60); jetSide(g,W*.5,H*.22,Math.min(W*.36,H*.42),th);
+    if(th<-1.5) U.pill(g,L(t2('nose tucks down','nesa tucker ned')),W*.5,H*.36,{al:'center',col:C.red,size:11.5}); },
+  chip:S=>[['MCRIT',nf(mcrit(SWEEP),3)],[t2('Mach trimmer','Machtrimmer'),S.trim?L(t2('on','på')):L(t2('off','av')),S.trim?'g':'r']]},
+
+ {k:'h-buffet',t:t2('Buffet boundaries and the coffin corner','Buffetgrenser og kistehjørnet'),
+  d:t2('At each altitude two buffet limits close in: <em>low-speed buffet</em>, where the wing approaches the stall, and <em>high-speed buffet</em>, where shock-induced separation starts. As altitude and mass rise they move together; where they meet is the <em>coffin corner</em>. Airliners keep a margin of at least <em>1.3 g</em> (about 40° of bank) to buffet in cruise.',
+       'I hver høyde lukker to buffetgrenser seg inn: <em>lavfartsbuffet</em>, der vingen nærmer seg stall, og <em>høyfartsbuffet</em>, der sjokkindusert avløsning starter. Når høyden og massen øker, går de mot hverandre; der de møtes er <em>kistehjørnet</em>. Trafikkfly holder en margin på minst <em>1,3 g</em> (omtrent 40° krengning) til buffet i marsj.'),
+  fx:t2('CL needed rises with altitude (lower pressure) and with g · buffet margin 1.3 g ≈ 40° bank','Nødvendig CL øker med høyden (lavere trykk) og med g · buffetmargin 1,3 g ≈ 40° krengning'),
+  look:t2('The usable Mach range at each altitude (green band) for your mass and g. The amber band is 1 g. Where the band narrows to nothing is the coffin corner.','Brukbart machområde i hver høyde (grønt bånd) for valgt masse og g. Det gule båndet er 1 g. Der båndet krymper til ingenting er kistehjørnet.'),
+  ctl:[{k:'mass',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>nf(v/1000,1)+' t'},{k:'n',label:t2('Load factor (bank)','Lastfaktor (krengning)'),min:1,max:1.6,step:.05,f:v=>nf(v,2)+' g · '+nf(Math.acos(1/v)*R2D)+'°'},{k:'ft',label:t2('Cruise altitude','Marsjhøyde'),min:25000,max:43000,step:1000,f:v=>FLf(v)}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:.4,x1:.9,y0:25000,y1:45000,xs:.1,ys:5000,xf:v=>nf(v,1),yf:v=>FLf(v),xt:L(t2('Mach number','machtall')),yt:L(t2('altitude','høyde'))});
+    const band=(n,col,fill)=>{ const L1=[],R1=[]; let top=null; for(let h=25000;h<=45000;h+=250){ const r=buffetRange(h,S.mass,n); if(!r){ if(top==null) top=h; continue; } L1.push([ch.X(r[0]),ch.Y(h)]); R1.push([ch.X(r[1]),ch.Y(h)]); }
+      if(L1.length) U.poly(g,L1.concat(R1.reverse()),col,2,null,true,fill); return top; };
+    const top1=band(1,'rgba(240,180,64,.6)','rgba(240,180,64,.08)'); const topn=band(S.n,C.green,'rgba(113,204,147,.14)');
+    if(topn) { U.line(g,ch.x,ch.Y(topn),ch.x+ch.w,ch.Y(topn),C.red,1.2,[4,4]); U.txt(g,L(t2('max altitude at ','maks høyde ved '))+nf(S.n,2)+' g: '+FLf(topn),ch.x+ch.w-6,ch.Y(topn)-6,{al:'right',col:C.red,size:11,halo:true}); }
+    const r=buffetRange(S.ft,S.mass,S.n); U.line(g,ch.x,ch.Y(S.ft),ch.x+ch.w,ch.Y(S.ft),'rgba(255,255,255,.4)',1);
+    if(r){ U.line(g,ch.X(r[0]),ch.Y(S.ft),ch.X(r[1]),ch.Y(S.ft),C.white,4); U.pill(g,'M '+nf(r[0],2)+' – '+nf(r[1],2),ch.X((r[0]+r[1])/2),ch.Y(S.ft)-18,{al:'center',col:C.white,size:11.5,fit:W}); }
+    else U.pill(g,L(t2('no margin at this level','ingen margin i denne høyden')),ch.x+ch.w/2,ch.Y(S.ft)-18,{al:'center',col:C.red,size:11.5});
+    U.txt(g,L(t2('low-speed buffet','lavfartsbuffet')),ch.x+8,ch.y+ch.h-10,{col:C.green,size:11}); U.txt(g,L(t2('high-speed buffet','høyfartsbuffet')),ch.x+ch.w-8,ch.y+ch.h-10,{al:'right',col:C.green,size:11}); },
+  chip:S=>{ const r=buffetRange(S.ft,S.mass,S.n); return [[t2('Usable Mach','Brukbar mach'),r?nf(r[0],2)+'–'+nf(r[1],2):'—',r?'':'r'],[t2('Bank for this g','Krengning for denne g'),nf(Math.acos(1/S.n)*R2D)+'°']]; }},
+
+ {k:'h-limits',t:t2('Speed limits against altitude','Fartsgrenser mot høyden'),
+  d:t2('Low down the maximum speed is an <em>IAS</em>, <em>VMO</em>, set by dynamic pressure on the structure. Higher up it is a <em>Mach number</em>, <em>MMO</em>, set by compressibility; in IAS it falls with height. The two meet at a crossover. The stall speed in IAS hardly changes with height, but as Mach number it rises. The envelope narrows towards the top.',
+       'Lavt er maksfarten en <em>IAS</em>, <em>VMO</em>, satt av det dynamiske trykket på strukturen. Høyere opp er den et <em>machtall</em>, <em>MMO</em>, satt av kompressibilitet; i IAS faller den med høyden. De to møtes ved en overgangshøyde. Stallfarten i IAS endrer seg nesten ikke med høyden, men som machtall øker den. Konvolutten blir smalere mot toppen.'),
+  fx:t2('VMO: IAS limit (structure) · MMO: Mach limit (compressibility) · both in force; whichever is reached first','VMO: IAS-grense (struktur) · MMO: machgrense (kompressibilitet) · begge gjelder; den som nås først'),
+  look:t2('IAS against altitude. Red: VMO, then MMO in IAS above the crossover. Amber: the 1 g stall speed (low-speed buffet) for your mass. The aircraft must stay between them.','IAS mot høyden. Rødt: VMO, så MMO i IAS over overgangshøyden. Gult: stallfarten ved 1 g (lavfartsbuffet) for valgt masse. Flyet må holde seg mellom dem.'),
+  ctl:[{k:'mass',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>nf(v/1000,1)+' t'}],
+  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:100,x1:400,y0:0,y1:42000,xs:50,ys:10000,yf:v=>v?FLf(v):'0',xt:L(t2('indicated airspeed, kt','indikert fart, kt')),yt:L(t2('altitude','høyde'))});
+    const lim=h=>Math.min(VMO,casFromM(MMO,h)); let hx=0; for(let h=0;h<=42000;h+=100){ if(casFromM(MMO,h)<VMO){ hx=h; break; } }
+    const stall=h=>{ const r=buffetRange(h,S.mass,1); return r?casFromM(r[0],h):null; };
+    const P=[],Q=[]; for(let h=0;h<=42000;h+=250){ const s=stall(h); if(s==null) break; P.push([ch.X(lim(h)),ch.Y(h)]); Q.push([ch.X(s),ch.Y(h)]); }
+    U.poly(g,P.concat(Q.slice().reverse()),null,0,null,true,'rgba(113,204,147,.1)');
+    U.poly(g,P,C.red,3); U.poly(g,Q,C.amber,3);
+    U.line(g,ch.x,ch.Y(hx),ch.x+ch.w,ch.Y(hx),'rgba(255,255,255,.3)',1,[4,4]); U.txt(g,L(t2('crossover ','overgang '))+FLf(hx),ch.x+6,ch.Y(hx)-6,{size:11,col:C.dim});
+    U.txt(g,'VMO '+VMO,ch.X(VMO)+6,ch.Y(8000),{col:C.red,size:11.5,mono:true,halo:true}); U.txt(g,'MMO '+nf(MMO,2),ch.X(lim(38000))+6,ch.Y(38000),{col:C.red,size:11.5,mono:true,halo:true});
+    U.txt(g,L(t2('stall / low-speed buffet','stall / lavfartsbuffet')),ch.X(stall(12000))+6,ch.Y(12000),{col:C.amber,size:11,halo:true}); },
+  chip:S=>{ let hx=0; for(let h=0;h<=42000;h+=100){ if(casFromM(MMO,h)<VMO){ hx=h; break; } } return [['VMO / MMO',VMO+' kt / '+nf(MMO,2)],[t2('Crossover','Overgangshøyde'),FLf(hx)],[t2('MMO at FL390','MMO ved FL390'),fmtKt(casFromM(MMO,39000))+' IAS']]; }}
+ ]};
+
+const spec={
+ model:t2('Three chapters in EASA 081 order: Mach and the speeds, transonic flow and sweep, then Mach tuck, buffet and the limits. Each step shows one principle.','Tre kapitler i EASA 081-rekkefølge: mach og fartene, transonisk strømning og pilform, så mach tuck, buffet og grensene. Hvert steg viser ett prinsipp.'),
+ theory:{
+  'h-sound':{tip:t2('The speed of sound depends only on temperature: not on pressure or density.','Lydhastigheten avhenger bare av temperaturen: ikke av trykk eller tetthet.')},
+  'h-cross':{more:[t2('In a descent at constant Mach the IAS rises until it reaches the planned descent IAS, then the IAS is held and the Mach number falls. In the cruise, if the temperature drops at constant Mach, the TAS falls.','I nedstigning med konstant mach øker IAS til den når planlagt nedstignings-IAS; så holdes IAS og machtallet faller. Faller temperaturen i marsj med konstant mach, faller TAS.')],tip:t2('Climbing at constant IAS: TAS and Mach rise. Climbing at constant Mach: IAS falls; TAS falls up to the tropopause, then stays.','Stigning med konstant IAS: TAS og mach øker. Stigning med konstant mach: IAS faller; TAS faller opp til tropopausen og holder seg så.')},
+  'h-regimes':{tip:t2('The Mach angle is μ = arcsin(1/M): the faster, the narrower the cone.','Machvinkelen er μ = arcsin(1/M): jo fortere, desto smalere kjegle.')},
+  'h-mcrit':{more:[t2('MCRIT falls with angle of attack (more speed-up over the upper surface), with thickness and with camber. Thin, supercritical sections with a flat top delay it.','MCRIT faller med angrepsvinkelen (mer akselerasjon over oversiden), med tykkelse og med krumning. Tynne, superkritiske profiler med flat overside utsetter den.')],tip:t2('MCRIT is the free-stream Mach number at which the local flow first reaches Mach 1.','MCRIT er det frie machtallet der den lokale strømmen først når mach 1.')},
+  'h-shock':{more:[t2('Across a normal shock the flow slows from supersonic to subsonic, the pressure, density and temperature rise, and energy is lost: that loss is the wave drag. An oblique shock turns the flow and slows it less.','Over et normalsjokk bremses strømmen fra supersonisk til subsonisk, trykk, tetthet og temperatur øker, og energi går tapt: det tapet er bølgemotstanden. Et skrått sjokk dreier strømmen og bremser den mindre.')],tip:t2('Shock stall: separation behind the shock. It gives high-speed buffet and loss of lift.','Sjokkstall: avløsning bak sjokket. Det gir høyfartsbuffet og tap av løft.')},
+  'h-sweep':{more:[t2('Sweep also reduces the lift-curve slope and CLmax, so swept-wing jets need powerful slats and flaps. Swept wings tend to stall at the tips first, which moves the centre of pressure forward and pitches the nose up; wing fences, vortilons and washout fight it.','Pilform minsker også helningen på løftekurven og CLmax, så jetfly med pilvinger trenger kraftige slats og klaffer. Pilvinger har tendens til å stalle ved tippene først, som flytter trykksenteret fram og pitcher nesa opp; vingegjerder, vortiloner og vridning motvirker det.')],tip:t2('Sweep raises MCRIT and MDD; it lowers CLmax and gives more dihedral effect.','Pilform øker MCRIT og MDD; den senker CLmax og gir mer V-formeffekt.')},
+  'h-tuck':{tip:t2('Mach tuck is nose-down. The Mach trimmer (or the flight control law) corrects it automatically.','Mach tuck er nese ned. Machtrimmeren (eller styreloven) retter det automatisk.')},
+  'h-buffet':{more:[t2('A heavier aircraft or a steeper bank needs more CL at the same Mach number, so both buffet limits close in. That is why the optimum and maximum altitudes fall with mass, and why turbulence at high altitude is a real danger near the coffin corner.','Et tyngre fly eller en brattere krengning trenger mer CL ved samme machtall, så begge buffetgrensene lukker seg. Derfor faller optimal og maksimal høyde med massen, og derfor er turbulens i stor høyde en reell fare nær kistehjørnet.')],tip:t2('1.3 g buffet margin is about 40° of bank, or a gust of the same size.','1,3 g buffetmargin tilsvarer omtrent 40° krengning, eller et vindkast av samme størrelse.')},
+  'h-limits':{more:[t2('Overspeed warnings sound at VMO or MMO. Above them the design limits VD and MD give a margin for upsets and gusts; flutter and control problems such as aileron reversal start there.','Overfartsvarsel lyder ved VMO eller MMO. Over dem gir konstruksjonsgrensene VD og MD en margin for uønskede flytilstander og vindkast; flutter og styringsproblemer som balanserorreversering begynner der.')],tip:t2('Below the crossover VMO limits; above it MMO limits.','Under overgangshøyden begrenser VMO; over den begrenser MMO.')}
+ }};
+
+K.reg('highspeed',[ch1,ch2,ch3],spec);
+})();
