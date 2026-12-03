@@ -1307,7 +1307,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     resize(); quiz();
     if (window.KCS && $('kcGrid')) {
       const keys = ['pressure', 'aoa', 'stall', 'bl', 'lamturb', 're', 'camber', 'mach', 'shock', 'highlift', 'vortex', 'ground', 'shape'];
-      const pic = k => () => `<svg viewBox="0 0 200 64" aria-hidden="true"><image href="img/cfd/kc-${k}.webp?v=2" width="200" height="64" preserveAspectRatio="xMidYMid slice"/></svg>`;
+      const pic = k => () => `<svg viewBox="0 0 200 64" aria-hidden="true"><image href="img/cfd/kc-${k}.webp?v=3" width="200" height="64" preserveAspectRatio="xMidYMid slice"/></svg>`;
       const avail = c => { const m = c.go.toString().match(/preset\('([^']+)'/); const d = m && DATASETS.find(x => x.id === m[1]); return !d || INDEX.sweeps.includes(d.sweeps[0]); };
       KCS.render($('kcGrid'), KC.map((c, i) => [c, i]).filter(([c]) => avail(c)).map(([c, i]) => ({ k: keys[i], ill: (INDEX.kcimg || []).includes(keys[i]) ? pic(keys[i]) : null, t: { en: c.en, no: c.no }, d: { en: c.why[0], no: c.why[1] }, dd: { en: 'On the flight deck: ' + c.op[0], no: 'I cockpit: ' + c.op[1] }, click: () => c.go(), to: '#app' })));
       window.__kcAvail = avail;
