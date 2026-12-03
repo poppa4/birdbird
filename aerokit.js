@@ -89,6 +89,27 @@ function arc(g,x,y,r,a1,a2,col,label,o){ o=o||{}; g.save(); g.strokeStyle=col; g
   if(label){ const m=(a1+a2)/2*D2R; U.txt(g,label,x+Math.cos(m)*(r+(o.off||12)),y+Math.sin(m)*(r+(o.off||12))+4,{al:'center',col,size:o.size||12,w:700,mono:true,halo:true}); } }
 /* a vertical marker on a chart */
 function mark(g,ch,v,col,label,o){ o=o||{}; const x=ch.X(v); U.line(g,x,ch.y,x,ch.y+ch.h,col,1.2,[4,4],o.a); if(label) U.pill(g,label,x,ch.y+(o.top||12),{al:'center',col,size:10.5,a:o.a}); }
+
+/* a cockpit-style speed tape: v = current speed; o.red = top of the low-speed red band, o.redHi = start of the overspeed band,
+   o.marks = [{v,label,col}], o.trend = kt over the next 10 s, o.span = kt shown above and below */
+function tape(g,x,y,w,h,v,o){ o=o||{}; const sp=o.span||45, Y=s=>y+h/2-(s-v)/sp*(h/2);
+  g.save(); U.rr(g,x,y,w,h,4); g.fillStyle='#2a3440'; g.fill(); g.clip();
+  if(o.red!=null&&o.red>v-sp){ g.fillStyle='rgba(236,90,71,.85)'; const t=Math.max(y,Y(o.red)); g.fillRect(x+w-9,t,9,y+h-t); g.fillStyle='rgba(236,90,71,.18)'; g.fillRect(x,t,w-9,y+h-t); }
+  if(o.amber!=null&&o.amber>v-sp){ const t=Math.max(y,Y(o.amber)), b=o.red!=null?Y(o.red):y+h; g.fillStyle='rgba(240,180,64,.85)'; g.fillRect(x+w-9,t,9,Math.max(0,b-t)); }
+  if(o.redHi!=null&&o.redHi<v+sp){ const b=Math.min(y+h,Y(o.redHi)); g.fillStyle='rgba(236,90,71,.85)'; for(let yy=y;yy<b;yy+=8) g.fillRect(x+w-9,yy,9,4); }
+  for(let s0=Math.ceil((v-sp)/10)*10;s0<=v+sp;s0+=10){ const yy=Y(s0); U.line(g,x+w-18,yy,x+w-9,yy,'#E2E8EE',1.4); if(s0%20===0) U.txt(g,String(s0),x+w-22,yy+4,{al:'right',size:11,mono:true,col:'#E2E8EE'}); }
+  (o.marks||[]).forEach(m=>{ const yy=Y(m.v); if(yy<y||yy>y+h) return; U.line(g,x+2,yy,x+w-9,yy,m.col||C.green,2); U.txt(g,m.label,x+4,yy-3,{size:9.5,mono:true,col:m.col||C.green,w:700}); });
+  if(o.trend){ const y1=Y(v+o.trend); U.arrow(g,x+w-4,y+h/2,x+w-4,y1,C.green,{lw:2,head:7}); }
+  g.restore();
+  /* the readout box */
+  const bh=28*U.fs; g.save(); g.fillStyle='#0b1116'; g.strokeStyle=o.warn?C.red:'#E2E8EE'; g.lineWidth=1.5; U.rr(g,x-6,y+h/2-bh/2,w-6,bh,3); g.fill(); g.stroke(); g.restore();
+  U.txt(g,String(Math.round(v)),x+w-18,y+h/2+5.5*U.fs,{al:'right',size:15,mono:true,w:700,col:o.warn?C.red:C.white});
+  if(o.title) U.txt(g,o.title,x+w/2,y-8,{al:'center',size:10.5,col:C.dim,w:600}); }
+/* a labelled horizontal bar with an optional minimum mark */
+function bar(g,x,y,w,v,max,col,label,valTxt,o){ o=o||{}; const h=(o.h||12)*U.fs; U.txt(g,label,x,y-6,{size:11.5,col:C.ink,w:600}); if(valTxt) U.txt(g,valTxt,x+w,y-6,{al:'right',size:11.5,col,mono:true,w:700});
+  g.fillStyle='rgba(255,255,255,.07)'; g.fillRect(x,y,w,h); g.fillStyle=col; g.fillRect(x,y,w*Math.max(0,Math.min(1,v/max)),h);
+  if(o.min!=null){ const mx=x+w*o.min/max; U.line(g,mx,y-3,mx,y+h+3,'#fff',2); if(o.minLabel) U.txt(g,o.minLabel,mx,y+h+13,{al:'center',size:10,col:'#fff',mono:true}); } }
+
 const fmtKt=v=>nf(Math.round(v))+' kt';
 const kN=v=>nf(v/1000,0)+' kN';
 
@@ -103,5 +124,5 @@ function build(key){ const r=REG[key]; if(!r||!window.ATPLLAB) return null;
   return ATPLLAB.build({data:{CHAPTERS:CH,CARD:{},ILL:{},CARDKEY:{}},chapters:r.chapters.map(c=>c.k),spec:r.spec||{},cards:false,quizKey:key}); }
 
 window.AEROKIT={U,C,D2R,R2D,G0,L,nf,t2,no,M,kt,ms,fpm,sigma,rho,Wn,q,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,
-  bg,sky,jetSide,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN,reg,build,REG};
+  bg,sky,jetSide,tape,bar,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN,reg,build,REG};
 })();

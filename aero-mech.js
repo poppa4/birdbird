@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const K=window.AEROKIT; if(!K) return;
-const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,fpm,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,bg,sky,jetSide,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN}=K;
+const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,fpm,CLreq,alpha,Dpar,Dind,Dtot,Vmd,Vmp,Vs,LDmax,bg,sky,tape,bar,jetSide,jetRear,jetTop,chart,curve,vec,note,arc,mark,fmtKt,kN}=K;
 const seg=U.seg;
 const tn=m=>nf(m/1000,1)+' t';
 /* chart box that leaves room for the axis words */
@@ -39,83 +39,96 @@ const ch1={k:'level',lo:'081 08 · 081 01',t:t2('Straight and level','Rett og pl
   d:t2('Lift must stay equal to the weight. Lift = ½ρV²·S·CL, so if the speed falls the lift coefficient must rise, and the only way to raise CL is a <em>higher angle of attack</em>. Slow flight is high-α flight; the stall comes when CL reaches its maximum.',
        'Løftet må hele tiden være lik vekten. Løft = ½ρV²·S·CL, så hvis farten faller, må løftekoeffisienten øke, og den eneste måten å øke CL på er <em>høyere angrepsvinkel</em>. Langsom flyging er flyging med høy α; stall kommer når CL når sin største verdi.'),
   fx:t2('CL = W ÷ (½ρV²S)   ·   half the speed → four times the CL','CL = W ÷ (½ρV²S)   ·   halv fart → fire ganger så stor CL'),
-  look:t2('Top: the aircraft in level flight at your speed; the nose rises as you slow down. Below: the lift coefficient needed against speed, with the stall where it meets CLmax.','Øverst: flyet i plan flyging ved valgt fart; nesa går opp når du senker farten. Under: løftekoeffisienten som trengs mot farten, med stall der den treffer CLmax.'),
+  look:t2('The aircraft in level flight at your speed, with the speed tape as in the cockpit. Slow down and the nose rises: the wing needs a larger angle of attack to give the same lift. The red band is the stall.','Flyet i plan flyging ved valgt fart, med fartsbåndet slik det ser ut i cockpit. Sakk farten, og nesa går opp: vingen trenger større angrepsvinkel for å gi samme løft. Det røde båndet er stall.'),
+
   ctl:[{k:'v',label:t2('Airspeed (EAS)','Fart (EAS)'),min:140,max:340,step:2,f:v=>fmtKt(v)},{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, vs=kt(Vs(S.m)), v=Math.max(S.v,vs), V=ms(v), cl=CLreq(V,S.m), al=alpha(cl), yTop=H*.27;
-    const jl=Math.min(W*.3,H*.42), jx=W*.36; U.line(g,W*.06,yTop,W*.94,yTop,'rgba(127,178,229,.35)',1.2,[6,6]);
-    for(let i=0;i<3;i++) U.arrow(g,W*.04,yTop-H*.08+i*H*.08,W*.12,yTop-H*.08+i*H*.08,'rgba(127,198,238,.55)',{lw:1.5,head:7});
-    jetSide(g,jx,yTop,jl,al);
-    const cl0=jl*.62; U.line(g,jx,yTop,jx+Math.cos(-al*D2R)*cl0,yTop+Math.sin(-al*D2R)*cl0,C.amber,1.4,[3,3]);
-    arc(g,jx,yTop,cl0*.9,-al,0,C.amber,'',{});
-    U.pill(g,'α '+nf(al,1)+'°',jx+cl0+14,yTop-12,{col:C.amber,size:12,mono:true});
-    U.txt(g,L(t2('relative airflow','relativ luftstrøm')),W*.04,yTop+H*.13,{size:10.5,col:C.blue,halo:true});
-    const b=box(W,H,X,{t:H*.5/U.fs,h:H*.38}); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:120,x1:340,y0:0,y1:1.8,xs:40,ys:0.5,yf:v=>nf(v,1),xt:L(t2('airspeed, kt EAS','fart, kt EAS')),yt:'CL'});
-    U.line(g,ch.X(120),ch.Y(M.clmax),ch.X(340),ch.Y(M.clmax),C.red,1.2,[5,4]); U.txt(g,'CLmax',ch.X(338),ch.Y(M.clmax)-5,{al:'right',size:10.5,col:C.red,mono:true});
-    g.save(); g.fillStyle='rgba(236,90,71,.12)'; g.fillRect(ch.X(120),ch.y,ch.X(vs)-ch.X(120),ch.h); g.restore();
-    curve(g,ch,vv=>CLreq(ms(vv),S.m),120,340,C.green,2.4,{a:seg(a,0,.6)});
-    U.dot(g,ch.X(v),ch.Y(cl),5.5,C.white,C.green,2);
-    mark(g,ch,vs,C.red,'VS '+nf(vs),{top:ch.h-12});
-    if(S.v<vs) U.pill(g,L(t2('below the stall speed','under stallfarten')),W*.5,yTop+H*.12,{al:'center',col:C.red}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.86; K.sky(g,W,H,yg); const a=X.a, vs=kt(Vs(S.m)), v=Math.max(S.v,vs), V=ms(v), cl=CLreq(V,S.m), al=alpha(cl), cy=H*.48;
+    const tx=ph?W-74*U.fs:W-110*U.fs, tw=ph?62*U.fs:80*U.fs, th=H*.62;
+    const cx=ph?W*.42:W*.4, jl=ph?W*.6:Math.min(W*.42,H*.75);
+    /* streamlines: the relative airflow, horizontal */
+    for(let i=0;i<6;i++){ const y=cy-H*.25+i*H*.1, off=(X.tm*120+i*37)%(W*.12); for(let x=-off;x<tx-20;x+=W*.12) U.line(g,x,y,x+W*.06,y,'rgba(200,225,245,.18)',1.5); }
+    jetSide(g,cx,cy,jl,al);
+    const cl0=jl*.62; U.line(g,cx,cy,cx+Math.cos(-al*D2R)*cl0,cy+Math.sin(-al*D2R)*cl0,C.amber,1.6,[4,3]); U.line(g,cx,cy,cx+cl0,cy,'rgba(127,198,238,.9)',1.6,[4,3]);
+    K.arc(g,cx,cy,cl0*.85,-al,0,C.amber,'',{});
+    U.pill(g,'α '+nf(al,1)+'°',cx+cl0*.9+12,cy-cl0*.85*Math.sin(al*D2R/2),{col:al>12?C.red:C.amber,size:13,mono:true});
+    U.txt(g,L(t2('chord line','kordelinje')),cx+cl0*.55,cy-cl0*.55*Math.sin(al*D2R)-8,{col:C.amber,size:10.5,halo:true});
+    U.txt(g,L(t2('relative airflow','relativ luftstrøm')),cx+cl0*.55,cy+16,{col:C.blue,size:10.5,halo:true});
+    vec(g,cx,cy,-90,H*.2,C.green,'L = W',{lw:2.6,size:12});
+    tape(g,tx,H*.15,tw,th,v,{red:vs,marks:[{v:kt(Vmd(S.m)),label:'VMD',col:C.green}],title:'IAS',warn:S.v<vs});
+    if(S.v<vs) U.pill(g,L(t2('below the stall speed: cannot fly level','under stallfarten: kan ikke fly plant')),cx,H*.1,{al:'center',col:C.red,size:12,fit:W});
+    else U.pill(g,L(t2('slower → nose higher, same lift','saktere → nesa høyere, samme løft')),cx,H*.1,{al:'center',col:C.white,size:12,fit:W}); },
   chip:S=>{ const V=ms(Math.max(S.v,kt(Vs(S.m)))), cl=CLreq(V,S.m); return [['CL',nf(cl,2)],[t2('Angle of attack','Angrepsvinkel'),nf(alpha(cl),1)+'°'],[t2('Stall speed','Stallfart'),fmtKt(kt(Vs(S.m)))]]; }},
 
  {k:'m-drag',t:t2('Two kinds of drag','To typer motstand'),
   d:t2('<em>Parasite drag</em> (skin friction, form and interference) grows with the square of the speed. <em>Induced drag</em>, the price of making lift, falls with the square of the speed, because at high speed the wing needs only a small angle of attack. Their sum is lowest at the <em>minimum drag speed, VMD</em>, where the two are equal.',
        '<em>Parasittmotstand</em> (friksjon, form og interferens) øker med farten i annen. <em>Indusert motstand</em>, prisen for å lage løft, faller med farten i annen, fordi vingen trenger liten angrepsvinkel i høy fart. Summen er minst ved <em>minste motstandsfart, VMD</em>, der de to er like store.'),
   fx:t2('Dp ∝ V²   ·   Di ∝ W² ÷ V²   ·   at VMD: Dp = Di and L/D is greatest','Dp ∝ V²   ·   Di ∝ W² ÷ V²   ·   ved VMD: Dp = Di og L/D er størst'),
-  look:t2('Pink: parasite drag. Violet: induced drag. Amber: the total, with its lowest point at VMD. A heavier aircraft has more induced drag, so VMD moves to a higher speed.','Rosa: parasittmotstand. Fiolett: indusert motstand. Gult: summen, med laveste punkt ved VMD. Et tyngre fly har mer indusert motstand, så VMD flyttes til høyere fart.'),
+  look:t2('The aircraft at your speed. Pink streaks: skin friction, which grows with speed. Violet spiral: the wingtip vortex, the source of induced drag, which grows as you slow down. The bars show each part and the total; the white mark is the least total drag, at VMD.','Flyet ved valgt fart. Rosa striper: friksjon, som øker med farten. Fiolett spiral: vingetippvirvelen, kilden til indusert motstand, som øker når du sakker farten. Søylene viser hver del og summen; det hvite merket er minst total motstand, ved VMD.'),
+
   ctl:[{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)},{k:'v',label:t2('Airspeed (EAS)','Fart (EAS)'),min:140,max:340,step:2,f:v=>fmtKt(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:130,x1:340,y0:0,y1:90,xs:40,ys:20,xt:L(t2('airspeed, kt EAS','fart, kt EAS')),yt:L(t2('drag, kN','motstand, kN'))});
-    const vm=kt(Vmd(S.m)), vs=kt(Vs(S.m));
-    curve(g,ch,v=>Dpar(ms(v))/1000,130,340,COL.par,2,{a:seg(a,0,.4)});
-    curve(g,ch,v=>v<vs?null:Dind(ms(v),S.m)/1000,130,340,COL.ind,2,{a:seg(a,.15,.55)});
-    curve(g,ch,v=>v<vs?null:Dtot(ms(v),S.m)/1000,130,340,COL.tot,3,{a:seg(a,.35,.8)});
-    mark(g,ch,vm,C.amber,'VMD '+nf(vm),{a:seg(a,.6,1)});
-    const v=Math.max(S.v,vs), D=Dtot(ms(v),S.m)/1000; U.dot(g,ch.X(v),ch.Y(D),5.5,C.white,C.amber,2);
-    const lx=ch.x+ch.w-8; U.txt(g,L(t2('total','total')),lx,ch.Y(Dtot(ms(338),S.m)/1000)-8,{al:'right',col:COL.tot,size:11.5,halo:true});
-    U.txt(g,L(t2('parasite','parasitt')),lx,ch.Y(Dpar(ms(338))/1000)+16,{al:'right',col:COL.par,size:11.5,halo:true});
-    U.txt(g,L(t2('induced','indusert')),ch.X(vs)+8,ch.Y(Dind(ms(vs+4),S.m)/1000)+18,{col:COL.ind,size:11.5,halo:true}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.9; K.sky(g,W,H,yg); const a=X.a, vs=kt(Vs(S.m)), v=Math.max(S.v,vs), V=ms(v), al=alpha(CLreq(V,S.m)), Dp=Dpar(V), Di=Dind(V,S.m), cx=ph?W*.55:W*.5, cy=H*.36, jl=ph?W*.55:Math.min(W*.4,H*.7);
+    /* skin friction: streaks along the fuselage, more and faster with speed */
+    const nS=Math.round(4+Dp/6000); for(let i=0;i<nS;i++){ const yy=cy-jl*.035+(i/(nS-1||1))*jl*.07, off=(X.tm*v*1.2+i*29)%(jl*.4); for(let x=cx+jl*.45-off;x>cx-jl*.75;x-=jl*.4) U.line(g,x,yy,x-jl*.12,yy,'rgba(229,143,184,.55)',1.4); }
+    jetSide(g,cx,cy,jl,al);
+    /* wingtip vortex: a spiral trailing from the wing, bigger with induced drag */
+    const r0=Math.min(H*.12,6+Di/900), wx=cx-jl*.08, wy=cy+jl*.02;
+    for(let k=0;k<3;k++){ const ox=wx-jl*.22-k*jl*.24, rr=r0*(1-k*.18), ph0=X.tm*4+k; g.save(); g.strokeStyle='rgba(185,163,242,'+(.75-k*.2)+')'; g.lineWidth=2; g.beginPath(); for(let t=0;t<Math.PI*4;t+=.15){ const r=rr*t/(Math.PI*4); g.lineTo(ox+Math.cos(t+ph0)*r*.45,wy+Math.sin(t+ph0)*r); } g.stroke(); g.restore(); }
+    U.txt(g,L(t2('wingtip vortex → induced drag','vingetippvirvel → indusert motstand')),wx-jl*.2,wy+r0+18,{al:'center',col:C.violet,size:11,halo:true});
+    U.txt(g,L(t2('skin friction → parasite drag','friksjon → parasittmotstand')),cx+jl*.2,cy-jl*.08,{al:'center',col:'#E58FB8',size:11,halo:true});
+    /* the drag arrows, end to end, pointing back */
+    const sc=(ph?W*.4:W*.3)/80000, ay=cy+jl*.17, ax=cx-jl*.05;
+    vec(g,ax,ay,180,Dp*sc*seg(a,0,.5),'#E58FB8','',{lw:5,head:12}); vec(g,ax-Dp*sc,ay,180,Di*sc*seg(a,.3,.8),C.violet,'',{lw:5,head:12});
+    /* gauge row */
+    const bx=ph?16:W*.1, bw=ph?W-32:W*.8, by=H*.66;
+    bar(g,bx,by,bw,Dp/1000,80,'#E58FB8',L(t2('parasite drag','parasittmotstand')),nf(Dp/1000)+' kN');
+    bar(g,bx,by+40*U.fs,bw,Di/1000,80,C.violet,L(t2('induced drag','indusert motstand')),nf(Di/1000)+' kN');
+    bar(g,bx,by+80*U.fs,bw,(Dp+Di)/1000,80,C.amber,L(t2('total drag','total motstand')),nf((Dp+Di)/1000)+' kN',{min:Dtot(Vmd(S.m),S.m)/1000,minLabel:L(t2('least: at VMD ','minst: ved VMD '))+nf(kt(Vmd(S.m)))+' kt'}); },
   chip:S=>{ const v=Math.max(S.v,kt(Vs(S.m))), V=ms(v); return [[t2('Parasite','Parasitt'),kN(Dpar(V))],[t2('Induced','Indusert'),kN(Dind(V,S.m))],['VMD',fmtKt(kt(Vmd(S.m)))]]; }},
 
  {k:'m-power',t:t2('Drag and power: VMD and VMP','Motstand og effekt: VMD og VMP'),
   d:t2('Power is drag times speed. Because it is multiplied by the speed, the power curve has its lowest point at a lower speed than the drag curve: the <em>minimum power speed, VMP</em>, about 0.76 × VMD. Least power means least fuel per hour (longest endurance for a propeller aircraft); least drag means the best glide and the steepest jet climb.',
        'Effekt er motstand ganger fart. Fordi den ganges med farten, har effektkurven sitt laveste punkt ved lavere fart enn motstandskurven: <em>minste effektfart, VMP</em>, omtrent 0,76 × VMD. Minst effekt betyr minst drivstoff per time (lengst utholdenhet for et propellfly); minst motstand betyr beste glidetall og brattest stigning for et jetfly.'),
   fx:t2('P = D × V   ·   VMP ≈ 0.76 × VMD   ·   at VMP: Di = 3 × Dp','P = D × V   ·   VMP ≈ 0,76 × VMD   ·   ved VMP: Di = 3 × Dp'),
-  look:t2('Amber: drag required. Cyan: power required, the same drag multiplied by the speed. The power curve bottoms out first.','Gult: nødvendig motstand. Cyan: nødvendig effekt, samme motstand ganget med farten. Effektkurven når bunnen først.'),
+  look:t2('The aircraft at your speed and what the engine must deliver: thrust (equal to drag) and power (drag times speed). The white marks are the least of each: drag is least at VMD, power at the lower VMP.','Flyet ved valgt fart og hva motoren må levere: skyvekraft (lik motstanden) og effekt (motstand ganger fart). De hvite merkene er minst av hver: motstanden er minst ved VMD, effekten ved den lavere VMP.'),
+
   ctl:[{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X,{r:X.ph?40:58}); const vs=kt(Vs(S.m));
-    const ch=chart(g,b.x,b.y,b.w,b.h,{x0:130,x1:340,y0:0,y1:90,xs:40,ys:20,xt:L(t2('airspeed, kt EAS','fart, kt EAS')),yt:L(t2('drag, kN','motstand, kN'))});
-    const Pmax=12; const PY=p=>ch.y+ch.h-p/Pmax*ch.h;
-    for(let p=0;p<=Pmax;p+=4) U.txt(g,nf(p),ch.x+ch.w+5,PY(p)+3.5,{size:10,mono:true,col:C.cyan});
-    U.txt(g,'MW',ch.x+ch.w+5,ch.y-7,{size:10.5,col:C.cyan,w:500});
-    curve(g,ch,v=>v<vs?null:Dtot(ms(v),S.m)/1000,130,340,COL.tot,3,{a:seg(a,0,.5)});
-    const pts=[]; for(let v=vs;v<=340;v+=2){ const P=Dtot(ms(v),S.m)*ms(v)/1e6; pts.push([ch.X(v),PY(P)]); } g.save(); g.globalAlpha=seg(a,.3,.8); U.poly(g,pts,COL.P,3); g.restore();
-    const vm=kt(Vmd(S.m)), vp=kt(Vmp(S.m));
-    mark(g,ch,vm,C.amber,'VMD '+nf(vm),{a:seg(a,.6,1)}); mark(g,ch,vp,C.cyan,'VMP '+nf(vp),{a:seg(a,.7,1),top:32});
-    U.txt(g,L(t2('drag','motstand')),ch.x+ch.w-6,ch.Y(Dtot(ms(336),S.m)/1000)+16,{al:'right',col:COL.tot,size:11.5,halo:true});
-    U.txt(g,L(t2('power','effekt')),ch.x+ch.w-6,PY(Dtot(ms(336),S.m)*ms(336)/1e6)-8,{al:'right',col:COL.P,size:11.5,halo:true}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.9; K.sky(g,W,H,yg); const a=X.a, vs=kt(Vs(S.m)), v=Math.max(S.v||kt(Vmd(S.m)),vs), V=ms(v), D=Dtot(V,S.m), P=D*V, vmd=kt(Vmd(S.m)), vmp=kt(Vmp(S.m));
+    const Dmin=Dtot(Vmd(S.m),S.m), Pmin=Dtot(Vmp(S.m),S.m)*Vmp(S.m);
+    const cx=ph?W*.5:W*.3, cy=H*.3, jl=ph?W*.5:Math.min(W*.3,H*.55); jetSide(g,cx,cy,jl,alpha(CLreq(V,S.m)));
+    U.txt(g,L(t2('the engine must give','motoren må gi')),ph?16:W*.55,ph?H*.5:H*.18,{size:11.5,col:C.dim});
+    const bx=ph?16:W*.55, bw=ph?W-32:W*.38, by=ph?H*.58:H*.28;
+    bar(g,bx,by,bw,D/1000,90,C.amber,L(t2('thrust = drag','skyvekraft = motstand')),nf(D/1000)+' kN',{min:Dmin/1000,minLabel:'VMD '+nf(vmd)});
+    bar(g,bx,by+52*U.fs,bw,P/1e6,12,C.cyan,L(t2('power = drag × speed','effekt = motstand × fart')),nf(P/1e6,1)+' MW',{min:Pmin/1e6,minLabel:'VMP '+nf(vmp)});
+    /* what each minimum is for */
+    const ty=ph?H*.86:H*.66, tx=ph?16:W*.08;
+    U.txt(g,L(t2('VMP: least power → least fuel per hour → longest time aloft (propeller)','VMP: minst effekt → minst drivstoff per time → lengst tid i lufta (propell)')),tx,ty,{size:11.5,col:C.cyan,w:600});
+    U.txt(g,L(t2('VMD: least drag → best glide, steepest jet climb, longest jet endurance','VMD: minst motstand → beste glidning, brattest jetstigning, lengst utholdenhet for jet')),tx,ty+20*U.fs,{size:11.5,col:C.amber,w:600});
+    tape(g,ph?W-64*U.fs:W*.88,H*.08,ph?52*U.fs:60*U.fs,ph?H*.34:H*.44,v,{red:vs,marks:[{v:vmd,label:'VMD',col:C.amber},{v:vmp,label:'VMP',col:C.cyan}],span:70,title:'IAS'}); },
   chip:S=>[['VMP',fmtKt(kt(Vmp(S.m)))],['VMD',fmtKt(kt(Vmd(S.m)))],[t2('Ratio','Forhold'),nf(Vmp(S.m)/Vmd(S.m),2)]]},
 
  {k:'m-speedstab',t:t2('Front and back of the drag curve','Forsiden og baksiden av motstandskurven'),
   d:t2('Hold the thrust and let a gust take a little speed away. Above VMD the drag falls as you slow, thrust is now larger than drag and the aircraft <em>speeds up again by itself</em>: speed stable. Below VMD the drag rises as you slow, so the aircraft <em>keeps slowing down</em>: speed unstable. On the back of the curve the pilot or the autothrust must work the thrust.',
        'Hold skyvekraften fast og la et vindkast ta litt fart. Over VMD faller motstanden når du blir langsommere, skyvekraften er nå større enn motstanden og flyet <em>øker farten igjen av seg selv</em>: fartsstabilt. Under VMD øker motstanden når du blir langsommere, så flyet <em>fortsetter å miste fart</em>: fartsustabilt. På baksiden av kurven må flygeren eller autothrust jobbe med skyvekraften.'),
   fx:t2('Above VMD: dD/dV > 0 → speed stable   ·   below VMD: dD/dV < 0 → speed unstable','Over VMD: dD/dV > 0 → fartsstabilt   ·   under VMD: dD/dV < 0 → fartsustabilt'),
-  look:t2('The thrust line (blue) set equal to the drag at your speed. A gust knocks 10 kt off; watch the dot. Green arrows: it comes back. Red arrows: it runs away.','Skyvekraftlinjen (blå) satt lik motstanden ved valgt fart. Et vindkast tar 10 kt; følg prikken. Grønne piler: den kommer tilbake. Røde piler: den løper fra deg.'),
+  look:t2('Thrust is held fixed and a gust takes 10 kt. Watch the speed tape and the two arrows. Above VMD drag falls as you slow, thrust wins and the speed comes back. Below VMD drag rises as you slow and the speed keeps falling.','Skyvekraften holdes fast, og et vindkast tar 10 kt. Følg fartsbåndet og de to pilene. Over VMD faller motstanden når du blir saktere, skyvekraften vinner og farten kommer tilbake. Under VMD øker motstanden når du blir saktere, og farten fortsetter å falle.'),
+
   ctl:[{k:'vs',label:t2('Trimmed speed (EAS)','Trimmet fart (EAS)'),min:160,max:320,step:5,f:v=>fmtKt(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, m=64000, b=box(W,H,X); const vsl=kt(Vs(m)), vm=kt(Vmd(m));
-    const ch=chart(g,b.x,b.y,b.w,b.h,{x0:140,x1:330,y0:20,y1:80,xs:40,ys:20,xt:L(t2('airspeed, kt EAS','fart, kt EAS')),yt:L(t2('drag, kN','motstand, kN'))});
-    g.save(); g.fillStyle='rgba(236,90,71,.08)'; g.fillRect(ch.X(140),ch.y,ch.X(vm)-ch.X(140),ch.h); g.fillStyle='rgba(113,204,147,.07)'; g.fillRect(ch.X(vm),ch.y,ch.x+ch.w-ch.X(vm),ch.h); g.restore();
-    U.txt(g,L(t2('back side: unstable','baksiden: ustabil')),ch.X(141)+4,ch.y+16,{col:C.red,size:11,halo:true}); U.txt(g,L(t2('front side: stable','forsiden: stabil')),ch.x+ch.w-6,ch.y+16,{al:'right',col:C.green,size:11,halo:true});
-    curve(g,ch,v=>v<vsl?null:Dtot(ms(v),m)/1000,140,330,COL.tot,3);
-    mark(g,ch,vm,C.amber,'VMD',{top:34});
-    const v0=S.vs, T=Dtot(ms(Math.max(v0,vsl)),m)/1000; U.line(g,ch.x,ch.Y(T),ch.x+ch.w,ch.Y(T),COL.T,2,[7,4]); U.txt(g,L(t2('thrust','skyvekraft')),ch.x+6,ch.Y(T)-6,{col:COL.T,size:11,halo:true});
-    /* the disturbance: knocked 10 kt slow, then it either recovers or diverges */
-    const per=6, tt=(X.tm%per)/per, stable=v0>vm; let v;
-    if(tt<.15) v=v0; else { const k=(tt-.15)/.85; v=stable?v0-10*Math.exp(-4*k):Math.max(vsl+1,v0-10-k*(v0-vsl-8)); }
-    v=Math.max(v,vsl+.5); const y=ch.Y(Dtot(ms(v),m)/1000);
-    U.dot(g,ch.X(v0),ch.Y(T),4,null,C.white,1.5);
-    U.dot(g,ch.X(v),y,6,C.white,stable?C.green:C.red,2.5);
-    if(tt>.2){ const dir=stable?1:-1, col=stable?C.green:C.red; U.arrow(g,ch.X(v),y-16,ch.X(v)+dir*28,y-16,col,{lw:2.5,head:9}); }
-    U.pill(g,stable?L(t2('speed stable: comes back','fartsstabil: kommer tilbake')):L(t2('speed unstable: keeps slowing','fartsustabil: fortsetter å miste fart')),ch.x+ch.w/2,ch.y+ch.h-18,{al:'center',col:stable?C.green:C.red,size:12}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.88; K.sky(g,W,H,yg); const a=X.a, m=64000, vsl=kt(Vs(m)), vm=kt(Vmd(m)), v0=S.vs;
+    const per=8, tt=(X.tm%per)/per, stable=v0>vm; let v;
+    if(tt<.12) v=v0; else { const k=(tt-.12)/.88; v=stable?v0-10*Math.exp(-3.5*k):Math.max(vsl+1,v0-10-Math.pow(k,1.4)*(v0-vsl-8)); }
+    const T=Dtot(ms(Math.max(v0,vsl)),m), D=Dtot(ms(Math.max(v,vsl+.5)),m), sc=(ph?W*.32:W*.22)/70000;
+    const cx=ph?W*.45:W*.42, cy=H*.42, jl=ph?W*.55:Math.min(W*.42,H*.75);
+    jetSide(g,cx,cy,jl,alpha(CLreq(ms(Math.max(v,vsl+.5)),m)));
+    vec(g,cx+jl*.1,cy+jl*.13,0,T*sc,C.blue,L(t2('thrust (held)','skyvekraft (fast)')),{lw:4,size:11,al:'left',off:8});
+    vec(g,cx-jl*.1,cy+jl*.13,180,D*sc,C.red,L(t2('drag','motstand')),{lw:4,size:11,al:'right',off:8});
+    if(tt>.12){ const net=T-D; U.pill(g,net>0?L(t2('thrust > drag: speeds up','skyvekraft > motstand: øker farten')):L(t2('drag > thrust: keeps slowing','motstand > skyvekraft: fortsetter å miste fart')),cx,H*.12,{al:'center',col:net>0?C.green:C.red,size:12,fit:W}); }
+    else U.pill(g,L(t2('gust: −10 kt','vindkast: −10 kt')),cx,H*.12,{al:'center',col:C.amber,size:12});
+    tape(g,ph?W-64*U.fs:W*.82,H*.1,ph?52*U.fs:72*U.fs,H*.72,v,{red:vsl,marks:[{v:v0,label:L(t2('trim','trim')),col:C.white},{v:vm,label:'VMD',col:C.amber}],trend:(stable?1:-1)*(tt>.12?6:0),title:'IAS',warn:!stable&&tt>.5});
+    U.pill(g,stable?L(t2('front side: speed stable','forsiden: fartsstabil')):L(t2('back side: speed unstable','baksiden: fartsustabil')),cx,yg-22,{al:'center',col:stable?C.green:C.red,size:12,fit:W}); },
   chip:S=>{ const vm=kt(Vmd(64000)); return [['VMD',fmtKt(vm)],[t2('Trimmed at','Trimmet ved'),fmtKt(S.vs)],[t2('Side','Side'),S.vs>vm?L(t2('front','forsiden')):L(t2('back','baksiden')),S.vs>vm?'ok':'warn']]; }}
  ]};
 
@@ -159,21 +172,37 @@ const ch2={k:'climb',lo:'081 08',t:t2('Climb and descent','Stigning og nedstigni
   d:t2('The climb <em>angle</em> depends on excess <em>thrust</em> (T − D): the most gradient comes at <em>Vx</em>. The climb <em>rate</em> depends on excess <em>power</em> (T − D)·V: the most feet per minute comes at <em>Vy</em>. For a jet, whose thrust hardly changes with speed, Vx is VMD and Vy is well above it. More mass or a hotter, higher airfield shrinks both.',
        'Stige<em>vinkelen</em> avhenger av overskudd av <em>skyvekraft</em> (T − D): mest gradient får du ved <em>Vx</em>. Stige<em>hastigheten</em> avhenger av overskudd av <em>effekt</em> (T − D)·V: flest fot per minutt får du ved <em>Vy</em>. For et jetfly, der skyvekraften nesten ikke endrer seg med farten, er Vx lik VMD og Vy godt over. Mer masse eller en varmere, høyere flyplass minker begge.'),
   fx:t2('sin γ = (T − D) ÷ W → max at Vx   ·   ROC = (T − D)·V ÷ W → max at Vy   ·   Vy > Vx','sin γ = (T − D) ÷ W → maks ved Vx   ·   ROC = (T − D)·V ÷ W → maks ved Vy   ·   Vy > Vx'),
-  look:t2('Top: thrust available (blue) and drag (amber); the shaded gap is excess thrust, widest at Vx. Bottom: the rate of climb, highest at Vy.','Øverst: tilgjengelig skyvekraft (blå) og motstand (gul); det skraverte gapet er overskudd av skyvekraft, bredest ved Vx. Nederst: stigehastigheten, høyest ved Vy.'),
+  look:t2('Two identical aircraft take off together. Green climbs at Vx, the steepest angle: it clears the obstacle. Blue climbs at Vy, the fastest rate: it is lower over the obstacle but higher after a minute.','To like fly letter samtidig. Grønt stiger ved Vx, brattest vinkel: det klarer hinderet. Blått stiger ved Vy, raskest rate: det er lavere over hinderet, men høyere etter ett minutt.'),
+
   ctl:[{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)},{k:'T',label:t2('Thrust available (both engines)','Tilgjengelig skyvekraft (begge motorer)'),min:60,max:160,step:5,f:v=>nf(v)+' kN'}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, T=S.T*1000, m=S.m, vs=kt(Vs(m)), Wt=m*G0, l=(X.ph?44:58)*U.fs, w=W-l-18, h1=H*.3;
-    const c1=chart(g,l,58*U.fs,w,h1,{x0:140,x1:340,y0:0,y1:170,xs:40,ys:40,yt:L(t2('force, kN','kraft, kN'))});
-    let bx=vs, bg_=-1, by=vs, br=-1; for(let v=vs;v<=340;v+=1){ const ex=T-Dtot(ms(v),m); if(ex>bg_){ bg_=ex; bx=v; } const r=ex*ms(v); if(r>br){ br=r; by=v; } }
-    g.save(); g.globalAlpha=.18*seg(a,.3,.7); g.fillStyle=C.green; g.beginPath(); let st=false; for(let v=vs;v<=340;v+=2){ const d=Dtot(ms(v),m)/1000; if(d>S.T) continue; const x=c1.X(v); st?g.lineTo(x,c1.Y(d)):(g.moveTo(x,c1.Y(S.T)),g.lineTo(x,c1.Y(d)),st=true); }
-    for(let v=340;v>=vs;v-=2){ const d=Dtot(ms(v),m)/1000; if(d>S.T) continue; g.lineTo(c1.X(v),c1.Y(S.T)); } g.closePath(); g.fill(); g.restore();
-    U.line(g,c1.x,c1.Y(S.T),c1.x+c1.w,c1.Y(S.T),COL.T,2.5); curve(g,c1,v=>v<vs?null:Dtot(ms(v),m)/1000,140,340,COL.tot,2.5);
-    if(bg_>0) mark(g,c1,bx,C.green,'Vx '+nf(bx));
-    U.txt(g,L(t2('thrust available','tilgjengelig skyvekraft')),c1.x+c1.w-6,c1.Y(S.T)-6,{al:'right',col:COL.T,size:11,halo:true});
-    U.txt(g,L(t2('drag','motstand')),c1.x+c1.w-6,c1.Y(Dtot(ms(336),m)/1000)+15,{al:'right',col:COL.tot,size:11,halo:true});
-    const y2=58*U.fs+h1+34*U.fs, h2=H-y2-(X.ph?40:44)*U.fs; const rocMax=Math.max(500,Math.ceil(fpm(br/Wt)/1000)*1000+500);
-    const c2=chart(g,l,y2,w,h2,{x0:140,x1:340,y0:0,y1:rocMax,xs:40,ys:rocMax>4000?2000:1000,xt:L(t2('airspeed, kt EAS','fart, kt EAS')),yt:L(t2('rate of climb, ft/min','stigehastighet, ft/min'))});
-    curve(g,c2,v=>{ if(v<vs) return null; const r=(T-Dtot(ms(v),m))*ms(v)/Wt; return r>0?fpm(r):null; },140,340,C.cyan,2.6,{a:seg(a,.3,.8)});
-    if(br>0) mark(g,c2,by,C.cyan,'Vy '+nf(by),{a:seg(a,.6,1)}); else U.pill(g,L(t2('no excess thrust: cannot climb','ingen overskudd av skyvekraft: kan ikke stige')),W/2,y2+h2/2,{al:'center',col:C.red}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.84; K.sky(g,W,H,yg); const a=X.a, T=S.T*1000, m=S.m, Wt=m*G0, vs=kt(Vs(m));
+    let bx=vs, bg_=-1e9, by=vs, br=-1e9; for(let v=vs;v<=340;v+=1){ const ex=T-Dtot(ms(v),m); if(ex>bg_){ bg_=ex; bx=v; } if(ex*ms(v)>br){ br=ex*ms(v); by=v; } }
+    if(bg_<=0){ U.pill(g,L(t2('not enough thrust to climb','ikke nok skyvekraft til å stige')),W/2,H/2,{al:'center',col:C.red,size:13}); return; }
+    const gx=bg_/Wt, gy=br/Wt/ms(by), rx=fpm(gx*ms(bx)), ry=fpm(br/Wt);
+    const Tt=60, nmMax=by*Tt/3600*1.08, ftMax=Math.max(rx,ry)*Tt/60*1.25, x0=W*.06, X_=nm=>x0+nm/nmMax*(W*.9), Y_=ft=>yg-ft/ftMax*(yg-H*.14);
+    /* runway */
+    g.fillStyle='#3a434b'; g.fillRect(x0-W*.05,yg-3,W*.08,6);
+    /* the obstacle: between the two paths at 40 % of the distance */
+    const dO=nmMax*.42, hx=gx*dO*6076, hy=gy*dO*6076, hO=(hx*.55+hy*.45);
+    const tt=Math.min(Tt,(X.tm%(Tt/6+3))*6);
+    const path=(v,roc,col)=>{ const pts=[]; for(let t=0;t<=tt;t+=1) pts.push([X_(v*t/3600),Y_(roc*t/60)]); U.poly(g,pts,col,2.6); const e=pts[pts.length-1]; return e; };
+    const ex=path(bx,rx,C.green), ey=path(by,ry,C.cyan);
+    g.fillStyle='rgba(236,90,71,.85)'; const ow=W*.018; g.fillRect(X_(dO)-ow/2,Y_(hO),ow,yg-Y_(hO)); U.dot(g,X_(dO),Y_(hO)-3,3,C.red);
+    U.txt(g,L(t2('obstacle ','hinder '))+nf(Math.round(hO/10)*10)+' ft',X_(dO)+ow,Y_(hO)-8,{col:C.red,size:11,halo:true});
+    const tO=dO/by*3600; if(tt>=tO){ const yv=Y_(ry*tO/60); U.pill(g,L(t2('Vy: too low here','Vy: for lavt her')),X_(dO)-10,yv+22,{al:'right',col:C.red,size:11,fit:W}); }
+
+    const ang=(v,roc)=>-Math.atan2(Y_(roc/60)-yg,X_(v/3600)-x0)*R2D;
+    jetSide(g,ex[0],ex[1],ph?W*.11:W*.06,ang(bx,rx),{shadow:false,col:'#B8F0CC'}); jetSide(g,ey[0],ey[1],ph?W*.11:W*.06,ang(by,ry),{shadow:false,col:'#BFE6F6'});
+    U.pill(g,'Vx '+nf(bx)+' kt',ex[0],ex[1]-20,{al:'center',col:C.green,size:11,fit:W}); U.pill(g,'Vy '+nf(by)+' kt',ey[0],ey[1]+22,{al:'center',col:C.cyan,size:11,fit:W});
+    /* the two answers */
+    const clr=(g_)=>g_*dO*6076>=hO;
+    U.txt(g,L(t2('time ','tid '))+nf(tt)+' s',W-16,H*.16,{al:'right',size:12,col:C.white,mono:true,w:700});
+    const nx=12, ny=H*.08+(ph?22:0);
+    U.txt(g,L(t2('Vx: most height per mile → clears the obstacle','Vx: mest høyde per distanse → klarer hinderet')),nx,ny+18*U.fs,{size:11.5,col:C.green,w:600});
+    U.txt(g,L(t2('Vy: most height per minute → highest after 60 s','Vy: mest høyde per minutt → høyest etter 60 s')),nx,ny+36*U.fs,{size:11.5,col:C.cyan,w:600});
+    if(tt>=Tt-1){ U.pill(g,L(t2('after 60 s: Vy ','etter 60 s: Vy '))+nf(ry)+' ft · Vx '+nf(rx)+' ft',W/2,yg+20,{al:'center',col:C.white,size:11.5,fit:W}); }
+    const ex_=((yg-H*.14)/ftMax)/((W*.9)/(nmMax*6076)); U.txt(g,L(t2('heights drawn ×','høyder tegnet ×'))+nf(ex_),W-12,yg+18,{al:'right',size:10,col:C.dim}); },
   chip:S=>{ const T=S.T*1000, m=S.m, vs=kt(Vs(m)); let bg=-1e9, br=-1e9, bx=0, by=0; for(let v=vs;v<=340;v++){ const ex=T-Dtot(ms(v),m); if(ex>bg){ bg=ex; bx=v; } if(ex*ms(v)>br){ br=ex*ms(v); by=v; } }
     return [['Vx',fmtKt(bx)+' · '+nf(Math.max(0,bg/(m*G0)*100),1)+' %'],['Vy',fmtKt(by)+' · '+nf(Math.max(0,fpm(br/(m*G0))))+' ft/min']]; }},
 
@@ -226,14 +255,19 @@ const ch3={k:'turn',lo:'081 08',t:t2('The turn','Svingen'),
   d:t2('More lift at the same CLmax needs more speed. The stall speed in a turn is the level stall speed times <em>√n</em>: about 7 % higher at 30°, 19 % at 45° and 41 % at 60°. The wing still stalls at the same critical angle of attack.',
        'Mer løft ved samme CLmax krever mer fart. Stallfarten i sving er stallfarten i plan flyging ganger <em>√n</em>: omtrent 7 % høyere ved 30°, 19 % ved 45° og 41 % ved 60°. Vingen staller fortsatt ved samme kritiske angrepsvinkel.'),
   fx:t2('VS turn = VS × √n = VS ÷ √cos φ','VS sving = VS × √n = VS ÷ √cos φ'),
-  look:t2('The stall speed against bank angle for your mass. The dot is your bank; the curve climbs steeply past 45°.','Stallfarten mot krengning for valgt masse. Prikken er krengningen din; kurven stiger bratt etter 45°.'),
+  look:t2('The aircraft from behind in a level turn at 190 kt, and the speed tape. As the bank grows the load factor rises and the red stall band climbs up the tape towards your speed.','Flyet bakfra i en plan sving ved 190 kt, og fartsbåndet. Når krengningen øker, stiger lastfaktoren og det røde stallbåndet kryper oppover mot farten din.'),
+
   ctl:[{k:'phi',label:t2('Bank angle φ','Krengning φ'),min:0,max:75,step:1,f:v=>nf(v)+'°'},{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const v1=kt(Vs(S.m));
-    const ch=chart(g,b.x,b.y,b.w,b.h,{x0:0,x1:75,y0:100,y1:300,xs:15,ys:50,xf:v=>nf(v)+'°',xt:L(t2('bank angle','krengning')),yt:L(t2('stall speed, kt EAS','stallfart, kt EAS'))});
-    curve(g,ch,p=>v1/Math.sqrt(Math.cos(p*D2R)),0,75,C.red,3,{a:seg(a,0,.7)});
-    U.line(g,ch.x,ch.Y(v1),ch.x+ch.w,ch.Y(v1),'rgba(236,90,71,.4)',1,[4,4]); U.txt(g,L(t2('wings level ','vingene vannrett '))+nf(v1),ch.x+6,ch.Y(v1)+15,{col:C.red,size:11,halo:true});
-    const vv=v1/Math.sqrt(Math.cos(S.phi*D2R)); U.dot(g,ch.X(S.phi),ch.Y(vv),6,C.white,C.red,2.5);
-    U.pill(g,nf(vv)+' kt',ch.X(S.phi),ch.Y(vv)-20,{al:'center',col:C.red,fit:W}); },
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, v1=kt(Vs(S.m)), n=1/Math.cos(S.phi*D2R), vt=v1*Math.sqrt(n), ias=190;
+    const cx=ph?W*.38:W*.38, cy=H*.52, span=ph?W*.6:Math.min(W*.42,H*.7);
+    U.line(g,cx-span*.8,cy+span*.25,cx+span*.8,cy+span*.25,'rgba(255,255,255,.12)',1);
+    jetRear(g,cx,cy,span,S.phi);
+    vec(g,cx,cy,-90+S.phi,H*.16*n,C.green,nf(n,2)+' g',{lw:3,size:12,al:'left',dx:6});
+    U.pill(g,L(t2('bank ','krengning '))+nf(S.phi)+'°',cx,H*.1,{al:'center',col:C.amber,size:12});
+    const stall=vt>=ias;
+    tape(g,ph?W-64*U.fs:W*.76,H*.1,ph?52*U.fs:80*U.fs,H*.74,ias,{red:vt,marks:[{v:v1,label:L(t2('VS level','VS plant')),col:C.dim}],span:60,title:'IAS',warn:stall});
+    U.pill(g,stall?L(t2('STALL: the red band has reached your speed','STALL: det røde båndet har nådd farten din')):L(t2('stall speed in this turn ','stallfart i denne svingen '))+nf(vt)+' kt',cx,H*.9,{al:'center',col:stall?C.red:C.white,size:12,fit:W}); },
   chip:S=>{ const v1=kt(Vs(S.m)), n=1/Math.cos(S.phi*D2R); return [[t2('Level stall','Stall plant'),fmtKt(v1)],[t2('In the turn','I svingen'),fmtKt(v1*Math.sqrt(n))],['√n',nf(Math.sqrt(n),3)]]; }},
 
  {k:'m-turnr',t:t2('Radius and rate of turn','Svingradius og svingrate'),

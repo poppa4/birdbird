@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const K=window.AEROKIT; if(!K) return;
-const {U,C,D2R,R2D,G0,L,nf,t2,kt,ms,bg,chart,curve,vec,note,arc,mark,fmtKt}=K;
+const {U,C,D2R,R2D,G0,L,nf,t2,kt,ms,bg,tape,chart,curve,vec,note,arc,mark,fmtKt}=K;
 const seg=U.seg;
 const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?44:58)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
 
@@ -24,6 +24,19 @@ const wmDrag=(v,st)=>0.5*1.225*ms(v)**2*TW.A*(st==='wm'?0.42:st==='stop'?0.16:0.
 const Nyaw=(v,S)=>(thrust(v,S.tf)+wmDrag(v,S.pr))*TW.y;
 const Nrud=(v,S)=>0.5*1.225*ms(v)**2*TW.Sv*TW.cy*TW.l[S.cgp]*(1+0.012*S.bank*2.2);
 function vmc(S){ for(let v=40;v<=200;v+=.5){ if(Nrud(v,S)>=Nyaw(v,S)) return v; } return 200; }
+
+
+/* one blade section with its airflow, for side-by-side comparisons */
+function bladePanel(g,x,y,w,h,tas,beta,title,col){ const cx=x+w*.62, cy=y+h*.48, om=Math.min(w*.5,h*.6), sc=om/OMR, V=ms(tas), phi=helix(tas), al=beta-phi, bl=Math.min(w*.45,h*.55);
+  U.panel(g,x,y,w,h,{r:8,bg:'rgba(9,13,17,.45)'}); U.txt(g,title,x+12,y+20,{size:12.5,col,w:700});
+  U.line(g,cx-om,cy,cx+bl*.3,cy,'rgba(255,255,255,.12)',1);
+  U.arrow(g,cx-om,cy-V*sc,cx,cy,'rgba(244,247,249,.7)',{lw:1.8,head:8,dash:[5,4]});
+  g.save(); g.translate(cx,cy); g.rotate(beta*D2R); g.fillStyle='#D8E0E6'; g.beginPath(); g.ellipse(0,0,bl*.5,bl*.075,0,0,7); g.fill(); g.restore();
+  const c=al>15?C.red:al<0?C.amber:C.green;
+  U.txt(g,'β '+nf(beta)+'°',x+12,y+h-50*U.fs,{size:12,col:C.amber,mono:true,w:700});
+  U.txt(g,'α '+nf(al,1)+'°',x+12,y+h-32*U.fs,{size:12,col:c,mono:true,w:700});
+  U.txt(g,al>15?L(t2('blade stalled','bladet staller')):al<0?L(t2('windmilling','vindmølle')):L(t2('working well','arbeider godt')),x+12,y+h-14*U.fs,{size:11,col:c,w:600});
+  const e=eff(tas,beta); g.fillStyle='rgba(255,255,255,.08)'; g.fillRect(x+w*.5,y+h-22*U.fs,w*.44,10); g.fillStyle=col; g.fillRect(x+w*.5,y+h-22*U.fs,w*.44*e,10); U.txt(g,L(t2('efficiency ','virkningsgrad '))+nf(e*100)+'%',x+w*.94,y+h-28*U.fs,{al:'right',size:10.5,col:C.dim,mono:true}); }
 
 /* light twin from above, nose along brg; o.dead = 'L'|'R'; o.prop: blade state for the dead side */
 function twinTop(g,x,y,brg,s,o){ o=o||{}; g.save(); g.translate(x,y); g.rotate(brg*D2R); g.scale(s,s);
@@ -97,18 +110,15 @@ const ch1={k:'prop',lo:'081 07',t:t2('The propeller','Propellen'),
   d:t2('With a <em>fixed-pitch</em> propeller the blade angle never changes, so the angle of attack falls as the speed rises: too high at the start of the take-off roll (the blade may stall), right at one cruise speed, and negative in a fast dive (windmilling). A <em>constant-speed</em> propeller lets a governor turn the blades to hold the chosen rpm, which keeps the angle of attack near its best over a wide speed range: fine pitch for take-off, coarse for cruise.',
        'Med en propell med <em>fast stigning</em> endres aldri bladvinkelen, så angrepsvinkelen faller når farten øker: for høy i starten av startrullet (bladet kan stalle), riktig ved én marsjfart, og negativ i et raskt dykk (vindmølle). En propell med <em>konstant turtall</em> lar en regulator vri bladene for å holde valgt turtall, som holder angrepsvinkelen nær den beste over et stort fartsområde: fin stigning ved start, grov i marsj.'),
   fx:t2('Fixed pitch: α = β − φ falls with speed   ·   constant speed: β follows φ, α stays near the best','Fast stigning: α = β − φ faller med farten   ·   konstant turtall: β følger φ, α holder seg nær det beste'),
-  look:t2('Top: the blade’s angle of attack against speed, fixed pitch (amber) and constant speed (green). Bottom: the propeller efficiency for each.','Øverst: bladets angrepsvinkel mot farten, fast stigning (gul) og konstant turtall (grønn). Nederst: propellens virkningsgrad for hver.'),
+  look:t2('The same blade section at the same speed on two propellers. The fixed-pitch blade keeps its angle, so its angle of attack changes with speed; the constant-speed blade turns to keep a good angle of attack. Slide the speed from 0 to 220 kt.','Det samme bladsnittet ved samme fart på to propeller. Bladet med fast stigning beholder vinkelen, så angrepsvinkelen endres med farten; bladet med konstant turtall vrir seg for å holde en god angrepsvinkel. Skyv farten fra 0 til 220 kt.'),
+
   ctl:[{k:'beta',label:t2('Fixed-pitch blade angle','Bladvinkel, fast stigning'),min:12,max:40,step:1,f:v=>nf(v)+'°'},{k:'tas',label:t2('True airspeed','Sann fart'),min:0,max:220,step:5,f:v=>fmtKt(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, l=(X.ph?44:58)*U.fs, w=W-l-18, h1=H*.32, y1=58*U.fs;
-    const c1=chart(g,l,y1,w,h1,{x0:0,x1:220,y0:-10,y1:30,xs:40,ys:10,yf:v=>nf(v)+'°',yt:L(t2('blade angle of attack','bladets angrepsvinkel'))});
-    g.save(); g.fillStyle='rgba(236,90,71,.1)'; g.fillRect(c1.x,c1.Y(30),c1.w,c1.Y(15)-c1.Y(30)); g.fillStyle='rgba(240,180,64,.08)'; g.fillRect(c1.x,c1.Y(0),c1.w,c1.Y(-10)-c1.Y(0)); g.restore();
-    U.txt(g,L(t2('stall','stall')),c1.x+c1.w-6,c1.Y(28),{al:'right',size:10.5,col:C.red}); U.txt(g,L(t2('windmilling','vindmølle')),c1.x+c1.w-6,c1.Y(-7),{al:'right',size:10.5,col:C.amber});
-    curve(g,c1,v=>S.beta-helix(v),0,220,C.amber,2.6,{a:seg(a,0,.6)}); curve(g,c1,v=>csBeta(v)-helix(v),0,220,C.green,2.6,{a:seg(a,.2,.8)});
-    const y2=y1+h1+34*U.fs, h2=H-y2-(X.ph?40:44)*U.fs; const c2=chart(g,l,y2,w,h2,{x0:0,x1:220,y0:0,y1:1,xs:40,ys:.25,yf:v=>nf(v*100)+'%',xt:L(t2('true airspeed, kt','sann fart, kt')),yt:L(t2('efficiency','virkningsgrad'))});
-    curve(g,c2,v=>eff(v,S.beta),2,220,C.amber,2.6,{a:seg(a,.3,.8)}); curve(g,c2,v=>eff(v,csBeta(v)),2,220,C.green,2.6,{a:seg(a,.4,1)});
-    mark(g,c1,S.tas,'rgba(255,255,255,.5)',''); mark(g,c2,S.tas,'rgba(255,255,255,.5)','');
-    U.dot(g,c1.X(S.tas),c1.Y(S.beta-helix(S.tas)),5,C.white,C.amber,2); U.dot(g,c1.X(S.tas),c1.Y(csBeta(S.tas)-helix(S.tas)),5,C.white,C.green,2);
-    U.txt(g,L(t2('fixed pitch','fast stigning')),c1.x+8,c1.y+14,{col:C.amber,size:11.5,w:700}); U.txt(g,L(t2('constant speed','konstant turtall')),c1.x+110*U.fs,c1.y+14,{col:C.green,size:11.5,w:700}); },
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, pad=12;
+    const w=ph?W-pad*2:(W-pad*3)/2, h=ph?(H-pad*3-50)/2:H*.74, y0=56*U.fs;
+    bladePanel(g,pad,y0,w,h,S.tas,S.beta,L(t2('Fixed pitch','Fast stigning')),C.amber);
+    bladePanel(g,ph?pad:pad*2+w,ph?y0+h+pad:y0,w,h,S.tas,csBeta(S.tas),L(t2('Constant speed','Konstant turtall')),C.green);
+    U.txt(g,L(t2('same aircraft, same speed: ','samme fly, samme fart: '))+nf(S.tas)+' kt',W/2,H-14,{al:'center',size:11.5,col:C.dim}); },
   chip:S=>[[t2('Fixed pitch α','Fast stigning α'),nf(S.beta-helix(S.tas),1)+'°'],[t2('Constant speed β','Konstant turtall β'),nf(csBeta(S.tas),1)+'°'],[t2('Efficiency','Virkningsgrad'),nf(eff(S.tas,S.beta)*100)+' / '+nf(eff(S.tas,csBeta(S.tas))*100)+' %']]},
 
  {k:'p-wm',t:t2('Windmilling and feathering','Vindmølle og fløying'),
@@ -217,18 +227,23 @@ const ch3={k:'oei',lo:'081 08',t:t2('Engine failure on a twin','Motorstans på t
   d:t2('<em>VMCA</em> is the lowest speed at which, with the critical engine suddenly failed, the aircraft can be kept under control with the other at take-off power and <em>no more than 5° of bank</em> towards it. It is where the rudder line meets the yawing-moment line. More thrust, an aft CG (shorter rudder arm), a windmilling propeller or less bank all <em>raise</em> it.',
        '<em>VMCA</em> er den laveste farten der flyet, med den kritiske motoren plutselig stanset, kan holdes under kontroll med den andre på startytelse og <em>ikke mer enn 5° krengning</em> mot den. Den ligger der sideror-linjen møter girmoment-linjen. Mer skyvekraft, CG bak (kortere arm for sideroret), en propell i vindmølle eller mindre krengning <em>øker</em> den.'),
   fx:t2('VMCA: max rudder moment = yawing moment   ·   certification: max 5° bank, most unfavourable CG, propeller windmilling','VMCA: maks sidermoment = girmoment   ·   sertifisering: maks 5° krengning, mest ugunstig CG, propell i vindmølle'),
-  look:t2('Red: the yawing moment from thrust and dead-propeller drag. Blue: the most the rudder can give. Where they cross is VMCA. Change the conditions.','Rødt: girmomentet fra skyvekraft og motstand fra den døde propellen. Blått: det meste sideroret kan gi. Der de krysser er VMCA. Endre forholdene.'),
+  look:t2('The twin with the left engine failed and the speed tape: the red band is below VMCA for these conditions. Change the conditions and watch the red band move; fly below it and the rudder can no longer hold the yaw.','Tomotorsflyet med venstre motor stanset og fartsbåndet: det røde båndet er under VMCA for disse forholdene. Endre forholdene og se det røde båndet flytte seg; fly under det, og sideroret klarer ikke lenger å holde giringen.'),
+
   seg:[{k:'pr',label:t2('Dead propeller','Død propell'),items:[['wm',t2('Windmilling','Vindmølle')],['fe',t2('Feathered','Fløyet')]]},{k:'cgp',label:t2('CG','CG'),items:[['aft',t2('Aft limit','Bakre grense')],['fwd',t2('Forward limit','Fremre grense')]]}],
-  ctl:[{k:'tf',label:t2('Live engine thrust (density)','Skyvekraft levende motor (tetthet)'),min:.6,max:1.1,step:.05,f:v=>nf(v*100)+' %'},{k:'bank',label:t2('Bank towards the live engine','Krengning mot levende motor'),min:-5,max:5,step:1,f:v=>(v>0?'+':'')+nf(v)+'°'}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:50,x1:160,y0:0,y1:40,xs:20,ys:10,xt:L(t2('indicated airspeed, kt','indikert fart, kt')),yt:L(t2('yawing moment, kNm','girmoment, kNm'))});
-    const base={v:0,tf:1,pr:'wm',cgp:'aft',bank:0}, vb=vmc(base), v0=vmc(S);
-    curve(g,ch,v=>Nyaw(v,base)/1000,50,160,'rgba(236,90,71,.25)',1.4,{dash:[4,4]}); curve(g,ch,v=>Nrud(v,base)/1000,50,160,'rgba(127,198,238,.25)',1.4,{dash:[4,4]});
-    curve(g,ch,v=>Nyaw(v,S)/1000,50,160,C.red,2.8,{a:seg(a,0,.6)}); curve(g,ch,v=>Nrud(v,S)/1000,50,160,C.blue,2.8,{a:seg(a,.2,.8)});
-    g.save(); g.fillStyle='rgba(236,90,71,.08)'; g.fillRect(ch.x,ch.y,ch.X(v0)-ch.x,ch.h); g.restore();
-    mark(g,ch,v0,C.amber,'VMCA '+nf(v0),{a:seg(a,.5,1)});
-    if(Math.abs(v0-vb)>.6) U.pill(g,(v0>vb?'+':'')+nf(v0-vb,1)+' kt '+L(t2('against certification','mot sertifisering')),ch.x+ch.w/2,ch.y+ch.h-16,{al:'center',col:v0>vb?C.red:C.green,size:11.5});
-    U.txt(g,L(t2('yaw from the engines','giring fra motorene')),ch.x+ch.w-6,ch.Y(Nyaw(158,S)/1000)-8,{al:'right',col:C.red,size:11,halo:true});
-    U.txt(g,L(t2('rudder available','tilgjengelig sideror')),ch.x+ch.w-6,ch.Y(Math.min(39,Nrud(158,S)/1000))+16,{al:'right',col:C.blue,size:11,halo:true}); },
+  ctl:[{k:'v',label:t2('Indicated airspeed','Indikert fart'),min:60,max:140,step:1,f:v=>fmtKt(v)},{k:'tf',label:t2('Live engine thrust (density)','Skyvekraft levende motor (tetthet)'),min:.6,max:1.1,step:.05,f:v=>nf(v*100)+' %'},{k:'bank',label:t2('Bank towards the live engine','Krengning mot levende motor'),min:-5,max:5,step:1,f:v=>(v>0?'+':'')+nf(v)+'°'}],
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, v0=vmc(S), v=S.v, ny=Nyaw(v,S), nr=Nrud(v,S), ok=nr>=ny;
+    const cx=ph?W*.42:W*.4, cy=H*.52, s=(ph?W*.62:Math.min(W*.5,H*.85))/1.3;
+    const yaw=ok?0:-Math.min(25,(ny-nr)/ny*60*((X.tm%4)/4));
+    twinTop(g,cx,cy,yaw,s,{dead:'L',prop:S.pr});
+    const ca=Math.cos(yaw*D2R), sa=Math.sin(yaw*D2R), P=(x,y)=>[cx+(x*ca-y*sa)*s,cy+(x*sa+y*ca)*s], sc=H*.25/(TW.T0+wmDrag(160,'wm'));
+    const [rx,ry]=P(.26,-.32), [lx,ly]=P(-.26,-.32), [fx,fy]=P(0,.48);
+    vec(g,rx,ry,-90+yaw,thrust(v,S.tf)*sc,C.green,'T',{off:12}); vec(g,lx,ly+s*.04,90+yaw,wmDrag(v,S.pr)*sc,C.red,'D',{off:12});
+    vec(g,fx,fy,180+yaw,Math.min(nr,ny)/TW.l[S.cgp]*sc*.9,C.blue,L(t2('rudder','sideror')),{off:12,al:'right'});
+    if(S.bank) U.pill(g,L(t2('bank ','krengning '))+(S.bank>0?'+':'')+S.bank+'°',cx,H*.1+40,{al:'center',col:C.amber,size:11});
+    U.pill(g,ok?L(t2('controllable','kontrollerbart')):L(t2('below VMCA: yaws away','under VMCA: girer unna')),cx,H*.1+14,{al:'center',col:ok?C.green:C.red,size:12,fit:W});
+    tape(g,ph?W-64*U.fs:W*.8,H*.1,ph?52*U.fs:76*U.fs,H*.76,v,{red:v0,marks:[{v:vmc({tf:1,pr:'wm',cgp:'aft',bank:0}),label:L(t2('certified','sertif.')),col:C.dim}],span:40,title:'IAS',warn:!ok});
+    U.txt(g,'VMCA '+nf(v0)+' kt',ph?W-64*U.fs:W*.8,H*.93,{size:12,col:C.red,mono:true,w:700}); },
   chip:S=>{ const v0=vmc(S), vb=vmc({tf:1,pr:'wm',cgp:'aft',bank:0}); return [['VMCA',fmtKt(v0)],[t2('Certified case','Sertifisert tilfelle'),fmtKt(vb)],[t2('Change','Endring'),(v0>vb?'+':'')+nf(v0-vb,1)+' kt',v0>vb+.5?'r':v0<vb-.5?'g':'']]; }},
 
  {k:'p-critical',t:t2('The critical engine','Den kritiske motoren'),

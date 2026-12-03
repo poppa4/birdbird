@@ -73,15 +73,27 @@ const ch1={k:'pitch',lo:'081 04',t:t2('Static stability in pitch','Statisk stabi
   d:t2('Plot the pitching moment coefficient Cm against the angle of attack. A <em>negative slope</em> means stable: more α gives a nose-down moment. Moving the CG aft makes the slope flatter; with the CG at the <em>neutral point</em> the slope is zero and the aircraft is neutrally stable. Behind it, the slope turns positive: unstable.',
        'Tegn momentkoeffisienten Cm mot angrepsvinkelen. En <em>negativ helning</em> betyr stabil: mer α gir et moment med nesa ned. Flyttes CG bakover, blir helningen slakere; med CG i <em>nøytralpunktet</em> er helningen null og flyet nøytralt stabilt. Bak det blir helningen positiv: ustabilt.'),
   fx:t2('dCm/dCL = (h − hn)   ·   stable when dCm/dα < 0, i.e. CG ahead of the neutral point','dCm/dCL = (h − hn)   ·   stabil når dCm/dα < 0, altså CG foran nøytralpunktet'),
-  look:t2('The Cm–α line for your CG. Trim is where it crosses zero. Slide the CG aft and watch the line flatten, then tip over past the neutral point at 48 % MAC.','Cm–α-linjen for valgt CG. Trim er der den krysser null. Flytt CG bakover og se linjen bli slakere og så vippe over forbi nøytralpunktet ved 48 % MAC.'),
+  look:t2('The aircraft pivots on its CG. A gust lifts the nose 8°; then watch which way the moment acts. Move the CG on the scale below: ahead of the neutral point it comes back, at it it stays, behind it it pitches further up.','Flyet dreier om CG. Et vindkast løfter nesa 8°; se så hvilken vei momentet virker. Flytt CG på skalaen under: foran nøytralpunktet kommer det tilbake, i det blir det, bak det pitcher det videre opp.'),
+
   ctl:[{k:'cg',label:t2('CG position','CG-posisjon'),min:10,max:60,step:1,f:v=>nf(v)+' % MAC'}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:-2,x1:14,y0:-.4,y1:.4,xs:2,ys:.2,xf:v=>nf(v)+'°',yf:v=>nf(v,1),xt:L(t2('angle of attack α','angrepsvinkel α')),yt:'Cm'});
-    U.line(g,ch.x,ch.Y(0),ch.x+ch.w,ch.Y(0),'rgba(255,255,255,.35)',1);
-    const slope=(S.cg-NP)/100*M.a*1.0, at=5; const f=al=>slope*(al-at);
-    [15,30,NP].forEach(c=>{ const sl=(c-NP)/100*M.a; curve(g,ch,al=>sl*(al-at),-2,14,'rgba(255,255,255,.12)',1.2); });
-    const col=S.cg<NP-1?C.green:S.cg>NP+1?C.red:C.amber;
-    curve(g,ch,f,-2,14,col,3,{a:seg(a,0,.7)}); U.dot(g,ch.X(at),ch.Y(0),6,C.white,col,2.5); U.pill(g,L(t2('trim','trim')),ch.X(at),ch.Y(0)+20,{al:'center',col:C.white,size:11});
-    U.pill(g,S.cg<NP-1?L(t2('stable: slope negative','stabil: negativ helning')):S.cg>NP+1?L(t2('unstable: slope positive','ustabil: positiv helning')):L(t2('neutral point: slope zero','nøytralpunktet: helning null')),ch.x+ch.w/2,ch.y+18,{al:'center',col,size:12}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.92; K.sky(g,W,H,yg); const a=X.a, m=NP-S.cg, per=6, t=(X.tm%per), cy=H*.38, len=ph?W*.78:Math.min(W*.6,H*1.05), cx=W*.5, s=len/38, U2=u=>cx+(u-17)*s;
+    let th; if(t<.6) th=8*t/.6; else { const k=t-.6; th=m>2?8*Math.exp(-1.4*k)*Math.cos(2.4*k):m<-2?Math.min(30,8+4*(Math.exp(.55*k)-1)):8; }
+    for(let i=0;i<5;i++){ const y=cy-H*.2+i*H*.1, off=(X.tm*140+i*41)%(W*.14); for(let x=-off;x<W;x+=W*.14) U.line(g,x,y,x+W*.07,y,'rgba(200,225,245,.16)',1.4); }
+    const macU=[13.2,17.6], onA=p=>U2(macU[0]+(macU[1]-macU[0])*p/100), xcg=onA(S.cg), xnp=onA(NP);
+    jetSide(g,xcg,cy,len,th);
+    U.dot(g,xcg,cy,6,'#0c1319',C.white,2.5);
+    if(t<.6) U.pill(g,L(t2('gust: nose up 8°','vindkast: nese opp 8°')),cx,H*.08,{al:'center',col:C.amber,size:12});
+    else { const col=m>2?C.green:m<-2?C.red:C.amber, txt=m>2?t2('nose-down moment: back to trim','moment nese ned: tilbake til trim'):m<-2?t2('nose-up moment: pitches further up','moment nese opp: pitcher videre opp'):t2('no moment: stays nose-up','intet moment: blir med nesa oppe');
+      U.pill(g,L(txt),cx,H*.08,{al:'center',col,size:12,fit:W});
+      if(Math.abs(m)>2){ const r=len*.16, d=m>2?1:-1; g.save(); g.strokeStyle=col; g.lineWidth=3; g.beginPath(); g.arc(xcg,cy,r,-Math.PI*.15-(d>0?0:.6),-Math.PI*.15+(d>0?.6:0)); g.stroke(); g.restore();
+        const ea=d>0?-Math.PI*.15+.6:-Math.PI*.15-.6; U.arrow(g,xcg+Math.cos(ea-.12*d)*r,cy+Math.sin(ea-.12*d)*r,xcg+Math.cos(ea)*r,cy+Math.sin(ea)*r,col,{lw:3,head:10}); } }
+    /* the lever: CG against the neutral point */
+    const r0=W*.12, r1=W*.88, R_=p=>r0+(r1-r0)*p/60, yb=H*.76;
+    U.line(g,r0,yb,r1,yb,C.dim,2.5); for(let p=0;p<=60;p+=10){ U.line(g,R_(p),yb-4,R_(p),yb+4,C.dim,1); U.txt(g,p+'%',R_(p),yb+17,{al:'center',size:10,col:C.dim,mono:true}); }
+    U.line(g,R_(NP),yb-16,R_(NP),yb+6,C.red,2.5); U.txt(g,L(t2('neutral point','nøytralpunkt')),R_(NP),yb-22,{al:'center',size:10.5,col:C.red,w:700});
+    g.fillStyle=C.white; g.beginPath(); g.moveTo(R_(S.cg),yb-2); g.lineTo(R_(S.cg)-8,yb-16); g.lineTo(R_(S.cg)+8,yb-16); g.closePath(); g.fill(); U.txt(g,'CG',R_(S.cg),yb-22,{al:'center',size:11,col:C.white,w:700});
+    U.txt(g,L(t2('static margin ','statisk margin '))+nf(m)+' % MAC',W/2,yb+36,{al:'center',size:12,col:m>2?C.green:m<-2?C.red:C.amber,w:700,mono:true}); },
   chip:S=>[['CG',nf(S.cg)+' % MAC'],[t2('Neutral point','Nøytralpunkt'),NP+' % MAC'],[t2('Static margin','Statisk margin'),nf(NP-S.cg)+' % MAC',S.cg<NP?'g':'r']]},
 
  {k:'s-margin',t:t2('Static margin and the CG limits','Statisk margin og CG-grensene'),
@@ -116,15 +128,18 @@ const ch2={k:'dyn',lo:'081 04',t:t2('Dynamic and lateral stability','Dynamisk st
   d:t2('Dynamic stability is what happens <em>over time</em>. A statically stable aircraft swings back past its trim and oscillates. If the swings die out it is <em>dynamically stable</em> (damped); if they stay the same size it is neutral; if they grow it is <em>dynamically unstable</em>. Static stability is needed for dynamic stability, but it is not enough.',
        'Dynamisk stabilitet er hva som skjer <em>over tid</em>. Et statisk stabilt fly svinger tilbake forbi trim og pendler. Dør svingningene ut, er det <em>dynamisk stabilt</em> (dempet); holder de seg like store, er det nøytralt; vokser de, er det <em>dynamisk ustabilt</em>. Statisk stabilitet er nødvendig for dynamisk stabilitet, men ikke nok.'),
   fx:t2('Damped (positive) · undamped (neutral) · divergent (negative)','Dempet (positiv) · udempet (nøytral) · divergent (negativ)'),
-  look:t2('The pitch attitude after a disturbance, over time. All three start with the same static restoring moment; only the damping differs.','Pitch etter en forstyrrelse, over tid. Alle tre starter med samme statiske gjenopprettende moment; bare dempingen er forskjellig.'),
+  look:t2('The flight path after a disturbance, drawn as the aircraft flies it. All three start the same way; only the damping differs.','Flygebanen etter en forstyrrelse, tegnet mens flyet flyr den. Alle tre starter likt; bare dempingen er forskjellig.'),
+
   seg:[{k:'dy',label:t2('Dynamic stability','Dynamisk stabilitet'),items:STAB}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:0,x1:20,y0:-10,y1:10,xs:5,ys:5,xf:v=>nf(v)+' s',yf:v=>nf(v)+'°',xt:L(t2('time','tid')),yt:L(t2('pitch change','pitchendring'))});
-    U.line(g,ch.x,ch.Y(0),ch.x+ch.w,ch.Y(0),'rgba(255,255,255,.3)',1);
-    const z={pos:.12,neu:0,neg:-.03}, w=1.2, f=k=>t=>5*Math.exp(-z[k]*w*t)*Math.cos(w*t);
-    STAB.forEach(([k])=>{ if(k!==S.dy) hist(g,ch,f(k),20,'rgba(255,255,255,.12)',1.4); });
-    const col=S.dy==='pos'?C.green:S.dy==='neu'?C.amber:C.red, T=Math.min(20,(X.tm%12)/12*24);
-    hist(g,ch,t=>t<=T?f(S.dy)(t):null,20,col,3);
-    if(S.dy==='pos'){ hist(g,ch,t=>5*Math.exp(-z.pos*w*t),20,'rgba(113,204,147,.4)',1,1); } },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.92; K.sky(g,W,H,yg); const a=X.a, z={pos:.18,neu:0,neg:-.07}[S.dy], col=S.dy==='pos'?C.green:S.dy==='neu'?C.amber:C.red;
+    const per=10, k=(X.tm%per)/per, x0=W*.04, x1=W*.96, ym=H*.5, A=H*.14, w=2*Math.PI*3.2;
+    const yAt=f=>ym-Math.max(-H*.4,Math.min(H*.4,A*Math.exp(-z*w*f)*Math.sin(w*f)));
+    U.line(g,x0,ym,x1,ym,'rgba(255,255,255,.25)',1,[6,6]); U.txt(g,L(t2('trimmed path','trimmet bane')),x1,ym-6,{al:'right',size:10.5,col:C.dim});
+    const pts=[]; for(let f=0;f<=k;f+=.004) pts.push([x0+f*(x1-x0),yAt(f)]); U.poly(g,pts,col,2.6);
+    const xa=x0+k*(x1-x0), ya=yAt(k), ya2=yAt(Math.min(1,k+.004)); const ang=-Math.atan2(ya2-ya,(x1-x0)*.004)*R2D;
+    jetSide(g,xa,ya,ph?W*.2:W*.12,ang,{shadow:false});
+    U.pill(g,L(S.dy==='pos'?t2('each swing smaller: dynamically stable','hver svingning mindre: dynamisk stabil'):S.dy==='neu'?t2('swings stay the same: neutral','svingningene holder seg: nøytral'):t2('each swing bigger: dynamically unstable','hver svingning større: dynamisk ustabil')),W/2,H*.1,{al:'center',col,size:12,fit:W}); },
   chip:S=>[[t2('Oscillation','Svingning'),S.dy==='pos'?L(t2('dies out','dør ut')):S.dy==='neu'?L(t2('stays','holder seg')):L(t2('grows','vokser')),S.dy==='pos'?'g':S.dy==='neg'?'r':'a']]},
 
  {k:'s-modes',t:t2('Short period and phugoid','Kortperiode og fugoide'),
@@ -176,17 +191,24 @@ const ch2={k:'dyn',lo:'081 04',t:t2('Dynamic and lateral stability','Dynamisk st
   d:t2('The balance between lateral and directional stability decides the lateral modes. <em>Strong dihedral effect against a small fin</em>: the aircraft rolls hard out of every slip and overshoots, yawing and rolling together a quarter cycle apart: <em>Dutch roll</em>. <em>A big fin against weak dihedral</em>: the nose follows every slip into the turn faster than the wings level, and the bank slowly grows: the <em>spiral</em>. Swept-wing jets need a <em>yaw damper</em>.',
        'Balansen mellom side- og retningsstabilitet bestemmer sidemodusene. <em>Sterk V-formeffekt mot en liten finne</em>: flyet ruller kraftig ut av hver glidning og skyter over, giring og rulling sammen med en kvart periodes forskyvning: <em>Dutch roll</em>. <em>Stor finne mot svak V-formeffekt</em>: nesa følger hver glidning inn i svingen raskere enn vingene rettes opp, og krengningen vokser sakte: <em>spiralen</em>. Jetfly med pilvinger trenger en <em>girdemper</em>.'),
   fx:t2('Lateral ≫ directional → Dutch roll · directional ≫ lateral → spiral instability','Side ≫ retning → Dutch roll · retning ≫ side → spiralinstabilitet'),
-  look:t2('Bank (amber) and yaw (cyan) after a disturbance. Slide the balance: to the right more dihedral effect, to the left a bigger fin.','Krengning (gul) og giring (cyan) etter en forstyrrelse. Flytt balansen: mot høyre mer V-formeffekt, mot venstre større finne.'),
+  look:t2('The same aircraft after a disturbance, seen from behind (bank) and from above (yaw). Slide right for more dihedral effect against the fin: the yaw and roll start to swing together (Dutch roll). Slide left for a bigger fin: the bank slowly grows (spiral).','Det samme flyet etter en forstyrrelse, sett bakfra (krengning) og ovenfra (giring). Skyv mot høyre for mer V-formeffekt mot finnen: giring og rulling begynner å svinge sammen (Dutch roll). Skyv mot venstre for større finne: krengningen vokser sakte (spiral).'),
+
   ctl:[{k:'r',label:t2('Lateral ÷ directional stability','Side- ÷ retningsstabilitet'),min:.3,max:2.5,step:.05,f:v=>nf(v,2)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X), r=S.r; const ch=chart(g,b.x,b.y,b.w,b.h,{x0:0,x1:40,y0:-20,y1:20,xs:10,ys:10,xf:v=>nf(v)+' s',yf:v=>nf(v)+'°',xt:L(t2('time','tid'))});
-    U.line(g,ch.x,ch.Y(0),ch.x+ch.w,ch.Y(0),'rgba(255,255,255,.3)',1);
-    const zeta=Math.max(-.02,.22-.16*(r-.3)), w=1.4, lam=.06*(1-r)/(.7), sp=t=>lam>0?2*Math.exp(lam*t)-2:-2*Math.exp(lam*t)+2;
-    const bank=t=>8*Math.exp(-zeta*w*t)*Math.cos(w*t)*Math.min(1,r)+ (lam>0?Math.min(20,2*(Math.exp(lam*t)-1)):0);
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, r=S.r, per=24, t=(X.tm%per)*1.6;
+    const zeta=Math.max(-.02,.22-.16*(r-.3)), w=1.4, lam=.06*(1-r)/(.7);
+    const bank=t=>8*Math.exp(-zeta*w*t)*Math.cos(w*t)*Math.min(1,r)+(lam>0?Math.min(40,2*(Math.exp(lam*t)-1)):0);
     const yaw=t=>8/Math.max(.6,r)*Math.exp(-zeta*w*t)*Math.cos(w*t-Math.PI/2)*.6;
-    hist(g,ch,bank,40,C.amber,2.8,seg(a,0,.7)); hist(g,ch,yaw,40,C.cyan,2.2,seg(a,.2,.9));
-    U.txt(g,L(t2('bank','krengning')),ch.x+8,ch.y+14,{col:C.amber,size:12,w:700}); U.txt(g,L(t2('yaw','giring')),ch.x+80,ch.y+14,{col:C.cyan,size:12,w:700});
-    const lab=r>1.4?t2('Dutch roll, lightly damped','Dutch roll, svakt dempet'):r<.75?t2('spiral: bank slowly grows','spiral: krengningen vokser sakte'):t2('balanced','balansert');
-    U.pill(g,L(lab),ch.x+ch.w/2,ch.y+ch.h-16,{al:'center',col:r>1.4||r<.75?C.red:C.green,size:12}); },
+    const p=bank(t), y=yaw(t);
+    const c1=ph?[W*.5,H*.3]:[W*.28,H*.5], c2=ph?[W*.5,H*.7]:[W*.72,H*.5], sz=ph?Math.min(W*.6,H*.32):Math.min(W*.36,H*.6);
+    U.txt(g,L(t2('from behind: bank','bakfra: krengning')),c1[0],c1[1]-sz*.55,{al:'center',size:11.5,col:C.amber,w:700});
+    U.line(g,c1[0]-sz*.55,c1[1],c1[0]+sz*.55,c1[1],'rgba(255,255,255,.12)',1); jetRear(g,c1[0],c1[1],sz,p);
+    U.txt(g,nf(p,1)+'°',c1[0],c1[1]+sz*.4,{al:'center',size:13,col:C.amber,mono:true,w:700});
+    U.txt(g,L(t2('from above: yaw','ovenfra: giring')),c2[0],c2[1]-sz*.55,{al:'center',size:11.5,col:C.cyan,w:700});
+    U.line(g,c2[0],c2[1]-sz*.45,c2[0],c2[1]+sz*.45,'rgba(255,255,255,.12)',1); jetTop(g,c2[0],c2[1],y*2,sz*.42,C.white);
+    U.txt(g,nf(y,1)+'°',c2[0],c2[1]+sz*.5,{al:'center',size:13,col:C.cyan,mono:true,w:700});
+    const lab=r>1.4?t2('Dutch roll: yaw and roll swing together','Dutch roll: giring og rulling svinger sammen'):r<.75?t2('spiral: the bank slowly grows','spiral: krengningen vokser sakte'):t2('balanced: both die out','balansert: begge dør ut');
+    U.pill(g,L(lab),W/2,H-22,{al:'center',col:r>1.4||r<.75?C.red:C.green,size:12,fit:W}); },
   chip:S=>[[t2('Dutch roll','Dutch roll'),S.r>1.4?L(t2('pronounced','tydelig')):L(t2('well damped','godt dempet')),S.r>1.4?'r':'g'],[t2('Spiral','Spiral'),S.r<.75?L(t2('unstable','ustabil')):L(t2('stable or neutral','stabil eller nøytral')),S.r<.75?'r':'g']]}
  ]};
 
@@ -277,21 +299,27 @@ const ch4={k:'vn',lo:'081 06',t:t2('Load factor and the V-n diagram','Lastfaktor
   d:t2('A vertical gust changes the angle of attack in an instant, and the load factor jumps. The jump grows with <em>speed</em> and with the gust, and falls with <em>wing loading</em>: a heavy aircraft feels the same gust less. Flying slower in turbulence keeps the jump small, but not so slow that the gust stalls the wing: that is the <em>turbulence speed</em>.',
        'Et vertikalt vindkast endrer angrepsvinkelen på et øyeblikk, og lastfaktoren hopper. Hoppet øker med <em>farten</em> og med vindkastet, og minker med <em>vingebelastningen</em>: et tungt fly kjenner samme vindkast mindre. Å fly langsommere i turbulens holder hoppet lite, men ikke så langsomt at vindkastet staller vingen: det er <em>turbulensfarten</em>.'),
   fx:t2('Δn ≈ ρ0 · V · U · a ÷ (2 W/S)   ·   faster or lighter → bigger jump','Δn ≈ ρ0 · V · U · a ÷ (2 W/S)   ·   fortere eller lettere → større hopp'),
-  look:t2('The envelope with the gust lines for your gust: the load factor the gust gives at each speed. Your dot jumps up and down with it.','Konvolutten med vindkastlinjene for valgt vindkast: lastfaktoren vindkastet gir ved hver fart. Prikken din hopper opp og ned med det.'),
+  look:t2('The aircraft flies through a vertical gust and the g-meter jumps. Fly faster, make the aircraft lighter or the gust stronger and the jump grows. Too slow and the same gust would stall the wing instead.','Flyet flyr gjennom et vertikalt vindkast, og g-måleren hopper. Fly fortere, gjør flyet lettere eller vindkastet sterkere, og hoppet vokser. For sakte, og det samme vindkastet ville stallet vingen i stedet.'),
+
   ctl:[{k:'v',label:t2('Speed (EAS)','Fart (EAS)'),min:150,max:370,step:5,f:v=>fmtKt(v)},{k:'u',label:t2('Vertical gust','Vertikalt vindkast'),min:10,max:66,step:2,f:v=>nf(v)+' ft/s'},{k:'m',label:t2('Mass','Masse'),min:45000,max:78000,step:500,f:v=>tn(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:0,x1:420,y0:-1.8,y1:3.5,xs:100,ys:1,yf:v=>nf(v)+' g',xt:L(t2('speed, kt EAS','fart, kt EAS')),yt:'n'});
-    const vs=kt(Vs(S.m)), va=vs*Math.sqrt(NMAX), vsn=vs*1.25;
-    const env=[]; for(let v=0;v<=va;v+=2) env.push([ch.X(v),ch.Y((v/vs)**2)]); env.push([ch.X(va),ch.Y(NMAX)],[ch.X(VD),ch.Y(NMAX)],[ch.X(VD),ch.Y(0)],[ch.X(VC),ch.Y(NMIN)],[ch.X(vsn),ch.Y(NMIN)]); for(let v=vsn;v>=0;v-=2) env.push([ch.X(v),ch.Y(-((v/vsn)**2))]);
-    U.poly(g,env,'rgba(113,204,147,.5)',1.6,null,false,'rgba(113,204,147,.06)');
-    U.line(g,ch.x,ch.Y(1),ch.x+ch.w,ch.Y(1),'rgba(255,255,255,.2)',1,[3,4]);
-    const ws=S.m*G0/M.S, dn=v=>0.8*1.225*ms(v)*(S.u*0.3048)*(M.a*R2D)/(2*ws);
-    curve(g,ch,v=>1+dn(v),0,420,C.amber,2.2,{a:seg(a,0,.6)}); curve(g,ch,v=>1-dn(v),0,420,C.amber,2.2,{a:seg(a,0,.6)});
-    const j=Math.sin(X.tm*3), n=1+dn(S.v)*j, over=n>NMAX||n<NMIN, stall=n>(S.v/vs)**2;
-    U.line(g,ch.X(S.v),ch.Y(1-dn(S.v)),ch.X(S.v),ch.Y(1+dn(S.v)),'rgba(255,255,255,.4)',1.5);
-    U.dot(g,ch.X(S.v),ch.Y(n),7,C.white,over?C.red:stall?C.amber:C.green,3);
-    U.pill(g,'±'+nf(dn(S.v),2)+' g',ch.X(S.v)+14,ch.Y(1+dn(S.v))-14,{col:C.amber,size:11.5,fit:W});
-    if((S.v/vs)**2<1+dn(S.v)) U.pill(g,L(t2('the gust can stall the wing','vindkastet kan stalle vingen')),ch.x+ch.w/2,ch.y+16,{al:'center',col:C.amber,size:11.5});
-    else if(1+dn(S.v)>NMAX) U.pill(g,L(t2('the gust can overload the structure','vindkastet kan overbelaste strukturen')),ch.x+ch.w/2,ch.y+16,{al:'center',col:C.red,size:11.5}); },
+
+  draw(g,W,H,S,X){ const ph=X.ph, yg=H*.92; K.sky(g,W,H,yg); const a=X.a, vs=kt(Vs(S.m)), ws=S.m*G0/M.S, dn=0.8*1.225*ms(S.v)*(S.u*0.3048)*(M.a*R2D)/(2*ws);
+    const per=5, k=(X.tm%per)/per, gx=W*(1.1-k*1.3), gw=W*.16, cx=ph?W*.42:W*.38, cy=H*.5, inG=Math.abs(cx-gx)<gw/2, sm=Math.max(0,1-Math.abs(cx-gx)/(gw/2));
+    const n=1+dn*sm;
+    g.save(); g.fillStyle='rgba(127,198,238,.08)'; g.fillRect(gx-gw/2,0,gw,yg); g.restore();
+    for(let i=0;i<4;i++) for(let j=0;j<5;j++){ const xx=gx-gw/2+gw*(i+.5)/4, yy=yg-((X.tm*120+j*H*.2)%(yg)); U.arrow(g,xx,yy+18,xx,yy,'rgba(127,198,238,.55)',{lw:1.6,head:6}); }
+    U.txt(g,L(t2('up-gust ','oppvindkast '))+nf(S.u)+' ft/s',gx,H*.08,{al:'center',size:11,col:C.blue,halo:true});
+    jetSide(g,cx,cy-sm*H*.04,ph?W*.5:Math.min(W*.38,H*.7),sm*4);
+    /* g-meter */
+    const mx=ph?W-60*U.fs:W*.84, my=H*.5, R=ph?44*U.fs:Math.min(W*.09,H*.2);
+    g.save(); g.lineWidth=8; const ang=v=>Math.PI*(.75+1.5*(v+1)/4.5);
+    g.strokeStyle='rgba(255,255,255,.1)'; g.beginPath(); g.arc(mx,my,R,ang(-1),ang(3.5)); g.stroke();
+    g.strokeStyle=C.red; g.beginPath(); g.arc(mx,my,R,ang(2.5),ang(3.5)); g.stroke(); g.restore();
+    for(let v=-1;v<=3;v++){ const an=ang(v); U.txt(g,String(v),mx+Math.cos(an)*(R-18),my+Math.sin(an)*(R-18)+4,{al:'center',size:10,mono:true,col:C.dim}); }
+    const an=ang(Math.min(3.5,n)); U.line(g,mx,my,mx+Math.cos(an)*(R-6),my+Math.sin(an)*(R-6),n>2.5?C.red:C.white,3); U.dot(g,mx,my,4,C.white);
+    U.txt(g,nf(n,2)+' g',mx,my+R*.55,{al:'center',size:14,mono:true,w:700,col:n>2.5?C.red:C.white}); U.txt(g,L(t2('peak ','topp '))+nf(1+dn,2)+' g',mx,my+R*.55+18,{al:'center',size:10.5,mono:true,col:C.amber});
+    const stall=(S.v/vs)**2<1+dn, over=1+dn>2.5;
+    U.pill(g,stall?L(t2('too slow: the gust would stall the wing','for sakte: vindkastet ville stalle vingen')):over?L(t2('too fast: the gust would overload the structure','for fort: vindkastet ville overbelaste strukturen')):L(t2('inside the limits','innenfor grensene')),cx,yg-24,{al:'center',col:stall||over?C.red:C.green,size:12,fit:W}); },
   chip:S=>{ const ws=S.m*G0/M.S, dn=0.8*1.225*ms(S.v)*(S.u*0.3048)*(M.a*R2D)/(2*ws); return [[t2('Gust jump','Vindkasthopp'),'±'+nf(dn,2)+' g'],[t2('Wing loading','Vingebelastning'),nf(ws/G0)+' kg/m²']]; }}
  ]};
 

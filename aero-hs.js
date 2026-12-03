@@ -4,7 +4,7 @@
 (function(){
 'use strict';
 const K=window.AEROKIT; if(!K) return;
-const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,bg,jetSide,jetTop,chart,curve,vec,note,arc,mark,fmtKt}=K;
+const {U,C,D2R,R2D,G0,L,nf,t2,M,kt,ms,bg,tape,bar,jetSide,jetTop,chart,curve,vec,note,arc,mark,fmtKt}=K;
 const seg=U.seg;
 const box=(W,H,X,o)=>{ o=o||{}; const l=(X.ph?48:62)*U.fs, r=(o.r||18), t=(o.t||66)*U.fs, b=(X.ph?40:44)*U.fs; const x0=o.x!=null?o.x:l, w0=(o.w!=null?o.w:W-l-r); return {x:x0,y:t,w:w0,h:(o.h!=null?o.h:H-t-b)}; };
 const FLf=ft=>'FL'+String(Math.round(ft/100)).padStart(3,'0');
@@ -38,32 +38,44 @@ const ch1={k:'mach',lo:'081 02',t:t2('Mach and the speeds','Mach og fartene'),
   d:t2('The speed of sound depends <em>only on the air temperature</em>: about 661 kt at sea level in ISA, falling as the air cools with height to about 573 kt at the tropopause, then constant. The <em>Mach number</em> is the true airspeed divided by the local speed of sound, so the same TAS gives a higher Mach number in colder air.',
        'Lydhastigheten avhenger <em>bare av lufttemperaturen</em>: omtrent 661 kt ved havnivå i ISA, synkende når luften blir kaldere med høyden til omtrent 573 kt ved tropopausen, deretter konstant. <em>Machtallet</em> er sann fart delt på den lokale lydhastigheten, så samme TAS gir høyere machtall i kaldere luft.'),
   fx:t2('a = 38.95 × √T (kt, T in kelvin)   ·   M = TAS ÷ a','a = 38,95 × √T (kt, T i kelvin)   ·   M = TAS ÷ a'),
-  look:t2('The speed of sound against altitude in ISA, and your TAS. The gap between them shrinks with height, so the Mach number rises.','Lydhastigheten mot høyden i ISA, og din TAS. Avstanden mellom dem minker med høyden, så machtallet øker.'),
+  look:t2('Left: the ISA atmosphere, with the temperature and the speed of sound at each level. Right: your true airspeed against the speed of sound at your altitude; their ratio is the Mach number.','Til venstre: ISA-atmosfæren, med temperaturen og lydhastigheten i hver høyde. Til høyre: din sanne fart mot lydhastigheten i din høyde; forholdet er machtallet.'),
+
   ctl:[{k:'tas',label:t2('True airspeed','Sann fart'),min:250,max:560,step:5,f:v=>fmtKt(v)},{k:'ft',label:t2('Altitude','Høyde'),min:0,max:45000,step:500,f:v=>FLf(v)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:250,x1:700,y0:0,y1:45000,xs:50,ys:10000,yf:v=>v?nf(v/1000)+'k':'0',xt:L(t2('speed, kt TAS','fart, kt TAS')),yt:L(t2('altitude, ft','høyde, ft'))});
-    U.line(g,ch.x,ch.Y(36089),ch.x+ch.w,ch.Y(36089),'rgba(255,255,255,.2)',1,[4,4]); U.txt(g,L(t2('tropopause','tropopausen')),ch.x+6,ch.Y(36089)-5,{size:10.5,col:C.dim});
-    const pts=[]; for(let h=0;h<=45000;h+=500) pts.push([ch.X(aKt(h)),ch.Y(h)]); g.save(); g.globalAlpha=seg(a,0,.6); U.poly(g,pts,C.amber,3); g.restore();
-    U.txt(g,L(t2('speed of sound','lydhastighet')),ch.X(aKt(8000))+8,ch.Y(8000),{col:C.amber,size:11.5,halo:true});
-    U.line(g,ch.X(S.tas),ch.y,ch.X(S.tas),ch.y+ch.h,C.cyan,2,[6,4]); U.txt(g,'TAS '+nf(S.tas),ch.X(S.tas)+6,ch.y+ch.h-8,{col:C.cyan,size:11,mono:true,halo:true});
-    const mn=S.tas/aKt(S.ft); U.line(g,ch.X(S.tas),ch.Y(S.ft),ch.X(aKt(S.ft)),ch.Y(S.ft),'rgba(255,255,255,.5)',1.5);
-    U.dot(g,ch.X(S.tas),ch.Y(S.ft),6,C.white,C.cyan,2.5); U.pill(g,'M '+nf(mn,3),ch.X(S.tas),ch.Y(S.ft)-20,{al:'center',col:mn>=1?C.red:C.white,size:12,fit:W}); },
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, x0=ph?14:W*.06, cw=ph?W*.3:W*.22, y0=60*U.fs, y1=H-30, Y_=ft=>y1-(ft/45000)*(y1-y0);
+    for(let ft=0;ft<45000;ft+=500){ const T=TK(ft)-273.15, k=(T+57)/72; g.fillStyle=`rgb(${Math.round(30+k*60)},${Math.round(60+k*40)},${Math.round(110+k*30)})`; g.fillRect(x0,Y_(ft+500),cw,Y_(ft)-Y_(ft+500)+1); }
+    U.line(g,x0,Y_(36089),x0+cw,Y_(36089),'rgba(255,255,255,.5)',1,[4,3]); U.txt(g,L(t2('tropopause','tropopausen')),x0+cw+6,Y_(36089)+4,{size:10.5,col:C.dim});
+    for(let ft=0;ft<=40000;ft+=10000){ U.txt(g,FLf(ft),x0+6,Y_(ft)-4,{size:10.5,mono:true,col:'#E2E8EE'}); U.txt(g,nf(TK(ft)-273.15)+'°C · '+nf(aKt(ft))+' kt',x0+cw-6,Y_(ft)-4,{al:'right',size:10,mono:true,col:'#E2E8EE'}); }
+    jetSide(g,x0+cw*.5,Y_(S.ft),cw*.7,0,{shadow:false}); U.line(g,x0+cw,Y_(S.ft),x0+cw+14,Y_(S.ft),C.white,1.5);
+    const bx=ph?x0+cw+14:W*.4, bw=ph?W-bx-14:W*.52, by=H*.3, mx=Math.max(700,S.tas*1.1), sA=aKt(S.ft), mn=S.tas/sA;
+    U.txt(g,L(t2('at ','i '))+FLf(S.ft)+': '+nf(TK(S.ft)-273.15)+' °C',bx,by-30*U.fs,{size:13,col:C.white,w:700});
+    bar(g,bx,by,bw,sA,mx,C.amber,L(t2('speed of sound','lydhastighet')),nf(sA)+' kt',{h:16});
+    bar(g,bx,by+50*U.fs,bw,S.tas,mx,C.cyan,L(t2('your true airspeed','din sanne fart')),nf(S.tas)+' kt',{h:16});
+    U.txt(g,'M = '+nf(S.tas)+' ÷ '+nf(sA)+' = ',bx,by+110*U.fs,{size:14,col:C.ink,mono:true});
+    U.txt(g,nf(mn,3),bx+U.tw(g,'M = '+nf(S.tas)+' ÷ '+nf(sA)+' = ',{size:14,mono:true}),by+110*U.fs,{size:20,col:mn>=1?C.red:C.white,mono:true,w:700});
+    U.txt(g,L(t2('colder air → slower sound → higher Mach for the same TAS','kaldere luft → lavere lydhastighet → høyere mach for samme TAS')),bx,by+140*U.fs,{size:11.5,col:C.dim}); },
   chip:S=>[[t2('Temperature','Temperatur'),nf(TK(S.ft)-273.15)+' °C'],[t2('Speed of sound','Lydhastighet'),fmtKt(aKt(S.ft))],['Mach',nf(S.tas/aKt(S.ft),3)]]},
 
  {k:'h-cross',t:t2('IAS, Mach and the crossover','IAS, mach og overgangshøyden'),
   d:t2('Climbing at a constant <em>IAS</em>, the TAS and the Mach number both rise. Climbing at a constant <em>Mach number</em>, the IAS falls. A jet climbs at a fixed IAS until the Mach number reaches the planned value, the <em>crossover altitude</em>, then holds the Mach number. Above the crossover the limit that matters is MMO; below it, VMO.',
        'Stiger du med konstant <em>IAS</em>, øker både TAS og machtallet. Stiger du med konstant <em>machtall</em>, faller IAS. Et jetfly stiger med fast IAS til machtallet når planlagt verdi, <em>overgangshøyden</em>, og holder så machtallet. Over overgangshøyden er det MMO som begrenser; under den VMO.'),
   fx:t2('Constant IAS in the climb → M rises · constant M in the climb → IAS falls','Konstant IAS i stigning → M øker · konstant M i stigning → IAS faller'),
-  look:t2('Blue: Mach number climbing at your IAS. Amber: your Mach number. They cross at the crossover altitude. Below it the IAS limits you, above it the Mach number.','Blått: machtallet når du stiger med valgt IAS. Gult: valgt machtall. De krysser ved overgangshøyden. Under den er det IAS som begrenser, over den machtallet.'),
+  look:t2('The climb played out: blue while the IAS is held and the Mach number creeps up, amber once the Mach number is reached and held while the IAS falls. Right: the speed tape and Mach readout as on the PFD.','Stigningen spilt av: blått mens IAS holdes og machtallet kryper opp, gult når machtallet er nådd og holdes mens IAS faller. Til høyre: fartsbåndet og machvisningen som på PFD-en.'),
+
   ctl:[{k:'cas',label:t2('Climb IAS','Stige-IAS'),min:250,max:340,step:5,f:v=>fmtKt(v)},{k:'mn',label:t2('Climb Mach','Stige-mach'),min:.6,max:.85,step:.01,f:v=>'M '+nf(v,2)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X); const ch=chart(g,b.x,b.y,b.w,b.h,{x0:.3,x1:.95,y0:0,y1:45000,xs:.1,ys:10000,xf:v=>nf(v,1),yf:v=>v?nf(v/1000)+'k':'0',xt:L(t2('Mach number','machtall')),yt:L(t2('altitude, ft','høyde, ft'))});
-    const pts=[]; for(let h=0;h<=45000;h+=500) pts.push([ch.X(mFromCas(S.cas,h)),ch.Y(h)]); g.save(); g.globalAlpha=seg(a,0,.6); U.poly(g,pts.filter(p=>p[0]<=ch.x+ch.w),C.blue,3); g.restore();
-    U.line(g,ch.X(S.mn),ch.y,ch.X(S.mn),ch.y+ch.h,C.amber,3);
-    let hx=null; for(let h=0;h<=45000;h+=50){ if(mFromCas(S.cas,h)>=S.mn){ hx=h; break; } }
-    if(hx!=null){ U.line(g,ch.x,ch.Y(hx),ch.x+ch.w,ch.Y(hx),'rgba(255,255,255,.35)',1,[4,4]); U.dot(g,ch.X(S.mn),ch.Y(hx),7,C.white,C.amber,2.5);
-      U.pill(g,L(t2('crossover ','overgang '))+FLf(hx),ch.X(S.mn)+12,ch.Y(hx)-18,{col:C.white,size:11.5,fit:W});
-      /* the profile actually flown */
-      const pr=[]; for(let h=0;h<=45000;h+=500) pr.push([ch.X(h<hx?mFromCas(S.cas,h):S.mn),ch.Y(h)]); U.poly(g,pr,C.white,1.6,[2,3]); }
-    U.txt(g,nf(S.cas)+' kt IAS',ch.X(mFromCas(S.cas,6000))+8,ch.Y(6000),{col:C.blue,size:11.5,halo:true}); },
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, per=14, k=Math.min(1,(X.tm%per)/(per-2)), h=2000+k*37000;
+    let hx=null; for(let hh=0;hh<=45000;hh+=50){ if(mFromCas(S.cas,hh)>=S.mn){ hx=hh; break; } }
+    const atMach=hx!=null&&h>=hx, cas=atMach?casFromM(S.mn,h):S.cas, mn=atMach?S.mn:mFromCas(S.cas,h);
+    const x0=W*.05, x1=ph?W*.62:W*.7, y0=H*.12, y1=H*.9, Y_=ft=>y1-(ft-2000)/37000*(y1-y0), X_=f=>x0+f*(x1-x0);
+    if(hx!=null){ U.line(g,x0,Y_(hx),x1,Y_(hx),'rgba(240,180,64,.5)',1,[4,4]); U.txt(g,L(t2('crossover ','overgang '))+FLf(hx),x0+4,Y_(hx)-6,{size:11,col:C.amber}); }
+    const pts1=[],pts2=[]; for(let f=0;f<=k;f+=.01){ const hh=2000+f*37000; (hx!=null&&hh>=hx?pts2:pts1).push([X_(f),Y_(hh)]); } U.poly(g,pts1,C.blue,3); if(pts2.length) U.poly(g,[pts1[pts1.length-1]].concat(pts2),C.amber,3);
+    jetSide(g,X_(k),Y_(h),ph?W*.14:W*.08,12,{shadow:false});
+    U.pill(g,atMach?L(t2('holding Mach: IAS falls','holder mach: IAS faller')):L(t2('holding IAS: Mach rises','holder IAS: mach øker')),X_(Math.max(.15,k)),Y_(h)-24,{al:'center',col:atMach?C.amber:C.blue,size:11.5,fit:x1});
+    const tx=ph?W-64*U.fs:W*.78, tw=ph?52*U.fs:72*U.fs;
+    tape(g,tx,H*.12,tw,H*.6,cas,{span:40,title:'IAS'});
+    U.panel(g,tx-6,H*.76,tw,34*U.fs,{r:4,bg:'#0b1116',bd:atMach?C.amber:'#E2E8EE'}); U.txt(g,'M '+nf(mn,3).replace(/^0/,''),tx-6+tw/2,H*.76+23*U.fs,{al:'center',size:15,mono:true,w:700,col:atMach?C.amber:C.white});
+    U.txt(g,FLf(h),tx-6+tw/2,H*.76+52*U.fs,{al:'center',size:11,mono:true,col:C.dim}); },
   chip:S=>{ let hx=null; for(let h=0;h<=45000;h+=50){ if(mFromCas(S.cas,h)>=S.mn){ hx=h; break; } } return [[t2('Crossover','Overgangshøyde'),hx!=null?FLf(hx):'—'],[t2('IAS at FL390','IAS ved FL390'),fmtKt(casFromM(S.mn,39000))]]; }},
 
  {k:'h-regimes',t:t2('Subsonic, transonic, supersonic','Subsonisk, transonisk, supersonisk'),
@@ -112,14 +124,28 @@ const ch2={k:'trans',lo:'081 02',t:t2('Transonic flow and sweep','Transonisk str
   d:t2('Above MCRIT the supersonic pocket ends in a <em>shock wave</em>. Across it the pressure jumps; the boundary layer behind it may separate, giving <em>buffet</em> and a sudden rise in drag, the <em>wave drag</em>. The Mach number where drag starts to climb steeply is the <em>drag divergence Mach number, MDD</em>. As the Mach number rises the shock moves aft and grows stronger.',
        'Over MCRIT ender den supersoniske lommen i en <em>sjokkbølge</em>. Over den hopper trykket; grensesjiktet bak kan løsne, som gir <em>buffet</em> og en brå økning i motstanden, <em>bølgemotstanden</em>. Machtallet der motstanden begynner å stige bratt, er <em>motstandsdivergensmachtallet, MDD</em>. Når machtallet øker, flytter sjokket seg bakover og blir sterkere.'),
   fx:t2('MCRIT < MDD < 1   ·   above MDD: drag rises steeply, shock-induced separation → buffet','MCRIT < MDD < 1   ·   over MDD: motstanden stiger bratt, sjokkindusert avløsning → buffet'),
-  look:t2('The drag coefficient against Mach number for a straight wing. Flat up to MCRIT, then the wave drag takes off past MDD.','Motstandskoeffisienten mot machtallet for en rett vinge. Flat opp til MCRIT, så tar bølgemotstanden av forbi MDD.'),
+  look:t2('The wing section at your Mach number. Above MCRIT a supersonic pocket and a shock appear; the shock moves aft and grows. Past MDD the flow behind it separates (buffet: the section shakes) and the wave drag takes off.','Vingesnittet ved valgt machtall. Over MCRIT oppstår en supersonisk lomme og et sjokk; sjokket flytter seg bakover og blir sterkere. Forbi MDD løsner strømmen bak det (buffet: profilet rister) og bølgemotstanden tar av.'),
+
   ctl:[{k:'m',label:t2('Mach number','Machtall'),min:.5,max:.95,step:.005,f:v=>'M '+nf(v,3)}],
-  draw(g,W,H,S,X){ bg(g,W,H); const a=X.a, b=box(W,H,X), mc=MCRIT0; const ch=chart(g,b.x,b.y,b.w,b.h,{x0:.5,x1:.95,y0:0,y1:.08,xs:.05,ys:.02,xf:v=>nf(v,2),yf:v=>nf(v,2),xt:L(t2('Mach number','machtall')),yt:'CD'});
-    const cd0=.022; curve(g,ch,Mn=>cd0+cdw(Mn,mc),.5,.95,C.amber,3,{a:seg(a,0,.7)});
-    let mdd=mc; for(let Mn=mc;Mn<.95;Mn+=.001){ if((cdw(Mn+.001,mc)-cdw(Mn,mc))/.001>=.1){ mdd=Mn; break; } }
-    mark(g,ch,mc,C.blue,'MCRIT'); mark(g,ch,mdd,C.red,'MDD',{top:34});
-    const cd=cd0+cdw(S.m,mc); U.dot(g,ch.X(S.m),ch.Y(Math.min(.08,cd)),6,C.white,C.amber,2.5);
-    if(S.m>mdd) U.pill(g,L(t2('shock-induced separation: buffet and drag rise','sjokkindusert avløsning: buffet og motstandsøkning')),ch.x+ch.w/2,ch.y+ch.h-18,{al:'center',col:C.red,size:11.5}); },
+
+  draw(g,W,H,S,X){ bg(g,W,H); const ph=X.ph, a=X.a, mc=MCRIT0; let mdd=mc; for(let Mn=mc;Mn<.95;Mn+=.001){ if((cdw(Mn+.001,mc)-cdw(Mn,mc))/.001>=.1){ mdd=Mn; break; } }
+    const shake=S.m>mdd?Math.sin(X.tm*55)*Math.min(4,(S.m-mdd)*60):0;
+    const cx0=W*.1, cw=W*.8, yf=H*.42+shake, th=cw*.06;
+    const up=x=>yf-th*(1.2*Math.sqrt(x)-.3*x-1.1*x*x+.2*x*x*x)*2.2, lo=x=>yf+th*(.9*Math.sqrt(x)-.4*x-.5*x*x)*1.2;
+    const fl=x=>1+0.3*Math.exp(-Math.pow((x-0.28)/0.3,2)), m=S.m*1.0;
+    const sup=[]; for(let x=0;x<=1;x+=.005) if(fl(x)*m*1.04>=1) sup.push(x);
+    if(sup.length){ const x2=Math.min(.85,sup[sup.length-1]+(S.m-mc)*.8), hs=(S.m-mc+.05)*cw*1.2;
+      g.save(); g.fillStyle='rgba(236,90,71,.22)'; g.beginPath(); g.moveTo(cx0+sup[0]*cw,up(sup[0])); g.quadraticCurveTo(cx0+(sup[0]+x2)/2*cw,up((sup[0]+x2)/2)-hs*1.2,cx0+x2*cw,up(x2)-hs); g.lineTo(cx0+x2*cw,up(x2)); g.closePath(); g.fill(); g.restore();
+      U.line(g,cx0+x2*cw,up(x2),cx0+x2*cw,up(x2)-hs,C.red,3.5); U.txt(g,L(t2('shock','sjokk')),cx0+x2*cw+6,up(x2)-hs,{col:C.red,size:12,w:700,halo:true});
+      U.txt(g,L(t2('supersonic','supersonisk')),cx0+(sup[0]+x2)/2*cw,up((sup[0]+x2)/2)-hs*.45,{al:'center',col:'#F4B0A6',size:11,halo:true});
+      if(S.m>mdd){ const n=Math.round((S.m-mdd)*120)+3; for(let i=0;i<n;i++){ const xx=x2+(i/n)*(1.15-x2), r=4+(S.m-mdd)*60*(i/n)+Math.sin(X.tm*6+i)*2; g.save(); g.strokeStyle='rgba(240,180,64,.55)'; g.lineWidth=1.6; g.beginPath(); g.arc(cx0+xx*cw,up(Math.min(1,xx))-r-2,r,0,7); g.stroke(); g.restore(); }
+        U.txt(g,L(t2('separated flow → buffet','avløst strømning → buffet')),cx0+cw*.98,up(.9)-(S.m-mdd)*cw*.4-24,{al:'right',col:C.amber,size:11.5,halo:true}); } }
+    g.save(); g.fillStyle='#D8E0E6'; g.beginPath(); for(let x=0;x<=1.0001;x+=.01) g.lineTo(cx0+x*cw,up(x)); for(let x=1;x>=0;x-=.01) g.lineTo(cx0+x*cw,lo(x)); g.closePath(); g.fill(); g.restore();
+    const cd=.022+cdw(S.m,mc), bx=W*.1, bw=W*.8, by=H*.72;
+    U.txt(g,L(t2('drag','motstand')),bx,by-8,{size:11.5,col:C.ink,w:600});
+    g.fillStyle='rgba(255,255,255,.07)'; g.fillRect(bx,by,bw,14); g.fillStyle=C.amber; g.fillRect(bx,by,bw*.022/.08,14); g.fillStyle=C.red; g.fillRect(bx+bw*.022/.08,by,bw*Math.min(1-.022/.08,cdw(S.m,mc)/.08),14);
+    U.txt(g,L(t2('normal drag','vanlig motstand')),bx,by+30,{size:10.5,col:C.amber}); if(cdw(S.m,mc)>.001) U.txt(g,L(t2('+ wave drag','+ bølgemotstand')),bx+bw*.022/.08+6,by+30,{size:10.5,col:C.red});
+    U.pill(g,'M '+nf(S.m,3)+(S.m<mc?' · '+L(t2('below MCRIT: no shock','under MCRIT: intet sjokk')):S.m<mdd?' · '+L(t2('shock forming','sjokk dannes')):' · '+L(t2('above MDD','over MDD'))),W/2,H*.12,{al:'center',col:S.m<mc?C.green:S.m<mdd?C.amber:C.red,size:12,fit:W}); },
   chip:S=>{ const cd=.022+cdw(S.m,MCRIT0); return [['CD',nf(cd,4)],[t2('Wave drag','Bølgemotstand'),nf(cdw(S.m,MCRIT0)/.022*100)+' % '+L(t2('of CD0','av CD0')),S.m>MCRIT0?'r':'']]; }},
 
  {k:'h-sweep',t:t2('Why swept wings','Hvorfor pilvinger'),
