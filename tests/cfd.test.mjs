@@ -15,7 +15,7 @@ test('every sweep in the index has its data, and every snapshot has its field im
   for (const id of IX.sweeps) {
     const sw = J(id + '/sweep.json');
     assert.ok(sw.snaps.length > 0, id + ': snapshots');
-    assert.ok(fs.existsSync(path.join(D, id, 'mesh.bin')), id + ': mesh.bin');
+    assert.equal(fs.existsSync(path.join(D, id, 'mesh.bin')), !!sw.medges, id + ': mesh.bin only where the grid may be redistributed');
     for (const s of sw.snaps) {
       const f = path.join(D, id, s.f + '.webp');
       assert.ok(fs.existsSync(f), `${id}/${s.f}.webp`);

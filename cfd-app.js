@@ -237,7 +237,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     needField = false;
   }
   async function ensureMesh(sw) {
-    if (meshSw === sw) return;
+    if (meshSw === sw || !sw.medges) return;
     if (!sw.meshData) { const r = await fetch(sw.base + 'mesh.bin?v=' + (INDEX.v || 1)); sw.meshData = new Int16Array(await r.arrayBuffer()); }
     if (!gl) return;
     if (!meshBuf) meshBuf = gl.createBuffer();
@@ -1004,7 +1004,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     } else if (S.node === 'mesh') {
       h = `<h3>${t('Mesh', 'Beregningsnett')}</h3><p>${t('The computational grid is drawn over the field. Zoom in to the trailing edge and the wall to see the stretched cells that resolve the boundary layer.', 'Beregningsnettet er tegnet over feltet. Zoom inn mot bakkanten og veggen for å se de strukne cellene som løser opp grensesjiktet.')}</p>${kv([
         [t('Mesh', 'Nett'), sw.mesh], [t('Points', 'Punkter'), (sw.points || 0).toLocaleString('en')], [t('Largest y+ on the wall', 'Største y+ på veggen'), fmt(COEF.yp, 2)],
-        [t('Edges drawn', 'Kanter tegnet'), (sw.medges || 0).toLocaleString('en') + ' ' + t('(near field)', '(nærfelt)')]
+        [t('Edges drawn', 'Kanter tegnet'), sw.medges ? sw.medges.toLocaleString('en') + ' ' + t('(near field)', '(nærfelt)') : t('not shown for this grid (no licence to redistribute it)', 'vises ikke for dette nettet (ingen lisens til å dele det videre)')]
       ])}<p class="cx-note">${t('y+ below about 1 means the first cell lies inside the viscous sublayer, which the SST model needs when it is integrated to the wall (no wall functions).', 'y+ under omtrent 1 betyr at første celle ligger i det viskøse underlaget, som SST-modellen trenger når den integreres helt til veggen (ingen veggfunksjoner).')}</p>${INDEX.valid && INDEX.valid.mesh && ds.def.geo === 'n0012' ? `<h4>${t('Mesh convergence study', 'Nettkonvergensstudie')}</h4><canvas id="meshCmp" style="width:100%;height:170px"></canvas>` : ''}`;
     } else if (S.node === 'models') {
       h = `<h3>${t('Physics and models', 'Fysikk og modeller')}</h3>${kv([
@@ -1222,7 +1222,12 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       <li>NASA Langley Turbulence Modeling Resource (turbmodels.larc.nasa.gov): NACA 0012 and NACA 4412 validation cases, grids and CFL3D reference results.</li>
       <li>Ladson, C. L. (1988) NASA TM-4074; Gregory, N. &amp; O’Reilly, C. L. (1970) ARC R&amp;M 3726; Abbott, I. H. &amp; von Doenhoff, A. E., Theory of Wing Sections.</li>
       <li>Coles, D. &amp; Wadcock, A. J. (1979), NACA 4412 at maximum lift; Cook, P. H., McDonald, M. A. &amp; Firmin, M. C. P. (1979) AGARD AR-138 (RAE 2822).</li>
-      <li>SU2 (su2code.github.io): solver, RAE 2822 test case and the 30P30N verification and validation study.</li></ul>`;
+      <li>SU2 (su2code.github.io): solver, RAE 2822 test case and the 30P30N verification and validation study.</li></ul>
+      <h3>${t('Licences', 'Lisenser')}</h3><ul>
+      <li>${t('NASA Turbulence Modeling Resource grids, measurements and CFL3D results: CC0 (public domain).', 'NASA Turbulence Modeling Resource sine nett, målinger og CFL3D-resultater: CC0 (fritt tilgjengelig).')}</li>
+      <li>${t('SU2 software and the SU2 RAE 2822 test-case mesh and measured pressures: GNU LGPL 2.1. The solver was only used to compute the data; it is not part of this page.', 'SU2-programvaren og SU2s RAE 2822-nett og målte trykk: GNU LGPL 2.1. Løseren er bare brukt til å beregne dataene; den er ikke en del av denne siden.')}</li>
+      <li>${t('The 30P30N grid (JAXA / SU2 V&V) carries no stated licence, so it is used only to compute the solutions and is not redistributed (no mesh view for that case).', '30P30N-nettet (JAXA / SU2 V&V) har ingen oppgitt lisens, så det er bare brukt til å beregne løsningene og deles ikke videre (ingen nettvisning for det tilfellet).')}</li>
+      <li>${t('The flow solutions, pictures and program are NORDAP’s own work.', 'Strømningsløsningene, bildene og programmet er NORDAPs eget arbeid.')}</li></ul>`;
   }
 
   /* ---------------- events ---------------- */
