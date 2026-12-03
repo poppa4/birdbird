@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="lab.css?v=16">
 <link rel="stylesheet" href="site.css?v=45">
-<link rel="stylesheet" href="cfd.css?v=2">
+<link rel="stylesheet" href="cfd.css?v=3">
 </head>
 <body data-title="CFD wind tunnel" class="cfdpage">
 <script src="site.js?v=173"></script>
@@ -67,6 +67,7 @@
         <div class="cx-vp" id="vp">
           <canvas id="gl" aria-label="CFD flow field" role="img"></canvas>
           <canvas id="ov" aria-hidden="true"></canvas>
+          <label class="cx-aq" id="aq"><b>α</b><input type="range" id="rA2" min="0" max="19" step="0.05" value="4" aria-label="Angle of attack (on the picture)"><output id="oA2">4.0°</output></label>
           <div class="cx-legend" id="legend"></div>
           <div class="cx-read" id="read"></div>
           <div class="cx-probe" id="probe" hidden></div>
@@ -106,7 +107,7 @@
 <script src="lab.js?v=90"></script>
 <script src="concepts.js?v=15"></script>
 <script src="cfd-core.js?v=2"></script>
-<script src="cfd-app.js?v=14"></script>
+<script src="cfd-app.js?v=17"></script>
 <script src="physics.js?v=14"></script>
 <script src="groundfx.js?v=18"></script>
 </body>

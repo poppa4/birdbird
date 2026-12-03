@@ -158,3 +158,11 @@
 .cx-valid>div{min-width:0;overflow-x:auto}
 .cx-valid h4{margin:0 0 6px;font-size:13.5px}
 .cx-tbl td:first-child{white-space:normal;font-family:var(--f-body);min-width:12ch}
+
+/* angle of attack right on the picture, so you see the section turn while you drag (on a phone the main slider is off screen) */
+.cx-aq{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,21,28,.9);border:1px solid #F0B440;border-radius:22px;padding:6px 14px;color:#F0B440;z-index:3;touch-action:pan-x;cursor:default}
+.cx-aq b{font-size:16px;font-weight:700}
+.cx-aq input{width:200px;accent-color:#F0B440;height:28px;margin:0}
+.cx-aq output{font:700 14px var(--f-mono);min-width:52px;text-align:right;color:#F5D58E}
+@media (max-width:700px){ .cx-aq{left:auto;right:6px;transform:none;top:6px;padding:2px 10px;width:62%} .cx-aq input{flex:1;width:auto;height:30px} .cx-aq output{min-width:44px;font-size:13px} }
+.cx-vp:has(#wingview:not([hidden])) .cx-aq{display:none}

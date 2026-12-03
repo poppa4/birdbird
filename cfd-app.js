@@ -259,8 +259,9 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     if (geo) { const xs = geo.map(g => [g.xmin, g.xmax]).flat(); x0 = Math.min(...xs) - 0.35; x1 = Math.max(...xs) + 0.45; }
     if (kind === 'le') { x0 = -0.06; x1 = 0.22; }
     if (kind === 'te') { x0 = 0.8; x1 = 1.2; }
+    if (kind === 'aoa') { x0 -= 0.4; x1 -= 0.1; }
     const sc = Math.max((x1 - x0) / w, 0.9 / h);
-    S.view = { cx: 0.5 * (x0 + x1), cy: kind === 'le' ? 0.02 : cy, s: sc }; if (!kind) S.fitS = sc;
+    S.view = { cx: 0.5 * (x0 + x1), cy: kind === 'le' ? 0.02 : cy, s: sc }; if (!kind || kind === 'aoa') S.fitS = sc;
     if (kind === 'le' || kind === 'te') { const a = frameAngle(); const bx = kind === 'le' ? 0.02 : 1.0; const r = [bx - PIV[0], 0]; S.view.cx = PIV[0] + Math.cos(a) * r[0]; S.view.cy = -Math.sin(a) * r[0]; }
     streams = null; dirty();
   }
@@ -408,6 +409,8 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       }
     }
     if (fieldReady && S.show.part) drawParticles(x, w, h);
+    // focus: when the basics (chord, airflow, α) are drawn, dim the field so the lines read clearly
+    if (S.show.geo && fieldReady) { x.fillStyle = 'rgba(8,12,18,.5)'; x.fillRect(0, 0, w, h); }
     // body
     if (S.show.body) for (const g of sw.loops) {
       x.beginPath();
@@ -418,8 +421,9 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     if (S.show.geo && fieldReady) {
       const g0 = sw.loops[0]; let iL = 0, iT = 0; for (let i = 0; i < g0.n; i++) { if (g0.x[i] < g0.x[iL]) iL = i; if (g0.x[i] > g0.x[iT]) iT = i; }
       const yy = i => W.mirror ? -g0.y[i] : g0.y[i], LE = [g0.x[iL], yy(iL)], TE = [g0.x[iT], yy(iT)];
-      const up = vel(LE[0] - 1.2, LE[1]) || vel(LE[0] - .6, LE[1]) || [1, 0], m = Math.hypot(up[0], up[1]) || 1, fd = [up[0] / m, up[1] / m];
       const cdx = TE[0] - LE[0], cdy = TE[1] - LE[1], cl = Math.hypot(cdx, cdy), cu = [cdx / cl, cdy / cl];
+      const up = vel(LE[0] - 3, LE[1]) || vel(LE[0] - 1.2, LE[1]) || [1, 0], ar = S.alpha * Math.PI / 180, rot = sg => [cu[0] * Math.cos(sg * ar) - cu[1] * Math.sin(sg * ar), cu[0] * Math.sin(sg * ar) + cu[1] * Math.cos(sg * ar)];
+      const fA = rot(1), fB = rot(-1), fd = (fA[0] * up[0] + fA[1] * up[1]) >= (fB[0] * up[0] + fB[1] * up[1]) ? fA : fB;
       const sL = b2s(LE[0], LE[1]), sT = b2s(TE[0], TE[1]), sCe = b2s(LE[0] - cu[0] * cl * .55, LE[1] - cu[1] * cl * .55), sCt = b2s(TE[0] + cu[0] * cl * .2, TE[1] + cu[1] * cl * .2);
       const sF0 = b2s(LE[0] - fd[0] * cl * 2, LE[1] - fd[1] * cl * 2), sF1 = b2s(LE[0] + fd[0] * cl * 1.15, LE[1] + fd[1] * cl * 1.15);
       const ln = (a, b, col, w, dash) => { x.save(); x.setLineDash(dash || []); x.lineCap = 'round'; x.strokeStyle = 'rgba(8,12,16,.6)'; x.lineWidth = w + 3; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); x.restore(); };
@@ -429,18 +433,31 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       { const ux = sF1[0] - sF0[0], uy = sF1[1] - sF0[1], mm = Math.hypot(ux, uy), ex = sF0[0] + ux * .3, ey = sF0[1] + uy * .3, nx = ux / mm, ny = uy / mm; x.fillStyle = BLU; x.beginPath(); x.moveTo(ex + nx * 14, ey + ny * 14); x.lineTo(ex - ny * 7, ey + nx * 7); x.lineTo(ex + ny * 7, ey - nx * 7); x.closePath(); x.fill(); }
       ln(sCe, sCt, AMB, 3);
       const aC = Math.atan2(sT[1] - sL[1], sT[0] - sL[0]), aF = Math.atan2(sF1[1] - sL[1], sF1[0] - sL[0]), R = Math.hypot(sT[0] - sL[0], sT[1] - sL[1]) * .34;
-      x.save(); x.fillStyle = 'rgba(240,180,64,.25)'; x.beginPath(); x.moveTo(sL[0], sL[1]); x.arc(sL[0], sL[1], R, Math.min(aC, aF), Math.max(aC, aF)); x.closePath(); x.fill(); x.strokeStyle = AMB; x.lineWidth = 2.6; x.beginPath(); x.arc(sL[0], sL[1], R, Math.min(aC, aF), Math.max(aC, aF)); x.stroke(); x.restore();
-      const am = (aC + aF) / 2; pill('α ' + (S.alpha).toFixed(1).replace('.', t('.', ',')) + '°', sL[0] + Math.cos(am) * (R + 34), sL[1] + Math.sin(am) * (R + 34) - 14, AMB);
+      { const Rf = Math.hypot(sT[0] - sL[0], sT[1] - sL[1]) * .5, a1 = Math.atan2(sF0[1] - sL[1], sF0[0] - sL[0]), a2 = Math.atan2(sCe[1] - sL[1], sCe[0] - sL[0]);
+        let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        x.save(); x.fillStyle = 'rgba(240,180,64,.42)'; x.beginPath(); x.moveTo(sL[0], sL[1]); x.arc(sL[0], sL[1], Rf, a1, a1 + d, d < 0); x.closePath(); x.fill();
+        x.strokeStyle = 'rgba(8,12,16,.6)'; x.lineWidth = 6; x.beginPath(); x.arc(sL[0], sL[1], Rf, a1, a1 + d, d < 0); x.stroke(); x.strokeStyle = AMB; x.lineWidth = 3.2; x.stroke(); x.restore();
+        const am = a1 + d / 2, px = sL[0] + Math.cos(am) * Rf, py = sL[1] + Math.sin(am) * Rf, side = Math.sin(am) <= 0 ? -1 : 1, bx = Math.max(16, px - 70), by = py + side * 92;
+        x.save(); x.strokeStyle = 'rgba(8,12,16,.6)'; x.lineWidth = 5; x.beginPath(); x.moveTo(px, py); x.lineTo(bx + 60, by); x.stroke(); x.strokeStyle = AMB; x.lineWidth = 2.2; x.stroke(); x.fillStyle = AMB; x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fill(); x.restore();
+        const t1 = 'α = ' + S.alpha.toFixed(1).replace('.', t('.', ',')) + '°  ' + t('angle of attack', 'angrepsvinkel'), t2 = t('the angle between the chord line and the relative airflow', 'vinkelen mellom kordelinjen og den relative luftstrømmen');
+        x.save(); x.font = '700 14px "Public Sans",system-ui,sans-serif'; const w1 = x.measureText(t1).width; x.font = '500 12px "Public Sans",system-ui,sans-serif'; const bw = Math.max(w1, x.measureText(t2).width) + 22, bh = 44, x0 = Math.max(8, Math.min(w - bw - 8, bx)), y0 = Math.max(8, Math.min(h - bh - 8, by - bh / 2));
+        x.fillStyle = 'rgba(255,255,255,.97)'; x.strokeStyle = AMB; x.lineWidth = 2; x.beginPath(); x.roundRect ? x.roundRect(x0, y0, bw, bh, 5) : x.rect(x0, y0, bw, bh); x.fill(); x.stroke();
+        x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#0E151C'; x.font = '700 14px "Public Sans",system-ui,sans-serif'; x.fillText(t1, x0 + 11, y0 + 14); x.fillStyle = '#3A4650'; x.font = '500 12px "Public Sans",system-ui,sans-serif'; x.fillText(t2, x0 + 11, y0 + 32); x.restore(); }
       // pitch attitude is not angle of attack: a horizon below a climbing flight path (relative airflow along the path)
-      if (S.show.att) { const g = 5 * Math.PI / 180, ah = Math.atan2(fd[1], fd[0]) - g, hd = [Math.cos(ah), Math.sin(ah)];
-        const sH0 = b2s(LE[0] - hd[0] * cl * 1.4, LE[1] - hd[1] * cl * 1.4), sH1 = b2s(LE[0] + hd[0] * cl * 1.3, LE[1] + hd[1] * cl * 1.3); ln(sH0, sH1, '#E9EEF2', 2.2, [10, 6]);
-        pill(t('horizon', 'horisont'), sH1[0] - 4, sH1[1] + 18, '#E9EEF2', 'right');
-        const aH = Math.atan2(sH1[1] - sL[1], sH1[0] - sL[0]), R2 = R * 1.9; x.save(); x.strokeStyle = '#7FD39B'; x.lineWidth = 2.4; x.beginPath(); x.arc(sL[0], sL[1], R2, Math.min(aH, aC), Math.max(aH, aC)); x.stroke(); x.restore();
-        const am2 = (aH + aC) / 2; pill(t('pitch θ = γ + α = ', 'pitch θ = γ + α = ') + (5 + S.alpha).toFixed(0) + '°', sL[0] + Math.cos(am2) * (R2 + 40), sL[1] + Math.sin(am2) * (R2 + 40) + 16, '#7FD39B', 'left');
-        pill(t('flight path γ 5°', 'flygebane γ 5°'), sF1[0], sF1[1] - 18, BLU, 'right'); }
+      if (S.show.att) { const g = 5 * Math.PI / 180, ah = Math.atan2(fd[1], fd[0]) + g, hd = [Math.cos(ah), Math.sin(ah)], GRN = '#7FD39B', WH = '#E9EEF2';
+        const sH0 = b2s(LE[0] - hd[0] * cl * 1.4, LE[1] - hd[1] * cl * 1.4), sH1 = b2s(LE[0] + hd[0] * cl * 1.3, LE[1] + hd[1] * cl * 1.3); ln(sH0, sH1, WH, 2.2, [10, 6]);
+        const arc = (r, a1, a2, col) => { let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; x.save(); x.strokeStyle = 'rgba(8,12,16,.6)'; x.lineWidth = 6; x.beginPath(); x.arc(sL[0], sL[1], r, a1, a1 + d, d < 0); x.stroke(); x.strokeStyle = col; x.lineWidth = 3; x.stroke(); x.restore(); const m = a1 + d / 2; return [sL[0] + Math.cos(m) * (r + 14), sL[1] + Math.sin(m) * (r + 14)]; };
+        const aH = Math.atan2(sH1[1] - sL[1], sH1[0] - sL[0]), aP = Math.atan2(sF1[1] - sL[1], sF1[0] - sL[0]), cl0 = Math.hypot(sT[0] - sL[0], sT[1] - sL[1]);
+        const qT = arc(cl0 * .78, aH, aC, GRN), qG = arc(cl0 * 1.12, aH, aP, BLU);
+        const lab = (q, s0, col) => { x.save(); x.font = '700 14px "Public Sans",system-ui,sans-serif'; x.fillStyle = col; x.textAlign = 'left'; x.textBaseline = 'middle'; x.lineWidth = 4; x.strokeStyle = 'rgba(8,12,16,.85)'; x.strokeText(s0, q[0] + 4, q[1]); x.fillText(s0, q[0] + 4, q[1]); x.restore(); };
+        lab(qT, 'θ', GRN); lab(qG, 'γ', BLU);
+        const rows = [[GRN, t('pitch θ = ', 'pitch θ = ') + (5 + S.alpha).toFixed(0) + '°', t('nose (chord) to the horizon', 'nesa (korden) mot horisonten')], [BLU, t('flight path γ = 5°', 'banevinkel γ = 5°'), t('path (relative airflow) to the horizon', 'banen (relativ luftstrøm) mot horisonten')], [AMB, 'α = ' + S.alpha.toFixed(0) + '°', t('chord to the relative airflow:  θ = γ + α', 'korden mot relativ luftstrøm:  θ = γ + α')], [WH, t('horizon', 'horisont'), t('dashed white line', 'stiplet hvit linje')]];
+        x.save(); x.font = '500 12px "Public Sans",system-ui,sans-serif'; const bw = Math.max(...rows.map(r => x.measureText(r[2]).width)) + 190, bh = rows.length * 24 + 14, x0 = w - bw - 12, y0 = h - bh - 12;
+        x.fillStyle = 'rgba(13,20,27,.92)'; x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1; x.beginPath(); x.roundRect ? x.roundRect(x0, y0, bw, bh, 6) : x.rect(x0, y0, bw, bh); x.fill(); x.stroke();
+        rows.forEach((r, i) => { const yy = y0 + 19 + i * 24; x.fillStyle = r[0]; x.fillRect(x0 + 10, yy - 2, 14, 4); x.font = '700 13px "Public Sans",system-ui,sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(r[1], x0 + 32, yy); x.fillStyle = '#AEB9C3'; x.font = '500 12px "Public Sans",system-ui,sans-serif'; x.fillText(r[2], x0 + 178, yy); }); x.restore(); }
       pill(t('chord line', 'kordelinje'), sCt[0], sCt[1] - 18, AMB, 'right');
-      { const lx = Math.max(14, sL[0] - 260), ly = sF0[1] + (sL[1] - sF0[1]) * ((lx - sF0[0]) / ((sL[0] - sF0[0]) || 1)); pill(t('relative airflow →', 'relativ luftstrøm →'), lx, ly - 20, BLU, 'left'); }
-      pill(t('leading edge', 'forkant'), sL[0] - 10, sL[1] + 26, '#E9EEF2', 'right'); pill(t('trailing edge', 'bakkant'), sT[0] + 10, sT[1] + 26, '#E9EEF2', 'left');
+      { const lx = Math.max(14, sL[0] - 260), ly = sF0[1] + (sL[1] - sF0[1]) * ((lx - sF0[0]) / ((sL[0] - sF0[0]) || 1)); pill(t('relative airflow →', 'relativ luftstrøm →'), lx, ly + 22, BLU, 'left'); }
+      if (!S.show.att) { pill(t('leading edge', 'forkant'), sL[0] + 6, sL[1] + 30, '#E9EEF2', 'left'); pill(t('trailing edge', 'bakkant'), sT[0] + 10, sT[1] + 26, '#E9EEF2', 'left'); }
     }
     // "where to look": a callout for the concept that set up this view (Key concepts → Show in the model)
     if (S.show.hl && fieldReady && SURF) {
@@ -1184,8 +1201,8 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
   const BASICS = [
     { k: 'b-foil', en: 'The aerofoil and its parts', no: 'Vingeprofilen og delene', why: ['An aerofoil is the cross-section of a wing: rounded leading edge at the front, sharp trailing edge at the back. The chord line is the straight line from leading edge to trailing edge; the camber line runs midway between the upper and lower surface, and camber is how far it bulges above the chord line.', 'En vingeprofil er tverrsnittet av en vinge: avrundet forkant foran, skarp bakkant bak. Kordelinjen er den rette linjen fra forkant til bakkant; krumningslinjen går midt mellom over- og undersiden, og krumning er hvor mye den buer over kordelinjen.'], op: ['Every angle in aerodynamics, including the angle of attack, is measured from the chord line.', 'Alle vinkler i aerodynamikken, også angrepsvinkelen, måles fra kordelinjen.'], go: () => preset('n0012@6', 0.15, 0, 'vel', { stream: 1, geo: 1 }, 'surface') },
     { k: 'b-rel', en: 'Relative airflow', no: 'Relativ luftstrøm', why: ['The relative airflow is the air the wing meets, coming from straight ahead along the flight path. It is set by where the aircraft is going, not by where the nose points.', 'Den relative luftstrømmen er luften vingen møter, rett forfra langs flygebanen. Den bestemmes av hvor flyet beveger seg, ikke av hvor nesa peker.'], op: ['In a descent the relative airflow comes from slightly below the horizon, in a climb from slightly above.', 'I en nedstigning kommer den relative luftstrømmen litt nedenfra, i en stigning litt ovenfra.'], go: () => preset('n0012@6', 0.15, 4, 'vel', { stream: 1, geo: 1 }, 'surface') },
-    { k: 'b-aoa', en: 'Angle of attack (α)', no: 'Angrepsvinkel (α)', why: ['The angle of attack is the angle between the chord line and the relative airflow. It is what the wing actually feels, and it decides how much lift each knot of airspeed gives.', 'Angrepsvinkelen er vinkelen mellom kordelinjen og den relative luftstrømmen. Det er den vingen faktisk merker, og den bestemmer hvor mye løft hver knop fart gir.'], op: ['The pilot controls α with the elevator: stick back raises it, stick forward lowers it.', 'Flygeren styrer α med høyderoret: stikka bakover øker den, stikka fram minsker den.'], go: () => preset('n0012@6', 0.15, 6, 'vel', { stream: 1, forces: 1, geo: 1 }, 'surface') },
-    { k: 'b-att', en: 'Angle of attack is not pitch attitude', no: 'Angrepsvinkel er ikke stigningsvinkel (pitch)', why: ['Pitch attitude is the angle of the nose to the horizon, flight path angle is the angle of the path to the horizon, and the angle of attack is the difference: pitch = flight path + α.', 'Pitch er nesas vinkel mot horisonten, banevinkelen er banens vinkel mot horisonten, og angrepsvinkelen er forskjellen: pitch = banevinkel + α.'], op: ['A wing can stall with the nose below the horizon, for example in a steep turn or a pull-out from a dive.', 'En vinge kan stalle med nesa under horisonten, for eksempel i en bratt sving eller en utretting fra et stup.'], go: () => preset('n0012@6', 0.15, 10, 'vel', { stream: 1, forces: 1, geo: 1 }, 'surface') },
+    { k: 'b-aoa', en: 'Angle of attack (α)', no: 'Angrepsvinkel (α)', why: ['The angle of attack is the angle between the chord line and the relative airflow. It is what the wing actually feels, and it decides how much lift each knot of airspeed gives.', 'Angrepsvinkelen er vinkelen mellom kordelinjen og den relative luftstrømmen. Det er den vingen faktisk merker, og den bestemmer hvor mye løft hver knop fart gir.'], op: ['The pilot controls α with the elevator: stick back raises it, stick forward lowers it.', 'Flygeren styrer α med høyderoret: stikka bakover øker den, stikka fram minsker den.'], go: () => preset('n0012@6', 0.15, 8, 'vel', { stream: 1, geo: 1, forces: 0 }, 'surface', { zoom: 'aoa' }) },
+    { k: 'b-att', en: 'Angle of attack is not pitch attitude', no: 'Angrepsvinkel er ikke stigningsvinkel (pitch)', why: ['Pitch attitude is the angle of the nose to the horizon, flight path angle is the angle of the path to the horizon, and the angle of attack is the difference: pitch = flight path + α.', 'Pitch er nesas vinkel mot horisonten, banevinkelen er banens vinkel mot horisonten, og angrepsvinkelen er forskjellen: pitch = banevinkel + α.'], op: ['A wing can stall with the nose below the horizon, for example in a steep turn or a pull-out from a dive.', 'En vinge kan stalle med nesa under horisonten, for eksempel i en bratt sving eller en utretting fra et stup.'], go: () => preset('n0012@6', 0.15, 10, 'vel', { stream: 1, forces: 0, geo: 1 }, 'surface') },
     { k: 'b-ld', en: 'Lift and drag', no: 'Løft og motstand', why: ['Lift is the part of the aerodynamic force at right angles to the relative airflow; drag is the part along it, pulling backwards. Neither is defined by up or down.', 'Løft er delen av den aerodynamiske kraften vinkelrett på den relative luftstrømmen; motstand er delen langs den, bakover. Ingen av dem er definert som opp eller ned.'], op: ['In a bank the lift tilts with the wings, so less of it holds the aircraft up.', 'I en krengning tipper løftet med vingene, så mindre av det holder flyet oppe.'], go: () => preset('n0012@6', 0.15, 6, 'cp', { stream: 1, forces: 1, cparrow: 1, geo: 1 }, 'surface') },
     { k: 'b-eq', en: 'The lift equation', no: 'Løfteligningen', why: ['Lift = ½ ρ V² S CL: air density ρ, true airspeed V, wing area S and the lift coefficient CL, which the angle of attack sets. ½ ρ V² is the dynamic pressure, the quantity the airspeed indicator measures.', 'Løft = ½ ρ V² S CL: lufttetthet ρ, sann fart V, vingeareal S og løftekoeffisienten CL, som angrepsvinkelen bestemmer. ½ ρ V² er det dynamiske trykket, størrelsen fartsmåleren måler.'], op: ['Speed counts squared: half the speed needs four times the CL, so slow flight means a high angle of attack.', 'Farten teller i annen: halv fart krever fire ganger så stor CL, så langsom flyging betyr høy angrepsvinkel.'], go: () => preset('n0012@6', 0.15, 8, 'vel', { stream: 1, forces: 1, geo: 1 }, 'polar') }
   ];
@@ -1235,7 +1252,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     if (S.node === 'wing' || S.node === 'learn' || S.node === 'mesh') { S.node = 'results'; }
     setState({ M, alpha: a });
     renderTree(); renderProp(); renderToggles(); $('wingview').hidden = true;
-    fit(extra && extra.zoom);
+    fit((extra && extra.zoom) || (S.show.geo ? 'aoa' : undefined));
     $('app').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -1248,10 +1265,11 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     S.alpha = Math.max(a0, Math.min(a1, S.alpha));
     syncSliders(); update();
   }
+  let aDrag = false;
   function syncSliders() {
     const ds = S.ds, [m0, m1] = ds.machRange(), [a0, a1] = ds.alphaRange(S.M);
     const rA = $('rA'), rM = $('rM');
-    rA.min = a0; rA.max = a1; rA.value = S.alpha;
+    rA.min = a0; rA.max = a1; if (!aDrag) rA.value = S.alpha; { const r2 = $('rA2'); if (r2) { r2.min = a0; r2.max = a1; if (!aDrag) r2.value = S.alpha; $('oA2').textContent = S.alpha.toFixed(1).replace('.', t('.', ',')) + '°'; } }
     rM.min = m0; rM.max = m1; rM.value = S.M; rM.disabled = m0 === m1; rM.closest('.cx-f').style.opacity = m0 === m1 ? 0.55 : 1;
     // snap points: hold Shift / use the arrow keys to land on computed angles
     rA.step = 0.01;
@@ -1330,7 +1348,13 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     $('sGeo').onchange = () => { fillRe(); const def = DATASETS.find(d => d.id === $('sRe').value); selectDataset(def); };
     $('sRe').onchange = () => selectDataset(DATASETS.find(d => d.id === $('sRe').value));
     let pend = 0;
-    $('rA').addEventListener('input', e => { const v = snapAlpha(+e.target.value); S.alpha = v; $('oA').textContent = v.toFixed(2) + '°'; if (!pend) pend = requestAnimationFrame(() => { pend = 0; setState({}); }); });
+    // while dragging the thumb follows the finger freely (no snapping, and the slider is never written back), so α moves smoothly; on release it snaps to a computed angle if one is very close
+    $('rA').addEventListener('input', e => { aDrag = true; const v = Math.round(+e.target.value * 20) / 20; S.alpha = v; $('oA').textContent = v.toFixed(2) + '°'; if (!pend) pend = requestAnimationFrame(() => { pend = 0; setState({}); }); });
+    $('rA').addEventListener('change', e => { aDrag = false; S.alpha = snapAlpha(+e.target.value); setState({}); });
+    // the same control on the picture: it drives the main slider, so both stay in step
+    if ($('rA2')) { const fw = ev => e => { const r = $('rA'); r.value = e.target.value; $('oA2').textContent = (Math.round(+e.target.value * 20) / 20).toFixed(1).replace('.', t('.', ',')) + '°'; r.dispatchEvent(new Event(ev)); };
+      $('rA2').addEventListener('input', fw('input')); $('rA2').addEventListener('change', fw('change'));
+      ['pointerdown', 'touchstart', 'wheel'].forEach(k => $('aq').addEventListener(k, e => e.stopPropagation(), { passive: true })); }
     $('rM').addEventListener('input', e => { const v = snapMach(+e.target.value); S.M = v; $('oM').textContent = v.toFixed(3); if (!pend) pend = requestAnimationFrame(() => { pend = 0; setState({ M: v }); }); });
     $('sQty').onchange = e => { S.qty = e.target.value; S.cmap = null; if (S.auto) autoRange(); else { S.auto = true; autoRange(); } renderLegend(); if (S.node === 'results') renderProp(); dirty(); };
     $('segFrame').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.frame = b.dataset.v; $('segFrame').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); streams = null; fit(); };
