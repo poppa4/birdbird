@@ -469,6 +469,7 @@ details.lim-fold>p.foot{margin:0 0 8px}`; document.head.appendChild(st);
   /* Reset: one button, same place on every lab (right end of the viewport bar). fn puts the model back to its starting values
      and leaves the view, depth and language alone. vp = the viewport element or its id (default: the primary model). */
   const live=()=>{ let r=document.getElementById('labLive'); if(!r){ r=document.createElement('div'); r.id='labLive'; r.style.cssText='position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap'; r.setAttribute('role','status'); r.setAttribute('aria-live','polite'); document.body.appendChild(r); } return r; };
+  const SLIDERS=[];
   function reset(fn,vp){
     let v=typeof vp==='string'?el(vp):vp; if(!v) v=document.querySelector('[data-lab-model]')||document.querySelector('.xvp'); if(!v) return null;
     let tools=v.matches('.vtools,.ov-tr')?v:null;   /* a tool row given directly (the wind tunnel's own viewport bar) */
@@ -479,7 +480,8 @@ details.lim-fold>p.foot{margin:0 0 8px}`; document.head.appendChild(st);
     draw(); hooks.push(draw);
     /* labs that redraw their tool row keep the button: it is put back at the end */
     new MutationObserver(()=>{ if(b.parentElement!==tools||b!==tools.lastElementChild) tools.appendChild(b); }).observe(tools,{childList:true});
-    b.addEventListener('click',()=>{ fn(); const r=live(); r.textContent=''; setTimeout(()=>{ r.textContent=Lx(t2('The model is back at its starting values.','Modellen er tilbake på startverdiene.')); },60); });
+    /* the shared sliders go back to their starting values too, so the panel always shows what the model uses (Dec 2026 review) */
+    b.addEventListener('click',()=>{ SLIDERS.forEach(x=>{ if(x.api.el.isConnected&&String(x.api.inp.value)!==String(x.v0)) x.api.set(x.v0); }); fn(); const r=live(); r.textContent=''; setTimeout(()=>{ r.textContent=Lx(t2('The model is back at its starting values.','Modellen er tilbake på startverdiene.')); },60); });
     return b;
   }
   /* snapshot of a plain state object; the returned function restores it (keys in keepKeys stay as they are now) */
@@ -493,7 +495,7 @@ details.lim-fold>p.foot{margin:0 0 8px}`; document.head.appendChild(st);
     const inp=w.querySelector('input'), sp=w.querySelector('span'), out=w.querySelector('output'), h=w.querySelector('.hint');
     const api={ get v(){ return parseFloat(inp.value); }, set(v){ inp.value=v; render(); }, el:w, inp };
     function render(){ sp.textContent=T(o.label); const vt=o.f(parseFloat(inp.value)); out.textContent=vt; inp.setAttribute('aria-valuetext',String(vt)); if(h) h.textContent=T(o.hint); }
-    inp.value=o.v; render();
+    inp.value=o.v; render(); SLIDERS.push({api,v0:inp.value});
     inp.addEventListener('input',()=>{ render(); o.on&&o.on(parseFloat(inp.value)); });
     hooks.push(render);
     return api;
