@@ -25,7 +25,7 @@ body.tn .atl-main .kc h3{font-size:16.5px}
 .tn-mast .tn-meta b{display:block;font-family:var(--tn-serif);font-weight:400;font-size:13px}
 .tn-rule{height:0;border-top:2px solid var(--tn-rule);margin:12px 0 16px}
 body.tn .lhead h1{font-family:var(--tn-sans);font-weight:800;font-stretch:100%;letter-spacing:-.01em;color:var(--tn-ink);font-size:clamp(28px,3.6vw,40px);margin:0 0 10px}
-body.tn .lhead .purp{font-family:var(--tn-serif);font-size:17.5px;line-height:1.55;color:var(--tn-ink2);max-width:78ch!important}
+body.tn .lhead .brand>p:not(.goal),body.tn .lhead .purp{font-family:var(--tn-serif);font-size:17.5px;line-height:1.55;color:var(--tn-ink2);max-width:78ch!important}
 body.tn .lhead .eyebrow{display:none}
 /* key concepts: numbered paragraphs with a framed drawing */
 body.tn .kcgrid>.kc{background:transparent!important;border:0!important;box-shadow:none!important}
@@ -34,6 +34,12 @@ body.tn .kcgrid>.kc .kn{font-family:var(--tn-sans);color:var(--tn-ink)!important
 body.tn .kcgrid>.kgrp{font-family:var(--tn-sans);color:var(--tn-ink);border-top:2px solid var(--tn-rule)!important;letter-spacing:.06em}
 body.tn .kcgrid>.kgrp small{font-family:var(--tn-serif);font-style:italic;color:var(--tn-ink2);text-transform:none;letter-spacing:0}
 body.tn .kcgrid .kgo{font-family:var(--tn-sans);font-weight:700;color:#0B3D91}
+/* theory list */
+body.tn .th-it{border-radius:0;border-color:#BBB;box-shadow:none}
+body.tn .th-it h3{font-family:var(--tn-sans)}
+body.tn .th-it p{font-family:var(--tn-serif);font-size:16px}
+body.tn .th-it>i{border-radius:0;background:#111}
+body.tn .th-ch{font-family:var(--tn-sans);color:var(--tn-ink);border-top:2px solid #111;padding-top:10px}
 /* figures */
 .tn-cap{font-family:var(--tn-sans)!important;font-size:13px!important;line-height:1.45!important;color:var(--tn-ink)!important;margin:8px 0 0!important;max-width:none!important}
 .tn-cap b{font-weight:700}
@@ -58,7 +64,11 @@ let figs=[];
 function captions(){ figs.forEach(f=>f.remove()); figs=[]; let n=0;
   document.querySelectorAll('[data-tn-fig]').forEach(el=>{ if(el.closest('[hidden]')) return; n++; const [en,no]=el.dataset.tnFig.split('|'); const p=document.createElement('p'); p.className='tn-cap';
     p.innerHTML=`<b>${L({en:'Figure',no:'Figur'})} ${n}.</b> ${L({en,no:no||en})}`; el.after(p); figs.push(p); }); }
-function autotag(){ const w=document.querySelector('#ground .wk-vp'); if(w&&!w.dataset.tnFig) w.dataset.tnFig='Wingtip vortices behind the generating aircraft, by RECAT-EU wake category: a discrete-vortex simulation of the roll-up, sinking, ground effect and crosswind. Typical values; not for separation planning.|Vingetippvirvler bak flyet som lager dem, etter RECAT-EU-vakekategori: en simulering med diskrete virvler av innrulling, synking, bakkeeffekt og sidevind. Typiske verdier; ikke for separasjonsplanlegging.'; }
+function autotag(){
+  const ac=document.querySelector('#course .ac'); if(ac&&!ac.dataset.tnFig) ac.dataset.tnFig='Step-by-step model, in the order of the EASA 081 syllabus: one principle per step. Change the values beside each step; coloured words in the text light up the same thing in the picture.|Steg-for-steg-modell, i rekkefølgen til EASA 081-pensumet: ett prinsipp per steg. Endre verdiene ved hvert steg; fargede ord i teksten lyser opp det samme i bildet.';
+  document.querySelectorAll('[data-lab-model]').forEach(m=>{ const box=m.closest('.xapp')||m; if(box.dataset.tnFig||box.closest('.ac')) return; const sec=box.closest('section'), h=sec&&sec.querySelector('h2'), t=h?h.textContent.trim():'Model';
+    box.dataset.tnFig=t+'. The free model: change any value and follow every effect.|'+t+'. Den frie modellen: endre hvilken som helst verdi og følg hver virkning.'; });
+  const w=document.querySelector('#ground .wk-vp'); if(w&&!w.dataset.tnFig) w.dataset.tnFig='Wingtip vortices behind the generating aircraft, by RECAT-EU wake category: a discrete-vortex simulation of the roll-up, sinking, ground effect and crosswind. Typical values; not for separation planning.|Vingetippvirvler bak flyet som lager dem, etter RECAT-EU-vakekategori: en simulering med diskrete virvler av innrulling, synking, bakkeeffekt og sidevind. Typiske verdier; ikke for separasjonsplanlegging.'; }
 function run(){ if(!document.body.classList.contains('tn')) return; mast(); autotag(); captions(); }
 addEventListener('load',()=>setTimeout(run,1200));
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else run();

@@ -166,7 +166,7 @@ function foldGraphs(){
   const main=document.querySelector('.atl-main'); if(!main) return;
   const blocks=new Set();
   main.querySelectorAll('canvas').forEach(c=>{ if(c.closest(SKIP)) return;
-    let b=c.closest('.split,.xcard,.wk-meter,figure,.pview,.view,.paper,.dk-f')||c.parentElement;
+    let b=c.closest('.cpic-g')||c.closest('.split,.xcard,.wk-meter,figure,.pview,.view,.paper,.dk-f')||c.parentElement;
     if(b.querySelector('[data-lab-model],.atl-model')) b=c.closest('.view,.paper,.pview')||c.parentElement;
     if(b.closest(SKIP)||b===main||b.tagName==='SECTION') b=c.parentElement;
     blocks.add(b); });

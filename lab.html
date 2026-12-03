@@ -598,11 +598,73 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
 @media (max-width:860px){.lb-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-c{min-height:250px}}
 @media (max-width:420px){.lb-cards{gap:10px}.lb-c{min-height:240px}.lb-tx{padding:44px 48px 12px 14px}.lb-tx b{font-size:17px}.lb-tx span{font-size:12.5px}.lb-tx::after{width:30px;height:30px;right:10px;bottom:12px}}
 @media (prefers-reduced-motion:reduce){.lb-c img,.lb-tx::after{transition:none}}
+
+/* ===== Catalogue look (Dec 2026): the Technical Note style for the whole overview ===== */
+body.cat{--c-ink:#111;--c-ink2:#333;--c-serif:Georgia,"Times New Roman",Times,serif;--c-sans:"Helvetica Neue",Helvetica,Arial,"Public Sans",sans-serif;--c-nav:#0B3D91;background:#E9EAE6}
+body.cat main.tv{background:#fff;max-width:1240px;margin:14px auto 28px;padding:34px clamp(16px,4vw,56px) 44px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 28px rgba(0,0,0,.08)}
+body.cat .th,body.cat .tv-sec,body.cat .tv-more,body.cat details.all{max-width:none}
+.c-mast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:end}
+.c-mast .lg{font-family:var(--c-sans);color:var(--c-ink);line-height:.9}.c-mast .lg b{font-weight:800;font-size:clamp(38px,6vw,62px);letter-spacing:-.02em}.c-mast .lg span{font-weight:400;font-size:clamp(38px,6vw,62px);margin-left:.18em}
+.c-mast .og{font-family:var(--c-sans);font-size:13.5px;line-height:1.35;color:var(--c-ink);margin-top:6px}
+.c-mast .mt{font-family:var(--c-sans);font-size:12.5px;line-height:1.45;color:var(--c-ink);text-align:right}.c-mast .mt b{display:block;font-family:var(--c-serif);font-weight:400;font-size:13px}
+.c-rule{border-top:2px solid #111;margin:12px 0 18px}
+body.cat .th-head{display:block;margin-bottom:20px}
+body.cat .th-head h1{font-family:var(--c-sans);font-weight:800;font-stretch:100%;letter-spacing:-.01em;color:var(--c-ink);font-size:clamp(28px,3.4vw,40px);margin:0 0 8px}
+body.cat .th-head p{font-family:var(--c-serif);font-size:17.5px;line-height:1.55;color:var(--c-ink2);max-width:72ch}
+/* how a lab works: a ruled strip */
+body.cat .pf-flow{border:0;border-top:1px solid #111;border-bottom:1px solid #111;border-radius:0;background:transparent;box-shadow:none;margin-bottom:26px}
+body.cat .pf-flow li a{border-radius:0!important;background:transparent!important}
+body.cat .pf-flow i{background:#111!important;color:#fff!important;border-radius:0!important;font-family:var(--c-sans)}
+body.cat .pf-flow b{font-family:var(--c-sans);color:var(--c-ink)}body.cat .pf-flow small{font-family:var(--c-serif);color:var(--c-ink2);font-size:13.5px}
+/* the ten plates */
+body.cat .lb-c{background:#fff;border:1px solid #222;border-radius:0;box-shadow:none;color:var(--c-ink);min-height:0;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
+body.cat .lb-c img{display:none}
+body.cat .lb-c .lb-pl{display:block;border-bottom:1px solid #222;background:#FBFBF9;aspect-ratio:320/200}
+body.cat .lb-c .lb-pl svg{display:block;width:100%;height:100%}
+body.cat .lb-tx{position:static;background:none;padding:12px 44px 14px 14px;color:var(--c-ink)}
+body.cat .lb-tx small{color:#555;font-family:var(--c-sans);letter-spacing:.08em;font-size:11px;font-weight:700}
+body.cat .lb-tx b{color:var(--c-ink);font-family:var(--c-sans);font-weight:700;font-size:18px}
+body.cat .lb-cards>.lb-c:nth-child(n+7) .lb-tx{padding:10px 40px 12px 12px}
+body.cat .lb-cards>.lb-c:nth-child(n+7) .lb-tx b{font-size:16px}
+body.cat .lb-tx span{color:var(--c-ink2);font-family:var(--c-serif);font-size:14px}
+body.cat .lb-tx::after{color:var(--c-ink);border:1px solid #222;border-radius:0;background:#fff;width:28px!important;height:28px!important;bottom:12px!important;right:10px!important}
+body.cat .lb-c:hover{border-color:var(--c-nav);box-shadow:0 0 0 1px var(--c-nav)}body.cat .lb-c:hover .lb-tx::after{background:var(--c-nav);color:#fff;border-color:var(--c-nav)}
+body.cat .lb-c:hover .lb-pl{background:#F4F7FB}
+/* the rail */
+body.cat .th-rail{border:1px solid #222;border-radius:0;box-shadow:none;background:#fff}
+body.cat .th-rail section{border-top-color:#BBB}
+body.cat .th-rail,body.cat .th-rail>*,body.cat .th-rail section{border-radius:0!important}
+body.cat .th-cont{border:1px solid #222!important}
+body.cat .th-rail h2{font-family:var(--c-sans);color:var(--c-ink);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+body.cat .th-rail input,body.cat .th-rail button,body.cat .th-rail .tg,body.cat .th-qs a,body.cat #lbCont a{border-radius:0!important}
+body.cat .th-cont{background:#fff!important;color:var(--c-ink)!important}body.cat .th-cont *{color:var(--c-ink)!important}
+body.cat #lbCont img{display:none}body.cat #lbCont .lb-pl{display:block;width:84px;border:1px solid #222;background:#FBFBF9}body.cat #lbCont .lb-pl svg{display:block;width:100%}
+body.cat .th-rail .tg{background:#111!important;color:#fff!important}
+/* subject areas: index entries */
+body.cat .tv-sh h2,body.cat .tv-more-h h2{font-family:var(--c-sans);font-weight:800;font-stretch:100%;color:var(--c-ink)}
+body.cat .tv-sh p,body.cat .tv-more-h p,body.cat .tv-note{font-family:var(--c-serif);color:var(--c-ink2);font-size:16px}
+body.cat .tv-sh .n{color:#555}
+body.cat .ar-l{gap:0;border-top:2px solid #111}
+body.cat .lba{border:0!important;border-bottom:1px solid #BBB!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+body.cat .ar-ph{background:#FBFBF9;border-right:1px solid #DDD;display:flex;align-items:center;justify-content:center;padding:12px}
+body.cat .ar-ph img{display:none}body.cat .ar-ph .lb-pl{display:block;width:100%;max-width:300px}body.cat .ar-ph .lb-pl svg{display:block;width:100%}
+body.cat .ar-n{font-family:var(--c-sans)!important;color:#555!important;font-weight:700}
+body.cat .ar-b h3,body.cat .ar-b h3 a{font-family:var(--c-sans);font-weight:800;font-stretch:100%;color:var(--c-ink)!important}
+body.cat .ar-easa{display:inline-block;margin-left:10px;font-family:var(--c-sans);font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--c-nav);border:1px solid var(--c-nav);padding:1px 6px;vertical-align:middle}
+body.cat .ar-d{font-family:var(--c-serif);font-size:16px;line-height:1.55;color:var(--c-ink2)}
+body.cat .ar-c{display:block!important}body.cat .ar-c li{display:inline!important;border:0!important;background:none!important;padding:0!important;font-family:var(--c-serif);font-style:italic;color:#444;font-size:14.5px}
+body.cat .ar-c li+li::before{content:" · ";font-style:normal}
+body.cat .ar-labs{border-left-color:#DDD}body.cat .ar-labs h4{font-family:var(--c-sans);color:#555;font-weight:700}
+body.cat .ar-labs li a{font-family:var(--c-sans)}
+body.cat .tv-btn{border-radius:0;background:var(--c-nav);font-family:var(--c-sans)}
+body.cat details.all,body.cat .tv-more-l a{border-radius:0!important}
+@media (max-width:420px){ body.cat .lb-tx b{font-size:15px!important;hyphens:auto;overflow-wrap:anywhere} body.cat .lb-tx{padding:10px 38px 12px 10px!important} }
+@media (max-width:640px){ body.cat main.tv{margin-top:6px;padding:22px 14px 30px} .c-mast{grid-template-columns:1fr} .c-mast .mt{text-align:left} body.cat .ar-ph{border-right:0;border-bottom:1px solid #DDD} body.cat .ar-c{display:none!important} }
 </style>
 
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
-<body data-title="Virtual Labs">
+<body data-title="Virtual Labs" class="cat">
 <script src="site.js?v=172"></script>
 <main class="tv pf lb" id="main">
 
@@ -667,6 +729,7 @@ mark{background:#DCE8F3;color:inherit;padding:0 1px}
   <p class="tv-note" data-tx="note">Teaching models for understanding, not a question bank. Follow the AIP, the flight manual and your operator’s procedures for numbers you fly with.</p>
 </main>
 <script src="lab.js?v=89"></script>
+<script src="plates.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -744,7 +807,20 @@ function hash(){ let k=(location.hash||'').slice(1); if(k in OLD) k=OLD[k]; docu
   if(k==='all'){ el('all').open=true; el('all').scrollIntoView(); el('q').focus({preventScroll:true}); return; }
   const a=k&&document.getElementById(k); if(a){ if(a.classList.contains('lba')) a.classList.add('hit'); a.scrollIntoView(); } }
 window.addEventListener('hashchange',hash);
-LAB.start('labs'); LAB.onLang(draw); draw(); hash();
+
+/* Catalogue look: masthead, line-drawn plates instead of photos, EASA subject numbers */
+const EASA={pof:'081',met:'050',gnav:'061',rnav:'062',inst:'022',sys:'021',mb:'031',perf:'032',fp:'033',law:'010',hf:'040'};
+const PL=k=>window.PLATES?`<span class="lb-pl">${PLATES.svg(k)}</span>`:'';
+function plates(){ const no=LAB.lang==='no';
+  const head=document.querySelector('.th-head'); let m=document.querySelector('.c-mast');
+  if(head&&!m){ m=document.createElement('div'); m.className='c-mast'; head.before(m); const r=document.createElement('div'); r.className='c-rule'; head.before(r); }
+  if(m) m.innerHTML=`<div><div class="lg"><b>NORDAP</b><span>${no?'Laber':'Labs'}</span></div><div class="og">Nordic Aviation Platform<br>${no?'Virtuelle laber · Katalog':'Virtual Labs · Catalogue'}</div></div><div class="mt"><b>${AREAS.length} ${no?'områder':'areas'} · ${ALL.length} ${no?'laber':'labs'}</b>EASA ATPL ${no?'teori':'theory'}<br>${no?'Rev. des. 2026':'Rev. Dec 2026'}</div>`;
+  document.querySelectorAll('.lb-c').forEach(a=>{ const im=a.querySelector('img'), k=im&&(im.getAttribute('src').match(/v2\/([a-z]+)-card/)||[])[1]; if(!k) return;
+    if(!a.querySelector('.lb-pl')) a.insertAdjacentHTML('afterbegin',PL(k)); const sm=a.querySelector('.lb-tx small'); if(sm&&!sm.dataset.n){ sm.dataset.n=sm.textContent; } if(sm) sm.textContent=sm.dataset.n+' · EASA '+(EASA[k]||''); });
+  document.querySelectorAll('.lba').forEach(li=>{ const ph=li.querySelector('.ar-ph'); if(ph&&!ph.querySelector('.lb-pl')) ph.insertAdjacentHTML('beforeend',PL(li.id)); const h=li.querySelector('.ar-b h3'); if(h&&!h.querySelector('.ar-easa')&&EASA[li.id]) h.insertAdjacentHTML('beforeend',`<span class="ar-easa">EASA ${EASA[li.id]}</span>`); });
+  const c=document.querySelector('#lbCont a'); if(c&&!c.querySelector('.lb-pl')){ const im=c.querySelector('img'), k=im&&(im.getAttribute('src').match(/v2\/([a-z]+)-thumb/)||[])[1]; if(k) c.insertAdjacentHTML('afterbegin',PL(k)); } }
+
+LAB.start('labs'); LAB.onLang(()=>{ draw(); plates(); }); draw(); plates(); hash();
 })();
 </script>
 </body>
