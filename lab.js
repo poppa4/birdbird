@@ -213,10 +213,20 @@
     pageHeader(page,me);
     if(me) atlas(me); else inPageNav();
     pathbar(page);
-    if(me){ practise(me); glossary(me); a11y(); requestAnimationFrame(eyebrows); }
+    if(me){ practise(me); glossary(me); a11y(); requestAnimationFrame(eyebrows); calm(me); }
     const hr=document.querySelector('.hright');
     if(hr && !hr.querySelector('.langseg')) hr.insertAdjacentHTML('afterbegin','<div class="seg langseg" aria-label="Språk"><button data-v="en">EN</button><button data-v="no">NO</button></div>');
     document.querySelectorAll('.langseg').forEach(s=>s.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setLang(b.dataset.v); }));
+  }
+  /* calm layout (trial, Dec 2026): areas listed here get calm.js. Remove an area to switch it off. */
+  const CALM=['pof'];
+  function calm(me){
+    if(!me||!me.m||!CALM.includes(me.m.k)||document.body.classList.contains('calm')) return;
+    document.body.classList.add('calm');
+    const go=()=>{ if(window.CALM) window.CALM.run(); };
+    const sc=document.createElement('script'); sc.src='calm.js?v=3';
+    sc.onload=()=>{ go(); if(document.readyState!=='complete') addEventListener('load',()=>setTimeout(go,50)); setTimeout(go,900); };
+    document.head.appendChild(sc);
   }
   /* old module dropdown, only for a page with a .labnav that is not one of the labs */
   function legacyNav(nav,page){
@@ -512,6 +522,6 @@
     document.addEventListener('click',e=>{ if(e.target.closest('.tasks [data-go]')) ps().forEach(d=>{ d.open=true; }); });
   })();
 
-  window.LAB={ PATH, AREAS, MORE, FLAT, TOP, PRAC, LV, LVX, LVTIP, done, get depth(){ return depth; }, setDepth:d=>setDepth(d,true), T, L, nf, el, add(dict,no){ Object.assign(D,dict); if(no) Object.assign(NO,no); }, start(page){ header(page); scan(); apply(); }, head(page){ header(page); const n=document.querySelector('.labnav'); if(n) scan(n); apply(); },
+  window.LAB={ CALM, PATH, AREAS, MORE, FLAT, TOP, PRAC, LV, LVX, LVTIP, done, get depth(){ return depth; }, setDepth:d=>setDepth(d,true), T, L, nf, el, add(dict,no){ Object.assign(D,dict); if(no) Object.assign(NO,no); }, start(page){ header(page); scan(); apply(); }, head(page){ header(page); const n=document.querySelector('.labnav'); if(n) scan(n); apply(); },
     onLang(f){ hooks.push(f); }, tx(dict){ Object.assign(TXD,dict); txApply(); }, get lang(){ return lang; }, slider, seg, fit, visible, quiz, shuffle, reset, keep, GOAL };
 })();
