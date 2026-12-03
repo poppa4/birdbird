@@ -56,7 +56,6 @@ body.calm .calm-pager .n{font:500 13.5px/1 var(--f-body);color:var(--ink-3,#6A78
 body.calm .calm-pager .dots{display:flex;gap:5px;flex-wrap:wrap}
 body.calm .calm-pager .dots i{width:7px;height:7px;border-radius:50%;background:var(--rule,#C6D0D3)}
 body.calm .calm-pager .dots i.on{background:var(--ink,#13202A)}
-body.calm .kintro,body.calm .kladder{display:none}
 /* explore: secondary graphs under one fold */
 body.calm .calm-more{grid-column:2;margin-top:6px;border-top:1px solid var(--rule-2,#DCE3E6)}
 @media (max-width:980px){body.calm .calm-more{grid-column:1}}
@@ -81,6 +80,20 @@ body.calm .calm-start{display:none}
 body.calm .vlprac .ph,body.calm .vlpath .ph{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--ink)}
 body.calm .vlprac .ph span+span,body.calm .vlpath .ph span+span{font-weight:400;font-size:13px;color:var(--ink-3,#6A7884)}
 body.calm .vlprac .pl small{font-family:var(--f-body);text-transform:none;letter-spacing:0;font-size:12.5px}
+
+/* key concepts: all of them, as one tidy numbered list (two columns on wide screens) */
+body.calm .atl-main .kcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:18px;border-top:1px solid var(--ink,#13202A)}
+@media (max-width:900px){body.calm .atl-main .kcgrid{grid-template-columns:minmax(0,1fr)}}
+body.calm .atl-main .kcgrid>.kc{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;row-gap:3px;align-items:start;background:none;border:0;border-bottom:1px solid var(--rule-2,#DCE3E6);border-radius:0;padding:14px 0}
+body.calm .atl-main .kcgrid>.kc>svg{grid-column:1;grid-row:1/span 4;width:150px;border-radius:4px;margin-top:2px}
+body.calm .atl-main .kcgrid>.kc>:not(svg){grid-column:2}
+body.calm .atl-main .kcgrid>.kc .kh h3{font-size:16px;line-height:1.3}
+body.calm .atl-main .kcgrid>.kc .kn{font-size:12px}
+body.calm .atl-main .kcgrid>.kc p{font-size:14px;line-height:1.5;color:var(--ink-2,#4C5B66)}
+body.calm .atl-main .kcgrid>.kc .kgo{margin-top:2px;font-size:13px;padding:0;justify-self:start;align-self:start;text-align:left}
+body.calm .atl-main .kcgrid>.kgrp{grid-column:1/-1;border-top:0;margin:18px 0 0;padding:0 0 6px;border-bottom:1px solid var(--rule,#C6D0D3);font-size:11.5px}
+body.calm .atl-main .kcgrid>.kgrp:first-child{margin-top:12px}
+@media (max-width:520px){body.calm .atl-main .kcgrid>.kc{grid-template-columns:104px minmax(0,1fr);column-gap:12px}body.calm .atl-main .kcgrid>.kc>svg{width:104px}}
 `;
 const st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
 
@@ -170,7 +183,7 @@ function labMap(){
 
 window.CALM={hooks:[],run(){
   document.body.classList.add('calm');
-  startBtn(); drawer(); concepts(); explore(); labMap();
+  startBtn(); drawer(); explore(); labMap();
   if(!CALM._mapHook){ CALM._mapHook=1; CALM.hooks.push(labMap); }
   setTimeout(()=>document.body.classList.add('calm-ready'),400);
 }};
