@@ -215,9 +215,12 @@ function drawSpeeds(g,M,b){ const [x0,y0,w,h]=b, ph=ST.w<640, d=deepOn();
   const thumb=A.tasThumb(S.ias,M.pa), tx=l+(rgt-l)*thumb/mx, ly=top+rows.length*rh;
   const lastY=top+(rows.length-1)*rh; line(g,tx,lastY+rh*0.1,tx,lastY+rh*0.62,'#F4F7F9',1.5,[3,2]);
   let y=ly+(ph?10:16);
-  txt(g,L(t2('dashed: rule of thumb, IAS + 2 % per 1000 ft = ','stiplet: tommelfingerregel, IAS + 2 % per 1000 ft = '))+Math.round(thumb)+' kt',l,y,C.mut,'left',ph?9.5:10.5,500,SANS); y+=ph?16:20;
-  txt(g,L(t2('pressure altitude ','trykkhøyde '))+ft(M.pa)+' · OAT '+nf(sp.T,0)+' °C · σ '+sp.sigma.toFixed(2),l,y,C.mut,'left',ph?9.5:10.5); y+=ph?16:20;
-  if(d){ txt(g,'Mach '+sp.M.toFixed(2)+' · '+L(t2('speed of sound ','lydhastighet '))+Math.round(sp.a)+' kt',l,y,C.mut,'left',ph?9.5:10.5); y+=ph?16:20; }
+  txt(g,L(t2('dashed: IAS + 2 % per 1000 ft = ','stiplet: IAS + 2 % per 1000 ft = '))+Math.round(thumb)+' kt',l,y,C.mut,'left',ph?9.5:10.5,500,SANS); y+=ph?16:20;
+  txt(g,L(t2('pressure altitude ','trykkhøyde '))+ft(M.pa),l,y,C.mut,'left',ph?9.5:10.5); y+=ph?16:20;
+  txt(g,'OAT '+nf(sp.T,0)+' °C · σ '+sp.sigma.toFixed(2),l,y,C.mut,'left',ph?9.5:10.5); y+=ph?16:20;
+  if(d){ txt(g,'Mach '+sp.M.toFixed(2)+' · a '+Math.round(sp.a)+' kt',l,y,C.mut,'left',ph?9.5:10.5); y+=ph?16:20; }
+  /* total air temperature: the probe brings the air to rest and warms it (Dec 2026 review: 022 temperature measurement) */
+  if(d&&sp.M>0.3){ const tat=(sp.T+273.15)*(1+0.2*sp.M*sp.M)-273.15; txt(g,'TAT '+nf(tat,0)+' °C = SAT '+nf(sp.T,0)+' + '+nf(tat-sp.T,0),l,y,'#F0B440','left',ph?9.5:10.5,600); y+=ph?16:20; }
   /* TAS against altitude at this IAS: why TAS grows as you climb */
   const cx0=l, cx1=rgt-8, cy0=y+(ph?14:22), cy1=y0+h-(ph?24:30); if(cy1-cy0<60) return;
   const amax=M.pa<9000?12000:M.pa<18000?24000:41000, pts=[]; for(let i=0;i<=60;i++){ const al=amax*i/60; pts.push([al,A.speeds(M.cas,al,S.dT).tas]); }
@@ -423,6 +426,9 @@ const KC=[
  Object.assign({k:'mach',dp:1,t:t2('The Mach meter','Machmeteret'),d:t2('<b>Mach</b> is TAS divided by the local speed of sound, which depends only on temperature. The Mach meter gets it from the pitot and static pressures alone, with no temperature input.','<b>Mach</b> er TAS delt på lydhastigheten der du er, som bare avhenger av temperaturen. Machmeteret finner den fra pitot- og statisk trykk alene, uten temperatur.'),
   dd:t2('At a constant CAS, the Mach number rises in a climb; at a constant Mach, the CAS falls. That is why jets climb at a CAS and change over to a Mach.','Med konstant CAS øker machtallet i stigning; med konstant mach faller CAS. Derfor stiger jetfly på en CAS og bytter til mach.'),
   ill:()=>sv(`${gaugeIll(50,'MACH',60)}${tx(90,28,'M = TAS / a','#f0b440','start',9)}${tx(90,44,'a ≈ 39 × √T(K)','#8b99a7','start',8)}`)},go({mode:'spd',ias:270,alt:35000,dT:0,qnhA:1013,vs:0})),
+ Object.assign({k:'tat',dp:1,t:t2('Total and static air temperature','Total og statisk lufttemperatur'),d:t2('A temperature probe brings the air to rest, and that warms it. The probe reads <b>TAT</b>; the real outside air is <b>SAT</b> (= OAT). TAT = SAT × (1 + 0.2 M²), in kelvin.','En temperatursonde bremser luften til stillstand, og det varmer den. Sonden leser <b>TAT</b>; den virkelige uteluften er <b>SAT</b> (= OAT). TAT = SAT × (1 + 0,2 M²), i kelvin.'),
+  dd:t2('The difference, the ram rise, grows with the square of the speed: about 25 °C at Mach 0.78. The air data computer works SAT out from TAT and Mach; SAT is what TAS, density altitude and icing depend on.','Forskjellen, stauoppvarmingen, vokser med kvadratet av farten: omtrent 25 °C ved Mach 0,78. Luftdatacomputeren regner ut SAT fra TAT og Mach; det er SAT som TAS, tetthetshøyde og ising avhenger av.'),
+  ill:()=>sv(`<rect x="40" y="12" width="10" height="40" rx="5" fill="none" stroke="#7fcbe8"/><rect x="42" y="30" width="6" height="20" rx="3" fill="#7fcbe8"/>${tx(45,62,'SAT','#7fcbe8','middle',8)}<rect x="130" y="12" width="10" height="40" rx="5" fill="none" stroke="#f0b440"/><rect x="132" y="20" width="6" height="30" rx="3" fill="#f0b440"/>${tx(135,62,'TAT','#f0b440','middle',8)}${tx(90,34,'+ ram rise','#c9d2da','middle',8)}`)},go({mode:'spd',ias:270,alt:35000,dT:0,qnhA:1013,vs:0})),
  Object.assign({k:'vsi',t:t2('The VSI and its lag','VSI og forsinkelsen'),d:t2('The <b>VSI</b> compares the static pressure now with the pressure in a case that leaks slowly: it shows the trend at once but the correct rate only after <b>6–9 seconds</b>.','<b>VSI</b> sammenligner det statiske trykket nå med trykket i et hus som lekker sakte: den viser trenden med en gang, men riktig rate først etter <b>6–9 sekunder</b>.'),
   dd:t2('An instantaneous VSI (IVSI) adds small accelerometer pistons to remove most of the lag.','En momentan VSI (IVSI) har små akselerometer-stempler som fjerner det meste av forsinkelsen.'),
   ill:()=>sv(`${gaugeIll(50,'VSI',-10)}<path d="M90,50 C110,50 115,14 150,14 L190,14" stroke="#eef3f7" fill="none"/><path d="M90,50 L104,50 L104,14 L190,14" stroke="#7fcbe8" fill="none" stroke-dasharray="3 3"/>${tx(150,30,'lag','#8b99a7','middle',8)}`)},go({mode:'blk',fault:undefined,alt:3000,vs:1000})),
