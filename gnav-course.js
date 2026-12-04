@@ -682,7 +682,8 @@ const ch5={k:'dr',t:t2('Dead reckoning','Dødregning'),d:t2('Airspeeds, the wind
     if(r.mach<=0.95){ U.dot(g,XS(r.tas),y,5.5,C.white,'#0b1116',1.5); U.arrow(g,XS(S.cas),y,XS(r.tas)-7,y,'rgba(244,247,249,.8)',{lw:1.6,head:7}); }
     if(!ph){ const bx=W-186, by=H*.2, rows=[['CAS',S.cas+' kt',C.blue],['TAS',(r.mach>0.95?'>':'')+nf(r.tas,0)+' kt',C.green],[L(t2('2 % rule','2 %-regel')),nf(G.tasRule(S.cas,S.alt),0)+' kt','rgba(113,204,147,.8)'],['Mach',nf(r.mach,3),C.white],['OAT',nf(r.sat,1)+' °C',C.dim],['LSS',nf(G.speedOfSound(r.sat),0)+' kt',C.dim]];
       U.panel(g,bx,by,176,rows.length*28*U.fs+16,{r:8}); rows.forEach(([kk,v,col],i)=>{ U.txt(g,kk,bx+12,by+26*U.fs+i*28*U.fs,{col:C.dim,size:11.5}); U.txt(g,v,bx+164,by+26*U.fs+i*28*U.fs,{al:'right',col,size:14,mono:true,w:600}); }); } },
-  chip:S=>{ const r=G.casToTas(S.cas,S.alt,S.isa); return [['TAS',nf(r.tas,0)+' kt'],['Mach',nf(r.mach,3)],['OAT',nf(r.sat,1)+' °C']]; }},
+  chip:(S,X)=>{ if(X&&!X.ph) return null;   /* wide screens: the box beside the chart shows these numbers already (Dec 2026 review) */
+    const r=G.casToTas(S.cas,S.alt,S.isa); return [['TAS',nf(r.tas,0)+' kt'],['Mach',nf(r.mach,3)],['OAT',nf(r.sat,1)+' °C']]; }},
 
  {k:'tri',t:t2('The wind triangle','Vindtrekanten'),
   d:t2('Three vectors nose to tail: <em>heading and TAS</em> (where the nose points, how fast through the air) plus the <em>wind</em> gives <em>track and groundspeed</em>. To fly a planned track you turn the nose into wind by the <em>wind correction angle</em>; the angle between heading and track is the <em>drift</em>.',
