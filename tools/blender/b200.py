@@ -69,8 +69,8 @@ MATS = {
     'glareshield': dict(color=(0.05, 0.05, 0.052), rough=0.85, tex='leather', tile=0.18, nstr=0.8),
     'panel_body': dict(color=(0.09, 0.09, 0.095), rough=0.55, tex='plastic', tile=0.15, nstr=0.35),
     'console':   dict(color=(0.13, 0.13, 0.14), rough=0.6, tex='plastic', tile=0.15, nstr=0.4),
-    'carpet':    dict(color=(0.17, 0.18, 0.21), rough=0.97, tex='carpet', tile=0.25, nstr=1.0),
-    'firewall':  dict(color=(0.11, 0.11, 0.12), rough=0.9, tex='carpet', tile=0.25, nstr=0.6),
+    'carpet':    dict(color=(0.055, 0.075, 0.16), rough=0.97, tex='carpet', tile=0.25, nstr=1.0),
+    'firewall':  dict(color=(0.05, 0.06, 0.11), rough=0.9, tex='carpet', tile=0.25, nstr=0.6),
     'leather':   dict(color=(0.30, 0.29, 0.28), rough=0.5, tex='leather', tile=0.12, nstr=0.55),
     'leather_dark': dict(color=(0.14, 0.14, 0.14), rough=0.55, tex='leather', tile=0.12, nstr=0.5),
     'alu':       dict(color=(0.62, 0.63, 0.65), rough=0.42, metal=0.55, tex='metal', tile=0.2, nstr=0),
@@ -151,7 +151,10 @@ def shell():
     rbox(g, (0.33, 0.07, 0.215), (0.012, 0.012, 0.012), 'console', m=M(um, T(0, -0.037, 0)), seg=2, flat=(2, 1, 2))
     rbox(g, (0.24, 0.10, 0.12), 0.015, 'console', m=T(0, YR - 0.06, -0.82), seg=2, flat=1)
     # magnetic compass on the centre post (standby)
-    rbox(g, (0.075, 0.06, 0.06), 0.015, 'black', m=T(0, 0.12, -0.95), seg=3, flat=1)
+    cpos = ws(0, 0.86) + v3(0, -0.03, 0.06)
+    tube(g, [ws(0, 0.97) + v3(0, 0, 0.03), cpos + v3(0, 0.03, 0)], 0.008, 'black', sides=8)          # bracket from the header
+    rbox(g, (0.062, 0.05, 0.05), 0.012, 'black', m=T(*cpos), seg=3, flat=1)                         # housing
+    lathe(g, [(0, 0), (0.019, 0), (0.019, 0.004), (0, 0.004)], 'white', seg=20, m=M(T(*(cpos + v3(0, 0.002, 0.025))), RX(math.pi / 2)))  # lit card window
     # cockpit divider behind the seats with the door opening
     for sd in (-1, 1):
         grid(g, 4, 8, lambda u, v: (sd * (0.26 + u * (XW - 0.26)), YF + v * (YR - YF), ZR), 'trim_dark', toward=cab)
@@ -175,7 +178,8 @@ def panel_body(g):
     grid(g, 30, 1, lambda a, b: pp(20 + a * 1960, topv(20 + a * 1960) + b * (PV - topv(20 + a * 1960)), 0.008), 'panel_body', toward=cab)
     # lower lip & knee area
     tube(g, [pp(u, PV + 6, -0.012) for u in np.linspace(20, 1980, 21)], 0.02, 'leather_dark', sides=10, ry=0.015, up=-MAIN.pn)
-    grid(g, 16, 3, lambda a, b: pp(20 + a * 1960, PV + 14, 0.0) + v3(0, 0.03 * b, -0.32 * b), 'black_matte', toward=v3(0, -1.0, 0.2))
+    # short lip under the subpanels only: the footwells stay open so the rudder pedals are in view (as in the aircraft)
+    grid(g, 16, 2, lambda a, b: pp(20 + a * 1960, PV + 14, 0.0) + v3(0, 0.012 * b, -0.05 * b), 'black_matte', toward=v3(0, -1.0, 0.2))
     # glareshield: padded lip along the top edge, then the shroud to the windshield base
     us = np.linspace(20, 1980, 41)
     tube(g, [pp(u, topv(u) - 3, -0.007) for u in us], 0.024, 'glareshield', sides=12, ry=0.017, up=v3(0, 1, 0.2))
@@ -187,6 +191,13 @@ def panel_body(g):
         A = L3[i] + (L3[i + 1] - L3[i]) * t; Bq = F3[i] + (F3[i + 1] - F3[i]) * t
         p = A + (Bq - A) * b; p[1] += math.sin(b * math.pi) * 0.012; return p
     grid(g, n, 7, shroud, 'glareshield', toward=v3(-0.37, 0.6, 0))
+    # glareshield wings: carry the shroud out to the sidewalls so no panel edge or end cap shows beside it
+    for sd, i0 in ((-1, 0), (1, n)):
+        def wing(a, b, i0=i0, sd=sd):
+            p = L3[i0] + (F3[i0] - L3[i0]) * b; p[1] += math.sin(b * math.pi) * 0.012
+            q = p.copy(); q[0] = sd * (XW - 0.004); q[1] -= 0.01 * a
+            return p + (q - p) * a
+        grid(g, 3, 6, wing, 'glareshield', toward=v3(0, 1, 0.1))
     # column boots
     for (u, v) in YK:
         p = pp(u, v, -0.002); out = -MAIN.pn
@@ -209,6 +220,23 @@ def pedestal(g):
     # friction knobs on the quadrant sides
     for sd in (-1, 1):
         lathe(g, [(0, 0), (0.014, 0), (0.014, 0.016), (0, 0.016)], 'knob_black', seg=14, m=M(T(sd * 0.18, -0.70, -0.74), RZ(-sd * math.pi / 2)))
+
+
+def rudder_pedal(name, hp, parent):
+    """King Air style pedal: floor hinge with a cast base, a tall arm leaning aft and a large ribbed aluminium pad
+    (horizontal ribs, toe-brake top edge), as in the reference flight-deck photo"""
+    g = Geo()
+    top = hp + v3(0, 0.27, 0.10)
+    rbox(g, (0.075, 0.03, 0.06), 0.008, 'steel_dark', m=T(*(hp + v3(0, 0.005, 0))), seg=2, flat=1)          # floor bracket
+    tube(g, [hp + v3(-0.03, 0.012, 0), hp + v3(0.03, 0.012, 0)], 0.011, 'steel_dark', sides=10)           # hinge pin
+    for dx in (-0.026, 0.026):                                                                              # twin arms
+        tube(g, [hp + v3(dx, 0.012, 0), hp + v3(dx * 0.9, 0.14, 0.04), top + v3(dx * 0.8, -0.07, -0.02)], 0.0075, 'alu', sides=8)
+    pm = M(T(*top), RX(-0.36))
+    rbox(g, (0.095, 0.20, 0.022), (0.012, 0.012, 0.006), 'alu', m=pm, seg=2, flat=(2, 6, 1))                  # pad
+    for k in range(9):                                                                                      # ribs on the face
+        rbox(g, (0.084, 0.0065, 0.007), 0.002, 'alu', m=M(pm, T(0, -0.08 + k * 0.02, -0.012)), seg=1, flat=1)
+    rbox(g, (0.10, 0.026, 0.03), (0.01, 0.008, 0.008), 'alu', m=M(pm, T(0, 0.108, -0.008)), seg=2, flat=1)  # toe-brake lip
+    return C.to_object(name, g, pivot=hp, parent=parent)
 
 
 def exterior():
@@ -343,9 +371,9 @@ def build():
     kids = {}
     for side, xc in (('L', -0.37), ('R', 0.37)):
         for lr, dx in (('l', -0.09), ('r', 0.09)):
-            hp = v3(xc + dx, -1.06, -1.13)
+            hp = v3(xc + dx, -1.045, -1.12)
             nm = f'pedal_{side}_{lr}'
-            objs[nm] = Pt.pedal(nm, hp, parent, pm, tilt=0.5, arm=(0.07, 0.06)); kids[nm] = dict(pivot=list(hp), axis=[1, 0, 0])
+            objs[nm] = rudder_pedal(nm, hp, parent); kids[nm] = dict(pivot=list(hp), axis=[1, 0, 0])
     ctrl['rudder_pedals'] = dict(pivot=pv, children=kids, rotate=dict(axis=[1, 0, 0], unit='deg', min=-16, max=16, note='per pedal; left rudder: pedal_*_l −θ (top forward), pedal_*_r +θ'))
     return root, objs, ctrl
 

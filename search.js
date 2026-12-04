@@ -253,7 +253,7 @@ P('clouds.html#lift','Clouds and stability lab','Sky- og stabilitetslabben','lif
  P('da42-3d.html','Glass cockpit simulator','Glass cockpit-simulator','glass cockpit simulator pfd mfd autopilot da42 ils vor take-off avgang procedures prosedyrer','Fly the DA42 with a glass-cockpit panel','Fly DA42 med et glass cockpit-panel'),
  P('da42-3d.html','DA42 3D cockpit (beta)','DA42 3D-cockpit (beta)','3d cockpit look around se deg rundt da42 beta webgl canopy','Simulators','Simulatorer'),
  P('b200.html','King Air B200 cockpit trainer','King Air B200 cockpittrener','king air b200 turboprop autofeather engine start motorstart emergency descent nøddescent pressurisation trykkabin beta reverse procedures prosedyrer','Classic analog panel, procedures and emergencies','Klassisk analogt panel, prosedyrer og nødprosedyrer'),
- P('b200-3d.html','King Air B200 3D cockpit (beta)','King Air B200 3D-cockpit (beta)','3d cockpit flight deck look around se deg rundt king air b200 beta webgl pedestal power quadrant effekthendler side console','Simulators','Simulatorer'),
+ P('b200-3d.html','King Air B200 cockpit trainer','King Air B200 cockpittrener','3d cockpit flight deck look around se deg rundt king air b200 be20 turboprop pt6a autofeather engine start motorstart pedestal power quadrant effekthendler side console','Simulators','Simulatorer'),
  P('profile.html','Your progress','Din progresjon','profile profil progress progresjon rank rang xp','Rank, points and what to do next','Rang, poeng og hva du bør gjøre nå')
 ];
 /* Air law is hidden for now (owner, Dec 2026) */

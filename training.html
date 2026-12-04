@@ -78,7 +78,8 @@
 .st.lang{color:var(--ink2);border-color:var(--rule1);background:transparent}
 
 /* ---------- 01 simulators: three cards, the panel on top ---------- */
-.sims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.sims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media (max-width:1100px){.sims{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sy{display:flex;flex-direction:column;min-width:0;background:var(--sheet0);border:1px solid var(--rule2);border-radius:8px;overflow:hidden}
 .sy-ph{display:block;background:var(--frame);border-bottom:1px solid var(--frame);overflow:hidden}
 .sy-ph img{display:block;width:100%;height:auto;aspect-ratio:1824/1094;object-fit:cover;transition:transform .4s ease}
@@ -406,11 +407,12 @@
 .th-ac .all{background:var(--nv,#0B1E34)!important;color:#fff!important;border-color:var(--nv,#0B1E34)!important}
 .th-ac .all:hover{background:#17324F!important}
 /* aircraft row: two compact cards, the aircraft on the right in a soft light, the whole card opens the 3D sim */
-.th-ac.th-ac3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(280px,320px)!important;gap:14px}
+.th-ac.th-ac3{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(240px,290px)!important;gap:14px}
+.th-ac3 a:not(.th-req) img{max-width:66%!important;height:112%!important;mix-blend-mode:lighten}
 @media (max-width:1100px){.th-ac.th-ac3{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .th-ac3 a{position:relative;display:flex!important;align-items:center;padding:0 0 0 22px!important;height:150px;overflow:hidden;border:1px solid rgba(160,190,225,.22)!important;border-radius:12px!important;background:radial-gradient(ellipse 60% 90% at 72% 55%,#1C3A66 0%,#0F2442 70%)!important;isolation:isolate;color:#fff!important}
 .th-ac3 img{position:absolute;right:-2%;top:50%;transform:translateY(-50%);height:118%;width:auto!important;max-width:74%;object-fit:contain;border-radius:0!important;background:none!important;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%);mask-image:linear-gradient(90deg,transparent 0,#000 18%);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.th-ac3 div{position:relative;max-width:46%;padding:0!important;background:none!important}
+.th-ac3 div{position:relative;max-width:40%;padding:0!important;background:none!important}
 .th-ac3 b{color:#fff;font-size:19px!important;display:flex!important;align-items:center;gap:8px}
 .th-ac3 b::after{content:"\2192";font-weight:600;font-size:15px;transition:transform .2s}
 .th-ac3 span{color:#C9D7E6!important;font-size:13.5px!important;margin-top:3px}
@@ -488,7 +490,7 @@
 <link rel="icon" href="favicon.ico?v=7" sizes="48x48"><link rel="icon" type="image/svg+xml" href="favicon.svg?v=7"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=7"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 </head>
 <body data-title="Training hub">
-<script src="site.js?v=174"></script>
+<script src="site.js?v=175"></script>
 <main class="tv" id="main">
 
   <div class="th">
@@ -533,6 +535,7 @@
     </div>
     <nav class="th-ac th-ac3" aria-label="Simulators" data-aria-no="Simulatorer">
       <a href="da42-3d.html"><img src="img/training/ac-da42-c520.webp" srcset="img/training/ac-da42-c520.webp 520w, img/training/ac-da42-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="420" loading="lazy" decoding="async" alt="3D render of a Diamond DA42" data-alt-no="3D-bilde av en Diamond DA42"><div><b>DA42</b><span data-tx="a2">Twin piston, glass</span></div></a>
+      <a href="b200-3d.html"><img src="img/training/ac-b200-c520.webp" srcset="img/training/ac-b200-c520.webp 520w, img/training/ac-b200-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="420" loading="lazy" decoding="async" alt="3D render of a King Air B200" data-alt-no="3D-bilde av en King Air B200"><div><b>King Air B200</b><span data-tx="a3">Twin turboprop</span></div></a>
       <a href="a320-3d.html"><img src="img/training/ac-a320-c520.webp" srcset="img/training/ac-a320-c520.webp 520w, img/training/ac-a320-c1040.webp 1040w" sizes="(max-width:700px) 80vw, 420px" width="1040" height="491" loading="lazy" decoding="async" alt="3D render of an Airbus A320" data-alt-no="3D-bilde av en Airbus A320"><div><b>Airbus A320</b><span data-tx="a4">Jet airliner</span></div></a>
       <a href="#" class="th-req" data-reqplane="sim" data-reqplane-keep><span class="th-reqi" aria-hidden="true">+</span><div><b data-tx="aRq">Request your aircraft</b><span data-tx="aRqs">Send pictures and documents, and we build it</span></div></a>
     </nav>
@@ -542,7 +545,7 @@
   <section class="tv-sec" id="simulators" aria-labelledby="h-sim">
     <div class="tv-sh">
       <div><span class="n" aria-hidden="true">01</span><h2 id="h-sim" data-tx="simH">Simulators</h2></div>
-      <p data-tx="simP">Working 3D cockpits for the DA42 and the A320, left or right seat.</p>
+      <p data-tx="simP">Working 3D cockpits for the DA42, the King Air B200 and the A320, left or right seat.</p>
     </div>
     <div class="sims">
 
@@ -560,15 +563,15 @@
       </article>
 
       <article class="sy" aria-labelledby="s-b200">
-        <a class="sy-ph" href="b200.html" tabindex="-1" aria-hidden="true">
-          <img src="img/training/b200-panel-608.webp" srcset="img/training/b200-panel-608.webp 608w, img/training/b200-panel-1216.webp 1216w, img/training/b200-panel-1824.webp 1824w" sizes="(max-width:640px) calc(100vw - 48px), (max-width:899px) calc((100vw - 48px) * .44), (max-width:980px) calc((100vw - 96px) * .44), (max-width:1336px) calc((100vw - 160px) / 3), 392px" width="1824" height="1094" decoding="async"
-            alt="The King Air B200 trainer's flight deck at 5,000 ft with the autopilot in heading and altitude hold: electronic attitude and situation displays for both pilots, the round engine instruments in the centre, the navigator and the weather display, the annunciator panel and the subpanels." data-alt-no="Cockpiten i King Air B200-treneren i 5000 fot med autopiloten i kurs- og høydehold: elektroniske attityde- og kursskjermer for begge piloter, de runde motorinstrumentene i midten, navigatoren og værskjermen, varselpanelet og underpanelene.">
+        <a class="sy-ph" href="b200-3d.html" tabindex="-1" aria-hidden="true">
+          <img src="img/training/b200-3d-720.webp" srcset="img/training/b200-3d-720.webp 720w, img/training/b200-3d-1440.webp 1440w, img/training/b200-3d-2160.webp 2160w" sizes="(max-width:640px) calc(100vw - 48px), (max-width:899px) calc((100vw - 48px) * .44), (max-width:980px) calc((100vw - 96px) * .44), (max-width:1336px) calc((100vw - 160px) / 3), 392px" width="2160" height="1215" loading="lazy" decoding="async"
+            alt="The King Air B200 3D cockpit on the ILS 36 over the coast: electronic attitude and situation displays for both pilots, the round engine instruments in the centre, the annunciator panel on the glareshield and the power quadrant." data-alt-no="King Air B200-3D-cockpiten på ILS 36 over kysten: elektroniske attityde- og kursskjermer for begge piloter, de runde motorinstrumentene i midten, varselpanelet på glareshielden og gasspaken.">
         </a>
         <div class="sy-b">
-          <h3 id="s-b200"><a href="b200.html">King Air B200</a></h3>
+          <h3 id="s-b200"><a href="b200-3d.html">King Air B200</a></h3>
           <p class="sy-kind" data-tx="bK">Twin turboprop, two-pilot flight deck</p>
           <dl class="tv-wh"><dt data-tx="tr">Trains</dt><dd data-tx="bT">Battery start to shutdown, systems such as pressurisation, autofeather and fire protection, and the single-engine approach.</dd></dl>
-          <div class="sy-go"><a class="tv-btn sm" href="b200.html"><span data-tx="o2">Open 2D</span><span class="sr"> – King Air B200</span></a><a class="tv-btn sm ghost" href="b200-3d.html">3D<span class="sr"> – King Air B200</span></a></div>
+          <div class="sy-go"><a class="tv-btn sm" href="b200-3d.html"><span data-tx="o5">Open the B200</span></a></div>
         </div>
       </article>
 
@@ -765,9 +768,9 @@ LAB.tx({
    fA:'Flytyper', fPv:'I nettleseren, uten installasjon', fL:'Språk', fLv:'Engelsk og norsk; typerating på engelsk',
  x1:'Simulatorer', x1s:'6 flytyper, 2D og 3D', x2:'IFR-trener', x2s:'46 øvelser', x3:'Briefing', x3s:'Avganger og innflyginger, med poeng', x4:'Radio', x4s:'Radiodriller og gate to gate', x5:'MCDU-trener', x5s:'A320, 13 oppgaver', x6:'FMC-trener', x6s:'737, 17 oppgaver', fT:'Preflight fra IDENT til TAKEOFF REF, kryssjekken som PM, rullebanebytte og våt rullebane, direct to og intercept course, holding på et fix eller nåværende posisjon, ny marsjhøyde, navaid inhibit, FIX-ringer, nedstigningsprognoser og DES NOW, arrival og innflyging, diskontinuiteter, restriksjoner, diversjon og APPROACH REF. Med ND i MAP og PLAN. Steg for steg, eller bare fra papirene.',
  simH:'Simulatorer',
- simP:'Fungerende 3D-cockpiter for DA42 og A320, i venstre eller høyre sete.',
+ simP:'Fungerende 3D-cockpiter for DA42, King Air B200 og A320, i venstre eller høyre sete.',
  gK:'GPS/NAV/COM-navigator, knott for knott, med en CDI og en enkel autopilot', gT:'Sider og cursor, COM og NAV med 8,33 kHz, flyplanen, direct to, holding med OBS, avganger, arrivals og innflyginger, vectors to final, ILS på VLOC, RNAV med LPV, nærmeste flyplass, SUSP og bomflyging.', x7:'GNS 530-trener', x7s:'GPS/NAV/COM, 14 oppgaver',
- stB:'Beta', tr:'Trener', st1:'Velg en trener', st1s:'Cockpit, flows, IFR, radio eller briefing', st2:'Sett den opp', st2s:'Ditt fly, fase og sjekkliste', st3:'Øv', st3s:'Alene, eller som PF og PM med en partner', st4:'Gå gjennom', st4s:'Se hva som gikk bra, når du vil', fB1:'Hele cockpiten, venstre eller høyre sete', fB2:'Sjekklisten din ved siden av panelet', fB3:'Start ved gaten eller på ILS', o2:'Åpne 2D', o3:'Åpne A320', o4:'Åpne DA42',
+ stB:'Beta', tr:'Trener', st1:'Velg en trener', st1s:'Cockpit, flows, IFR, radio eller briefing', st2:'Sett den opp', st2s:'Ditt fly, fase og sjekkliste', st3:'Øv', st3s:'Alene, eller som PF og PM med en partner', st4:'Gå gjennom', st4s:'Se hva som gikk bra, når du vil', fB1:'Hele cockpiten, venstre eller høyre sete', fB2:'Sjekklisten din ved siden av panelet', fB3:'Start ved gaten eller på ILS', o2:'Åpne 2D', o3:'Åpne A320', o4:'Åpne DA42', o5:'Åpne B200',
  cK:'Enmotors stempel, analogt panel',
  cT:'Instrumentscanen, attitydeflyging, VOR-, ADF- og DME-navigasjon, landingsrunden og grunnleggende instrumentprosedyrer.',
  dK:'Flermotors stempel, glass cockpit',
