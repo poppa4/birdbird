@@ -1327,7 +1327,7 @@
     el('wsLede').textContent = t('Ask the AI, work in your own documents and take notes, with your aircraft, briefing packs and routes in one place.', 'Spør AI-en, jobb i dine egne dokumenter og ta notater, med flyene, briefingpakkene og rutene dine på ett sted.');
     qIn.setAttribute('aria-label', t('Search your documents, notes, packs and routes', 'Søk i dokumenter, notater, pakker og ruter'));
     qPh();
-    document.title = 'Flight Intelligence · NORDAP';
+    if (document.title.indexOf('Flight Intelligence') < 0) document.title = 'Flight Intelligence · NORDAP';
   }
 
   /* ---------- start ---------- */

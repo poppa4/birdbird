@@ -56,12 +56,14 @@
   /* rich text: an element with data-tx="key" keeps its English HTML from the page; LAB.tx({key:'Norsk <b>HTML</b>'}) supplies the Norwegian */
   const TXD={};
   function txApply(){ document.querySelectorAll('[data-tx]').forEach(e=>{ if(e._txEn===undefined) e._txEn=e.innerHTML; const k=e.dataset.tx; e.innerHTML= lang==='no'&&TXD[k]!==undefined? TXD[k] : e._txEn; }); }
+  let TITLE0=null;
   function apply(){
     txApply();
     for(const x of nodes){ if(x.e) x.e.setAttribute('aria-label',T(x.orig)); else x.n.nodeValue=x.raw.replace(x.orig,T(x.orig)); }
     document.documentElement.lang= lang==='en'?'en':'nb';
     document.querySelectorAll('.langseg button').forEach(b=>b.classList.toggle('on',b.dataset.v===lang));
-    if(document.body.dataset.title){ const dt=T(document.body.dataset.title); document.title=/NORDAP/.test(dt)?dt:dt+' · NORDAP'; }
+    /* English keeps the page's own <title> (written for search engines); Norwegian gets the translated short title */
+    if(document.body.dataset.title){ if(TITLE0===null) TITLE0=document.title; if(lang==='en') document.title=TITLE0; else { const dt=T(document.body.dataset.title); document.title=/NORDAP/.test(dt)?dt:dt+' · NORDAP'; } }
     eyebrows();
   }
   function setLang(l){ lang=l; try{ localStorage.setItem('vlab-lang',l); }catch(e){} apply(); hooks.forEach(f=>f()); eyebrows(); }
