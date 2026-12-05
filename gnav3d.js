@@ -967,7 +967,7 @@ let passKgo=false;
 function toGlobe(k){ const mm=CARDMAP[k]; if(!mm) return false; const vw=mm[0]==='dr'?'route':mm[0]; if(mm[0]==='dr'&&PTRACK!=='dr') return false; if(mm[0]!=='dr'&&PTRACK==='dr') return false;
   if(S.view!==vw) setView(vw,true); gGo(mm[1]); root.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); return true; }
 document.addEventListener('click',e=>{ if(!PRIMARY||passKgo) return; const b=e.target.closest('.kcgrid .kgo'); if(!b||b.classList.contains('kglobe')) return;
-  const k=b.dataset&&b.dataset.k; if(k&&CARDMAP[k]&&toGlobe(k)){ e.preventDefault(); e.stopPropagation(); } },true);
+  const k=b.dataset&&b.dataset.k; if(k&&CARDMAP[k]&&toGlobe(k)){ e.preventDefault(); e.stopPropagation(); if(window.KCS&&KCS.spot) KCS.spot(b.closest('.kc'),root,'',null); } },true);
 function cardLinks(){ document.querySelectorAll('.kcgrid .kc').forEach(c=>{ const b=c.querySelector('.kgo:not(.kglobe)'), k=b&&b.dataset?b.dataset.k:null, m=k&&CARDMAP[k];
   const ok=m&&((m[0]==='dr')===(PTRACK==='dr'));
   let a=c.querySelector('.kglobe'); if(!ok){ if(a) a.remove(); return; }

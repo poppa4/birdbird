@@ -39,7 +39,7 @@ cfd:{model:'#app',
    [T('Where does the shock wave form on a wing at high subsonic Mach?','Hvor dannes sjokkbølgen på en vinge ved høy subsonisk Mach?'),T('On the upper surface, where the local flow first reaches Mach 1.','På oversiden, der den lokale strømningen først når Mach 1.')]]}},
 
 /* =============================== FORCES IN FLIGHT =============================== */
-forces:{model:'#flvp',
+forces:{model:'#flVp',
  deep:{lo:[['081 08',T('Flight mechanics: forces in straight and level flight, climb, descent and the turn','Flymekanikk: krefter i rett, vannrett flyging, stigning, nedstigning og sving')],['081 01',T('Drag: parasite, induced, minimum drag speed','Motstand: parasitt, indusert, minste motstands fart')]],
   f:[
    {h:T('Climb gradient','Stigegradient'),eq:'sin γ = (T − D) / W',d:T('The climb angle comes from excess thrust. It is greatest at Vx.','Stigevinkelen kommer av overskuddsskyv. Den er størst ved Vx.'),ex:T('W 640 kN, T − D 64 kN: sin γ = 0.10, so γ ≈ 5.7° and a gradient of about 10 %.','W 640 kN, T − D 64 kN: sin γ = 0,10, altså γ ≈ 5,7° og en gradient på omtrent 10 %.')},

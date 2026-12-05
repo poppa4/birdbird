@@ -189,7 +189,7 @@ function build(key){ const r=REG[key]; if(!r||!window.ATPLLAB) return null;
   const course=ATPLLAB.build({data:{CHAPTERS:CH,CARD:{},ILL:{},CARDKEY:{}},chapters:r.chapters.map(c=>c.k),spec:r.spec||{},cards:false,quizKey:key});
   /* a Key concepts card opens its own scene in the step-by-step model (spec.kmap: cardKey → [chapter, step, {values}]) */
   const km=(r.spec||{}).kmap; if(course&&km) document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.kgo[data-k]'); if(!b||!km[b.dataset.k]) return;
-    e.preventDefault(); e.stopImmediatePropagation(); const [c,st,vals,hk]=km[b.dataset.k]; if(vals){ const S=course.S(c); if(S) Object.assign(S,vals); } course.go(c,st,{scroll:true}); if(hk){ setTimeout(()=>{ HL.k=hk; HL.t=performance.now(); course.redraw(); },700); } },true);
+    e.preventDefault(); e.stopImmediatePropagation(); const [c,st,vals,hk]=km[b.dataset.k]; if(vals){ const S=course.S(c); if(S) Object.assign(S,vals); } course.go(c,st,{scroll:true}); if(window.KCS&&KCS.spot){ const pg=(location.pathname.split('/').pop()||'').replace(/\.html$/,''), se=KCS.SEE&&KCS.SEE[pg]&&KCS.SEE[pg][b.dataset.k]; KCS.spot(b.closest('.kc'),document.getElementById('acVp'),se?L(se):'',null); } if(hk){ setTimeout(()=>{ HL.k=hk; HL.t=performance.now(); course.redraw(); },700); } },true);
   hookTerms(course);
   return course; }
 
