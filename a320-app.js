@@ -1255,7 +1255,7 @@ function buildCtl3D(){
   const AT=document.createElement('canvas'); AT.width=2048; AT.height=2048; const ag=AT.getContext('2d'); let sx=0, sy=0, rowH=0; const cells=new Map();
   function cell(txt,w,h){ const key=txt+'|'+Math.round(w*4)+'|'+Math.round(h*4); if(cells.has(key)) return cells.get(key);
     const cw=Math.ceil(w*0.88*PX), ch=Math.ceil(h*0.94*PX); if(sx+cw+8>AT.width){ sx=0; sy+=rowH+10; rowH=0; } if(sy+ch>AT.height) return null;
-    const L=String(txt).split('\n'), n=L.length, mw=Math.max(...L.map(t=>t.length)), fs=Math.min(h*0.62/n,w*1.5/Math.max(4,mw),w*0.28)*PX, fh=fs*1.08;
+    const L=String(txt).split('\n'), n=L.length, mw=Math.max(...L.map(t=>t.length)), fs=Math.min(h*0.5/n,w*1.25/Math.max(4,mw),w*0.23)*PX, fh=fs*1.08;
     ag.save(); ag.translate(sx,sy); ag.beginPath(); ag.rect(1,1,cw-2,ch-2); ag.clip(); ag.font='700 '+fs.toFixed(1)+'px Archivo,Arial'; ag.textAlign='center'; ag.textBaseline='middle'; ag.fillStyle='#fff'; ag.shadowColor='rgba(255,255,255,.9)'; ag.shadowBlur=fs*0.22;
     L.forEach((t,i)=>ag.fillText(t,cw/2,ch/2+0.1*PX+(i-(n-1)/2)*fh)); ag.restore();
     const r=[(sx+0.5)/AT.width,1-(sy+ch-0.5)/AT.height,(cw-1)/AT.width,(ch-1)/AT.height]; sx+=cw+10; rowH=Math.max(rowH,ch); cells.set(key,r); return r; }
@@ -1270,25 +1270,31 @@ function buildCtl3D(){
     'void main(){ vec3 p=position; p.z*=1.0-0.6*iSt.w; vec4 q=vec4(p,1.0); vec3 w=vec3(dot(iM0,q),dot(iM1,q),dot(iM2,q));'+
     'vec3 n=normalize(vec3(dot(iM0.xyz,normal),dot(iM1.xyz,normal),dot(iM2.xyz,normal))); vN=n; vL=vec3(position.x+0.5,0.5-position.y,normal.z);'+
     'vTex=iTex; vUp=iUp; vDn=iDn; vSt=iSt; gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }';
-  const FS='uniform sampler2D map; uniform sampler2D atl; uniform vec3 pal[5]; varying vec3 vN; varying vec3 vL; varying vec4 vTex; varying vec4 vUp; varying vec4 vDn; varying vec4 vSt;'+
+  const FS='uniform sampler2D map; uniform sampler2D atl; uniform vec3 pal[5]; uniform vec3 amb; uniform float integ; varying vec3 vN; varying vec3 vL; varying vec4 vTex; varying vec4 vUp; varying vec4 vDn; varying vec4 vSt;'+
     'vec3 colOf(float f){ int i=int(f-10.0+0.5); vec3 c=pal[0]; if(i==1) c=pal[1]; if(i==2) c=pal[2]; if(i==3) c=pal[3]; if(i==4) c=pal[4]; return c; }'+
     'vec3 leg(vec4 r,float st,float y0,float y1,vec3 base,vec3 bg){ if(st<5.0) return base; float b=(vL.y-y0)/(y1-y0); if(b<0.0||b>1.0) return base; float a=(vL.x-0.06)/0.88, bb=(b-0.03)/0.94; if(a<0.0||a>1.0||bb<0.0||bb>1.0) return base;'+
     ' float t=texture2D(atl,vec2(r.x+a*r.z,r.y+(1.0-bb)*r.w)).a; return mix(bg,colOf(st)*1.15,t); }'+
-    'void main(){ if(vL.z<0.5){ float l=0.35+0.65*max(0.0,dot(vN,normalize(vec3(0.2,0.8,0.5)))); gl_FragColor=vec4(vec3(0.07,0.075,0.085)*l+0.02,1.0); return; }'+
-    ' vec3 base=texture2D(map,vec2(vTex.x+vL.x*vTex.z,vTex.y-vL.y*vTex.w)).rgb; base*=1.0-0.25*vSt.w;'+
+    'void main(){ if(vL.z<0.5){ float l=0.35+0.65*max(0.0,dot(vN,normalize(vec3(0.2,0.8,0.5)))); gl_FragColor=vec4((vec3(0.05,0.053,0.06)*l+0.012)*amb,1.0); return; }'+
+    ' float e=min(min(vL.x,1.0-vL.x),min(vL.y,1.0-vL.y));'+
+    ' vec3 base=texture2D(map,vec2(vTex.x+vL.x*vTex.z,vTex.y-vL.y*vTex.w)).rgb; float lu=dot(base,vec3(0.30,0.55,0.15)), sa=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b));'+
+    ' base=base*amb+vec3(1.0,0.86,0.62)*smoothstep(0.60,0.82,lu)*(1.0-smoothstep(0.10,0.22,sa))*integ*0.85; base*=(1.0-0.25*vSt.w)*mix(0.35,1.0,smoothstep(0.0,0.045,e));'+
     ' if(vSt.z>0.5){ gl_FragColor=vec4(leg(vUp,vSt.x,0.0,1.0,base,vec3(0.75,0.08,0.06)),1.0); return; }'+
     ' vec3 c=leg(vUp,vSt.x,0.0,0.5,base,vec3(0.043,0.047,0.05)); c=leg(vDn,vSt.y,0.5,1.0,c,vec3(0.043,0.047,0.05)); gl_FragColor=vec4(c,1.0); }';
   const capSets=[];
+  // how far a cap may grow past its opening to cover the white printed bezel without touching a neighbour
+  function capGrow(cp,L){ let g=1.6; for(const o of L){ if(o===cp) continue;
+      const dx=Math.max(o.x-(cp.x+cp.w),cp.x-(o.x+o.w)), dy=Math.max(o.y-(cp.y+cp.h),cp.y-(o.y+o.h));
+      if(dx<3.4&&dy<3.4) g=Math.min(g,Math.max(0,Math.max(dx,dy)/2-0.1)); } return g; }
   for(const k in byP){ const L=byP[k], n=L.length, v=CK.P[k].v, r=v.r, g=new T.InstancedBufferGeometry(); g.index=box.index; g.attributes.position=box.attributes.position; g.attributes.normal=box.attributes.normal;
     const M0=new Float32Array(n*4), M1=new Float32Array(n*4), M2=new Float32Array(n*4), TX=new Float32Array(n*4), UP=new Float32Array(n*4), DN=new Float32Array(n*4), ST=new Float32Array(n*4);
-    L.forEach((cp,i)=>{ const pl=cp.pl, ht=cp.ann?0.0008:(cp.big?0.0055:0.0045), m=frame(pl,0,ZA,cp.w*0.92*pl.s,cp.h*0.96*pl.s,ht,0).elements;
+    L.forEach((cp,i)=>{ const pl=cp.pl, ht=cp.ann?0.0005:(cp.big?0.0016:0.0011), ex=cp.ann?0:capGrow(cp,L), m=frame(pl,0,ZA,(cp.w+2*ex)*pl.s,(cp.h+0.5*ex)*pl.s,ht,0).elements;
       M0.set([m[0],m[4],m[8],m[12]],i*4); M1.set([m[1],m[5],m[9],m[13]],i*4); M2.set([m[2],m[6],m[10],m[14]],i*4);
-      const x0=cp.x+cp.w*0.04, y0=cp.y+cp.h*0.02; TX.set([(x0-r[0])/r[2],1-(y0-r[1])/r[3],cp.w*0.92/r[2],cp.h*0.96/r[3]],i*4);
+      TX.set([(cp.x-r[0])/r[2],1-(cp.y-r[1])/r[3],cp.w/r[2],cp.h/r[3]],i*4);
       if(cp.up&&cp.up.uv) UP.set(cp.up.uv,i*4); if(cp.dn&&cp.dn.uv) DN.set(cp.dn.uv,i*4); cp.i=i; cp.set=null; });
     const at=(a,s)=>{ const b=new T.InstancedBufferAttribute(a,s); return b; };
     g.setAttribute('iM0',at(M0,4)); g.setAttribute('iM1',at(M1,4)); g.setAttribute('iM2',at(M2,4)); g.setAttribute('iTex',at(TX,4)); g.setAttribute('iUp',at(UP,4)); g.setAttribute('iDn',at(DN,4));
     const stA=at(ST,4); stA.setUsage&&stA.setUsage(T.DynamicDrawUsage); g.setAttribute('iSt',stA); g.instanceCount=n;
-    const mat=new T.ShaderMaterial({uniforms:{map:{value:CK.P[k].mesh.material.map},atl:{value:atex},pal:{value:PAL}},vertexShader:VS,fragmentShader:FS});
+    const mat=new T.ShaderMaterial({uniforms:{map:{value:CK.P[k].mesh.material.map},atl:{value:atex},pal:{value:PAL},amb:{value:new T.Color(1,1,1)},integ:{value:0}},vertexShader:VS,fragmentShader:FS});
     const mesh=new T.Mesh(g,mat); mesh.frustumCulled=false; mesh.renderOrder=2; scene.add(mesh); capSets.push({k,L,ST,stA,mat,mesh}); }
   const colIdx=c=>Math.max(0,['a','w','b','g','r'].indexOf(c));
   function lit(cp,h){ const l=cp[h]; if(!l||!A.dc) return false; const test=A.sw.annLt===2&&A.dc, c=cp.c; if(l.src==='key') return !!(A.bus.dcEss&&(test||c.lit())); const s=c[l.src]; return !!(s&&(test||s[2]())); }
@@ -1313,7 +1319,8 @@ function buildCtl3D(){
     for(let i=0;i<knobs.length;i++) k=setKnob(i)||k; for(let i=0;i<togs.length;i++) t=setTog(i)||t;
     if(k) KM.instanceMatrix.needsUpdate=true; if(t) TM.instanceMatrix.needsUpdate=true;
     let f=false; for(let i=0;i<fknobs.length;i++) f=setFk(i)||f; if(f) FK.instanceMatrix.needsUpdate=true; setLev3();
-    for(const cs of capSets){ cs.mat.uniforms.map.value=CK.P[cs.k].mesh.material.map; let ch=false;
+    const LS=CK.lightState||{amb:1,integ:0,tint:[1,1,1]};
+    for(const cs of capSets){ const U=cs.mat.uniforms; U.map.value=CK.P[cs.k].mesh.material.map; U.amb.value.setRGB(LS.amb*LS.tint[0],LS.amb*LS.tint[1],LS.amb*LS.tint[2]); U.integ.value=LS.integ; let ch=false;
       for(const cp of cs.L){ const j=cp.i*4, u=(lit(cp,'up')?10:0)+colIdx(cp.up&&cp.up.col), d=(lit(cp,'dn')?10:0)+colIdx(cp.dn&&cp.dn.col), p=cp.press>0.02?cp.press:0;
         if(cs.ST[j]!==u||cs.ST[j+1]!==d||cs.ST[j+3]!==p||cs.ST[j+2]!==(cp.big?1:0)){ cs.ST[j]=u; cs.ST[j+1]=d; cs.ST[j+2]=cp.big?1:0; cs.ST[j+3]=p; ch=true; } if(cp.press>0) cp.press=cp.press>0.02?cp.press*0.78:0; }
       if(ch) cs.stA.needsUpdate=true; }
