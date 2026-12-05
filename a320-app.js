@@ -1333,10 +1333,10 @@ function buildCtl3D(){
 }
 let otwReady=false;
 function hasWebGL(){ try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(e){ return false; } }
-let CK=null; window.__a3d=()=>CK;   // for the page tests (camera presets, screenshots)
+let CK=null, ck3dReady=false; window.__a3d=()=>CK;   // for the page tests (camera presets, screenshots)
 (window.requestIdleCallback||setTimeout)(()=>{ try{ otwReady=!!(window.OTW&&window.THREE&&hasWebGL()&&OTW.init($('otw'))); }catch(e){ otwReady=false; } otwLiveSync();
   if(D3){ if(otwReady&&window.A3D){ try{ CK=A3D.init({R:OTW.renderer(),displays:DISP.filter(d=>d.cv),aspect:()=>ST.clientWidth/Math.max(1,ST.clientHeight)});
-      const im=new Image(); im.decoding='async'; im.src=CK.mobile?IMG[0]:IMG[1]; im.decode().then(()=>{ CK.setImage(im); paint3d(true); }).catch(()=>{}); (CK.relief||Promise.resolve()).then(()=>{ try{ buildCtl3D(); }catch(err){ console.warn('3D controls',err); CTL=null; } });
+      const im=new Image(); im.decoding='async'; im.src=CK.mobile?IMG[0]:IMG[1]; im.decode().then(()=>{ CK.setImage(im); paint3d(true); }).catch(()=>{}); (CK.relief||Promise.resolve()).then(()=>{ ck3dReady=true; try{ buildCtl3D(); }catch(err){ console.warn('3D controls',err); CTL=null; } });
       /* the page opens in the seat last used (left the first time); the Cockpit view shows the whole flight deck from between the seats */
       if(CK.setSeat){ let st=1; try{ st=localStorage.getItem('bb-a320-seat')==='R'?-1:1; }catch(e){} CK.setSeat(st);
         document.querySelectorAll('.sseg .cb').forEach(b=>{ b.classList.toggle('on',(b.dataset.seat==='R'?-1:1)===st); b.onclick=()=>{ const v=b.dataset.seat==='R'?-1:1; CK.setSeat(v); try{ localStorage.setItem('bb-a320-seat',v<0?'R':'L'); }catch(e){} document.querySelectorAll('.sseg .cb').forEach(x=>x.classList.toggle('on',x===b)); view(Z.reg==='all'?'main':Z.reg); }; }); }
@@ -1389,5 +1389,23 @@ if(CF&&CF.init) CF.init(X);
 reset(UI.start);
 defs(); buildOverlay(); layout(true);
 requestAnimationFrame(frame);
+/* the way in (simintro.js, as in the DA42 and King Air): a start screen while the flight deck and Torp load, then four ways to
+   start; the view settles from the side window onto the panel. A link with ?start= goes straight in. */
+if(D3&&!CF&&window.SIMINTRO&&!qp.get('start')){ const t0=performance.now(), LL=x=>(window.LAB&&LAB.lang==='no')?x.no:x.en, SW=()=>window.SIMWORLD;
+  if(SW()) SW().quiet=true;
+  const intro=SIMINTRO.mount({stage:ST,L:LL,store:'bb-sim-a320-start',def:'stand',
+    title:{en:'Airbus A320',no:'Airbus A320'},sub:{en:'The A320 flight deck with ECAM, FMS and fly-by-wire, at the real Torp airport.',no:'A320-cockpiten med ECAM, FMS og fly-by-wire, på den ekte Torp-flyplassen.'},
+    place:[{k:{en:'Aerodrome',no:'Flyplass'},v:{en:'Sandefjord Torp',no:'Sandefjord Torp'}},{k:{en:'Runway',no:'Rullebane'},v:{en:'36',no:'36'}},{k:{en:'Seat',no:'Sete'},v:(()=>{ let r=false; try{ r=localStorage.getItem('bb-a320-seat')==='R'; }catch(e){} return r?{en:'Right',no:'Høyre'}:{en:'Left',no:'Venstre'}; })()}],
+    starts:[{k:'cold',icon:'cold',t:{en:'Cold and dark',no:'Kald og mørk'},d:{en:'On the stand with ground power. Bring the aircraft to life.',no:'På standplass med bakkestrøm. Våkn opp flyet.'}},
+            {k:'stand',icon:'taxi',t:{en:'Engines running',no:'Motorene går'},d:{en:'On the stand, ready to taxi, parking brake set.',no:'På standplass, klar for taxi, parkeringsbrems på.'}},
+            {k:'ready',icon:'runway',t:{en:'On the runway',no:'På rullebanen'},d:{en:'Lined up on runway 36, set for take-off.',no:'Klar på rullebane 36, satt opp for avgang.'}},
+            {k:'appr',icon:'air',t:{en:'In the air',no:'I lufta'},d:{en:'3,000 ft, 12 NM out on the ILS 36.',no:'3000 ft, 12 NM ute på ILS 36.'}}],
+    progress:()=>{ const el=performance.now()-t0; if(el>40000) return 1; const w=SW();
+      const gp=CK?(ck3dReady?1:0.5):(el>5000&&!otwReady?1:0), wp=!w||(!otwReady&&el>5000)?1:w.full?1:(w.loadP||0)*0.95;
+      return gp>=1&&wp>=1?1:0.04+0.48*gp+0.48*wp; },
+    sound:on=>{ const b=$('bSound'); if(b&&on===b.classList.contains('muted')) b.click(); },
+    onPick:k=>{ reset(k); const sel=$('apSel'); if(sel) sel.value=k; },
+    view:()=>CK&&CK.head?{set:(y,p)=>{ const h=CK.head; h.yaw=h.tYaw=y; h.pitch=h.tPitch=p; },from:[1.05,-0.12,1],to:[CK.head.tYaw,CK.head.tPitch,1],end:()=>{ if(CK.LOOK[Z.reg]) CK.LOOK[Z.reg](); }}:null});
+  if(window.LAB&&LAB.onLang) LAB.onLang(()=>intro.relabel()); }
 window.__a320={get CK(){ return CK; },get GPW(){ return typeof GPW!=="undefined"?GPW:null; },applyFail:k=>applyFail(k),get A(){ return A; },get M(){ return M; },get K(){ return K; },reset,view,UI,GOV,X,DISP,effD,dispData,fast(sec){ for(let i=0;i<sec*20;i++) simTick(0.05); }};
 })();
