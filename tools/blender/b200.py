@@ -188,11 +188,21 @@ MATS = {
     'prop':      dict(color=(0.04, 0.04, 0.045), rough=0.5, ao=False),
     'prop_tip':  dict(color=(0.85, 0.80, 0.20), rough=0.4, ao=False),
     'spinner':   dict(color=(0.75, 0.76, 0.78), rough=0.25, metal=0.6, ao=False),
-    'exhaust':   dict(color=(0.20, 0.18, 0.17), rough=0.6, ao=False),
+    'exhaust':   dict(color=(0.30, 0.27, 0.24), rough=0.55, metal=0.4, ao=False),
+    'exhaust_in': dict(color=(0.04, 0.035, 0.03), rough=0.9, ao=False),
+    'skin_line': dict(color=(0.62, 0.62, 0.61), rough=0.4, ao=False),
     'panel_face': dict(color=(1, 1, 1), rough=0.6, ao=False, tex='panelph', nstr=0),
     'glass':     dict(color=(0.80, 0.86, 0.90), rough=0.05, alpha=0.10, double=True, ao=False),
+    'seat_cream': dict(color=(0.80, 0.75, 0.64), rough=0.55, tex='leather', tile=0.12, nstr=0.6),
+    'seat_cream_dark': dict(color=(0.62, 0.57, 0.48), rough=0.6, tex='leather', tile=0.12, nstr=0.5),
+    'bezel':     dict(color=(0.045, 0.045, 0.05), rough=0.45),
+    'nut':       dict(color=(0.56, 0.57, 0.59), rough=0.35, metal=0.6),
+    'guard_red': dict(color=(0.64, 0.08, 0.06), rough=0.4),
+    'rocker_white': dict(color=(0.90, 0.90, 0.88), rough=0.35),
+    'ball_white': dict(color=(0.90, 0.90, 0.88), rough=0.25),
+    'btn_orange': dict(color=(0.95, 0.46, 0.26), rough=0.35),
 }
-SEATM = dict(cover='leather', side='leather_dark', shell='console', metal='steel_dark')
+SEATM = dict(cover='seat_cream', side='seat_cream_dark', shell='console', metal='steel_dark')   # light leather (training manual fig. 1-26)
 SEAT_Z = -0.02
 
 
@@ -265,7 +275,8 @@ def _ring(g, sd, Cd, B, mat='trim'):
 def _trim(g, sd, Cd):
     """window trim lip on the wall, the reveal through the skin"""
     Cw = Cd[::3]; n = len(Cw); cen = Cd.mean(0); T3 = []
-    prof = [(0.028, 0.0), (0.025, 0.003), (0.017, 0.0055), (0.007, 0.006), (0.0, 0.0035), (-0.003, -0.004), (-0.004, -0.030), (-0.002, -0.062)]
+    # the foot stands just off the wall: a clean edge with its contact shadow, no flicker against the darker wall under it
+    prof = [(0.030, 0.0012), (0.025, 0.003), (0.017, 0.0055), (0.007, 0.006), (0.0, 0.0035), (-0.003, -0.004), (-0.004, -0.030), (-0.002, -0.062)]
     for k in range(n):
         q = Cw[k]; dq = Cw[(k + 1) % n] - Cw[k - 1]; dq = dq / np.linalg.norm(dq)
         nq = np.array([dq[1], -dq[0]])
@@ -403,7 +414,6 @@ def panel_body(g):
     grid(g, 16, 2, lambda a, b: pp(20 + a * 1960, PV + 14, 0.0) + v3(0, 0.012 * b, -0.05 * b), 'black_matte', toward=v3(0, -1.0, 0.2))
     # glareshield: padded lip along the top edge, then the shroud to the windshield base
     us = np.linspace(20, 1980, 41)
-    tube(g, [pp(u, topv(u) - 3, -0.007) for u in us], 0.024, 'glareshield', sides=12, ry=0.017, up=v3(0, 1, 0.2))
     L3 = [pp(u, topv(u) - 14, 0.004) + v3(0, 0.014, 0) for u in us]
     F3 = [ws(max(-1, min(1, (u - 1000) / 980)), 0) + v3(0, -0.004, 0) for u in us]
     n = len(us) - 1
@@ -510,14 +520,211 @@ def exterior():
         rbox(g, (0.24, 0.08, 0.12), (0.04, 0.03, 0.02), 'exhaust', m=T(nx, ny - 0.27, -1.86), seg=3, flat=1)      # chin inlet
         for zc in (-1.55, -0.70):                                                                                 # cowling joints
             r = float(np.interp(zc, [h for r_, h in NAC_PROF], [r_ for r_, h in NAC_PROF])) + 0.002
-            tube(g, [v3(nx + r * math.cos(t), ny + r * math.sin(t), zc) for t in np.linspace(0, 2 * math.pi, 33)], 0.004, 'exhaust', sides=4, caps=False)
+            tube(g, [v3(nx + r * math.cos(t), ny + r * math.sin(t), zc) for t in np.linspace(0, 2 * math.pi, 49)], 0.0022, 'skin_line', sides=4, caps=False)
         grid(g, 10, 4, lambda u, v: tuple(cyl(sd, s_of_y(-0.185) * (1 - v) + s_of_y(-0.95) * v, -1.3 + u * 2.4, 0.07)), 'skin', toward=v3(sd * 2, 0, 0))
         grid(g, 10, 1, lambda u, v: tuple(cyl(sd, s_of_y(-0.30 - 0.05 * v), -1.3 + u * 2.4, 0.072)), 'stripe', toward=v3(sd * 2, 0, 0))
         # exhaust stack
-        for so in (-1, 1):   # exhaust stacks, one each side of the nacelle
-            tube(g, [v3(nx + so * 0.36, ny + 0.06, -1.50), v3(nx + so * 0.47, ny + 0.10, -1.18)], 0.08, 'exhaust', sides=10)
+        for so in (-1, 1):   # exhaust stacks, one each side of the nacelle: oval ducts sweeping aft and outboard, dark inside
+            P = [v3(nx + so * (0.33 + 0.16 * t * t), ny + 0.05 + 0.05 * t, -1.58 + 0.40 * t) for t in np.linspace(0, 1, 7)]
+            tube(g, P, [0.075, 0.08, 0.085, 0.09, 0.094, 0.097, 0.10], 'exhaust', sides=18, ry=[0.05, 0.053, 0.056, 0.058, 0.06, 0.062, 0.064], up=v3(0, 1, 0))
+            Tn = nrm(P[-1] - P[-2]); Nn = nrm(v3(0, 1, 0) - Tn * Tn[1]); Bn = np.cross(Tn, Nn)
+            g.add([P[-1] + Tn * 0.001 + Nn * 0.088 * math.cos(2 * math.pi * k / 18) + Bn * 0.055 * math.sin(2 * math.pi * k / 18) for k in range(18)], [list(range(18))], 'exhaust_in', toward=P[-1] + Tn)
     grid(g, 8, 6, lambda u, v: (-0.72 + u * 1.44, YR + 0.06, ZWT - 0.05 + v * 1.7), 'skin_under', toward=v3(0, -1, 0))
     return g
+
+
+# ---- panel hardware: switches, knobs and bezels as pieces of the model standing on the live panel ----------------------
+# Positions and sizes from the drawing (b200panel.js controls and bezels, exported to b200_controls.json in panel units).
+# Static pieces: one unit per plane. Toggles, knobs, guards and pull handles: switch units (sw: moved from a float texture in
+# cockpit3d.js, so the vertex-uniform budget of phones is not used up). Each is cut off behind its own plane (plane: id).
+HW = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'b200_controls.json')))
+SUBP = (('upper', UPPER), ('ped', PED), ('fuel', FUEL), ('rside', CB))
+
+
+def plane_of(x, y):
+    for sid, pl in SUBP:
+        r = pl.rect
+        if r[0] <= x <= r[0] + r[2] and r[1] <= y <= r[1] + r[3]:
+            return sid, pl
+    return 'main', MAIN
+
+
+def rim(g, pl, pts, prof, mat):
+    """a bezel along a closed convex path of drawing points: prof = [(offset outward, drawing units), (height, m)] from the
+    outer foot over the top to the inner foot; mitred corners, flat facets (crisp edges)"""
+    P = np.asarray(pts, float); n = len(P)
+    c = P.mean(0)
+    E = np.roll(P, -1, 0) - P
+    Nn = np.stack([E[:, 1], -E[:, 0]], 1); Nn /= np.linalg.norm(Nn, axis=1)[:, None] + 1e-12
+    if np.dot(Nn[0], (P[0] + P[1]) / 2 - c) < 0:
+        Nn = -Nn
+    Mi = Nn + np.roll(Nn, 1, 0); Mi /= np.linalg.norm(Mi, axis=1)[:, None] + 1e-12
+    sc = 1.0 / np.maximum(0.35, np.sum(Mi * Nn, 1))
+    ex, ey, out = nrm(pl.ex), nrm(pl.ey), -pl.pn
+    V = np.array([pl.p(*(P[i] + Mi[i] * sc[i] * o), -h) for (o, h) in prof for i in range(n)])
+    F = []
+    for j in range(len(prof) - 1):
+        do, dh = prof[j + 1][0] - prof[j][0], prof[j + 1][1] - prof[j][1]
+        for i in range(n):
+            i1 = (i + 1) % n
+            f = [j * n + i, j * n + i1, (j + 1) * n + i1, (j + 1) * n + i]
+            m2 = Mi[i] + Mi[i1]; want = nrm(ex * m2[0] + ey * m2[1]) * dh - out * do * pl.ps
+            if np.dot(_fn(V, f), want) < 0:
+                f = f[::-1]
+            F.append(f)
+    g.add(V, F, mat)
+
+
+def _fn(V, f):
+    a, b, c_ = V[f[0]], V[f[1]], V[f[2]]
+    return np.cross(b - a, c_ - a)
+
+
+def circ(x, y, r, n):
+    return [(x + r * math.cos(2 * math.pi * i / n), y + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def rrect(cx, cy, w, h, r, rot=0.0, n=4):
+    x, y = -w / 2, -h / 2; r = max(0.01, min(r, w / 2 - 0.01, h / 2 - 0.01)); out = []
+    for (qx, qy, a0) in ((x + w - r, y + r, -90), (x + w - r, y + h - r, 0), (x + r, y + h - r, 90), (x + r, y + r, 180)):
+        out += [(qx + r * math.cos((a0 + 90 * i / n) * D2R), qy + r * math.sin((a0 + 90 * i / n) * D2R)) for i in range(n + 1)]
+    ca, sa = math.cos(rot * D2R), math.sin(rot * D2R)
+    return [(cx + px * ca - py * sa, cy + px * sa + py * ca) for (px, py) in out]
+
+
+def bezel_prof(W, h, mm):
+    """raised bezel W drawing units wide, h metres high: outer wall, chamfered top, inner wall down to the face"""
+    return [(0.0, 0.0), (0.0, h * 0.62), (-0.9, h), (-W + 0.7, h), (-W, h * 0.78), (-W, 0.0)]
+
+
+def hardware(root, objs, ctrl):
+    stat = {}
+    def st(sid, pl):
+        return stat.setdefault(sid, (Geo(), pl))[0]
+    def unit(name, g, pivot, plane, **spec):
+        objs[name] = C.to_object(name, g, pivot=pivot, parent=root, ao=False); ctrl[name] = dict(pivot=pivot, fg=1, sw=1, plane=plane, **spec)
+    # ---- bezels and housings (static)
+    for b in HW['geo']:
+        k = b['k']
+        if b['t'] == 'p':
+            x, y = np.mean([q[0] for q in b['pts']]), np.mean([q[1] for q in b['pts']])
+        else:
+            x, y = b['x'], b['y']
+        sid, pl = plane_of(x, y); g = st(sid, pl); mm = 0.001 * pl.ps / PS
+        if k == 'sbz':                          # round instrument bezels
+            r = b['r']; n = 24 if r < 30 else 32 if r < 50 else 40
+            rim(g, pl, circ(x, y, r, n), bezel_prof(min(5.5, r * 0.12), 4.2 * mm, mm), 'bezel')
+        elif k == 'obz':                        # octagonal cases (engine and standby instruments)
+            P = b['pts'][::2]
+            rim(g, pl, P, bezel_prof(3.2, 3.6 * mm, mm), 'bezel')
+        elif k in ('ebz', 'mbz'):               # EFIS display and weather radar units: deep bezel, then a step round the screen
+            rim(g, pl, rrect(x, y, b['w'], b['h'], b['rx'], b['rot'], 5), bezel_prof(6.0, 6.5 * mm, mm), 'bezel')
+        elif k in ('ebz2', 'mbz2', 'nvbz'):
+            rim(g, pl, rrect(x, y, b['w'] + 1.0, b['h'] + 1.0, b['rx'], b['rot'], 4), bezel_prof(2.2, 2.2 * mm, mm), 'bezel')
+        elif k in ('nvu', 'avu', 'icase', 'gplate', 'auxp', 'avplate'):
+            rim(g, pl, rrect(x, y, b['w'], b['h'], b['rx'], b['rot'], 3), bezel_prof(3.0, 3.4 * mm, mm), 'bezel')
+        elif k == 'annhous':                    # annunciator housings: a deep hood
+            rim(g, pl, rrect(x, y, b['w'], b['h'], b['rx'], b['rot'], 2), bezel_prof(4.0, 9.0 * mm, mm), 'bezel')
+        elif k in ('lampb', 'bezel1'):          # lamp and warning-button bezels
+            rim(g, pl, rrect(x, y, b['w'], b['h'], b['rx'], b['rot'], 2), bezel_prof(2.0, 2.6 * mm, mm), 'bezel')
+        elif k == 'ear':                        # setting knobs at an instrument's corner
+            r = b['r']; F = pl.frame(x, y, 0.0)
+            gear = [((r if i % 2 == 0 else r * 0.9) * pl.ps * math.cos(2 * math.pi * i / 24), (r if i % 2 == 0 else r * 0.9) * pl.ps * math.sin(2 * math.pi * i / 24)) for i in range(24)]
+            prism(g, gear, 7.5 * mm, 'knob_black', m=M(F, T(0, 3.75 * mm, 0), RX(math.pi / 2)))
+            lathe(g, [(0, 7.5 * mm), (r * 0.8 * pl.ps, 7.5 * mm), (r * 0.65 * pl.ps, 8.3 * mm), (0, 8.3 * mm)], 'knob_black', seg=16, m=F)
+    # ---- controls
+    for c in HW['ctl']:
+        cid, t, x, y = c['id'], c['t'], c['x'], c['y']
+        sid, pl = plane_of(x, y); S_ = st(sid, pl)
+        k = pl.ps; sc = c.get('sc', 1.0); mm = 0.001 * k / PS * sc; F = pl.frame(x, y, 0.0)
+        exn = [round(float(v), 6) for v in nrm(pl.ex)]; eyn = [round(float(v), 6) for v in nrm(pl.ey)]
+        axn = [round(float(v), 6) for v in pl.pn]; outn = [round(float(v), 6) for v in -pl.pn]
+        if t in ('tog', 'tog3', 'guard') and not c.get('rk') and not c.get('ball'):
+            nr = (7 if t == 'guard' else (5.8 if c.get('sm3') else 7) if t == 'tog3' else 5.5 if c.get('xs') else 7 if c.get('sm') else 8.5) * k * sc
+            L = 0.7 if c.get('xs') else 0.85 if c.get('sm') or c.get('sm3') else 1.0
+            lathe(S_, [(0, 0), (nr * 1.32, 0), (nr * 1.32, 0.7 * mm), (nr, 0.7 * mm), (nr, 3.0 * mm), (nr * 0.6, 3.4 * mm), (nr * 0.56, 6.0 * L * mm), (0, 6.0 * L * mm)], 'nut', seg=6, m=F)
+            g = Geo(); Fb = pl.frame(x, y, -3 * mm)
+            mat = 'knob_red' if c.get('red') else 'knob_black' if c.get('blk') else 'chrome'
+            lathe(g, [(0, 0), (2.2 * mm, 0), (2.4 * mm, 8 * L * mm), (3.2 * mm, 13.5 * L * mm), (3.1 * mm, 15.3 * L * mm), (2.0 * mm, 16.6 * L * mm), (0, 16.6 * L * mm)], mat, seg=10, m=Fb)
+            horiz = bool(c.get('horiz'))
+            kind = 'tog3h' if (t == 'tog3' and horiz) else ('tog3' if t == 'tog3' else 'tog')
+            unit('sw_' + cid, g, pl.p(x, y, -3 * mm), sid, rotate=dict(axis=eyn if horiz else exn, unit='deg', min=-24, max=24), io=dict(id=cid, k=kind))
+            if t == 'guard':                    # red cover over the switch, hinged at its top edge
+                g = Geo(); piv = pl.p(x, y - 21 * sc, -1 * mm)
+                Fg = pl.frame(x, y - 4.5 * sc, 0.0)
+                rbox(g, (24 * k * sc, 2.2 * mm, 34 * k * sc), 1.0 * mm, 'guard_red', m=M(Fg, T(0, 19.5 * mm, 0)), seg=1, flat=1)
+                for sx_ in (-1, 1):
+                    rbox(g, (2.2 * mm, 19.5 * mm, 34 * k * sc), 0.9 * mm, 'guard_red', m=M(Fg, T(sx_ * (12 * k * sc - 1.1 * mm), 9.75 * mm, 0)), seg=1, flat=1)
+                rbox(S_, (26 * k * sc, 2.0 * mm, 4 * mm), 0.6 * mm, 'steel_dark', m=M(pl.frame(x, y - 21 * sc, 0.0), T(0, 1.0 * mm, 0)), seg=1, flat=1)
+                unit('gd_' + cid, g, piv, sid, rotate=dict(axis=exn, unit='deg', min=-100, max=0), io=dict(id=cid, k='guard'))
+        elif t == 'tog' and c.get('rk'):         # master panel lights rocker
+            rbox(S_, (17 * k, 2.4 * mm, 29 * k), 1.0 * mm, 'black', m=M(F, T(0, 1.2 * mm, 0)), seg=2, flat=1)
+            g = Geo(); Lr = 25 * k
+            def dish(q, n, L=Lr, mm=mm):
+                px, py, pz = q; return (px, py + (1.4 * mm * (2 * pz / L) ** 2 if py > 0 else 0), pz)
+            rbox(g, (13 * k, 5 * mm, Lr), (1.2 * mm, 1.6 * mm, 1.2 * mm), 'rocker_white', m=M(F, T(0, 3.0 * mm, 0)), seg=3, flat=(1, 1, 6), deform=dish)
+            unit('sw_' + cid, g, pl.p(x, y, -1.5 * mm), sid, rotate=dict(axis=exn, unit='deg', min=-11, max=11), io=dict(id=cid, k='rocker'))
+        elif t == 'tog3' and c.get('ball'):      # bleed-air valve switches: ball handle
+            lathe(S_, [(0, 0), (11 * k, 0), (11 * k, 1.4 * mm), (8 * k, 2.2 * mm), (0, 2.2 * mm)], 'bezel', seg=20, m=F)
+            g = Geo(); Fb = pl.frame(x, y, -2 * mm)
+            lathe(g, [(0, 0), (1.8 * mm, 0), (1.8 * mm, 9 * mm), (0, 9 * mm)], 'chrome', seg=8, m=Fb)
+            rb = 8.5 * k
+            lathe(g, [(rb * math.sin(a), 9 * mm + rb + rb * -math.cos(a)) for a in np.linspace(0, math.pi, 9)], 'ball_white', seg=16, m=Fb)
+            unit('sw_' + cid, g, pl.p(x, y, -2 * mm), sid, rotate=dict(axis=exn, unit='deg', min=-26, max=26), io=dict(id=cid, k='tog3'))
+        elif t in ('rot', 'rotsel'):
+            r = (c.get('r') or 12) * k * sc; hh = max(6.0, min(12.5, r / mm * 1.55)) * mm
+            prof = [(0, 0), (r + 2.2 * k, 0), (r, 1.6 * mm), (r * 0.95, hh * 0.86), (r * 0.82, hh), (0, hh)]
+            lathe(S_, [(0, 0), (r + 3.0 * k, 0), (r + 3.0 * k, 0.8 * mm), (0, 0.8 * mm)], 'bezel', seg=20, m=F)
+            g = Geo(); lathe(g, prof, 'knob_black', seg=16, m=F)
+            if t == 'rot':
+                rbox(g, (max(1.0 * mm, r * 0.16), 0.6 * mm, r * 0.75), 0.25 * mm, 'white', m=M(F, T(0, hh, -r * 0.5)), seg=1, flat=1)
+                unit('kn_' + cid, g, pl.p(x, y, 0.0), sid, rotate=dict(axis=axn, unit='deg', min=-135, max=135), io=dict(id=cid, k='rot'))
+            else:
+                rbox(g, (r * 0.42, 3.2 * mm, r * 2.0), (0.9 * mm, 1.2 * mm, 0.9 * mm), 'knob_black', m=M(F, T(0, hh + 1.2 * mm, 0)), seg=1, flat=1)
+                rbox(g, (r * 0.12, 0.5 * mm, r * 0.85), 0.2 * mm, 'white', m=M(F, T(0, hh + 2.8 * mm, -r * 0.5)), seg=1, flat=1)
+                a = c.get('ang') or [0]
+                unit('kn_' + cid, g, pl.p(x, y, 0.0), sid, rotate=dict(axis=axn, unit='deg', min=min(a), max=max(a)), io=dict(id=cid, k='sel', ang=a))
+        elif t == 'enc':                         # knurled encoders: static
+            r = (c.get('r') or 12) * k * sc; hh = max(6.0, min(11.0, r / mm * 1.5)) * mm
+            lathe(S_, [(0, 0), (r + 2.6 * k, 0), (r + 2.6 * k, 0.8 * mm), (0, 0.8 * mm)], 'bezel', seg=20, m=F)
+            gear = [((r if i % 2 == 0 else r * 0.92) * math.cos(2 * math.pi * i / 36), (r if i % 2 == 0 else r * 0.92) * math.sin(2 * math.pi * i / 36)) for i in range(36)]
+            prism(S_, gear, hh * 0.85, 'knob_black', m=M(F, T(0, hh * 0.425 + 0.8 * mm, 0), RX(math.pi / 2)))
+            lathe(S_, [(0, hh * 0.85 + 0.8 * mm), (r * 0.9, hh * 0.85 + 0.8 * mm), (r * 0.7, hh + 0.8 * mm), (0, hh + 0.8 * mm)], 'knob_black', seg=18, m=F)
+        elif t == 'enc2':                        # dual concentric knobs (radios): static
+            r = (c.get('r') or 14) * k * sc; ri = r * 0.56
+            lathe(S_, [(0, 0), (r + 2.6 * k, 0), (r + 2.6 * k, 0.8 * mm), (0, 0.8 * mm)], 'bezel', seg=20, m=F)
+            for (rr, z0, hh) in ((r, 0.8 * mm, 6.5 * mm), (ri, 7.3 * mm, 6.0 * mm)):
+                gear = [((rr if i % 2 == 0 else rr * 0.92) * math.cos(2 * math.pi * i / 32), (rr if i % 2 == 0 else rr * 0.92) * math.sin(2 * math.pi * i / 32)) for i in range(32)]
+                prism(S_, gear, hh, 'knob_black', m=M(F, T(0, z0 + hh / 2, 0), RX(math.pi / 2)))
+            lathe(S_, [(0, 13.3 * mm), (ri * 0.9, 13.3 * mm), (ri * 0.7, 13.9 * mm), (0, 13.9 * mm)], 'knob_black', seg=14, m=F)
+        elif t == 'push':
+            r = (c.get('r') or 10) * k * sc
+            mat = 'knob_red' if c.get('red') else 'btn_orange' if c.get('org') else 'knob_black'
+            lathe(S_, [(0, 0), (r + 2.0 * k, 0), (r + 2.0 * k, 1.6 * mm), (r + 0.4 * k, 2.0 * mm), (r + 0.4 * k, 0.6 * mm), (0, 0.6 * mm)], 'bezel', seg=12, m=F)
+            lathe(S_, [(0, 0.6 * mm), (r, 0.6 * mm), (r, 3.4 * mm), (r * 0.82, 4.3 * mm), (0, 4.6 * mm)], mat, seg=12, m=F)
+        elif t == 'cb':                          # breaker: hex collar round the drawn head
+            r = (9 if c.get('big') else 6.2) * k
+            lathe(S_, [(r + 1.4 * k, 0), (r + 3.4 * k, 0), (r + 3.4 * k, 1.6 * mm), (r + 1.4 * k, 1.6 * mm), (r + 1.4 * k, 0)], 'nut', seg=6, m=M(F, RY(math.pi / 6)))
+        elif t == 'pull':
+            r = (c.get('r') or 11) * k * sc
+            if c.get('tee'):                     # parking brake: T-handle, pulls straight out
+                lathe(S_, [(0, 0), (7 * k, 0), (7 * k, 1.2 * mm), (0, 1.2 * mm)], 'bezel', seg=12, m=F)
+                g = Geo(); rbox(g, (4.5 * mm, 14 * mm, 4.5 * mm), 1.2 * mm, 'chrome', m=M(F, T(0, 7 * mm, 0)), seg=1, flat=1)
+                rbox(g, (30 * k, 7 * mm, 9 * k), (3 * mm, 2.5 * mm, 2.5 * mm), 'knob_red' if c.get('red') else 'knob_black', m=M(F, T(0, 16 * mm, 0)), seg=3, flat=(3, 1, 1))
+                unit('pl_' + cid, g, pl.p(x, y, 0.0), sid, translate=dict(axis=outn, min=0, max=0.045), io=dict(id=cid, k='pull', s=0.045))
+            else:                                # cabin air knobs: chrome ring, metal mushroom knob
+                lathe(S_, [(r * 0.9, 0), (r + 2 * k, 0), (r + 2 * k, 1.2 * mm), (r * 1.02, 2.4 * mm), (r * 0.9, 2.4 * mm), (r * 0.9, 0)], 'chrome', seg=20, m=F)
+                g = Geo(); lathe(g, [(0, 0), (r * 0.3, 0), (r * 0.3, 3 * mm), (r * 0.82, 4 * mm), (r * 0.86, 8 * mm), (r * 0.7, 9.5 * mm), (0, 9.8 * mm)], 'alu', seg=18, m=F)
+                unit('pl_' + cid, g, pl.p(x, y, 0.0), sid, translate=dict(axis=outn, min=0, max=0.025), io=dict(id=cid, k='pull', s=0.025))
+        elif t == 'abtn':                        # autopilot / mode buttons: raised frame round each
+            w = c.get('bw') or (13 if c.get('sm') else 36 if len(str(c.get('l', ''))) > 4 else 30); h = c.get('bh') or (7 if c.get('sm') else 18)
+            rim(S_, pl, rrect(x, y, w + 3, h + 3, 2.5, 0, 2), bezel_prof(1.6, 2.2 * mm, mm), 'bezel')
+    for sid, (g, pl) in stat.items():
+        if g.n:
+            r = pl.rect; piv = pl.p(r[0] + r[2] / 2, r[1] + r[3] / 2, -0.004)
+            objs['hw_' + sid] = C.to_object('hw_' + sid, g, pivot=piv, parent=root, ao=False)
+            ctrl['hw_' + sid] = dict(pivot=piv, fg=1, plane=sid, translate=dict(axis=[0, 1, 0], positions={'FIXED': 0}), note='does not move')
+
 
 
 def lever(name, u, kind, parent, depth=0.10, height=0.118, vc=1330):
@@ -548,6 +755,13 @@ def build():
     objs['exterior'] = C.to_object('exterior', exterior(), parent=root, ao=False)
     for sd, nm in ((-1, 'propeller_L'), (1, 'propeller_R')):
         objs[nm] = C.to_object(nm, propeller(sd), parent=root, ao=False)
+    # padded glareshield lip: in front of the live panel, so its own unit (foreground pass in the app)
+    g = Geo(); us = np.linspace(20, 1980, 49)
+    tube(g, [pp(u, topv(u) - 3, -0.007) for u in us], 0.024, 'glareshield', sides=14, ry=0.017, up=v3(0, 1, 0.2))
+    lp = pp(1000, 230, -0.007)
+    objs['glare_lip'] = C.to_object('glare_lip', g, pivot=lp, parent=root)
+    ctrl['glare_lip'] = dict(pivot=lp, fg=1, plane='main', translate=dict(axis=[0, 1, 0], positions={'FIXED': 0}), note='does not move')
+    hardware(root, objs, ctrl)
     objs['panel_face'] = MAIN.face('panel_face', root, nu=30, nv=8, outline=topv)
     objs['pedestal_face'] = PED.face('pedestal_face', root, nu=6, nv=6)
     objs['upper_panel_face'] = UPPER.face('upper_panel_face', root, nu=4, nv=4)
@@ -631,7 +845,7 @@ def main():
     tris = C.tri_count(meshes)
     print('triangles', tris, {o.name: C.tri_count([o]) for o in meshes})
     os.makedirs(OUT, exist_ok=True); os.makedirs(SHOTS, exist_ok=True)
-    C.bake_ao([o for o in meshes if o.get('ao')], [objs['glass'], objs['glass_side']], '/tmp/blender3d/b200_ao.jpg', size=1024, samples=int(os.environ.get('AO_SAMPLES', 48)))
+    C.bake_ao([o for o in meshes if o.get('ao')], [objs['glass'], objs['glass_side']], '/tmp/blender3d/b200_ao.jpg', size=int(os.environ.get('AO_SIZE', 2048)), samples=int(os.environ.get('AO_SAMPLES', 128)), smooth=float(os.environ.get('AO_SMOOTH', 1.4)))
     raw = '/tmp/blender3d/b200-raw.glb'
     C.export_glb(raw, [root] + list(objs.values()))
     print(C.gltfpack(raw, os.path.join(OUT, 'b200-cockpit.glb')))

@@ -477,8 +477,9 @@ def tri_count(objs):
 
 
 # ----------------------------------------------------------------------------------------------- lightmap + AO bake
-def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=4):
-    """one shared AO atlas (UV1 'lightmap') for objs; glass hidden while baking"""
+def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=4, smooth=0.0):
+    """one shared AO atlas (UV1 'lightmap') for objs; glass hidden while baking. smooth: σ in texels of a blur that stays
+    inside the baked islands (normalized convolution over the texels the bake wrote), against sampling noise"""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples
     sc.render.threads_mode = 'FIXED'; sc.render.threads = 2
@@ -522,7 +523,18 @@ def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=
     img.filepath_raw = tmp; img.file_format = 'PNG'; img.save()
     # light denoise (median) + JPEG
     from PIL import Image, ImageFilter
-    Image.open(tmp).convert('L').filter(ImageFilter.MedianFilter(3)).convert('RGB').save(out_path, 'JPEG', quality=85)
+    im = Image.open(tmp).convert('L').filter(ImageFilter.MedianFilter(3))
+    if smooth > 0:
+        a = np.asarray(im, np.float32) / 255.0; msk = (a > 0.008).astype(np.float32)          # the bake clears to black outside the islands
+        r = max(1, int(math.ceil(smooth * 3))); kk = np.exp(-0.5 * (np.arange(-r, r + 1) / smooth) ** 2); kk /= kk.sum()
+        def g(x):                                        # separable Gaussian, edges clamped
+            x = np.pad(x, r, mode='edge')
+            x = sum(kk[i] * x[:, i:i + x.shape[1] - 2 * r] for i in range(2 * r + 1))
+            return sum(kk[i] * x[i:i + x.shape[0] - 2 * r, :] for i in range(2 * r + 1))
+        num = g(a * msk); den = g(msk)
+        b = np.where(msk > 0, num / np.maximum(den, 1e-4), a)
+        im = Image.fromarray(np.clip(b * 255.0 + 0.5, 0, 255).astype(np.uint8))
+    im.convert('RGB').save(out_path, 'JPEG', quality=90)
     # reload from disk so the exporter embeds the JPEG
     img2 = bpy.data.images.load(out_path)
     for m in bpy.data.materials:

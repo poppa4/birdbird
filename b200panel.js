@@ -549,7 +549,7 @@ function dial(id,x,y,r,o){
   if(o.dig) t+=`<rect x="${x-r*0.36}" y="${y-r*0.84}" width="${r*0.72}" height="${r*0.27}" rx="1.5" class="digw"/><text class="dig dg-${id}" x="${x}" y="${y-r*0.63}" font-size="${r*0.21}" text-anchor="middle">0</text>`;
   if(o.extra) t+=o.extra;
   o.sc.forEach(sc=>{ if(sc.nond) return; const L=sc.nl||r-5; t+=`<g class="nd nd-${id}${sc.nd||''}" style="transform-origin:${x}px ${y}px;transform:rotate(${angOf(sc,sc.min)}deg)"><path d="M${x-r*0.035} ${y+r*0.12}L${x-r*0.02} ${y-L+4}L${x} ${y-L}L${x+r*0.02} ${y-L+4}L${x+r*0.035} ${y+r*0.12}z" class="needle ${sc.ncls||''}"/></g>`; });
-  t+=`<circle cx="${x}" cy="${y}" r="${o.hub||r*0.07}" class="hub"/>`;
+  t+=`<circle cx="${x}" cy="${y}" r="${o.hub||r*0.07}" class="hub"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#gGlass)" pointer-events="none"/>`;
   return `<g class="gauge" data-g="${id}">${t}</g>`;
 }
 function lab0(x,y,t,fs,cls){ return String(t).split('\n').map((ln,i)=>`<text x="${x}" y="${y+i*fs*1.15}" class="dnum dt ${cls||''}" font-size="${fs}" text-anchor="middle">${esc(ln)}</text>`).join(''); }
@@ -750,6 +750,8 @@ function panelSVG(){
   return `<svg class="psvg" viewBox="0 0 ${W} ${H}" xmlns="${NS}">
 <defs>
  <linearGradient id="gPanel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e3d3"/><stop offset="1" stop-color="#ddd5c1"/></linearGradient>
+ <linearGradient id="gCShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".40"/><stop offset=".06" stop-color="#000" stop-opacity=".2"/><stop offset=".22" stop-color="#000" stop-opacity=".05"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".07"/></linearGradient>
+ <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".38" stop-color="#fff" stop-opacity=".04"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#fff" stop-opacity=".03"/></linearGradient>
  <linearGradient id="gSub" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e1d1d"/><stop offset="1" stop-color="#151414"/></linearGradient>
  <linearGradient id="gGlareTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2624"/><stop offset="1" stop-color="#2a2624" stop-opacity="0"/></linearGradient>
  <linearGradient id="gGlare" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f4842"/><stop offset=".55" stop-color="#625a52"/><stop offset="1" stop-color="#37312d"/></linearGradient>
@@ -793,7 +795,7 @@ ${[843.4,897.4,951.4,1005.8].map(x=>lab(x,168.5,'PUSH\nFOR VOLTS',{s:1.6,a:'star
 <rect x="1059.4" y="149.4" width="96.5" height="45.7" rx="3" fill="none" stroke="#efe9df" stroke-width=".6"/>${lab(1107.7,156.2,'AIRSPEEDS (IAS)',{s:3.4})}${[['MAX GEAR EXTENSION','181 KNOTS'],['MAX GEAR RETRACT','163 KNOTS'],['MAX GEAR EXTENDED','181 KNOTS'],['MAX APPROACH FLAP','200 KNOTS'],['MAX FULL DOWN FLAP','157 KNOTS'],['MAX MANEUVERING','181 KNOTS']].map(([a,b],i)=>lab(1070.9,162.7+i*3.96,a,{s:2.2,a:'start'})+lab(1129.6,162.7+i*3.96,b,{s:2.2,a:'start'})).join('')}
 <!-- panel face: dark surround, cream panel, black subpanels with bright trim strip (outline traced from the photo) -->
 <path d="${smooth(GTOP.map(([x,y])=>[x,y+14]))}L${PX(1268)} ${PY(645)}H${PX(40)}Z" class="pback"/>
-<path d="${smooth(CREAM)}Z" fill="url(#gPanel)"/>
+<path d="${smooth(CREAM)}Z" fill="url(#gPanel)"/><path d="${smooth(CREAM)}Z" fill="url(#gCShade)" pointer-events="none"/>
 <path d="${smooth(SUBP)}Z" class="subp"/>
 <path d="${smooth(SUBP.slice(0,SUBP.length-2))}" fill="none" stroke="#5b5752" stroke-width="1.2"/>
 <rect x="${PX(50)}" y="${PY(631)}" width="${(1210*PK).toFixed(1)}" height="${(11*PK).toFixed(1)}" rx="3" fill="url(#gTrim)"/>
@@ -1159,5 +1161,5 @@ function gps(P,d){ vis(P,'gp-off',!d.on); if(!d.on) return; const m=!!d.map; vis
   [0,1,2,3].forEach(i=>{ text(P,'gp-l'+i,d.l[i]||''); text(P,'gp-r'+i,d.r[i]||''); }); text(P,'gp-pl',d.pl||''); text(P,'gp-pr',d.pr||''); vis(P,'gp-cl',!!d.cl); vis(P,'gp-cr',!!d.cr); }
 /* paint layers (panellayers.js): every unit that moves gets its own small SVG, the static artwork is painted once */
 const LAYERS={dyn:'g.mod,g.gauge,g.dynu,.an,.cmp,.aitr,[class*="rd-"]',hot:c=>c.t==='lev'||c.t==='vwheel'||c.t==='hwheel'||c.t==='yoke'||['apDisc','trimUp','trimDn'].includes(c.id)};
-G.B200P={SKY,LIP,fineWheel,ctrlWheel,ctlFrom:(P,t)=>ctlFromBy(P.byId,t),build:(s,io)=>{ const P=build(s,io); P.q={}; if(G.PANEL_LAYERS) G.PANEL_LAYERS.lift(P,LAYERS); return P; },sync,syncYokes,needle,text,rot,tr,vis,attr,op,ann,flight,efis,mfd,gps,REG,REG_ORDER,EFISF,W,H,WARN,CAUT,CBS};
+G.B200P={SKY,LIP,fineWheel,ctrlWheel,ctlFrom:(P,t)=>ctlFromBy(P.byId,t),build:(s,io)=>{ const P=build(s,io); P.q={}; if(G.PANEL_LAYERS) G.PANEL_LAYERS.lift(P,LAYERS); return P; },sync,syncYokes,needle,text,rot,tr,vis,attr,op,ann,flight,efis,mfd,gps,REG,REG_ORDER,EFISF,W,H,WARN,CAUT,CBS,CTLS:C};
 })(window);

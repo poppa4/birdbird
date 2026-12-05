@@ -134,7 +134,7 @@ Object.assign(CK,{Builder,bake,lite,toMesh,glass,glassMat,hex,sm,sp,V3});
    - lighting is baked into the vertices, so the material is unlit: per pixel one texture read (ambient occlusion) and no
      colour-space maths. The tiling tint textures (leather, carpet grain) go into the vertex colours as their mean colour:
      a second texture read per pixel cost a tenth of the frame on a software renderer for a grain barely seen at cockpit
-     distance (def.glb.detail:true draws them);
+     distance (def.glb.detail:true draws them, or a list of material names: only theirs);
    - controls in front of the live panel are drawn on the foreground canvas over the DOM panel, each cut off behind its plane.
    Low tier (governor level 2 and below): one mesh per pass, ambient occlusion and the tint textures in its vertex colours. */
 const scriptP={};
@@ -160,7 +160,8 @@ function packGLB(gltf,side,cfg){
   const addUnit=(name,info)=>{ const n=root.getObjectByName(name); if(!n) return; const p=new THREE.Vector3().setFromMatrixPosition(n.matrixWorld);
     byName[name]=units.length; units.push(Object.assign({name,pivot:p,fg:(cfg.fg||[]).includes(name)||!!(C[name]&&C[name].fg),grab:(cfg.grab||[]).includes(name),min:new THREE.Vector3(1e9,1e9,1e9),max:new THREE.Vector3(-1e9,-1e9,-1e9)},info)); };
   const ax=a=>a?new THREE.Vector3(...a).normalize():null;
-  for(const k in C){ const c=C[k];
+  const swK=[];
+  for(const k in C){ const c=C[k]; if(c.sw){ swK.push(k); continue; }
     if(c.children){ for(const ch in c.children) addUnit(ch,{tAx:null,rAx:ax(c.children[ch].axis||(c.rotate&&c.rotate.axis)),rAx2:null,maxRot:c.rotate?Math.max(Math.abs(c.rotate.min||0),Math.abs(c.rotate.max||0)):90,range:[[0,0],c.rotate?[c.rotate.min||0,c.rotate.max||0]:[0,0],[0,0]]}); continue; }
     const rr=o=>{ if(!o) return 0; const v=[o.min,o.max].concat(o.positions?Object.values(o.positions):[]).filter(x=>typeof x==='number').map(Math.abs); return v.length?Math.max(...v):90; };
     const rg=o=>{ if(!o) return [0,0]; const v=[o.min,o.max].concat(o.positions?Object.values(o.positions):[]).filter(x=>typeof x==='number'); return v.length?[Math.min(0,...v),Math.max(0,...v)]:[0,0]; };
@@ -168,6 +169,15 @@ function packGLB(gltf,side,cfg){
       range:[rg(c.translate),rg(c.rotate||c.rotate_pitch),rg(c.rotate_roll)]}); }
   // propeller blades outside (cfg.blades: material names): their own unit per side, hidden once the propeller turns fast
   const blades={}; if(cfg.blades) for(const sd of ['L','R']){ const nm='blade_'+sd; byName[nm]=units.length; blades[sd]=units.length; units.push({name:nm,blade:true,pivot:new THREE.Vector3(),fg:false,grab:false,min:new THREE.Vector3(1e9,1e9,1e9),max:new THREE.Vector3(-1e9,-1e9,-1e9)}); }
+  /* switch units (sidecar sw:1, the panel's toggles, knobs and pull handles): after the matrix units, their matrices in a small
+     float texture read in the vertex shader instead of the uniform array, so a panel with every switch in 3D stays within the
+     vertex-uniform limit of phones */
+  const nMat=units.length;
+  for(const k of swK){ const c=C[k], rr=o=>{ if(!o) return 0; const v=[o.min,o.max].concat(o.positions?Object.values(o.positions):[]).filter(x=>typeof x==='number').map(Math.abs); return v.length?Math.max(...v):90; },
+      rg=o=>{ if(!o) return [0,0]; const v=[o.min,o.max].concat(o.positions?Object.values(o.positions):[]).filter(x=>typeof x==='number'); return v.length?[Math.min(0,...v),Math.max(0,...v)]:[0,0]; };
+    addUnit(k,{sw:true,tAx:ax(c.translate&&c.translate.axis),rAx:ax(c.rotate&&c.rotate.axis),rAx2:null,maxRot:Math.min(90,rr(c.rotate)),range:[rg(c.translate),rg(c.rotate),[0,0]]}); }
+  // tint textures drawn: all (detail:true), none, or those of the materials listed (detail:[names])
+  const useDetail=m=>cfg.detail===true||(Array.isArray(cfg.detail)&&cfg.detail.includes(m.name));
   const unitOf=o=>{ for(let p=o;p;p=p.parent){ if(p.name in byName) return byName[p.name]; } return 0; };
   const under=(o,re)=>{ for(let p=o;p;p=p.parent) if(re.test(p.name||'')) return p.name; return null; };
   const groups={main:new Map(),fg:new Map()}, glassAcc=acc(), faceAcc=acc(), texId=new Map();
@@ -182,11 +192,11 @@ function packGLB(gltf,side,cfg){
     let A;
     if(isGlass) A=glassAcc;
     else if(face) A=faceAcc;
-    else { const map=cfg.detail?m.map:null, ao=m.aoMap&&U1?m.aoMap:null; const key=tid(map)+'|'+tid(ao), sc=U.fg?'fg':'main';
+    else { const map=useDetail(m)?m.map:null, ao=m.aoMap&&U1?m.aoMap:null; const key=tid(map)+'|'+tid(ao), sc=U.fg?'fg':'main';
       A=groups[sc].get(key); if(!A){ A=acc(); A.map=map; A.aoMap=ao; groups[sc].set(key,A); } }
     const mw=o.matrixWorld, flip=mw.determinant()<0, base=A.n, dP=DIV(P), dN=Nn?DIV(Nn):1, d0=U0?DIV(U0):1, d1=U1?DIV(U1):1; nm.getNormalMatrix(mw);
     const col=(m.color||new THREE.Color(1,1,1)).clone(), rough=m.roughness!==undefined?m.roughness:0.6, metal=m.metalness||0;
-    if(!cfg.detail&&m.map&&!face&&!isGlass){ const t=meanLin(m.map,tintCache); col.r*=t[0]; col.g*=t[1]; col.b*=t[2]; } // the tint texture's mean colour
+    if(!useDetail(m)&&m.map&&!face&&!isGlass){ const t=meanLin(m.map,tintCache); col.r*=t[0]; col.g*=t[1]; col.b*=t[2]; } // the tint texture's mean colour
     for(let i=0;i<P.count;i++){ v3.set(attrF(P,i,0,dP),attrF(P,i,1,dP),attrF(P,i,2,dP)).applyMatrix4(mw); A.pos.push(v3.x,v3.y,v3.z);
       if(u){ U.min.min(v3); U.max.max(v3); }
       if(Nn){ n3.set(attrF(Nn,i,0,dN),attrF(Nn,i,1,dN),attrF(Nn,i,2,dN)).applyMatrix3(nm).normalize(); } else n3.set(0,1,0); A.nor.push(n3.x,n3.y,n3.z);
@@ -202,7 +212,7 @@ function packGLB(gltf,side,cfg){
   // typed arrays from here on (the low tier is built from these later, on demand)
   const fin=A=>{ for(const k of ['pos','nor','uv','uv2','col','rmn','ctl']) A[k]=new Float32Array(A[k]); A.idx=new Uint32Array(A.idx); };
   groups.main.forEach(fin); groups.fg.forEach(fin);
-  return {units,byName,groups,glass:glassAcc,faces:faceAcc};
+  return {units,byName,groups,glass:glassAcc,faces:faceAcc,nMat};
 }
 function acc(){ return {pos:[],nor:[],uv:[],uv2:[],col:[],rmn:[],ctl:[],idx:[],n:0}; }
 function accGeo(A,full){ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(A.pos,3));
@@ -360,16 +370,18 @@ function bakeLight(A,eye,cfg){ const out=!A.aoMap, n=A.n, lit=new Float32Array(n
     sp[i*3]=f0r*(Sn.r*ks+ke*(Gd.r+(S.r-Gd.r)*up)); sp[i*3+1]=f0g*(Sn.g*ks+ke*(Gd.g+(S.g-Gd.g)*up)); sp[i*3+2]=f0b*(Sn.b*ks+ke*(Gd.b+(S.b-Gd.b)*up)); }
   A.lit=lit; A.spec=sp; }
 function ckMat(lo,A,U,N,cut){
-  const m=new THREE.MeshBasicMaterial({vertexColors:true,map:lo?null:A.map||null,aoMap:lo?null:A.aoMap||null});
-  m.onBeforeCompile=sh=>{ sh.uniforms.uCtl=U.uCtl; sh.uniforms.uTod=U.uTod;
-    sh.vertexShader='attribute float ctl;\nuniform mat4 uCtl['+N+'];\n'+(cut?'attribute vec4 pln;\nvarying float vPd;\n':'')+(lo?'':'attribute vec3 spec;\nvarying vec3 vSpec;\n')+sh.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n\tint ci=int(ctl+0.5);\n\ttransformed=(uCtl[ci]*vec4(transformed,1.0)).xyz;'+(cut?'\n\tvPd=dot(pln.xyz,transformed)+pln.w;':'')+(lo?'':'\n\tvSpec=spec;'));
+  const m=new THREE.MeshBasicMaterial({vertexColors:true,map:lo?null:A.map||null,aoMap:lo?null:A.aoMap||null}), NS=U.uSw?U.uSw.value.image.width:0;
+  /* the matrix units from the uniform array; a switch unit (index N and up) from its three rows in the switch texture */
+  const swv=NS?'\n\telse { float sx=(float(ci-'+N+')+0.5)/'+NS+'.0; vec4 p4=vec4(transformed,1.0); transformed=vec3(dot(texture2D(uSw,vec2(sx,1.0/6.0)),p4),dot(texture2D(uSw,vec2(sx,0.5)),p4),dot(texture2D(uSw,vec2(sx,5.0/6.0)),p4)); }':'';
+  m.onBeforeCompile=sh=>{ sh.uniforms.uCtl=U.uCtl; sh.uniforms.uTod=U.uTod; if(NS) sh.uniforms.uSw=U.uSw;
+    sh.vertexShader='attribute float ctl;\nuniform mat4 uCtl['+N+'];\n'+(NS?'uniform sampler2D uSw;\n':'')+(cut?'attribute vec4 pln;\nvarying float vPd;\n':'')+(lo?'':'attribute vec3 spec;\nvarying vec3 vSpec;\n')+sh.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n\tint ci=int(ctl+0.5);\n\tif(ci<'+N+') transformed=(uCtl[ci]*vec4(transformed,1.0)).xyz;'+swv+(cut?'\n\tvPd=dot(pln.xyz,transformed)+pln.w;':'')+(lo?'':'\n\tvSpec=spec;'));
     if(cut) sh.fragmentShader='varying float vPd;\n'+sh.fragmentShader.replace('void main() {','void main() {\n\tif(vPd>0.0) discard;');
     if(!lo) sh.fragmentShader='varying vec3 vSpec;\n'+sh.fragmentShader
       .replace('#include <aomap_fragment>','float sAO=1.0;\n'+THREE.ShaderChunk.aomap_fragment.replace('reflectedLight.indirectDiffuse *= ambientOcclusion;','reflectedLight.indirectDiffuse *= ambientOcclusion; sAO=ambientOcclusion;'))
       .replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;','vec3 outgoingLight = reflectedLight.indirectDiffuse + vSpec*sAO;');
     sh.fragmentShader='uniform vec3 uTod;\n'+sh.fragmentShader.replace('#include <envmap_fragment>','outgoingLight*=uTod;\n#include <envmap_fragment>'); };
-  m.customProgramCacheKey=()=>'ck3dt'+N+(lo?'L':'H')+(cut?'c':''); return m; }
+  m.customProgramCacheKey=()=>'ck3dt'+N+'s'+NS+(lo?'L':'H')+(cut?'c':''); return m; }
 /* low tier: one geometry for a pass, the tint texture's mean colour and the ambient occlusion folded into the vertex colours
    (all display values, as above) */
 function texPixels(t,w){ const im=t&&t.image; if(!im) return null; try{ const c=document.createElement('canvas'); c.width=c.height=w; const x=c.getContext('2d'); x.drawImage(im,0,0,w,w); return x.getImageData(0,0,w,w).data; }catch(e){ return null; } }
@@ -474,14 +486,19 @@ function startGLB(){ const cfg=def.glb, t0=performance.now(); loading(0);
     glbOn=true; useBuilt(b); D3.glb.state='ready'; D3.glb.ms=Math.round(performance.now()-t0); loading(null); qReset();
     stage.classList.add('d3glb'); hideCss();
   }).catch(e=>{ clearTimeout(slow); console.warn('3D cockpit model: using the built-in cockpit',e); D3.glb.state='failed'; loading(null); if(built!==procObj) useBuilt(buildProc()); }); }
-function hideCss(){ const h=def.glb.hide||[]; if(!h.length) return; const s=document.createElement('style');
+function hideCss(){ const h=(def.glb.hide||[]).concat(built&&built.swOk?def.glb.hideSw||[]:[]); if(!h.length) return; const s=document.createElement('style');
   s.textContent=h.map(x=>`.stage.d3glb ${x},.stage.d3glb ${x} *`).join(',')+'{fill-opacity:0!important;stroke-opacity:0!important}'; document.head.appendChild(s); }
 /* the glTF cockpit: merged meshes for the two passes (and the low tier), the control matrices, the grab proxies. In steps with
    a pause between them, so the page stays responsive while it is put together */
 const pause=()=>new Promise(r=>setTimeout(r,0));
 async function glbBuild(pk,side){ loading(0.9); await pause();
   if(def.glb.aoK) AOK=def.glb.aoK;   // how deep the baked contact shadows are drawn (default 1.25)
-  const cfg=def.glb, N=pk.units.length, U={uCtl:{value:pk.units.map(()=>new THREE.Matrix4())},uTod:{value:TODC}};
+  const cfg=def.glb, N=pk.nMat, U={uCtl:{value:pk.units.slice(0,N).map(()=>new THREE.Matrix4())},uTod:{value:TODC}};
+  // switch units: float texture, one column per switch, rows = the first three rows of its matrix (identity at rest)
+  const NS=pk.units.length-N, R0=G.OTW&&G.OTW.renderer&&G.OTW.renderer(), swOk=NS>0&&!!(R0&&R0.capabilities&&R0.capabilities.floatVertexTextures);
+  if(swOk){ const d=new Float32Array(NS*12); for(let k=0;k<NS;k++) for(let r=0;r<3;r++) d[(r*NS+k)*4+r]=1;
+    const t=new THREE.DataTexture(d,NS,3,THREE.RGBAFormat,THREE.FloatType); t.minFilter=t.magFilter=THREE.NearestFilter; t.generateMipmaps=false; t.flipY=false; t.needsUpdate=true; U.uSw={value:t}; }
+  D3.glb.sw=swOk?NS:0;
   /* a foreground control's cut plane rides on its vertices (one vec4 each), not in a uniform array: a panel with every switch
      in 3D has some fifty units, and a second array of that size would pass the vertex-uniform limit of many phones */
   const mk=(A,lo,cut)=>{ const g=accGeo(A,lo?true:'hq'); if(cut){ const pv=U.uPl.value, a=new Float32Array(A.n*4); for(let i=0;i<A.n;i++){ const v=pv[Math.round(A.ctl[i])]||pv[0]; a[i*4]=v.x; a[i*4+1]=v.y; a[i*4+2]=v.z; a[i*4+3]=v.w; } g.setAttribute('pln',new THREE.BufferAttribute(a,4)); }
@@ -498,6 +515,8 @@ async function glbBuild(pk,side){ loading(0.9); await pause();
      and fragment shader: no depth-only copy of the planes to fill, which cost as much as the controls) */
   // the plane: a sub-plane (pedestal, side console, trim or fuel inset) the control's middle lies over and near, else the panel
   U.uPl={value:pk.units.map(u=>{ const v=new THREE.Vector4(0,0,0,-1); if(!u.fg||!(u.min.x<=u.max.x)) return v; const c=new THREE.Vector3().addVectors(u.min,u.max).multiplyScalar(0.5); let best=null, bd=1e9;
+    const own=side.controls&&side.controls[u.name]&&side.controls[u.name].plane, op=own&&PLANES.find(p=>p.id===own);   // the plane named in the sidecar
+    if(op){ v.set(op.PN.x,op.PN.y,op.PN.z,-op.PN.dot(op.O)-0.0008); u.plane=op.id; return v; }
     for(const pl of PLANES){ if(pl===MAIN) continue; const ps2=pl.ps*pl.ps, rel=new THREE.Vector3().subVectors(c,pl.O), uu=rel.dot(pl.EX)/ps2, vv=rel.dot(pl.EY)/ps2, r=pl.rect, mx=Math.max(r[2],r[3])*0.1;
       if(uu<r[0]-mx||uu>r[0]+r[2]+mx||vv<r[1]-mx||vv>r[1]+r[3]+mx) continue; const d=Math.abs(rel.dot(pl.PN)); if(d<0.08&&d<bd){ bd=d; best=pl; } }
     if(!best&&Math.abs(new THREE.Vector3().subVectors(c,MAIN.O).dot(MAIN.PN))<0.4) best=MAIN;
@@ -537,16 +556,19 @@ async function glbBuild(pk,side){ loading(0.9); await pause();
   const val={}; pk.units.forEach(u=>{ if(u.name) val[u.name]=[0,0,0]; });
   b.anim=function(st,dt){ const io=o.io, get=io&&io.get?k=>{ try{ return io.get(k); }catch(e){ return undefined; } }:()=>undefined;
     let tg; try{ tg=cfg.drive(get,st||{},side.controls)||{}; }catch(e){ tg={}; }
-    let ch=false; const k=1-Math.exp(-(dt||0.016)*14);
+    let ch=false, swCh=false; const k=1-Math.exp(-(dt||0.016)*14);
     pk.units.forEach((u,i)=>{ if(!i) return; const t=tg[u.name]; if(!t) return; const c=val[u.name]; let mv=false;
       for(let j=0;j<3;j++){ const want=+t[j]||0; if(!isFinite(want)) continue; const nv=direct.has(u.name)||u.blade?want:Math.abs(want-c[j])<1e-5?want:c[j]+(want-c[j])*k; if(Math.abs(nv-c[j])>1e-6){ c[j]=nv; mv=true; } }
       if(u.blade){ u.spin=((u.spin||0)+(+t[1]||0)*6*(dt||0.016))%360; if(!c[0]&&(+t[1]||0)>0) mv=true; }
       if(u.disc&&u.disc.visible!==!!c[0]){ u.disc.visible=!!c[0]; mv=true; }
       if(!mv&&u.done) return; u.done=true; ch=true;
       if(u.blade){ if(c[0]) M.makeScale(0,0,0); else { M.makeTranslation(u.pivot.x,u.pivot.y,u.pivot.z).multiply(R1.makeRotationZ(-u.spin*D2)).multiply(Tb.makeTranslation(-u.pivot.x,-u.pivot.y,-u.pivot.z)); } U.uCtl.value[i].copy(M); return; }
+      if(i>=N){ if(!U.uSw) return; unitMatrix(u,c,M); const e=M.elements, d=U.uSw.value.image.data, k=i-N; for(let r=0;r<3;r++){ const q=(r*NS+k)*4; d[q]=e[r]; d[q+1]=e[4+r]; d[q+2]=e[8+r]; d[q+3]=e[12+r]; } swCh=true; return; }
       unitMatrix(u,c,M); U.uCtl.value[i].copy(M);
       if(u.holder){ u.holder.matrix.copy(M); u.holder.matrixWorldNeedsUpdate=true; } });
+    if(swCh) U.uSw.value.needsUpdate=true;
     return ch; };
+  b.swOk=swOk;
   b.units=pk.units; b.U=U; b.vals=val;
   { const per={}; [...pk.groups.main.values(),...pk.groups.fg.values()].forEach(A=>{ for(let t=0;t<A.idx.length;t+=3){ const nm=pk.units[A.ctl[A.idx[t]]].name||'static'; per[nm]=(per[nm]||0)+1; } }); D3.glb.trisPerUnit=per; D3.glb.planes=Object.fromEntries(pk.units.filter(u=>u.fg).map(u=>[u.name,u.plane||'-'])); }
   return b; }
