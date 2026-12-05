@@ -230,17 +230,16 @@ body:not(.v-trainer) #trainer{display:none}
 /* deck */
 .deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:12px;min-height:0}
 .pnl{background:var(--n1);border:1px solid var(--nl);border-radius:6px;display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;min-height:0;min-width:0;overflow:hidden}
-.ihead{display:flex;align-items:center;gap:10px;min-height:30px}
+.ihead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;min-height:30px}
 .itabs{flex:0 0 auto;display:inline-flex;align-items:stretch;border:1px solid var(--nl2);border-radius:5px;overflow:hidden;background:var(--n0)}
-.itabs .il+button{border-left:1px solid var(--nl2)}
-.itabs .il{font-size:12.5px;font-weight:600;color:var(--ni3);padding:0 10px 0 2px;align-self:center;white-space:nowrap}
+.ihead .il{font-size:12.5px;font-weight:600;color:var(--ni3);white-space:nowrap;margin-right:-2px}
 .itabs button{all:unset;cursor:pointer;font-family:var(--f-body);font-size:13.5px;font-weight:600;color:var(--ni2);padding:6px 12px;border-left:1px solid var(--nl2);line-height:1.2}
 .itabs button:first-child{border-left:0}
 .itabs button:hover{color:#fff}
 .itabs button.on{color:var(--n0);background:var(--ni);font-weight:600}
 .itabs button[disabled]{opacity:.28;cursor:not-allowed}
 .itabs button:focus-visible{outline:2px solid var(--cy);outline-offset:-2px}
-.ihead .scan{font-size:12.5px;color:var(--ni2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+.ihead .scan{font-size:13px;color:var(--ni2);min-width:0;line-height:1.4;flex:1 1 100%;order:5}
 .ihead .rd{font-family:var(--f-mono);font-size:12.5px;color:var(--ni2);white-space:nowrap;display:flex;gap:12px}
 .ihead .rd b{color:#fff;font-weight:500}
 .inst{flex:1 1 auto;min-height:150px;display:flex;align-items:center;justify-content:center;gap:16px;position:relative}
@@ -484,6 +483,13 @@ html[lang="nb"] .mist p.do::before{content:"I stedet: "}
   .ihead .rd,.ihead .scan{display:none}
   .sbar .sopt{gap:6px}
   .back .tx{display:none}
+  .sbar .ttl{flex:1 1 0}
+  #setT{display:none}
+  .sopt .ib{padding:0 10px}
+  .stage[data-step="understand"] .inst{order:1}
+  .stage[data-step="understand"] .lesson{order:2}
+  .stage[data-step="understand"] .ihead{order:0}
+  .lesson .us{font-size:19px;min-height:0}
 }
 @media (max-width:900px) and (max-height:520px){
   .tbar .tx,.tbar .hint{display:none}
@@ -594,7 +600,7 @@ body.v-trainer #route{display:none}
 
   <div class="deck">
     <div class="pnl">
-      <div class="ihead nd noquiz" id="ihead"><div class="itabs" id="itabs" role="group" aria-label="Instrument"></div><span class="scan" id="scan"></span><span class="rd fly-only" id="rd"></span></div>
+      <div class="ihead nd noquiz" id="ihead"><span class="il" id="itabsL">Instrument</span><div class="itabs" id="itabs" role="group" aria-label="Instrument"></div><span class="scan" id="scan"></span><span class="rd fly-only" id="rd"></span></div>
       <div class="lesson u-only" id="lesson"></div>
       <div class="think t-only" id="think"></div>
       <div class="deb d-only" id="deb"></div>
@@ -647,6 +653,6 @@ body.v-trainer #route{display:none}
 <script src="ifrcore.js?v=4"></script>
 <script src="glossary.js?v=4"></script>
 <script src="trainhome.js?v=3"></script>
-<script src="ifr.js?v=17"></script>
+<script src="ifr.js?v=18"></script>
 </body>
 </html>

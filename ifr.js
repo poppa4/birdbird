@@ -665,9 +665,14 @@ let MW=0,MH=0,dpr=1,baseDirty=true;
 function sizeMap(){ const r=mapC.getBoundingClientRect(); MW=Math.max(1,Math.round(r.width)); MH=Math.max(1,Math.round(r.height)); dpr=Math.min(devicePixelRatio||1,2);
   for(const c of [mapC,baseC]){ c.width=Math.round(MW*dpr); c.height=Math.round(MH*dpr); } fitView(); baseDirty=true; }
 let viewPts=null;
-function fitView(pts){ if(pts) viewPts=pts; const P=viewPts||(S.X?S.X.box:[{x:0,y:0}]); if(MW<80||MH<80) return;
+/* what the map frames: for the patterns (holds, procedure and base turns) the instructor's path itself, so the pattern fills the map; otherwise the exercise's box */
+function taskBox(){ const X=S.X; if(!X) return [{x:0,y:0}];
+  if(['hold','holdEntry','pt','base'].indexOf(S.ex)>=0&&S.ideal&&S.ideal.length>3){ const P=[{x:X.ac.x,y:X.ac.y}], st=X.box&&X.box[0]; if(st) P.push(st);
+    for(let i=0;i<S.ideal.length;i+=4) P.push(S.ideal[i]); P.push(S.ideal[S.ideal.length-1]); return P; }
+  return X.box; }
+function fitView(pts){ if(pts) viewPts=pts; const P=viewPts||(S.X?taskBox():[{x:0,y:0}]); if(MW<80||MH<80) return;
   const b={x0:Infinity,x1:-Infinity,y0:Infinity,y1:-Infinity}; P.forEach(p=>{ b.x0=Math.min(b.x0,p.x); b.x1=Math.max(b.x1,p.x); b.y0=Math.min(b.y0,p.y); b.y1=Math.max(b.y1,p.y); });
-  map.set(NM.fit(b,MW,MH,{l:40,r:40,t:46,b:40},{pad:1.6,min:7,maxK:220})); baseDirty=true; }
+  map.set(NM.fit(b,MW,MH,{l:40,r:40,t:46,b:40},{pad:1.2,min:5,maxK:220})); baseDirty=true; }
 function keepInView(x,y){ if(MW<80||MH<80) return; map.P(x,y); if(map.sx<24||map.sy<24||map.sx>MW-24||map.sy>MH-24){ fitView((viewPts||S.X.box).concat([{x,y}])); } }
 
 /* drawing helpers that take the map they draw on */
@@ -1075,12 +1080,13 @@ function setup(seed){ if(seed!==undefined) S.seed=seed;
   S.ideal=null; viewPts=null; fitView(); baseDirty=true; { const dt=el('doneT'); clearTimeout(dt._t); dt.hidden=true; } el('pausec').hidden=true;
   S.think=ex.think?ex.think(S.X,A()):null; S.thinkAns=null;
   try{ const r=I.run(S.ex,A(),S.lv,S.seed,{p:S.p}); S.ideal=r.path; S.idealEnd=r.s.t; }catch(e){ S.ideal=null; }
+  fitView(taskBox());
   if(document.body.classList.contains('v-trainer')){ PROG.last={item:S.item,lv:S.lv,area:S.area,custom:S.custom,p:S.custom?S.p:null,seed:S.seed}; PROG.help=S.help; save(PK,PROG); } }
 function go(step){ if(step==='debrief'&&!S.res) return; if(step==='think'&&!S.think) step='fly';
   S.step=step; el('trainer').dataset.step=step; el('trainer').dataset.quiz=S.ex==='math'?'1':'0'; closePops();
   if(step==='understand'){ S.uT=0; setUStep(S.uStep||0,true); }
   if(step==='debrief'){ S.scrub=S.res?S.res.first?S.res.first.t:(S.log.length?S.log[S.log.length-1].t:0):0; S.replay=false; fitView(debriefPts()); }
-  else if(step!=='fly'||!S.started){ fitView(S.X.box); }
+  else if(step!=='fly'||!S.started){ fitView(taskBox()); }
   renderAll(); }
 
 /* ---------- top bar, help, setup popover, keys ---------- */
@@ -1099,7 +1105,7 @@ function renderBar(){ const it=ITo();
   el('mapBtn').textContent=S.mapOpen?tx('Hide map','Skjul kart'):tx('Map','Kart'); el('mapBtn').setAttribute('aria-pressed',S.mapOpen);
   renderItabs(); }
 function renderItabs(){ const ex=EXo(); const ks=['cdi','rmi','rbi','hsi','pfd'].filter(k=>ex.inst.indexOf(k)>=0);
-  el('itabs').innerHTML=`<span class="il">${tx('Instrument','Instrument')}</span>`+ks.map(k=>`<button type="button" data-i="${k}" class="${k===S.inst?'on':''}" ${instOk(k)?'':'disabled'} aria-pressed="${k===S.inst}" title="${esc(L(W.instLong[k]))}">${W.inst[k]}</button>`).join('');
+  el('itabsL').textContent=tx('Instrument','Instrument'); el('itabs').innerHTML=ks.map(k=>`<button type="button" data-i="${k}" class="${k===S.inst?'on':''}" ${instOk(k)?'':'disabled'} aria-pressed="${k===S.inst}" title="${esc(L(W.instLong[k]))}">${W.inst[k]}</button>`).join('');
   el('itabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; S.inst=S.instWant=b.dataset.i; save(INST_KEY,S.inst); renderItabs(); layoutInst(); });
   el('scan').innerHTML=S.X&&S.X.pp?esc(tx('The heading indicator has failed: use the compass','Kursgyroen har sviktet: bruk kompasset')):`${gl(W.inst[S.inst]||'CDI',1)}: ${esc(L(SCAN[S.inst]||SCAN.cdi))}`; }
 function closePops(){ el('setPop').hidden=true; el('setBtn').setAttribute('aria-expanded','false'); el('drawer').hidden=true; el('keysov').hidden=true; }
@@ -1886,7 +1892,7 @@ new ResizeObserver(()=>{ sizeTl(); }).observe(tlC);
 let rzT=0; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(!document.body.classList.contains('v-trainer')){ if(el('bldDlg').open) bPrev(); } else renderCtl&&S.step==='fly'&&renderCtl(); },150); });
 requestAnimationFrame(loop);
 /* test hooks (used by the browser tests) */
-window.__IFR={S,I,setup,go,start,finish,report,setCtl,act,AREAS,openItem,showHome,map,BLD,bldSet,startBuilder,bVals,hintMore,resumePause,action:()=>action(),
+window.__IFR={S,I,setup,go,start,finish,report,setCtl,act,AREAS,openItem,showHome,map,BLD,bldSet,startBuilder,bVals,hintMore,resumePause,setHelp,action:()=>action(),
   IT,UW,CO,EV,GLO,CORE,gl,theoryOf,uSteps:()=>uSteps(),setUStep,coachTxt:()=>coachTxt(),whyTxt:()=>whyTxt(),clearance:()=>clearance(S.X,A(),S.ex),plain:()=>plain(S.X,A(),S.ex),lessonLive:()=>lessonLive(S.u,readNow()),fmt,pw,
   /* a scripted student who does exactly what the guide says (the guide's command applied every tick) */
   followGuide(sec){ const end=S.sim.t+sec; let pauses=0; while(S.run&&S.step==='fly'&&S.sim.t<end){ if(S.pause){ pauses++; resumePause(); } const c=S.gc; if(c){ if(c.act) S.pendingAct=c.act; else if(S.ex==='orient'&&c.ans&&S.sim.t-(S._lr||-9)>4&&Math.abs(diff(S.X.obs,c.obs))<1){ S.pendingAct={type:'report',val:c.ans}; S._lr=S.sim.t; } I.apply(S.sim,S.X,c); } tick(0.1); } return pauses; },

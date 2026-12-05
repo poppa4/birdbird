@@ -35,11 +35,9 @@ async def viewport(p,W,H,touch):
     desktop=W>=980 and H>=620
     # ---- start screen ----
     ok(f'{tag} home: no overflow',await ov()<=0)
-    n=await pg.evaluate("document.querySelectorAll('#path .pstep').length"); ok(f'{tag} home: the path shows 8 exercises',n==8,str(n))
-    n=await pg.evaluate("document.querySelectorAll('#path .pstep svg.thumb path').length>8*3"); ok(f'{tag} home: each step has a diagram',n)
+    n=await pg.evaluate("document.querySelectorAll('#route *').length"); ok(f'{tag} home: the course route is drawn',n>5,str(n))  # the route (trainhome.js) replaced the path of eight and the miniature
     nxt=await pg.evaluate("(document.querySelector('#heroCta .btn2.pri')||{}).textContent||''"); ok(f'{tag} home: one obvious first action',len(nxt)>8,nxt)
     await pg.wait_for_timeout(1200)
-    mv=await pg.evaluate("(()=>{const c=document.getElementById('miniM'); return c.width>50&&(document.getElementById('miniBig').textContent||'').length>10})()"); ok(f'{tag} home: the live miniature runs',mv)
     if W in (1470,390): await shot(pg,f'home-{tag}.png'); await shot_full(pg,f'home-full-{tag}.png')
     items=await pg.evaluate("__IFR.I.ITEMS.map(x=>x.id)")
     n=await pg.evaluate("document.querySelectorAll('#groups .gcard[data-g]').length"); ok(f'{tag} home: one card per topic',n==11,str(n))
@@ -64,7 +62,7 @@ async def viewport(p,W,H,touch):
                 await pg.evaluate("__IFR.showHome(true)"); await pg.wait_for_timeout(30)
         await pg.evaluate("(()=>{const b=document.querySelector('.gcard[data-g=\"hold\"]'); if(!b.classList.contains('on')) b.click();})()"); await pg.wait_for_timeout(60)
     # a glossary chip on the start page opens and closes
-    chip=pg.locator('#path .gl').first; await chip.scroll_into_view_if_needed()
+    chip=pg.locator('#main .gl >> visible=true').first; await chip.scroll_into_view_if_needed()
     if touch: await chip.tap()
     else: await chip.click()
     await pg.wait_for_timeout(150)
@@ -146,7 +144,9 @@ async def viewport(p,W,H,touch):
     h1=await pg.evaluate("({hint:__IFR.S.hint,big:document.querySelector('#guide .big').textContent})"); ok(f'{tag} hints: the first hint',h1['hint']==1 and h1['big']!=h0['big'],json.dumps(h1))
     await pg.evaluate("__IFR.hintMore()"); await pg.wait_for_timeout(200)
     h2=await pg.evaluate("({hint:__IFR.S.hint,big:document.querySelector('#guide .big').textContent,act:__IFR.action().big})"); ok(f'{tag} hints: the second hint is the action',h2['hint']==2 and h2['big']==h2['act'],json.dumps(h2))
-    await pg.click('#helpSeg [data-h="off"]'); await pg.wait_for_timeout(200)
+    if await pg.locator('#helpSeg [data-h="off"]').is_visible(): await pg.click('#helpSeg [data-h="off"]')
+    else: await pg.evaluate("__IFR.setHelp('off')")   # phones hide the top-bar help choice while flying
+    await pg.wait_for_timeout(200)
     o=await pg.evaluate("({cls:document.getElementById('guide').className,why:!!document.getElementById('gWhy')})"); ok(f'{tag} off: flying alone, Why? stays',('quiet' in o['cls']),json.dumps(o))
     await pg.evaluate("(()=>{__IFR.S.help='guided';})()")
     # ---- the builder runs a custom setup ----
@@ -196,9 +196,13 @@ async def viewport(p,W,H,touch):
     if not desktop:
         mb=pg.locator('#mapBtn')
         if await mb.is_visible():
+            v0=await pg.evaluate("getComputedStyle(document.getElementById('mapw')).display"); ok(f'{tag} phones show the map from the start',v0!='none',v0)
             if touch: await mb.tap()
             else: await mb.click()
-            await pg.wait_for_timeout(200); vis=await pg.evaluate("getComputedStyle(document.getElementById('mapw')).display"); ok(f'{tag} the map toggle shows the map',vis!='none',vis)
+            await pg.wait_for_timeout(200); vis=await pg.evaluate("getComputedStyle(document.getElementById('mapw')).display"); ok(f'{tag} the map toggle hides the map',vis=='none',vis)
+            if touch: await mb.tap()
+            else: await mb.click()
+            await pg.wait_for_timeout(200); vis=await pg.evaluate("getComputedStyle(document.getElementById('mapw')).display"); ok(f'{tag} and shows it again',vis!='none',vis)
     # partial panel: timed turns, the compass instead of the heading indicator
     await pg.evaluate("(()=>{const F=__IFR; F.openItem('ppTrack',{area:'practice',lv:1}); F.go('fly'); F.start(false);})()"); await pg.wait_for_timeout(200)
     pp=await pg.evaluate("({cmp:!document.querySelector('[data-g=cmp]').hidden,dg:document.querySelector('[data-g=dg]').hidden,lab:document.querySelector('#ctl [data-k=hdg] label').textContent})")
