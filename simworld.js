@@ -56,10 +56,11 @@ function loading(cv){
     '<div style="font-weight:500;opacity:.6;font-size:12px" data-s></div>';
   const bar=d.querySelector('i'), st=d.querySelector('[data-s]');
   const place=()=>{ d.style.left=cv.offsetLeft+'px'; d.style.top=cv.offsetTop+'px'; d.style.width=cv.offsetWidth+'px'; d.style.height=cv.offsetHeight+'px'; };
+  if(SW.quiet) d.style.display='none';   // a start screen (simintro.js) covers the view and shows this progress itself
   cv.insertAdjacentElement('afterend',d); place(); let ro=null; if(G.ResizeObserver){ ro=new ResizeObserver(place); ro.observe(cv); }
   const steps=[['far',no?'Terreng':'Terrain',35],['mid',no?'Landskap':'Landscape',65],['near',no?'Flyplassen i detalj':'The airport in detail',95]];
-  const tick=setInterval(()=>{ let w=8, t=no?'Høydedata fra Kartverket':'Kartverket elevation data'; for(const [k,lab,p] of steps){ if(W.loaded&&W.loaded[k]){ w=p; t=lab+' ✓'; } } bar.style.width=w+'%'; st.textContent=t; place(); },250);
-  return {done(){ clearInterval(tick); bar.style.width='100%'; d.style.opacity='0'; setTimeout(()=>{ d.remove(); ro&&ro.disconnect(); },500); }};
+  const tick=setInterval(()=>{ let w=8, t=no?'Høydedata fra Kartverket':'Kartverket elevation data'; for(const [k,lab,p] of steps){ if(W.loaded&&W.loaded[k]){ w=p; t=lab+' ✓'; } } SW.loadP=w/100; bar.style.width=w+'%'; st.textContent=t; place(); },250);
+  return {done(){ clearInterval(tick); SW.loadP=1; SW.full=true; bar.style.width='100%'; d.style.opacity='0'; setTimeout(()=>{ d.remove(); ro&&ro.disconnect(); },500); }};
 }
 /* called by otw.js once the camera is placed in the simulator frame: move it into the ENTO frame, update the world */
 OTW.xf=function(cam,S,eye){

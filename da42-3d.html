@@ -355,12 +355,14 @@ table.keys td:first-child{white-space:nowrap;width:1%}
 <script src="otw.js?v=23"></script>
 <script src="fleet.js?v=4"></script>
 <script src="world.js?v=41"></script>
-<script src="simworld.js?v=11"></script>
+<script src="simworld.js?v=12"></script>
 <script src="panelzoom.js?v=7"></script>
 <script src="cockpit3d.js?v=20"></script>
 <script src="da42-3d.js?v=18"></script>
 <script src="lab.js?v=98"></script>
 <script src="simshell.js?v=17"></script>
+<script src="simintro.js?v=1"></script>
+<script src="simsound.js?v=1"></script>
 <script src="simrate.js?v=1"></script>
 <script>
 (function(){
@@ -410,6 +412,8 @@ const SCEN=[
            {t:{en:'Climb or descend with VS or FLC and let ALTS capture',no:'Stig eller synk med VS eller FLC og la ALTS fange høyden'},f:c=>c.m.altsSeen&&c.ap.vert==='ALT'&&Math.abs(c.o.alt-c.ap.alt)<60, pre:c=>{ if(/ALTS/.test(c.ap.vertArm)) c.m.altsSeen=true; }} ]},
  {k:'apron', t:{en:'On the apron, cold and dark',no:'På oppstillingsplassen, kald og mørk'}, brief:{en:'Parked with everything off.',no:'Parkert med alt av.'},
   set:{ground:true,N:-260,E:-120,hdg:90,thr:0,flap:0,gear:1}, ui:{hdg:90,alt:3000,fp:[]}, post:'cold', checks:[]},
+ {k:'taxi', t:{en:'Engines running, ready to taxi',no:'Motorene går, klar for taxi'}, brief:{en:'On the apron at Torp with both engines running. Taxi to runway 36 when you are ready.',no:'På oppstillingsplassen på Torp med begge motorene i gang. Takser til rullebane 36 når du er klar.'},
+  set:{ground:true,N:-260,E:-120,hdg:90,thr:0,flap:0,gear:1}, ui:{hdg:360,alt:3000,fp:['NAER','KORPA','VSTB']}, checks:[]},
  {k:'takeoff', t:{en:'Take-off',no:'Avgang'}, brief:{en:'Runway 36, calm wind. Take off and climb through 1500 ft.',no:'Rullebane 36, vindstille. Ta av og stig gjennom 1500 ft.'},
   set:{ground:true,N:20,E:0,hdg:360,thr:0,flap:0,gear:1}, ui:{hdg:360,alt:3000,fp:['NAER','KORPA','VSTB']},
   checks:[ {t:{en:'Full power (both levers above 95 %)',no:'Full effekt (begge hendler over 95 %)'},f:c=>c.s.eng.every(e=>e.thr>0.95)},
@@ -474,7 +478,7 @@ function airUI(){ if(!AIRUI) return; const pr=!!PR.k; AIRUI.draw(pr?'':UI.scen==
 function pickProc(k){ if(k!=='free') AIRK=k; if(PR.k){ PR.k=null; hlCtl(null); } UI.scen=k==='free'?'free':'air'; resetMission(); }
 /* ✈︎ Start → an exercise (SCEN): ground starts and the practice missions */
 function pickEx(k){ PR.k=null; UI.scen=k; resetMission(); }
-const EXG={apron:'gnd',takeoff:'gnd'};
+const EXG={apron:'gnd',taxi:'gnd',takeoff:'gnd'};
 function toggleAuto(){ if(AF.on) AF.off('toggle'); else { if(PR.k||(UI.scen!=='air'&&UI.scen!=='free')) pickProc(AIRK); AF.engage(); } airUI(); }
 let AIRUI=null, DB=null;
 var CK4=null; // the checklist panel (set up further down)
@@ -493,7 +497,7 @@ function resetMission(){
   /* every scenario starts with the autopilot off (hand-flying); the briefs say when engaging it is part of the exercise */
   missionState={m:{}, t:0, done:sc.checks.map(()=>0)};
   S.autotrim=el('autoTrim').checked; holdPitch=null;
-  sysDefault(false); if(sc.post) procSet(sc.post); if(sc.k==='takeoff'){ SYS.pumpL=SYS.pumpR=1; SYS.land=1; SYS.park=0; } if(!S.ground) SYS.pitot=1;
+  sysDefault(false); if(sc.post) procSet(sc.post); if(sc.k==='takeoff'){ SYS.pumpL=SYS.pumpR=1; SYS.land=1; SYS.park=0; } if(sc.k==='taxi'){ SYS.park=1; SYS.taxi=1; } if(!S.ground) SYS.pitot=1;
   if(sc.k==='air') airSetup();
   PR.k=null; fxReset(); hlCtl(null); pill(null); lastO=null; airUI(); if(DB) DB.start(); if(CK4) CK4.reset(ckStart());
   if(sc.k!=='air'){ SH.hideCard(); if(sc.brief&&sc.brief.en) SH.say(L(sc.brief),'',8000); }
@@ -857,6 +861,7 @@ function ensureAudio(){ if(AC||!UI.sound) return; try{ AC=new (window.AudioConte
 function beep(f,d,v){ if(!AC||!UI.sound) return; try{ const o=AC.createOscillator(), g=AC.createGain(); o.frequency.value=f; g.gain.value=v||0.05; o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime+d); }catch(e){} }
 function hornLevel(on,warn){ if(!horn) return; const t=AC.currentTime; let v=0; if(UI.sound&&on) v=0.035; if(UI.sound&&!on&&warn) v=(t*2.5%1<0.5)?0.03:0; horn.g.gain.setTargetAtTime(v,t,0.02); horn.o.frequency.setTargetAtTime(on?420:900,t,0.01); }
 document.addEventListener('pointerdown',ensureAudio,{once:true});
+const SND=SIMSOUND.attach({on:()=>UI.sound&&!UI.paused&&!S.crash,engines:()=>S.eng,ias:()=>lastO?lastO.ias:0,blades:3,rpmMax:2300,stage:el('stage')});
 
 /* ---------- pause og reset ---------- */
 function togglePause(){ UI.paused=!UI.paused; CH.sync(); }
@@ -1050,6 +1055,7 @@ function loop(t){
   if(!UI.paused&&!S.crash&&!PR.k) updMission(dt,o,n);
   if(cockpitVis){ panelT+=dt; if(panelT>(D3on?D3.panelDt(GOV.panelDt):GOV.panelDt)){ panelT=0; DA42P.sync(P,{get:ioGet}); DA42P.syncSticks(P,inp.stick?inp.stick.x:S.ctl.ail,inp.stick?inp.stick.y:S.ctl.ele); if(power()) DA42P.syncStby(P,o,XA.baroStd?1013:XA.baro); } }
   hornLevel(S.buffet>0.05&&!S.ground&&!UI.paused&&!S.crash, alerts(o).some(a=>a.t==='GEAR UP')&&!UI.paused);
+  SND.update(dt);
   if(cockpitVis){ pfdT+=dt; if(pfdT>=GOV_PFD[GOV.lvl]){ pfdT=0; draw(o,n); } else if(!avOn()) AP.on=false; }
   if(D3on){ if(cockpitVis) D3.frame(S,{active:!UI.paused&&!S.crash,stick:inp.stick||{x:S.ctl.ail,y:S.ctl.ele},ctl:S.ctl,eng:S.eng}); }
   else if(otwReady&&otwOn&&cockpitVis&&(Z.reg==='overview'||Z.reg==='top')){ const lv=GOV.lvl; if(!lv||(++otwSkip%(lv+1)===0)) OTW.render(S,otwView); if(lv!==(OTW.lvl||0)) OTW.quality(lv===2?2:lv>0); }
@@ -1126,7 +1132,27 @@ if(!location.hash) requestAnimationFrame(()=>{ const c=el('cockpit'); window.scr
   if(q0&&SCEN.some(x=>x.k===q0)) UI.scen=q0; else if(qp==='free') UI.scen='free';
   resetMission();
   { const qk=q0==='efato'?'s_efato':q0; if(qk&&PROCS.some(x=>x.k===qk)) procStart(qk); }
-  if(/[?&]af=1/.test(location.search)) toggleAuto(); else if(UI.scen==='air'&&!PR.k) AIRUI.showNow(AIRK); } // first visit: what to do now
+  const deep=!!(q0||qp||/[?&]af=1/.test(location.search));
+  if(/[?&]af=1/.test(location.search)) toggleAuto(); else if(deep&&UI.scen==='air'&&!PR.k) AIRUI.showNow(AIRK);   // a link straight to a procedure: what to do now
+  /* the way in (simintro.js): a start screen while the cockpit and Torp load, then four ways to start; the view settles from
+     the left window onto the panel */
+  if(!deep){ const t0=performance.now(); if(window.SIMWORLD) SIMWORLD.quiet=true;
+    const intro=SIMINTRO.mount({stage:PST,L,store:'bb-sim-da42-start',def:'taxi',
+      title:{en:'Diamond DA42 NG',no:'Diamond DA42 NG'},sub:{en:'Twin-engine trainer with the Garmin G1000 and the real Torp airport around you.',no:'Tomotors skolefly med Garmin G1000 og den ekte Torp-flyplassen rundt deg.'},
+      place:[{k:{en:'Aerodrome',no:'Flyplass'},v:{en:'Sandefjord Torp',no:'Sandefjord Torp'}},{k:{en:'Runway',no:'Rullebane'},v:{en:'36',no:'36'}},{k:{en:'QNH',no:'QNH'},v:{en:String(Math.round(qnhAct.v)),no:String(Math.round(qnhAct.v))}}],
+      starts:[{k:'apron',icon:'cold',t:{en:'Cold and dark',no:'Kald og mørk'},d:{en:'Parked with everything off. Start from the checklist.',no:'Parkert med alt av. Start etter sjekklisten.'}},
+              {k:'taxi',icon:'taxi',t:{en:'Ready to taxi',no:'Klar for taxi'},d:{en:'Engines running on the apron.',no:'Motorene går på oppstillingsplassen.'}},
+              {k:'takeoff',icon:'runway',t:{en:'On the runway',no:'På rullebanen'},d:{en:'Lined up on runway 36, cleared for take-off.',no:'Klar på rullebane 36, klarert for avgang.'}},
+              {k:'air',icon:'air',t:{en:'In the air',no:'I lufta'},d:{en:'3000 ft, set up for the ILS 36. Or pick another approach.',no:'3000 ft, klar for ILS 36. Eller velg en annen innflyging.'}}],
+      /* the cockpit model and the Torp scenery load side by side; the screen waits for both (at most 40 s) */
+      progress:()=>{ if(performance.now()-t0>40000) return 1; const SW=window.SIMWORLD;
+        const g=D3on&&D3.glb?D3.glb:null, gp=!D3on?(performance.now()-t0>4000&&!otwReady?1:0):g.state==='loading'?(g.progress||0)*0.95:1;
+        const wp=!SW||!otwReady?(performance.now()-t0>4000?1:0):SW.full?1:(SW.loadP||0)*0.95;
+        return gp>=1&&wp>=1?1:0.04+0.48*gp+0.48*wp; },
+      sound:on=>{ const b=el('bSound'); if(b&&on===b.classList.contains('muted')) b.click(); },   // the shell's own mute: one switch for every sound
+      onPick:k=>{ if(k==='air'){ pickProc(AIRK); AIRUI.showNow(AIRK); } else pickEx(k); },
+      view:()=>D3on?{set:(y,p,z)=>D3.setView(y,p,z),from:[-64,-10,1],to:[13,-22,1],end:()=>D3.lookAhead()}:null});
+    LAB.onLang(()=>intro.relabel()); } }
 /* ---------- the large G1000 window (time speed: simrate.js) ----------
    G1000: the PFD drawn large over the outside view (sharp, not a magnified texture), with the autopilot keys and the
    heading, altitude and course knobs as big buttons, so an ILS can be flown on a laptop screen. Key I toggles it, T the time speed. */
