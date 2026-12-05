@@ -480,6 +480,17 @@ def tri_count(objs):
 
 
 # ----------------------------------------------------------------------------------------------- lightmap + AO bake
+def _igauss(a, msk, sigma):
+    """separable Gaussian of σ texels that stays inside the baked islands (normalised convolution over msk)"""
+    r = max(1, int(math.ceil(sigma * 3))); kk = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); kk /= kk.sum()
+    def g(x):
+        x = np.pad(x, r, mode='edge')
+        x = sum(kk[i] * x[:, i:i + x.shape[1] - 2 * r] for i in range(2 * r + 1))
+        return sum(kk[i] * x[i:i + x.shape[0] - 2 * r, :] for i in range(2 * r + 1))
+    num = g(a * msk); den = g(msk)
+    return np.where(msk > 0, num / np.maximum(den, 1e-4), a)
+
+
 def _oidn(img, size):
     """OpenImageDenoise over a float image through the compositor of an empty scene (path-traced bake noise: blotches
     that a blur only spreads). Returns the denoised RGB as a (size, size, 3) array, top row first"""
@@ -504,7 +515,7 @@ def _oidn(img, size):
     return out
 
 
-def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=4, smooth=0.0, mode='ao', sky=(0.80, 0.86, 0.96), sun=None, sun_strength=1.0, exposure=0.97, mid=0.80, shadow=0.6):
+def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=4, smooth=0.0, mode='ao', sky=(0.80, 0.86, 0.96), sun=None, sun_strength=1.0, exposure=0.97, mid=0.80, shadow=0.6, floor=0.28):
     """one shared AO atlas (UV1 'lightmap') for objs; glass hidden while baking. smooth: σ in texels of a blur that stays
     inside the baked islands (normalized convolution over the texels the bake wrote), against sampling noise.
     mode 'light': instead of ambient occlusion, the light that reaches each texel (Cycles diffuse direct + indirect, no
@@ -572,6 +583,9 @@ def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=
         med = float(np.percentile(lum[wrote], 50)) if wrote.any() else 1.0
         x = np.maximum(lum, 0) / max(med, 1e-6)
         a8 = np.where(x <= 1, mid * np.power(x, shadow), mid + (1 - mid) * (1 - np.exp(-(x - 1) * 1.5)))
+        # a floor: the deepest corners (footwells under the panel) get almost no light, and what the sampling leaves
+        # there after denoising is dark blotches; light reflected off the crew and the eye's adaptation lift them anyway
+        a8 = np.maximum(a8, floor)
         print('light bake: median %.4f, p5 %.3f p95 %.3f of median' % (med, *np.percentile(x[wrote], [5, 95])))
         a8 = np.where(wrote, np.maximum(a8, 0.012), 0)            # every written texel non-zero: the island mask below
         im = Image.fromarray((a8 * 255 + 0.5).astype(np.uint8))
@@ -586,17 +600,20 @@ def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=
         img.filepath_raw = tmp; img.file_format = 'PNG'; img.save()
         im = Image.open(tmp).convert('L')
     # light denoise (median) + JPEG
-    im = im.filter(ImageFilter.MedianFilter(3))
+    im = im.filter(ImageFilter.MedianFilter(5 if mode == 'light' else 3))
+    a = np.asarray(im, np.float32) / 255.0; msk = (a > 0.008).astype(np.float32)          # the bake clears to black outside the islands
     if smooth > 0:
-        a = np.asarray(im, np.float32) / 255.0; msk = (a > 0.008).astype(np.float32)          # the bake clears to black outside the islands
-        r = max(1, int(math.ceil(smooth * 3))); kk = np.exp(-0.5 * (np.arange(-r, r + 1) / smooth) ** 2); kk /= kk.sum()
-        def g(x):                                        # separable Gaussian, edges clamped
-            x = np.pad(x, r, mode='edge')
-            x = sum(kk[i] * x[:, i:i + x.shape[1] - 2 * r] for i in range(2 * r + 1))
-            return sum(kk[i] * x[i:i + x.shape[0] - 2 * r, :] for i in range(2 * r + 1))
-        num = g(a * msk); den = g(msk)
-        b = np.where(msk > 0, num / np.maximum(den, 1e-4), a)
-        im = Image.fromarray(np.clip(b * 255.0 + 0.5, 0, 255).astype(np.uint8))
+        a = _igauss(a, msk, smooth)
+    if mode == 'light':
+        # the shadowed parts (footwells, under the panel) are lit by bounced light only, which is smooth in reality but
+        # the noisiest in the bake: there a wide blur, faded in below `hi`
+        lo, hi = floor + 0.02, 0.62
+        w = np.clip((hi - a) / (hi - lo), 0, 1)
+        a = a * (1 - w) + _igauss(a, msk, 9.0 * size / 2048) * w
+        # and nowhere darker than the floor, the background between the islands included: a face hidden under a
+        # coplanar twin (the reference floor has some) bakes to no light at all and would flicker through as black
+        a = np.maximum(a, floor)
+    im = Image.fromarray(np.clip(a * 255.0 + 0.5, 0, 255).astype(np.uint8))
     im.convert('RGB').save(out_path, 'JPEG', quality=90)
     # reload from disk so the exporter embeds the JPEG
     img2 = bpy.data.images.load(out_path)

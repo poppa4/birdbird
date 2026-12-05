@@ -215,10 +215,10 @@ def fittings(g):
             rbox(g, (0.080, 0.006, 0.040), 0.003, 'trim_dark', m=M(F, T(0, 0.003, 0)), seg=1, flat=1)
             for dx in (-0.02, 0.02):
                 lathe(g, [(0, 0.004), (0.007, 0.004), (0.007, 0.011), (0.0045, 0.012), (0, 0.012)], 'chrome', seg=12, m=M(F, T(dx, 0, 0)))
-        # seat rails on the floor and the rubber mats in the footwells
+        # seat rails on the floor (no footwell mats: a few millimetres over the carpet they flicker against it at the
+        # depth precision of a scene that reaches the horizon)
         for dx in (-0.16, 0.16):
             rbox(g, (0.032, 0.016, 0.78), 0.004, 'alu', m=T(xc + dx, YF + 0.008, -0.36), seg=1, flat=(1, 1, 6))
-        rbox(g, (0.40, 0.006, 0.42), 0.006, 'rubber', m=T(sd * 0.37, YF + 0.003, -0.95), seg=1, flat=(3, 1, 3))
         # shoulder harness over the seat back to the lap-belt buckle
         Pt.harness(g, v3(xc + sd * 0.10, -0.06, 0.05), v3(xc + sd * 0.09, -0.20, -0.06), v3(xc + sd * 0.03, -0.42, -0.16), v3(xc - sd * 0.02, -0.58, -0.24), 'strap', 'alu')
     # fire extinguisher beside the copilot seat
