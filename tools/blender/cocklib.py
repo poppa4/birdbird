@@ -433,8 +433,11 @@ def to_object(name, g, pivot=(0, 0, 0), parent=None, smooth_angle=34, ao=True, u
     # UV0
     uv = me.uv_layers.new(name='UVMap')
     loops_uv = []
+    luv = getattr(g, 'LUV', None)
     for fi, f in enumerate(g.F):
         P = V[f]
+        if luv is not None and fi < len(luv) and luv[fi] is not None:
+            loops_uv.extend([tuple(q) for q in luv[fi]]); continue
         if uv_override is not None:
             loops_uv.extend([uv_override(p) for p in P]); continue
         n = _face_normal(V, f)
@@ -477,9 +480,36 @@ def tri_count(objs):
 
 
 # ----------------------------------------------------------------------------------------------- lightmap + AO bake
-def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=4, smooth=0.0):
+def _oidn(img, size):
+    """OpenImageDenoise over a float image through the compositor of an empty scene (path-traced bake noise: blotches
+    that a blur only spreads). Returns the denoised RGB as a (size, size, 3) array, top row first"""
+    import tempfile
+    sc = bpy.data.scenes.new('denoise')
+    ng = bpy.data.node_groups.new('denoise', 'CompositorNodeTree')
+    sc.compositing_node_group = ng
+    ni = ng.nodes.new('CompositorNodeImage'); ni.image = img
+    nd = ng.nodes.new('CompositorNodeDenoise')
+    nd.inputs['HDR'].default_value = True
+    ng.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')
+    go = ng.nodes.new('NodeGroupOutput')
+    ng.links.new(ni.outputs['Image'], nd.inputs['Image']); ng.links.new(nd.outputs['Image'], go.inputs[0])
+    sc.render.resolution_x = sc.render.resolution_y = size; sc.render.resolution_percentage = 100
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 1
+    sc.render.image_settings.file_format = 'OPEN_EXR'
+    path = os.path.join(tempfile.mkdtemp(), 'den.exr'); sc.render.filepath = path
+    bpy.ops.render.render(write_still=True, scene=sc.name)
+    r = bpy.data.images.load(path)
+    out = np.array(r.pixels[:], np.float32).reshape(size, size, 4)[::-1, :, :3]
+    bpy.data.images.remove(r); bpy.data.scenes.remove(sc); bpy.data.node_groups.remove(ng)
+    return out
+
+
+def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=4, smooth=0.0, mode='ao', sky=(0.80, 0.86, 0.96), sun=None, sun_strength=1.0, exposure=0.97, mid=0.80, shadow=0.6):
     """one shared AO atlas (UV1 'lightmap') for objs; glass hidden while baking. smooth: σ in texels of a blur that stays
-    inside the baked islands (normalized convolution over the texels the bake wrote), against sampling noise"""
+    inside the baked islands (normalized convolution over the texels the bake wrote), against sampling noise.
+    mode 'light': instead of ambient occlusion, the light that reaches each texel (Cycles diffuse direct + indirect, no
+    albedo) from a sky of colour sky through the open windows (glass hidden) and an optional soft sun (direction sun, toward
+    the sun, cockpit frame), normalised so the brightest few per cent of texels read 1 (exposure = the percentile)"""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples
     sc.render.threads_mode = 'FIXED'; sc.render.threads = 2
@@ -497,7 +527,7 @@ def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=
     bpy.ops.uv.average_islands_scale()
     bpy.ops.uv.pack_islands(rotate=True, margin=margin / size * 1.6)
     bpy.ops.object.mode_set(mode='OBJECT')
-    img = bpy.data.images.new('ao_atlas', size, size, alpha=False)
+    img = bpy.data.images.new('ao_atlas', size, size, alpha=False, float_buffer=(mode == 'light'))
     img.generated_color = (1, 1, 1, 1)
     for o in objs:
         for slot in o.material_slots:
@@ -514,16 +544,49 @@ def bake_ao(objs, glass, out_path, size=1024, samples=48, distance=0.35, margin=
     bpy.context.view_layer.objects.active = objs[0]
     sc.render.bake.margin = margin
     sc.render.bake.target = 'IMAGE_TEXTURES'
-    bpy.ops.object.bake(type='AO', margin=margin, use_clear=True)
+    from PIL import Image, ImageFilter
+    if mode == 'light':
+        w = sc.world; w.use_nodes = True
+        bg = w.node_tree.nodes.get('Background')
+        bg.inputs['Color'].default_value = list(sky) + [1.0]; bg.inputs['Strength'].default_value = 1.0
+        lamp = None
+        if sun is not None:
+            ld = bpy.data.lights.new('bake_sun', 'SUN'); ld.energy = sun_strength; ld.angle = math.radians(12)
+            lamp = bpy.data.objects.new('bake_sun', ld); bpy.context.scene.collection.objects.link(lamp)
+            d = Vector(B(sun)).normalized(); lamp.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+        sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 3
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=margin, use_clear=True)
+        if lamp is not None:
+            bpy.data.objects.remove(lamp)
+        px = np.array(img.pixels[:], np.float32).reshape(size, size, 4)[::-1]
+        wrote = px[:, :, :3].max(2) > 1e-6
+        try:
+            px = _oidn(img, size)
+            print('light bake: denoised')
+        except Exception as e:                                    # no denoiser in this build: the blur below only
+            print('light bake: no denoise (%s)' % e)
+        lum = px[:, :, 0] * 0.3 + px[:, :, 1] * 0.55 + px[:, :, 2] * 0.15
+        # tone curve: the eye adapts to the cabin, so the median texel reads `mid`; below it the log-ratios of the shadows
+        # (corners, under the glareshield) are kept at the power `shadow`, above it a soft shoulder to 1, so the few sunlit
+        # spots do not push the whole cabin dark
+        med = float(np.percentile(lum[wrote], 50)) if wrote.any() else 1.0
+        x = np.maximum(lum, 0) / max(med, 1e-6)
+        a8 = np.where(x <= 1, mid * np.power(x, shadow), mid + (1 - mid) * (1 - np.exp(-(x - 1) * 1.5)))
+        print('light bake: median %.4f, p5 %.3f p95 %.3f of median' % (med, *np.percentile(x[wrote], [5, 95])))
+        a8 = np.where(wrote, np.maximum(a8, 0.012), 0)            # every written texel non-zero: the island mask below
+        im = Image.fromarray((a8 * 255 + 0.5).astype(np.uint8))
+    else:
+        bpy.ops.object.bake(type='AO', margin=margin, use_clear=True)
     for gobj in hidden:
         gobj.hide_render = False
     for o in objs:
         o.data.uv_layers.active = o.data.uv_layers['UVMap']
-    tmp = out_path + '.png'
-    img.filepath_raw = tmp; img.file_format = 'PNG'; img.save()
+    if mode != 'light':
+        tmp = out_path + '.png'
+        img.filepath_raw = tmp; img.file_format = 'PNG'; img.save()
+        im = Image.open(tmp).convert('L')
     # light denoise (median) + JPEG
-    from PIL import Image, ImageFilter
-    im = Image.open(tmp).convert('L').filter(ImageFilter.MedianFilter(3))
+    im = im.filter(ImageFilter.MedianFilter(3))
     if smooth > 0:
         a = np.asarray(im, np.float32) / 255.0; msk = (a > 0.008).astype(np.float32)          # the bake clears to black outside the islands
         r = max(1, int(math.ceil(smooth * 3))); kk = np.exp(-0.5 * (np.arange(-r, r + 1) / smooth) ** 2); kk /= kk.sum()

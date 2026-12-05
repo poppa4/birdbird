@@ -323,7 +323,9 @@ function glassBaked(A,eye,tint){ const T=tint||{y0:0.16,y1:0.28,z0:-0.6,z1:-0.2,
     const f=1-Math.abs((A.nor[i*3]*vx+A.nor[i*3+1]*vy+A.nor[i*3+2]*vz)/l), top=ss(T.y0,T.y1,py)*ss(T.z0,T.z1,pz)*(1-ss(T.z2,T.z3,pz));
     /* T.base: how much the pane itself shows; T.streak: two soft diagonal reflections of the sky across it */
     const d=px*0.62+pz*0.78, sk=T.streak?T.streak*(Math.exp(-Math.pow((d+0.52)/0.11,2))+0.6*Math.exp(-Math.pow((d-0.02)/0.06,2)))*ss(-0.30,-0.05,py):0, k=1-top;
-    C[i*4]=0.86+(0.20-0.86)*top; C[i*4+1]=0.92+(0.27-0.92)*top; C[i*4+2]=0.97+(0.33-0.97)*top; C[i*4+3]=(T.base===undefined?0.025:T.base)+0.20*f*f*f+0.16*top+sk*k; }
+    C[i*4]=0.86+(0.20-0.86)*top; C[i*4+1]=0.92+(0.27-0.92)*top; C[i*4+2]=0.97+(0.33-0.97)*top; C[i*4+3]=(T.base===undefined?0.025:T.base)+0.20*f*f*f+0.16*top+sk*k;
+    // a dark material (tinted sun visors): its own colour, mostly opaque, with the same fresnel sheen
+    const cr=A.col[i*3], cg=A.col[i*3+1], cb=A.col[i*3+2]; if(cr+cg+cb<0.6){ C[i*4]=enc(cr)+0.10*f; C[i*4+1]=enc(cg)+0.10*f; C[i*4+2]=enc(cb)+0.10*f; C[i*4+3]=0.62+0.25*f*f*f; } }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(A.pos,3)); g.setAttribute('gc',new THREE.BufferAttribute(C,4)); g.setIndex(A.n>65535?new THREE.Uint32BufferAttribute(A.idx,1):new THREE.Uint16BufferAttribute(A.idx,1));
   const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
     vertexShader:'attribute vec4 gc; varying vec4 vC; void main(){ vC=gc; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',

@@ -95,8 +95,13 @@ MATS = {
     'skin_line': dict(color=(0.62, 0.62, 0.61), rough=0.4, ao=False),
     'panel_face': dict(color=(1, 1, 1), rough=0.6, ao=False, tex='panelph', nstr=0),
     'glass':     dict(color=(0.80, 0.86, 0.90), rough=0.05, alpha=0.10, double=True, ao=False),
-    'seat_cream': dict(color=(0.80, 0.75, 0.64), rough=0.55, tex='leather', tile=0.12, nstr=0.6),
-    'seat_cream_dark': dict(color=(0.62, 0.57, 0.48), rough=0.6, tex='leather', tile=0.12, nstr=0.5),
+    'visor':     dict(color=(0.05, 0.07, 0.065), rough=0.1, alpha=0.6, double=True, ao=False),
+    'livery':    dict(color=(1, 1, 1), rough=0.35, tex='livery', nstr=0, ao=False),
+    'seal':      dict(color=(0.03, 0.03, 0.035), rough=0.8),
+    'lens':      dict(color=(0.85, 0.85, 0.80), rough=0.1),
+    'extinguisher': dict(color=(0.62, 0.06, 0.05), rough=0.35),
+    'seat_cream': dict(color=(0.80, 0.75, 0.64), rough=0.55, tex='nappa', tile=0.12, nstr=0.6),
+    'seat_cream_dark': dict(color=(0.62, 0.57, 0.48), rough=0.6, tex='nappa', tile=0.12, nstr=0.5),
     'bezel':     dict(color=(0.045, 0.045, 0.05), rough=0.45),
     'nut':       dict(color=(0.56, 0.57, 0.59), rough=0.35, metal=0.6),
     'guard_red': dict(color=(0.64, 0.08, 0.06), rough=0.4),
@@ -130,7 +135,7 @@ def _seat(P, c, n):
 def shell():
     g = Geo()
     RK.add(g, 'interieur', _lining, zmax=ZR + 0.034)
-    RK.add(g, 'inttour', 'frame', keep=lambda P: P[:, 2].mean() < ZR)
+    RK.add_reveals(g, 'frame', 'seal', ZR)
     RK.add(g, 'planchet', 'carpet', zmax=ZR + 0.034)
     RK.add(g, 'cloisons', 'trim_dark', keep=lambda P: P[:, 2].mean() < ZR + 0.2)
     RK.add(g, 'panel', 'panel_body')
@@ -155,7 +160,160 @@ def shell():
     lathe(g, [(0, 0), (0.021, 0), (0.021, 0.004), (0, 0.004)], 'white', seg=20, m=M(T(*(cpos + v3(0, 0.0, 0.026))), RX(math.pi / 2)))
     panel_body(g)
     pedestal(g)
+    fittings(g)
     return g
+
+
+def _at(p, n):
+    """local frame on a surface: y along the normal n (into the cockpit), x level, z the third axis"""
+    n = nrm(np.asarray(n, float)); up = v3(0, 1, 0) if abs(n[1]) < 0.9 else v3(0, 0, -1)
+    ex = nrm(np.cross(up, n)); ez = np.cross(ex, n)
+    return basis(np.asarray(p, float), ex, n, ez)
+
+
+def fittings(g):
+    """the small things on the walls, roof and floor of a King Air flight deck, placed on the reference lining by ray casts"""
+    L = RK.triangles(['interieur'], keep=lambda P: P[:, 2].mean() < ZR + 0.03)
+    def hit(o, d):
+        return RK.ray(L, o, d)
+    for sd in (-1, 1):
+        xc = sd * 0.39
+        # fresh-air eyeball outlets: on the sidewall ahead of the side console, and in the headliner over each seat
+        for o, d in (((sd * 0.30, -0.30, -0.86), (sd, 0, 0)), ((sd * 0.36, 0.0, -0.32), (sd * 0.35, 1, 0))):
+            h = hit(o, d)
+            if h:
+                F = _at(*h)
+                lathe(g, [(0, 0), (0.034, 0), (0.034, 0.005), (0.028, 0.010), (0, 0.010)], 'trim_dark', seg=20, m=F)
+                lathe(g, [(0.0, 0.004), (0.016, 0.006), (0.021, 0.014), (0.016, 0.022), (0.009, 0.026), (0.009, 0.034), (0, 0.034)], 'black', seg=16, m=M(F, RX(0.25)))
+        # map light and speaker grille in the headliner
+        h = hit((sd * 0.24, 0.0, -0.12), (0, 1, 0))
+        if h:
+            F = _at(*h)
+            lathe(g, [(0, 0), (0.026, 0), (0.026, 0.010), (0.020, 0.022), (0, 0.022)], 'black', seg=18, m=F)
+            lathe(g, [(0, 0.022), (0.011, 0.022), (0.011, 0.024), (0, 0.024)], 'lens', seg=14, m=F)
+        h = hit((sd * 0.42, 0.0, 0.0), (sd * 0.5, 1, 0))
+        if h:
+            F = _at(*h)
+            lathe(g, [(0, 0), (0.058, 0), (0.058, 0.004), (0.052, 0.006), (0, 0.006)], 'trim_dark', seg=28, m=F)
+            for r in np.linspace(0.010, 0.046, 6):
+                lathe(g, [(r, 0.006), (r + 0.003, 0.006), (r + 0.003, 0.007), (r, 0.007), (r, 0.006)], 'black', seg=28, m=F)
+        # hand microphone on its hook, the coiled cord down to the console
+        h = hit((sd * 0.40, -0.22, -0.97), (sd, 0, 0))
+        if h:
+            p, n = h; F = _at(p, n)
+            rbox(g, (0.030, 0.012, 0.012), 0.003, 'steel_dark', m=M(F, T(0, 0.006, 0.0)), seg=1, flat=1)
+            mm = M(F, T(0, 0.024, 0.045))
+            rbox(g, (0.050, 0.030, 0.090), (0.012, 0.010, 0.016), 'black', m=mm, seg=3, flat=(1, 1, 2))
+            rbox(g, (0.016, 0.006, 0.024), 0.002, 'trim_dark', m=M(mm, T(-0.026, 0, -0.01)), seg=1, flat=1)
+            c0 = xf(mm, [v3(0, 0, 0.045)])[0]
+            pts = [c0 + nrm(n) * (0.012 + 0.010 * math.sin(t)) + v3(0, -0.022 * t / (2 * math.pi), 0) + np.cross(nrm(n), v3(0, 1, 0)) * 0.010 * math.cos(t) for t in np.linspace(0, 2 * math.pi * 9, 160)]
+            tube(g, pts, 0.0022, 'black', sides=5, caps=False)
+        # headset and microphone jacks on the sidewall beside the seat
+        h = hit((sd * 0.40, -0.38, -0.18), (sd, 0, 0))
+        if h:
+            F = _at(*h)
+            rbox(g, (0.080, 0.006, 0.040), 0.003, 'trim_dark', m=M(F, T(0, 0.003, 0)), seg=1, flat=1)
+            for dx in (-0.02, 0.02):
+                lathe(g, [(0, 0.004), (0.007, 0.004), (0.007, 0.011), (0.0045, 0.012), (0, 0.012)], 'chrome', seg=12, m=M(F, T(dx, 0, 0)))
+        # seat rails on the floor and the rubber mats in the footwells
+        for dx in (-0.16, 0.16):
+            rbox(g, (0.032, 0.016, 0.78), 0.004, 'alu', m=T(xc + dx, YF + 0.008, -0.36), seg=1, flat=(1, 1, 6))
+        rbox(g, (0.40, 0.006, 0.42), 0.006, 'rubber', m=T(sd * 0.37, YF + 0.003, -0.95), seg=1, flat=(3, 1, 3))
+        # shoulder harness over the seat back to the lap-belt buckle
+        Pt.harness(g, v3(xc + sd * 0.10, -0.06, 0.05), v3(xc + sd * 0.09, -0.20, -0.06), v3(xc + sd * 0.03, -0.42, -0.16), v3(xc - sd * 0.02, -0.58, -0.24), 'strap', 'alu')
+    # fire extinguisher beside the copilot seat
+    h = hit((0.45, -0.86, -0.10), (1, 0, 0))
+    if h:
+        p, n = h; b = p + nrm(n) * 0.055; b[1] = YF
+        lathe(g, [(0, 0), (0.040, 0), (0.042, 0.02), (0.042, 0.26), (0.030, 0.30), (0.012, 0.31), (0, 0.31)], 'extinguisher', seg=20, m=T(*b))
+        rbox(g, (0.035, 0.05, 0.03), 0.006, 'black', m=T(*(b + v3(0, 0.33, 0))), seg=2, flat=1)
+        tube(g, [b + v3(0.0, 0.34, 0.012), b + v3(0.0, 0.36, 0.05), b + v3(0.0, 0.30, 0.07)], 0.006, 'black', sides=6)
+        for y in (0.07, 0.21):
+            tube(g, [b + v3(-0.044 * nrm(n)[0], y, -0.045), b + v3(-0.044 * nrm(n)[0], y, 0.045)], 0.006, 'steel_dark', sides=6)
+    # defrost outlets along the glareshield top next to the windshield, and the wipers outside it
+    C2 = RK.triangles(['cover'])
+    for xv in (-0.40, -0.13, 0.13, 0.40):
+        h = RK.ray(C2, (xv, 0.4, -1.10), (0, -1, 0.15))
+        if h:
+            F = _at(*h)
+            rbox(g, (0.20, 0.004, 0.026), 0.002, 'black', m=M(F, T(0, 0.001, 0)), seg=1, flat=1)
+            for k in range(7):
+                rbox(g, (0.18, 0.003, 0.0022), 0.0006, 'steel_dark', m=M(F, T(0, 0.0035, -0.010 + k * 0.0033)), seg=1, flat=1)
+    seat_seams(g)
+    visors(g, rails=True)
+    W = RK.triangles(['vitres'], keep=lambda P: P[:, 2].mean() < -0.75)
+    for sd in (-1, 1):
+        pts = []
+        for y in np.linspace(-0.07, 0.34, 15):
+            h = RK.ray(W, (sd * 0.12, y, -0.6), (0, 0, -1))
+            if h:
+                pts.append(h[0] - h[1] * 0.014)
+        if len(pts) > 5:
+            P = np.array(pts); base = P[0] + (P[0] - P[1]) * 2.0
+            tube(g, [base, P[0], P[-2]], 0.0045, 'black', sides=6, ry=0.003)
+            tube(g, list(P[1:-1]), 0.006, 'black', sides=6, ry=0.0025)
+            lathe(g, [(0, 0), (0.016, 0), (0.016, 0.012), (0, 0.012)], 'black', seg=10, m=_at(base, -(P[1] - P[0])))
+
+
+def _runs(pts):
+    """contiguous runs (≥ 3 points) of a list with misses (None)"""
+    out, cur = [], []
+    for q in pts + [None]:
+        if q is None:
+            if len(cur) >= 3:
+                out.append(cur)
+            cur = []
+        else:
+            cur.append(q)
+    return out
+
+
+def seat_seams(g):
+    """piped seams of the leather seats: two fore-aft welts and one across on the cushion, the same on the back"""
+    S = RK.triangles(['bigseat.000', 'bigseat.002'])
+    lines = []
+    for xc in (-0.39, 0.39):
+        for dx in (-0.105, 0.105):
+            lines.append([RK.ray(S, (xc + dx, -0.58, z), (0, -1, 0)) for z in np.linspace(-0.66, -0.27, 14)])
+            lines.append([RK.ray(S, (xc + dx, y, -0.7), (0, 0, 1)) for y in np.linspace(-0.52, -0.11, 14)])
+        lines.append([RK.ray(S, (x, -0.58, -0.47), (0, -1, 0)) for x in np.linspace(xc - 0.105, xc + 0.105, 9)])
+        lines.append([RK.ray(S, (x, -0.33, -0.7), (0, 0, 1)) for x in np.linspace(xc - 0.105, xc + 0.105, 9)])
+    for hs in lines:
+        for run in _runs([None if h is None else h[0] + nrm(h[1]) * 0.0015 for h in hs]):
+            tube(g, run, 0.0028, 'seat_cream_dark', sides=5)
+
+
+def visors(g, rails=False):
+    """tinted sun visors stowed along the top of each windshield, 30 mm inside the glass (rails=True: their black rails
+    and pivots, which go into the opaque shell). They follow the windshield's top edge, found by bisection per column"""
+    W = RK.triangles(['vitres'], keep=lambda P: P[:, 2].mean() < -0.75)
+    def on(x, y, off):
+        h = RK.ray(W, (x, y, -0.6), (0, 0, -1))
+        return None if h is None else h[0] + nrm(h[1]) * off
+    def top(x):
+        lo, hi = 0.10, 0.32
+        if on(x, lo, 0) is None:
+            return None
+        for _ in range(18):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if on(x, mid, 0) is not None else (lo, mid)
+        return lo
+    for sd in (-1, 1):
+        xs = [sd * (0.075 + 0.315 * u) for u in np.linspace(0, 1, 9)]
+        tops = [top(x) for x in xs]
+        if any(t is None for t in tops):
+            continue
+        if rails:
+            P = [on(x, t - 0.006, 0.026) for x, t in zip(xs, tops)]
+            if all(q is not None for q in P):
+                tube(g, P, 0.0045, 'black', sides=6)
+                for q in (P[0], P[-1]):
+                    rbox(g, (0.022, 0.022, 0.022), 0.004, 'black', m=T(*q), seg=1, flat=1)
+            continue
+        Q = [[on(x, t - 0.014 - 0.085 * v, 0.030) for x, t in zip(xs, tops)] for v in np.linspace(0, 1, 4)]
+        if any(q is None for row in Q for q in row):
+            continue
+        grid(g, 8, 3, lambda u, v: tuple(Q[int(round(v * 3))][int(round(u * 8))]), 'visor', toward=v3(0, 0.12, -0.10))
 
 
 def glareshield():
@@ -164,7 +322,9 @@ def glareshield():
 
 
 def glazing():
-    return RK.add(Geo(), 'vitres', 'glass', keep=lambda P: P[:, 2].mean() < ZR)
+    g = RK.add(Geo(), 'vitres', 'glass', keep=lambda P: P[:, 2].mean() < ZR)
+    visors(g)
+    return g
 
 
 def panel_body(g):
@@ -246,9 +406,12 @@ def propeller(sd):
 
 def exterior():
     g = Geo()
-    RK.add(g, 'fuselage', _skin, zmax=3.0, tf=_ext_tf)
-    for k in ('moteurs', 'ailes', 'winglets', 'aileronG', 'aileronD', 'flapG1', 'flapG2', 'flapD1', 'flapD2', 'air'):
-        RK.add(g, k, _skin, tf=_ext_tf)
+    RK.add(g, 'fuselage', lambda P, c, n: 'skin' if _skin(P, c, n) == 'stripe' else _skin(P, c, n), zmax=3.0, tf=_ext_tf)
+    RK.add(g, 'winglets', lambda P, c, n: 'skin', tf=_ext_tf)
+    # nacelles, wings, flaps, ailerons and intakes with the reference model's own painted texture (panel lines, de-ice
+    # boots, shading); the tail and fuselage markings are not used. The exhaust stacks: bare heat-darkened metal
+    for k in ('moteurs', 'ailes', 'aileronG', 'aileronD', 'flapG1', 'flapG2', 'flapD1', 'flapD2', 'air'):
+        RK.add_uv(g, k, 'livery', tf=_ext_tf)
     RK.add(g, 'echappes', lambda P, c, n: 'exhaust', tf=_ext_tf)
     for k in ('bolG', 'bolD'):
         RK.add(g, k, 'spinner', tf=_ext_tf)
@@ -471,6 +634,9 @@ def lever(name, u, kind, parent, depth=0.10, height=0.118, vc=1330):
 
 
 def build():
+    import shutil
+    os.makedirs(TEX, exist_ok=True)
+    shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'livery_albedo.jpg'), os.path.join(TEX, 'livery_albedo.jpg'))
     C.reset(); C.material_specs(MATS, TEX)
     root = C.empty('b200_cockpit'); objs = {}; ctrl = {}
     objs['shell'] = C.to_object('shell', shell(), parent=root)
@@ -558,7 +724,8 @@ def main():
     tris = C.tri_count(meshes)
     print('triangles', tris, {o.name: C.tri_count([o]) for o in meshes})
     os.makedirs(OUT, exist_ok=True); os.makedirs(SHOTS, exist_ok=True)
-    C.bake_ao([o for o in meshes if o.get('ao')], [objs['glass']], '/tmp/blender3d/b200_ao.jpg', size=int(os.environ.get('AO_SIZE', 2048)), samples=int(os.environ.get('AO_SAMPLES', 128)), smooth=float(os.environ.get('AO_SMOOTH', 1.4)))
+    C.bake_ao([o for o in meshes if o.get('ao')], [objs['glass']], '/tmp/blender3d/b200_ao.jpg', size=int(os.environ.get('AO_SIZE', 2048)), samples=int(os.environ.get('AO_SAMPLES', 128)), smooth=float(os.environ.get('AO_SMOOTH', 1.4)),
+              mode=os.environ.get('BAKE_MODE', 'light'), sun=(-0.35, 1.0, -0.45), sun_strength=float(os.environ.get('BAKE_SUN', 0.6)))
     raw = '/tmp/blender3d/b200-raw.glb'
     C.export_glb(raw, [root] + list(objs.values()))
     print(C.gltfpack(raw, os.path.join(OUT, 'b200-cockpit.glb')))

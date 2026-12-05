@@ -55,3 +55,66 @@ def add(g, key, mat, zmax=None, keep=None, tf=ck):
         if m:
             g.add(P, [list(range(len(P)))], m)
     return g
+
+
+def add_uv(g, key, mat, tf=ck):
+    """reference part with its own texture coordinates (g.LUV, one list of (u, v) per face): the airframe livery"""
+    V = tf(R[key + '_V']); FL = R[key + '_FL']; F = R[key + '_F']; UV = R[key + '_UV']
+    if not hasattr(g, 'LUV'):
+        g.LUV = []
+    g.LUV += [None] * (len(g.F) - len(g.LUV))
+    i = 0
+    for n in FL:
+        g.add(V[F[i:i + n]], [list(range(n))], mat); g.LUV.append(UV[i:i + n].tolist()); i += n
+    return g
+
+
+def triangles(keys, tf=ck, keep=None):
+    """all faces of the parts as triangles (n×3×3), for ray casts"""
+    T = []
+    for k in keys:
+        for P, c in polys(k, tf):
+            if keep is not None and not keep(P):
+                continue
+            for j in range(1, len(P) - 1):
+                T.append((P[0], P[j], P[j + 1]))
+    return np.array(T, float)
+
+
+def ray(T, o, d):
+    """nearest hit of the ray o + t·d (t > 0) on triangles T: (point, unit normal facing the ray) or None"""
+    o = np.asarray(o, float); d = np.asarray(d, float); d = d / np.linalg.norm(d)
+    e1 = T[:, 1] - T[:, 0]; e2 = T[:, 2] - T[:, 0]
+    p = np.cross(d, e2); det = np.einsum('ij,ij->i', e1, p)
+    ok = np.abs(det) > 1e-12; inv = np.where(ok, 1.0 / np.where(ok, det, 1), 0)
+    s = o - T[:, 0]; u = np.einsum('ij,ij->i', s, p) * inv
+    q = np.cross(s, e1); v = np.einsum('j,ij->i', d, q) * inv; t = np.einsum('ij,ij->i', e2, q) * inv
+    hit = ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)
+    if not hit.any():
+        return None
+    i = int(np.argmin(np.where(hit, t, np.inf)))
+    n = np.cross(e1[i], e2[i]); n = n / np.linalg.norm(n)
+    if np.dot(n, d) > 0:
+        n = -n
+    return o + d * t[i], n
+
+
+def add_reveals(g, frame, seal, zmax, part=0.3):
+    """window reveals (inttour): each quad split along its depth, the part next to the glass a black rubber seal"""
+    G = ck(R['vitres_V']); G = G[G[:, 2] < zmax + 0.2]
+    for P, c in polys('inttour'):
+        if P[:, 2].mean() >= zmax:
+            continue
+        if len(P) == 4:
+            dist = np.array([np.min(np.linalg.norm(G - p, axis=1)) for p in P])
+            near = dist < 0.025
+            if near.sum() == 2:
+                k = int(np.argmax([near[i] and near[(i + 1) % 4] for i in range(4)]))
+                if near[k] and near[(k + 1) % 4]:
+                    a, b, c2, d2 = P[k], P[(k + 1) % 4], P[(k + 2) % 4], P[(k + 3) % 4]   # a-b at the glass, c2-d2 on the lining
+                    m1 = b + (c2 - b) * part; m0 = a + (d2 - a) * part
+                    g.add(np.array([a, b, m1, m0]), [[0, 1, 2, 3]], seal)
+                    g.add(np.array([m0, m1, c2, d2]), [[0, 1, 2, 3]], frame)
+                    continue
+        g.add(P, [list(range(len(P)))], frame)
+    return g

@@ -124,6 +124,11 @@ def build(out, n=512, bold=False):
     save(f'{out}/headliner_albedo.jpg', lum(0.95 - 0.25 * hole + 0.03 * v))
     save(f'{out}/headliner_normal.jpg', normal_from_height(-hole * 0.6 + v * 0.1, 2.0))
 
+    # fine nappa leather for the seats (tile = 0.12 m): the grain only, no large mottling (it reads as stains from the seat)
+    c = cells(n, 4200)
+    h = 1 - np.exp(-c * 9)
+    save(f'{out}/nappa_albedo.jpg', lum(0.92 + 0.05 * h + 0.008 * fnoise(n, 8, 40)))
+
 
 if __name__ == '__main__':
     build(sys.argv[1] if len(sys.argv) > 1 else 'tex', int(sys.argv[2]) if len(sys.argv) > 2 else 512, bold=len(sys.argv) > 3 and sys.argv[3] == 'bold')
