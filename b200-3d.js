@@ -122,17 +122,17 @@ function buildYoke(K,u,v){
 }
 
 G.B200_3D=CK.make({
-  eye:[-0.37,0.12,0],   // left seat; 12 cm up so the glareshield and long nose sit ~7° below the horizon (runway in view on final)
+  eye:[-0.39,0.12,-0.10],   // left seat, in front of the seat back (reference cabin); the glareshield sits ~11° below the horizon
   panel:{ps:PS,tilt:10,at:[1000,600,[0,-0.27,-0.93]],w:2000,h:1780},
-  views:{ahead:[13,-19,0.92],short:[12,-24,0.82]},
+  views:{ahead:[14,-20,0.95],short:[13,-25,0.85]},
   limits:{yaw:[-150,150],pitch:[-60,60]},
-  snaps:[['panel','Panel'],['left','Left',-58,-8,1],['right','Right',74,-10,1],['up','Upper panel',29,9,0.6],['ped','Pedestal',26,-44,0.85],['fuel','Fuel panel',-24,-36,0.75],['cb','Breakers',56,-24,0.8],['out','Outside',0,-4,1]],
+  snaps:[['panel','Panel'],['left','Left',-58,-8,1],['right','Right',74,-10,1],['up','Upper panel',44,14,0.6],['ped','Pedestal',31,-48,0.85],['fuel','Fuel panel',-23,-45,0.75],['cb','Breakers',63,-28,0.8],['out','Outside',0,-4,1]],
   cls:'d3b200',
   /* glTF flight deck (models/b200-cockpit.glb): wheels, the power quadrant, flap and gear handles and the trim wheel are in front
      of the live panel planes, so on the foreground pass; the flat drawn levers they replace are hidden (touch zones stay) */
-  glb:{id:'b200',v:6,detail:matchMedia('(pointer:coarse)').matches?false:['carpet','seat_cream','seat_cream_dark'],aoK:1.3,   // smooth moulded walls: no grain on them
+  glb:{id:'b200',v:7,detail:matchMedia('(pointer:coarse)').matches?false:['carpet','seat_cream','seat_cream_dark'],aoK:1.3,   // smooth moulded walls: no grain on them
     fg:['yoke_L','yoke_R','power_L','power_R','prop_L','prop_R','condition_L','condition_R','flap_lever','gear_handle','trim_wheel'],
-    grab:['yoke_L','yoke_R'], blades:['prop'], propDisc:true, direct:['yoke_L','yoke_R','pedal_L_l','pedal_L_r','pedal_R_l','pedal_R_r'], tint:{y0:0.22,y1:0.32,z0:-1.0,z1:-0.8,z2:1,z3:1.2},
+    grab:['yoke_L','yoke_R'], blades:['prop','prop_tip'], propDisc:true, direct:['yoke_L','yoke_R','pedal_L_l','pedal_L_r','pedal_R_l','pedal_R_r'], tint:{y0:0.22,y1:0.32,z0:-1.0,z1:-0.8,z2:1,z3:1.2},
     hide:['pwrL','pwrR','propL','propR','condL','condR','flaps','gear'].map(k=>`g.ctl[data-id="${k}"] .mv`).concat(['g.ctl[data-id="trim"] .mv.wr',
       /* every knob, switch and bezel stands on the panel in 3D (tools/blender/b200.py hardware()); the flat drawings of the
          static ones are hidden here, those of the moving ones (hideSw) once the model moves them; labels, lamps and touch
@@ -151,7 +151,7 @@ G.B200_3D=CK.make({
         condition_L:[0,pc('condL')], condition_R:[0,pc('condR')], flap_lever:[0,fl[['UP','APPROACH','DOWN'][n(get('flaps'))]]], gear_handle:[0,gr[n(get('gear'))?'DOWN':'UP']],
         trim_wheel:[0,n(get('trim'))*540], pedal_L_l:[0,r*16], pedal_L_r:[0,-r*16], pedal_R_l:[0,r*16], pedal_R_r:[0,-r*16], blade_L:bl(0), blade_R:bl(1)}); }},
   subs:[
-    {id:'upper',rect:[814,0,366,242],ps:0.0008,pos:[0,0.215,-0.66],pitch:50},
+    {id:'upper',rect:[814,0,366,242],ps:0.00116,pos:[0,0.2617,-0.5111],pitch:63.4},
     {id:'ped',rect:[664,1246,660,534],ps:0.0005,pos:[0,-0.7125,-0.7435],pitch:-60},
     {id:'fuel',rect:[4,1246,520,374],ps:0.0005,pos:[-0.632,-0.50,-0.66],yaw:90,pitch:-30},
     {id:'rside',rect:[1522,1246,476,534],ps:0.0005,pos:[0.632,-0.50,-0.62],yaw:-90,pitch:-30}
