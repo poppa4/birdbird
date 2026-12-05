@@ -69,7 +69,7 @@
   /* ---------------- state ---------------- */
   const S = {
     ds: null, dsDef: null, M: 0.15, alpha: 4, node: 'results', qty: 'cp', cmap: null, auto: true, vmin: -2, vmax: 1, bands: 0, lines: 1, nlev: 16,
-    frame: 'wind', show: { basics: 1, stream: 1, vec: 0, part: 0, mesh: 0, body: 1, cparrow: 0, forces: 1, sep: 1, sonic: 1 }, sdens: 22, swall: 0, si: 0,
+    frame: 'wind', show: { basics: 0, stream: 1, vec: 0, part: 0, mesh: 0, body: 1, cparrow: 0, forces: 1, sep: 1, sonic: 1 }, sdens: 22, swall: 0, si: 0,
     dock: '', blSide: 'u', blSt: 0.5, wakeX: 1.5, polar: 'cla',
     wing: { AR: 9.4, taper: 0.24, washout: 3, h: 0.2, ground: 0, alpha: 4 }, probe: null, view: null
   };
