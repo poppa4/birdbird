@@ -617,7 +617,7 @@ const CORE=['trackIn','intIn','ndb','dme','holdEntry','hold','pt','ils'];
 /* ---------- state ---------- */
 const S={item:'orient',ex:'orient',p:{},custom:false,lv:1,area:'practice',step:'understand',inst:null,seed:1,X:null,sim:null,J:null,P:null,GP:null,gc:null,
   run:false,started:false,paused:false,speed:1,demo:false,mistake:false,log:[],watch:{on:false,t:0},help:PROG.help||'guided',hint:0,hintK:null,hintsUsed:0,showWhy:false,
-  moments:{},pause:null,peeks:0,peek:false,think:null,thinkAns:null,res:null,ideal:null,scrub:0,replay:false,mapOpen:false,u:null,uStep:0,uT:0,clrOpen:false,
+  moments:{},pause:null,peeks:0,peek:false,think:null,thinkAns:null,res:null,ideal:null,scrub:0,replay:false,mapOpen:true,u:null,uStep:0,uT:0,clrOpen:false,
   gTh:null,gIdx:0,tt:null,last:null};
 const A=()=>AREAS[S.area], EXo=()=>I.EX[S.ex], ITo=()=>I.ITEM[S.item]||{id:S.item,ex:S.ex,p:{},d:2,g:'basics'};
 const allowed=(ex,ar)=>{ const e=I.EX[ex]; return !e.needs||!!AREAS[ar].plan[e.needs]; };
@@ -635,8 +635,9 @@ const kindsNow=()=>(S.X&&S.X.pp?SETPP[S.inst]:SET[S.inst])||['cdi'];
 function instOk(k){ const X=S.X, ex=EXo(); if(!X||ex.inst.indexOf(k)<0) return false;
   if(X.pp) return k==='cdi'?!!X.nav:k==='rbi'?!!X.adf:false;
   if(k==='rbi') return !!X.adf; if(k==='cdi'||k==='hsi') return !!X.nav||isRoute(S.ex); if(k==='rmi') return !!X.adf||(!!X.nav&&!isRoute(S.ex)&&A().ST[X.nav]&&A().ST[X.nav].type==='VOR'); return true; }
-function pickInst(){ const X=S.X, ex=EXo(), it=ITo(); const want=[S.instWant,it.inst,ex.def].concat(ex.inst).filter(Boolean);
+function pickInst(){ const X=S.X, ex=EXo(), it=ITo(); const want=[S.instWant,it.inst,load(INST_KEY),ex.def==='rbi'||ex.def==='rmi'?ex.def:'pfd',ex.def].concat(ex.inst).filter(Boolean);
   S.inst=want.find(k=>instOk(k))||'cdi'; }
+const INST_KEY='bb-ifr-inst';
 let pfdW=0,pfdH=0,pfdDpr=1, cmpW=0,cmpH=0;
 function sizePFD(w,h){ pfdDpr=Math.min(devicePixelRatio||1,2.5); pfdW=w; pfdH=h; pfdC.width=Math.round(w*pfdDpr); pfdC.height=Math.round(h*pfdDpr); }
 function sizeCmp(w,h){ const d=Math.min(devicePixelRatio||1,2.5); cmpW=w; cmpH=h; cmpC.width=Math.round(w*d); cmpC.height=Math.round(h*d); cmpC.style.width=w+'px'; cmpC.style.height=h+'px'; cmpG.setTransform(d,0,0,d,0,0); }
@@ -644,16 +645,17 @@ function layoutInst(){ const box=el('inst'), narrow=innerWidth<=900, kinds=kinds
   qa('#inst .g').forEach(g=>g.hidden=kinds.indexOf(g.dataset.g)<0);
   const W=box.clientWidth; let Hh=box.clientHeight; const phone=narrow&&W<520;
   box.classList.toggle('stack',phone&&kinds.length>1);
-  if(narrow){ Hh= S.inst==='pfd'? Math.min(540,W*1.12) : kinds.length>1? (phone? Math.min(W,330)+12+Math.min(W*0.56,190) : Math.min(W/1.62,380)) : Math.min(W,phone?340:430);
+  const cap=Math.max(200,Math.min(phone?290:380,innerHeight*0.42));
+  if(narrow){ Hh= S.inst==='pfd'? Math.min(520,W*1.12,Math.max(380,innerHeight*0.62)) : kinds.length>1? (phone? Math.min(W,cap)+12+Math.min(W*0.5,170) : Math.min(W/1.62,cap)) : Math.min(W,cap);
     if(S.step==='debrief') Hh=Math.min(Hh,phone?400:300); if(innerHeight<560) Hh=Math.min(Hh,Math.max(220,innerHeight-120)); box.style.height=Math.round(Hh)+'px'; }
   else box.style.height='';
   if(!W||!Hh) return;
   const set=(k,w,h)=>{ const g=q(`[data-g="${k}"]`); if(k==='cmp'){ sizeCmp(Math.floor(w),Math.floor(h||w*0.42)); return; } const c=g.querySelector('canvas'); c.style.width=Math.floor(w)+'px'; c.style.height=Math.floor(h||w)+'px';
     const t=g.querySelector('canvas.tg'); if(t){ const d=Math.min(devicePixelRatio||1,2); t.style.width=c.style.width; t.style.height=c.style.height; t.width=Math.floor(w)*d; t.height=Math.floor(h||w)*d; } };
-  if(S.inst==='pfd'){ const w=Math.min(W,Hh/1.12); set('pfd',w,w*1.12); sizePFD(w,w*1.12); }
-  else if(kinds.length>1&&phone){ const s1=Math.min(W,330,(Hh-12)/1.56); set(kinds[0],s1); set(kinds[1],s1*0.56,kinds[1]==='cmp'?s1*0.3:null); }
-  else if(kinds.length>1){ let s1,s2; if(W<560||narrow){ s1=Math.min(Hh,(W-12)/1.62); s2=s1*0.62; } else { s1=Math.min(Hh,(W-16)/1.62); s2=Math.min(s1*0.62,W-16-s1); } set(kinds[0],s1); set(kinds[1],s2,kinds[1]==='cmp'?s2*0.55:null); }
-  else set(kinds[0],Math.min(W,Hh));
+  if(S.inst==='pfd'){ const w=Math.min(W,Hh/1.12,narrow?520:470); set('pfd',w,w*1.12); sizePFD(w,w*1.12); }
+  else if(kinds.length>1&&phone){ const s1=Math.min(W,cap,(Hh-12)/1.5); set(kinds[0],s1); set(kinds[1],s1*0.56,kinds[1]==='cmp'?s1*0.3:null); }
+  else if(kinds.length>1){ let s1,s2; if(W<560||narrow){ s1=Math.min(Hh,(W-12)/1.62,340); s2=s1*0.62; } else { s1=Math.min(Hh,(W-16)/1.62,340); s2=Math.min(s1*0.62,W-16-s1); } set(kinds[0],s1); set(kinds[1],s2,kinds[1]==='cmp'?s2*0.55:null); }
+  else set(kinds[0],Math.min(W,Hh,narrow?cap:360));
 }
 
 /* ---------- maps: the trainer's and the builder's preview ---------- */
@@ -1094,8 +1096,8 @@ function renderBar(){ const it=ITo();
   el('mapBtn').textContent=S.mapOpen?tx('Hide map','Skjul kart'):tx('Map','Kart'); el('mapBtn').setAttribute('aria-pressed',S.mapOpen);
   renderItabs(); }
 function renderItabs(){ const ex=EXo(); const ks=['cdi','rmi','rbi','hsi','pfd'].filter(k=>ex.inst.indexOf(k)>=0);
-  el('itabs').innerHTML=ks.map(k=>`<button type="button" data-i="${k}" class="${k===S.inst?'on':''}" ${instOk(k)?'':'disabled'} aria-pressed="${k===S.inst}" title="${esc(L(W.instLong[k]))}">${W.inst[k]}</button>`).join('');
-  el('itabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; S.inst=S.instWant=b.dataset.i; renderItabs(); layoutInst(); });
+  el('itabs').innerHTML=`<span class="il">${tx('Instrument','Instrument')}</span>`+ks.map(k=>`<button type="button" data-i="${k}" class="${k===S.inst?'on':''}" ${instOk(k)?'':'disabled'} aria-pressed="${k===S.inst}" title="${esc(L(W.instLong[k]))}">${W.inst[k]}</button>`).join('');
+  el('itabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; S.inst=S.instWant=b.dataset.i; save(INST_KEY,S.inst); renderItabs(); layoutInst(); });
   el('scan').innerHTML=S.X&&S.X.pp?esc(tx('The heading indicator has failed: use the compass','Kursgyroen har sviktet: bruk kompasset')):`${gl(W.inst[S.inst]||'CDI',1)}: ${esc(L(SCAN[S.inst]||SCAN.cdi))}`; }
 function closePops(){ el('setPop').hidden=true; el('setBtn').setAttribute('aria-expanded','false'); el('drawer').hidden=true; el('keysov').hidden=true; }
 el('setBtn').onclick=e=>{ const p=el('setPop'); if(!p.hidden){ closePops(); return; } closePops(); renderSetPop(); p.hidden=false; el('setBtn').setAttribute('aria-expanded','true');
@@ -1686,7 +1688,7 @@ function nextTurn(){ const P=S.ideal, s=S.sim; if(!P||P.length<4) return null; l
   for(let i=Math.max(0,S.gIdx-5);i<Math.min(P.length,S.gIdx+90);i++){ const d=Math.hypot(P[i].x-s.x,P[i].y-s.y); if(d<bd){ bd=d; bi=i; } } S.gIdx=bi;
   let j=-1; for(let i=bi+1;i<Math.min(P.length-1,bi+240);i++){ if(Math.abs(diff(P[i+1].h,P[i].h))>0.6){ j=i; break; } } if(j<0) return null;
   let e=j; let calm=0; for(let i=j;i<Math.min(P.length-1,j+200);i++){ if(Math.abs(diff(P[i+1].h,P[i].h))<0.3){ if(++calm>=3){ e=i; break; } } else { calm=0; e=i; } }
-  const tot=diff(P[e].h,P[j].h); if(Math.abs(tot)<12) return null; return {j,e,dir:Math.sign(tot),h:P[e].h,p:P[j]}; }
+  let tot=0; for(let i=j;i<e;i++) tot+=diff(P[i+1].h,P[i].h); if(Math.abs(tot)<12) return null; return {j,e,dir:Math.sign(tot),h:P[e].h,p:P[j]}; }
 function drawMap(){ if(MW<80||MH<80||!(map.v.k>0)) return; const g=mapG; if(baseDirty) drawBaseLayer();
   g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,mapC.width,mapC.height); g.drawImage(baseC,0,0); g.setTransform(dpr,0,0,dpr,0,0);
   const X=S.X, Ar=A(), T=X.task;

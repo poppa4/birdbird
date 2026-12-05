@@ -226,8 +226,10 @@ body:not(.v-trainer) #trainer{display:none}
 .deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:12px;min-height:0}
 .pnl{background:var(--n1);border:1px solid var(--nl);border-radius:6px;display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;min-height:0;min-width:0;overflow:hidden}
 .ihead{display:flex;align-items:center;gap:10px;min-height:30px}
-.itabs{flex:0 0 auto;display:inline-flex;border:1px solid var(--nl2);border-radius:4px;overflow:hidden}
-.itabs button{all:unset;cursor:pointer;font-family:var(--f-mono);font-size:12px;font-weight:500;color:var(--ni2);padding:4px 9px;border-left:1px solid var(--nl2);line-height:1.3}
+.itabs{flex:0 0 auto;display:inline-flex;align-items:stretch;border:1px solid var(--nl2);border-radius:5px;overflow:hidden;background:var(--n0)}
+.itabs .il+button{border-left:1px solid var(--nl2)}
+.itabs .il{font-size:12.5px;font-weight:600;color:var(--ni3);padding:0 10px 0 2px;align-self:center;white-space:nowrap}
+.itabs button{all:unset;cursor:pointer;font-family:var(--f-body);font-size:13.5px;font-weight:600;color:var(--ni2);padding:6px 12px;border-left:1px solid var(--nl2);line-height:1.2}
 .itabs button:first-child{border-left:0}
 .itabs button:hover{color:#fff}
 .itabs button.on{color:var(--n0);background:var(--ni);font-weight:600}
@@ -441,7 +443,7 @@ html[lang="nb"] .mist p.do::before{content:"I stedet: "}
   .stage.mapopen .mapw{display:flex}
   .stage[data-step="understand"] .mapw,.stage[data-step="debrief"] .mapw{display:flex}
   .stage[data-step="understand"] .mapbtn,.stage[data-step="debrief"] .mapbtn{display:none!important}
-  .mapw .mc{min-height:280px;height:52vh;max-height:500px;flex:0 0 auto}
+  .mapw .mc{min-height:240px;height:42vh;max-height:420px;flex:0 0 auto}
   .sopt .mapbtn{display:inline-flex}
   .tbar{position:sticky;bottom:0;background:var(--n0);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5;border-top:1px solid var(--nl)}
   .guide .big{font-size:19px}
@@ -564,7 +566,7 @@ body.v-trainer #route{display:none}
 </div>
 <dialog class="blddlg" id="bldDlg" aria-labelledby="bldH"><div class="bld" id="bld"></div></dialog>
 
-<section class="stage" id="trainer" data-step="understand" aria-label="IFR trainer">
+<section class="stage mapopen" id="trainer" data-step="understand" aria-label="IFR trainer">
   <div class="sbar">
     <button class="back" id="back" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span class="tx" id="backT">All exercises</span></button>
     <div class="ttl"><h2 id="exName">Orientation</h2><small id="exSub"></small></div>
@@ -639,6 +641,6 @@ body.v-trainer #route{display:none}
 <script src="ifrcore.js?v=4"></script>
 <script src="glossary.js?v=4"></script>
 <script src="trainhome.js?v=3"></script>
-<script src="ifr.js?v=15"></script>
+<script src="ifr.js?v=16"></script>
 </body>
 </html>
