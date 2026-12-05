@@ -148,6 +148,7 @@ body:not(.v-trainer) #trainer{display:none}
 .dseg button:hover{color:#fff;background:var(--n2)}
 .dseg button.on{background:var(--ni);color:var(--n0);font-weight:650}
 .dseg button[disabled]{opacity:.35;cursor:not-allowed}
+.dseg[hidden],.dlab[hidden]{display:none}
 .dseg button:focus-visible{outline:2px solid var(--cy);outline-offset:-2px}
 .dlab{font-size:12.5px;color:var(--ni3);white-space:nowrap}
 .ib{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 11px;border-radius:4px;border:1px solid var(--nl2);color:var(--ni);font-size:13.5px;font-weight:550;white-space:nowrap;background:var(--n1)}
@@ -209,6 +210,10 @@ body:not(.v-trainer) #trainer{display:none}
 .hlp button:focus-visible{outline:2px solid #1F5F99;outline-offset:1px}
 .hlp b{font-size:14.5px;font-weight:650;color:var(--ink);line-height:1.3}
 .hlp span{grid-column:2;font-size:13px;color:var(--ink-2);line-height:1.35}
+/* only the chosen level explains itself: a shorter card before Start */
+.ccard .hlp button:not(.on) span{display:none}
+.ccard .hlp button::before{grid-row:1/2}
+.ccard .hlp button.on::before{grid-row:1/3}
 .ccard .go{display:flex;flex-direction:column;gap:8px;align-items:stretch;align-self:center}
 .clr .pl2{font-family:var(--f-body);font-size:13.5px;white-space:normal}
 .dbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;font-weight:600;padding:9px 16px;border-radius:4px;border:1px solid var(--nl2);color:var(--ni);background:var(--n2);white-space:nowrap;line-height:1.2}
@@ -450,6 +455,7 @@ html[lang="nb"] .mist p.do::before{content:"I stedet: "}
   .ccard{grid-template-columns:minmax(0,1fr)}
   .ccard .hlp{grid-row:auto}
   .ccard .go{flex-direction:row;flex-wrap:wrap}
+  .ccard .go .dbtn{flex:1 1 160px}
   .drawer{position:fixed;left:12px;right:12px;width:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:640px){
@@ -641,6 +647,6 @@ body.v-trainer #route{display:none}
 <script src="ifrcore.js?v=4"></script>
 <script src="glossary.js?v=4"></script>
 <script src="trainhome.js?v=3"></script>
-<script src="ifr.js?v=16"></script>
+<script src="ifr.js?v=17"></script>
 </body>
 </html>

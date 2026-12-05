@@ -1087,11 +1087,14 @@ function go(step){ if(step==='debrief'&&!S.res) return; if(step==='think'&&!S.th
 function renderBar(){ const it=ITo();
   el('exName').textContent=itemName(S.item); el('backT').textContent=tx('All exercises','Alle øvelser');
   el('exSub').innerHTML=esc(`${tx('Level','Nivå')} ${S.lv}: ${L(W.level[S.lv])} · ${L(W.area[S.area])}${S.custom?' · '+tx('your setup','ditt oppsett'):''}`)+(S.check?`<span class="chkbadge">${tx('Check','Sjekk')} ${S.check.i+1}/${CHECK.length}</span>`:'');
-  el('steps').innerHTML=STEPS.filter(([k])=>k!=='think'||S.think).map(([k,n],j)=>`<button type="button" data-s="${k}" class="${k===S.step?'on':''}" ${k==='debrief'&&!S.res?'disabled':''} aria-current="${k===S.step?'step':'false'}"><i>${j+1}</i>${esc(L(n))}</button>`).join('');
+  /* three steps on screen: Understand (with the think-first question inside it), Fly, Debrief */
+  const onS=S.step==='think'?'understand':S.step;
+  el('steps').innerHTML=STEPS.filter(([k])=>k!=='think').map(([k,n],j)=>`<button type="button" data-s="${k}" class="${k===onS?'on':''}" ${k==='debrief'&&!S.res?'disabled':''} aria-current="${k===onS?'step':'false'}"><i>${j+1}</i>${esc(L(n))}</button>`).join('');
   el('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(b.disabled) return; if(b.dataset.s==='fly'&&(S.step==='debrief'||S.started)){ setup(S.seed); } go(b.dataset.s); });
   el('helpK').textContent=tx('Help','Hjelp'); el('keysBtn').setAttribute('aria-label',tx('Controls','Kontroller'));
   el('helpSeg').innerHTML=['guided','hints','off'].map(k=>`<button type="button" data-h="${k}" class="${k===S.help?'on':''}" aria-pressed="${k===S.help}" title="${esc(L(W.helpSub[k]))}">${esc(L(W.help[k]))}</button>`).join('');
-  el('helpSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setHelp(b.dataset.h)); el('helpSeg').hidden=!!S.check; el('helpK').hidden=!!S.check;
+  el('helpSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setHelp(b.dataset.h)); /* the help level is chosen in one place: on the clearance card before Start, here only while flying */
+  const hOn=!S.check&&S.step==='fly'&&S.started; el('helpSeg').hidden=!hOn; el('helpK').hidden=!hOn;
   el('setT').textContent=tx('Setup','Oppsett');
   el('mapBtn').textContent=S.mapOpen?tx('Hide map','Skjul kart'):tx('Map','Kart'); el('mapBtn').setAttribute('aria-pressed',S.mapOpen);
   renderItabs(); }
@@ -1288,7 +1291,7 @@ function act(a){
     case 'nextlv': S.lv=Math.min(4,S.lv+1); setup(Math.floor(Math.random()*9000)+1); go('fly'); break;
     case 'nextex': { const n=nextItem(); if(n){ history.replaceState(null,'','#'+n); openItem(n,{}); } break; }
   } }
-function start(demo,mistake){ el('trainer').dataset.run='1'; S.started=true; S.run=true; S.paused=false; S.demo=!!demo; S.mistake=mistake||false; closePops(); renderBrief(); renderTbar(); renderGuide(true); renderCtl(); renderQuiz(); }
+function start(demo,mistake){ el('trainer').dataset.run='1'; S.started=true; S.run=true; S.paused=false; S.demo=!!demo; S.mistake=mistake||false; closePops(); renderBar(); renderBrief(); renderTbar(); renderGuide(true); renderCtl(); renderQuiz(); }
 
 /* ---------- the guide: what to do now ----------
    The scripted pilot (ifrcore) flies alongside, unseen, on your real aircraft state. Its next command, compared with your
