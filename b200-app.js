@@ -704,6 +704,8 @@ const D=()=>PR.dead, Ls=()=>SIDES[1-PR.dead], Ds=()=>SIDES[PR.dead];
 const PROCS=[
  {k:'air',t:tr2('In the air: approach, hold, SID or STAR (pick ✈︎)','I lufta: innflyging, venting, SID eller STAR (velg ✈︎)'),set:'air'},
  {k:'free',t:tr2('Free flight','Fri flyging'),set:'free',brief:tr2('5,000 ft, 180 KIAS, south of the field.','5000 ft, 180 KIAS, sør for flyplassen.')},
+ {k:'taxi',t:tr2('Engines running, ready to taxi','Motorene går, klar for taxi'),set:'running',brief:tr2('On the ramp at Torp, both engines at low idle. Taxi to runway 36 when you are ready.','På oppstillingsplassen på Torp, begge motorene på low idle. Takser til bane 36 når du er klar.')},
+ {k:'lineup',t:tr2('Lined up on runway 36','Oppstilt på bane 36'),set:'runway',brief:tr2('Runway 36, calm wind, cleared for take-off.','Bane 36, vindstille, klarert for avgang.')},
  {k:'start',t:tr2('Engine start (both)','Motorstart (begge)'),set:'cold',brief:tr2('Cold aircraft on the ramp, battery start.','Kaldt fly på oppstillingsplassen, batteristart.')},
  {k:'runup',t:tr2('Before take-off and autofeather test','Før avgang og autofeather-test'),set:'running',brief:tr2('Both engines at low idle on the ramp.','Begge motorene på low idle på oppstillingsplassen.')},
  {k:'efato',own:['efato','eng'],t:tr2('Engine failure at rotation (autofeather)','Motorstans ved rotasjon (autofeather)'),set:'runway',fail:'liftoff',d:tr2('Lined up on runway 36. One engine fails at lift-off.','Oppstilt på bane 36. En motor stopper ved løft.')},
@@ -972,8 +974,9 @@ function simTick(dt){
     if(DB) DB.tick(dt); // debrief recorder (simdebrief.js): after the physics, so a crash is seen on the frame it happens
 }
 const simRate=SIMRATE.attach({ground:()=>S.ground,agl:()=>F.readouts(S).agl,say:flash,L});   // time speed (simrate.js)
+const SND=window.SIMSOUND?SIMSOUND.attach({on:()=>UI.sound&&!UI.paused&&!S.crash,engines:()=>E.map((e,i)=>({rpm:e.np||0,thr:Math.max(0,+SYS['pwr'+SIDES[i]]||0),ng:e.ng||0})),ias:()=>F.readouts(S).ias,blades:4,rpmMax:2000,turbine:true,stage:PST}):null;   // engines, airflow and switch clicks (simsound.js)
 function loop(t){
-  const dt=Math.max(0,Math.min(0.05,(t-last)/1000)); GOV.tick(Math.max(0,Math.min(0.25,(t-last)/1000))); last=t;
+  const dt=Math.max(0,Math.min(0.05,(t-last)/1000)); GOV.tick(Math.max(0,Math.min(0.25,(t-last)/1000))); last=t; if(SND) SND.update(dt);
   if(!UI.paused&&!S.crash){ const k=simRate(); for(let i=0;i<k&&!S.crash;i++) simTick(dt); audioTick(dt); }
   const o=F.readouts(S);
   if(lastHdg!==null&&dt>0&&!UI.paused){ const dh=F.wrap180(o.hdg-lastHdg)/dt; turnRate+=(dh-turnRate)*Math.min(1,dt*3); } lastHdg=o.hdg;
@@ -1017,7 +1020,26 @@ if(window.SIMDEBRIEF) DB=SIMDEBRIEF.attach({type:'B200',page:document.body.datas
   next:()=>{ if(PR.k==='air'){ const L=AIRPROC.list('B200',AIRCAPS).filter(x=>x.k!=='free'); const i=L.findIndex(x=>x.k===AIRK); pickProc(L[(i+1)%L.length].k); } else { const L=PROCS.filter(x=>x.k!=='free'&&x.k!=='air'); const i=L.findIndex(x=>x.k===PR.k); procStart(L[(i+1)%L.length].k); } }});
 if(qp&&AIRPROC.list('B200',AIRCAPS).some(x=>x.k===qp)) AIRK=qp;
 procStart(PROCS.some(p=>p.k===q0)?q0:qp==='free'?'free':'air');
-if(/[?&]af=1/.test(location.search)) toggleAuto(); else if(PR.k==='air') AIRUI.showNow(AIRK); // first visit: what to do now
+const deep=!!(q0||qp||/[?&]af=1/.test(location.search));
+if(/[?&]af=1/.test(location.search)) toggleAuto(); else if(deep&&PR.k==='air') AIRUI.showNow(AIRK); // a link straight to a procedure: what to do now
+/* the way in (simintro.js, as in the DA42 and A320): a start screen while the cockpit and Torp load, four ways to start,
+   then the view settles from the left window onto the panel */
+if(!deep&&D3&&window.SIMINTRO){ const t0=performance.now(); if(window.SIMWORLD) SIMWORLD.quiet=true;
+  const intro=SIMINTRO.mount({stage:PST,L,store:'bb-sim-b200-start',def:'taxi',
+    title:{en:'Beechcraft King Air B200',no:'Beechcraft King Air B200'},sub:{en:'Twin turboprop with a full working panel, at the real Torp airport.',no:'Tomotors turboprop med et komplett, virkende panel, på den ekte Torp-flyplassen.'},
+    place:[{k:{en:'Aerodrome',no:'Flyplass'},v:{en:'Sandefjord Torp',no:'Sandefjord Torp'}},{k:{en:'Runway',no:'Rullebane'},v:{en:'36',no:'36'}},{k:{en:'QNH',no:'QNH'},v:{en:'1013',no:'1013'}}],
+    starts:[{k:'start',icon:'cold',t:{en:'Cold and dark',no:'Kald og mørk'},d:{en:'Cold on the ramp. Battery start of both engines.',no:'Kald på oppstillingsplassen. Batteristart av begge motorene.'}},
+            {k:'taxi',icon:'taxi',t:{en:'Ready to taxi',no:'Klar for taxi'},d:{en:'Both engines at low idle on the ramp.',no:'Begge motorene på low idle på oppstillingsplassen.'}},
+            {k:'lineup',icon:'runway',t:{en:'On the runway',no:'På rullebanen'},d:{en:'Lined up on runway 36, cleared for take-off.',no:'Oppstilt på bane 36, klarert for avgang.'}},
+            {k:'air',icon:'air',t:{en:'In the air',no:'I lufta'},d:{en:'Set up for an approach to runway 36. Or pick another.',no:'Satt opp for innflyging til bane 36. Eller velg en annen.'}}],
+    progress:()=>{ const el2=performance.now()-t0; if(el2>40000) return 1; const SW=window.SIMWORLD;
+      const g=D3on&&D3.glb?D3.glb:null, gp=!D3on?(el2>5000&&!otwReady?1:0):g&&g.state==='loading'?(g.progress||0)*0.95:1;
+      const wp=!SW||(!otwReady&&el2>5000)?1:SW.full?1:(SW.loadP||0)*0.95;
+      return gp>=1&&wp>=1?1:0.04+0.48*gp+0.48*wp; },
+    sound:on=>{ const b=el('bSound'); if(b&&on===b.classList.contains('muted')) b.click(); },
+    onPick:k=>{ if(k==='air'){ pickProc(AIRK); AIRUI.showNow(AIRK); } else procStart(k); },
+    view:()=>D3on?{set:(y,p,z)=>D3.setView(y,p,z),from:[-64,-10,1],to:(D3.view?[D3.view.yaw,D3.view.pitch,D3.view.zoom]:[0,-20,1]),end:()=>D3.lookAhead()}:null});
+  LAB.onLang(()=>intro.relabel()); }
 window.__air={AF,DB,sim:simTick,fast(sec){ for(let i=0;i<sec/0.05&&!S.crash;i++) simTick(0.05); return AF.rec; },pick:pickProc,auto:toggleAuto,list:()=>AIRPROC.list('B200',AIRCAPS),o:()=>F.readouts(S),cfg(g,f){ if(g!=null){ SYS.gearH=g; S.ctl.gear=g; } if(f!=null) S.ctl.flap=f; }};
 requestAnimationFrame(loop);
 })();

@@ -11,6 +11,6 @@ const NOTE=tr2('Typical values. Check your AFM.','Typiske verdier. Sjekk AFM.');
 const FAILS=[{id:'failL',t:tr2('Engine failure left','Motorstans venstre')},{id:'failR',t:tr2('Engine failure right','Motorstans høyre')},{id:'fireLb',t:tr2('Engine fire left','Motorbrann venstre')},{id:'fireRb',t:tr2('Engine fire right','Motorbrann høyre')},{id:'decomp',t:tr2('Decompression','Trykkfall')},{id:'restore',t:tr2('Restore both engines','Gjenopprett begge motorene'),rs:1}];
 /* exercises that are failure scenarios (Failures tab); the others go in the ✈ Start picker */
 const SCENS=['efato','fire','press'];
-const START={start:'gnd',runup:'gnd',seapp:'ex'};
+const START={taxi:'gnd',lineup:'gnd',start:'gnd',runup:'gnd',seapp:'ex'};
 G.B200PROCS={SPEEDS,NOTE,FAILS,SCENS,START};
 })(window);

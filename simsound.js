@@ -1,6 +1,6 @@
 /* NORDAP – cockpit sound for the simulators: engines, airflow and switch clicks, made in the browser (Web Audio, no files).
    Kept quiet and low: a headset-level hum, not a game soundtrack.
-   SIMSOUND.attach({on:()=>bool, engines:()=>[{rpm,thr,run}], ias:()=>kt, blades:3, rpmMax:2300, stage, pan:0.45})
+   SIMSOUND.attach({on:()=>bool, engines:()=>[{rpm,thr,ng}], ias:()=>kt, blades:3, rpmMax:2300, turbine:bool, stage, pan:0.45})
    Starts on the first touch or key (browsers need a gesture). update() is called from the page loop. */
 (function(G){
 'use strict';
@@ -26,7 +26,9 @@ function attach(o){
       const nz=ac.createBufferSource(); nz.buffer=brown; nz.loop=true; const bp=ac.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=0.9; const gn=ac.createGain(); gn.gain.value=0.5;
       nz.connect(bp).connect(gn).connect(lp);
       o1.start(); o2.start(); nz.start(ac.currentTime+i*0.37);
-      eng.push({o1,o2,bp,gn,out,lp});
+      // turboprops: the gas generator's whine, above the propeller hum
+      let wo=null, wgn=null; if(o.turbine){ wo=ac.createOscillator(); wo.type='sine'; wgn=ac.createGain(); wgn.gain.value=0; const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=500; wo.connect(hp).connect(wgn).connect(pan||master); wo.start(); }
+      eng.push({o1,o2,bp,gn,out,lp,wo,wgn});
     }
     // airflow over the canopy
     const ws=ac.createBufferSource(); ws.buffer=white; ws.loop=true; const wl=ac.createBiquadFilter(); wl.type='lowpass'; wl.frequency.value=700; const wh=ac.createBiquadFilter(); wh.type='highpass'; wh.frequency.value=90;
@@ -45,7 +47,8 @@ function attach(o){
     eng.forEach((v,i)=>{ const e=E[i]||{rpm:0,thr:0}; const r=Math.max(0,+e.rpm||0), x=Math.min(1,r/rmax), bpf=r/60*blades;
       v.o1.frequency.setTargetAtTime(Math.max(8,bpf),now,0.08); v.o2.frequency.setTargetAtTime(Math.max(16,bpf*2.02),now,0.08);
       v.bp.frequency.setTargetAtTime(Math.max(30,r/60*2),now,0.1); v.lp.frequency.setTargetAtTime(260+520*x+300*(+e.thr||0),now,0.2);
-      const lvl=r<60?0:(0.10+0.28*x)*(0.75+0.35*(+e.thr||0)); v.out.gain.setTargetAtTime(lvl,now,0.15); });
+      const lvl=r<60?0:(0.10+0.28*x)*(0.75+0.35*(+e.thr||0)); v.out.gain.setTargetAtTime(lvl,now,0.15);
+      if(v.wo){ const ng=Math.max(0,+e.ng||0); v.wo.frequency.setTargetAtTime(700+ng*26,now,0.3); v.wgn.gain.setTargetAtTime(ng>8?0.012+0.028*Math.min(1,ng/100):0,now,0.3); } });
     const ias=Math.max(0,+o.ias()||0), w=Math.min(1,ias/170);
     wind.wg.gain.setTargetAtTime(0.16*w*w,now,0.3); wind.wl.frequency.setTargetAtTime(400+1400*w,now,0.3); }
   return {update,click,init};
