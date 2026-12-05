@@ -8,7 +8,7 @@
                     and continuously driven controls (levers, trim wheels, yokes) on their own
      top            magnifier buttons and the area highlight (P.top)
    Lifted units keep their ancestors' transforms, classes and clip paths (shallow copies of the ancestor groups), so they look
-   exactly as before. P.svg.querySelector/All search every layer (and the 3D sub-planes, which live inside the same .world). */
+   exactly as before. P.svg.querySelector/All search every layer (and the 3D sub-planes, which live next to it in the same wrapper). */
 (function(G){
 'use strict';
 const NS='http://www.w3.org/2000/svg';
@@ -41,8 +41,9 @@ function lift(P,opts){
   // top: magnifier buttons, area highlight
   const top=layerSvg(svg,'ptop'); const mags=qs.call(svg,'g.mags'); if(mags) top.appendChild(mags); after.push(top);
   let ref=svg; after.forEach(l=>{ ref.parentNode.insertBefore(l,ref.nextSibling); ref=l; });
-  svg.querySelector=s=>qs.call(svg,s)||world.querySelector(s);
-  svg.querySelectorAll=s=>world.querySelectorAll(s);
+  const scope=()=>world.parentNode||world;   // the 3D sub-planes are layers next to the panel, in the same wrapper
+  svg.querySelector=s=>qs.call(svg,s)||scope().querySelector(s);
+  svg.querySelectorAll=s=>scope().querySelectorAll(s);
   Object.assign(P,{layered:true,top,dynLayers:dyn,ctlLayers:chunks});
   svg._pl={dyn,chunks,top}; // read by cockpit3d.js when it lifts parts of the panel onto 3D sub-planes
   return P;

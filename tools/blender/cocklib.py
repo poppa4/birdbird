@@ -414,9 +414,11 @@ def _place(o, pivot, parent):
         o.location = Vector(B(pivot))
 
 
-def to_object(name, g, pivot=(0, 0, 0), parent=None, smooth_angle=34, ao=True, uv_override=None):
+def to_object(name, g, pivot=(0, 0, 0), parent=None, smooth_angle=34, ao=True, uv_override=None, bevels=()):
     """Geo (cockpit frame, world coordinates) → mesh object with its origin at pivot.
-    uv_override: callable(p_cockpit) → (u, v) for UV0 (e.g. the panel faces); default is box projection by material tile."""
+    uv_override: callable(p_cockpit) → (u, v) for UV0 (e.g. the panel faces); default is box projection by material tile.
+    bevels: [(materials, width m, segments, min angle deg)]: round the creases between two faces of the same one of these
+    materials (moulded trim, upholstery) after welding; creases between different materials stay sharp (they get gaps)"""
     V = g.verts()
     me = bpy.data.meshes.new(name)
     Vb = np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1) - np.array(B(pivot))
@@ -461,6 +463,14 @@ def to_object(name, g, pivot=(0, 0, 0), parent=None, smooth_angle=34, ao=True, u
     # weld coincident vertices (rounded-box seams), then smooth by angle
     bm = bmesh.new(); bm.from_mesh(me)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+    for mats, width, segs, ang in bevels:
+        ids = {i for i, mn in enumerate(names) if mn in mats}
+        bm.edges.ensure_lookup_table()
+        sel = [e for e in bm.edges if len(e.link_faces) == 2 and e.link_faces[0].material_index in ids
+               and e.link_faces[0].material_index == e.link_faces[1].material_index and e.calc_face_angle(0) > ang * D2R]
+        if sel:
+            bmesh.ops.bevel(bm, geom=sel, offset=width, offset_type='OFFSET', segments=segs, profile=0.5,
+                            affect='EDGES', clamp_overlap=True)
     for f in bm.faces:
         f.smooth = True
     for e in bm.edges:

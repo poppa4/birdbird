@@ -598,12 +598,18 @@ function splitWhenReady(){ const svg=o.svg; let n=0; const go=()=>{ n++; if(!svg
 function inside(b,r,tol){ return b.x>=r[0]-tol&&b.y>=r[1]-tol&&b.x+b.width<=r[0]+r[2]+tol&&b.y+b.height<=r[1]+r[3]+tol; }
 function split(svg){
   const NS='http://www.w3.org/2000/svg', L=svg._pl, nq=Element.prototype.querySelector, host=nq.call(svg,'g.ctls'), hits=nq.call(svg,'g.hits');
-  const subs=[];
+  /* each sub-plane is its own layer next to the panel (not inside it) with its own projection: looking steeply up at the
+     upper panel puts the main panel partly behind the eye, where a sub-plane mapped through the main panel's plane breaks
+     up. The panel's custom properties (label scale, display brightness) are mirrored onto the wrapper, so the sub-planes
+     still inherit them */
+  const subs=[], wl=world.parentNode; let last=world;
+  const mirror=()=>{ const st=world.style; for(let i=0;i<st.length;i++){ const k=st[i]; if(k.startsWith('--')){ const v=st.getPropertyValue(k); if(wl.style.getPropertyValue(k)!==v) wl.style.setProperty(k,v); } } };
+  mirror(); new MutationObserver(mirror).observe(world,{attributes:true,attributeFilter:['style']});
   for(let i=1;i<PLANES.length;i++){ const pl=PLANES[i], r=pl.rect;
     const d=document.createElement('div'); d.className='d3sub d3sub-'+pl.id; d.style.width=r[2]+'px'; d.style.height=r[3]+'px'; d.style.transform=OFF;
     const s=document.createElementNS(NS,'svg'); s.setAttribute('class',svg.getAttribute('class')||'psvg'); s.setAttribute('viewBox',r.join(' ')); s.setAttribute('xmlns',NS);
     const gc=document.createElementNS(NS,'g'); gc.setAttribute('class','ctls'); const gh=document.createElementNS(NS,'g'); gh.setAttribute('class','hits'); gc.appendChild(gh);
-    d.appendChild(s); world.appendChild(d); pl.el=d; pl.svg=s; pl.gc=gc; pl.gh=gh; pl.ck={}; subs.push(pl); }
+    d.appendChild(s); wl.insertBefore(d,last.nextSibling); last=d; pl.el=d; pl.svg=s; pl.gc=gc; pl.gh=gh; pl.ck={}; subs.push(pl); }
   const pick=(n,b)=>{ for(const pl of subs){ if(pl.skip&&n.matches&&n.matches(pl.skip)) continue; if((pl.sel&&n.matches&&n.matches(pl.sel))||(b&&inside(b,pl.rect,2))) return pl; } return null; };
   const box=(b,m)=>{ const xs=[b.x,b.x+b.width], ys=[b.y,b.y+b.height]; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; xs.forEach(x=>ys.forEach(y=>{ const X=m.a*x+m.c*y+m.e, Y=m.b*x+m.d*y+m.f; x0=Math.min(x0,X); y0=Math.min(y0,Y); x1=Math.max(x1,X); y1=Math.max(y1,Y); })); return {x:x0,y:y0,width:x1-x0,height:y1-y0}; };
   const bb=n=>{ try{ const b=n.getBBox(); if(!b.width&&!b.height) return null; const t=n.transform&&n.transform.baseVal&&n.transform.baseVal.consolidate(); return t?box(b,t.matrix):b; }catch(e){ return null; } };
@@ -653,8 +659,8 @@ function placePanel(){
   M.copy(SC).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(A);
   const e=M.elements; e[2]=0; e[6]=0; e[10]=1; e[14]=0;
   const show=ready&&onScreen(e,PW,PH); let anySub=false;
-  // sub-planes: homography from the sub's local pixels to panel pixels, so world(M) × child = the sub's own projection
-  if(D3.subs){ HM.set(e[0],e[4],e[12], e[1],e[5],e[13], e[3],e[7],e[15]); const HMi=HM.clone().invert();
+  // sub-planes: each with its own projection, flattened like the panel's
+  if(D3.subs){
     for(const pl of D3.subs){ const r=pl.rect;
       AS.set(pl.EX.x,pl.EY.x,pl.PN.x*pl.ps,pl.O.x+pl.EX.x*r[0]+pl.EY.x*r[1], pl.EX.y,pl.EY.y,pl.PN.y*pl.ps,pl.O.y+pl.EX.y*r[0]+pl.EY.y*r[1], pl.EX.z,pl.EY.z,pl.PN.z*pl.ps,pl.O.z+pl.EX.z*r[0]+pl.EY.z*r[1], 0,0,0,1);
       MS.copy(SC).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse).multiply(AS); const f=MS.elements;
@@ -662,12 +668,9 @@ function placePanel(){
       // moving panel, Chrome lays out every SVG text in the panel again on every frame while the head turns
       const vis=onScreen(f,r[2],r[3]); if(vis!==pl.hid){ pl.hid=vis; if(!vis){ pl.str=OFF; pl.el.style.transform=OFF; } }
       if(!vis) continue; anySub=true;
-      HS.set(f[0],f[4],f[12], f[1],f[5],f[13], f[3],f[7],f[15]); const h=HMi.clone().multiply(HS).elements; // column-major 3×3
-      const s='matrix3d('+[h[0],h[1],0,h[2], h[3],h[4],0,h[5], 0,0,1,0, h[6],h[7],0,h[8]].map(fx).join(',')+')';
+      const s='matrix3d('+[f[0],f[1],0,f[3], f[4],f[5],0,f[7], 0,0,1,0, f[12],f[13],0,f[15]].map(fx).join(',')+')';
       if(s!==pl.str){ pl.str=s; pl.el.style.transform=s; } } }
-  // a sub-plane in view keeps the panel layer visible even when the main panel is out of view (looking up at the upper panel):
-  // the main panel's own drawing is then off screen, still in front of the eye, so nothing of it shows
-  const hide=!show&&!(anySub&&inFront(e,PW,PH));
+  const hide=!show;
   if(hide!==world._hid){ world._hid=hide; world.style.visibility=hide?'hidden':''; }
   if(show||anySub){ const s='matrix3d('+Array.from(e,x=>+x.toFixed(6)).join(',')+')'; if(s!==matStr){ matStr=s; world.style.transform=s; } }
 }

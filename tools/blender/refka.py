@@ -113,8 +113,67 @@ def add_reveals(g, frame, seal, zmax, part=0.3):
                 if near[k] and near[(k + 1) % 4]:
                     a, b, c2, d2 = P[k], P[(k + 1) % 4], P[(k + 2) % 4], P[(k + 3) % 4]   # a-b at the glass, c2-d2 on the lining
                     m1 = b + (c2 - b) * part; m0 = a + (d2 - a) * part
+                    if not hasattr(g, 'GASKET'):
+                        g.GASKET = []
+                    g.GASKET.append((a.copy(), b.copy(), -normal(np.array([a, b, c2, d2]))))
                     g.add(np.array([a, b, m1, m0]), [[0, 1, 2, 3]], seal)
                     g.add(np.array([m0, m1, c2, d2]), [[0, 1, 2, 3]], frame)
                     continue
         g.add(P, [list(range(len(P)))], frame)
     return g
+
+
+def chains(segs, tol=1e-5):
+    """join segments [(p, q), …] that share end points into polylines (lists of points); a polyline runs through points
+    where exactly two segments meet and stops at ends and junctions"""
+    key = lambda p: tuple(np.round(np.asarray(p, float) / tol).astype(np.int64))
+    adj = {}
+    for i, (p, q) in enumerate(segs):
+        adj.setdefault(key(p), []).append((i, 0)); adj.setdefault(key(q), []).append((i, 1))
+    used = [False] * len(segs); out = []
+    def walk(i, start):                       # start: which end of segment i the line begins at
+        used[i] = True
+        line = [np.asarray(segs[i][start], float), np.asarray(segs[i][1 - start], float)]
+        while True:
+            inc = adj[key(line[-1])]
+            if len(inc) != 2:
+                break
+            nxt = [(j, e) for j, e in inc if not used[j]]
+            if not nxt:
+                break
+            j, e = nxt[0]; used[j] = True; line.append(np.asarray(segs[j][1 - e], float))
+        return line
+    for k, inc in adj.items():                # open lines from their ends and junctions
+        if len(inc) != 2:
+            for i, e in inc:
+                if not used[i]:
+                    out.append(walk(i, e))
+    for i in range(len(segs)):                # what is left: closed loops
+        if not used[i]:
+            out.append(walk(i, 0))
+    return out
+
+
+def material_seams(g, pairs, tol=1e-6):
+    """edges of Geo g between faces of two different materials {a, b} in pairs, as polylines with the mean normal of the
+    two faces at each point (for the gap lines where trim parts meet)"""
+    V = np.concatenate(g.V); key = {}
+    vid = [key.setdefault(tuple(np.round(v / tol).astype(np.int64)), len(key)) for v in V]
+    pos = {}
+    for i, v in enumerate(V):
+        pos.setdefault(vid[i], v)
+    ef = {}
+    for fi, f in enumerate(g.F):
+        ids = [vid[i] for i in f]
+        for a, b in zip(ids, ids[1:] + ids[:1]):
+            if a != b:
+                ef.setdefault((min(a, b), max(a, b)), []).append(fi)
+    want = {frozenset(p) for p in pairs}
+    segs = []
+    for (a, b), fs in ef.items():
+        if len(fs) != 2:
+            continue
+        m0, m1 = g.Mt[fs[0]], g.Mt[fs[1]]
+        if m0 != m1 and frozenset((m0, m1)) in want:
+            segs.append((pos[a], pos[b]))
+    return chains(segs)

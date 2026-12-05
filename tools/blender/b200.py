@@ -54,9 +54,11 @@ def pp(u, v, o=0.0):
 
 
 MATS = {
-    'trim':      dict(color=(0.76, 0.74, 0.69), rough=0.7, tex='plastic', tile=0.15, nstr=0.6),
+    'trim':      dict(color=(0.76, 0.74, 0.69), rough=0.7, tex='nappa', tile=0.15, nstr=0.6),
     'trim_dark': dict(color=(0.52, 0.51, 0.49), rough=0.72, tex='plastic', tile=0.15, nstr=0.6),
-    'headliner': dict(color=(0.83, 0.82, 0.79), rough=0.85, tex='headliner', tile=0.10, nstr=0.5),
+    'headliner': dict(color=(0.83, 0.82, 0.79), rough=0.85, tex='nappa', tile=0.22, nstr=0.5),
+    'gap':       dict(color=(0.16, 0.155, 0.15), rough=0.9),
+    'stitch':    dict(color=(0.47, 0.42, 0.34), rough=0.8),
     'frame':     dict(color=(0.66, 0.66, 0.64), rough=0.6, tex='plastic', tile=0.15, nstr=0.4),
     'glareshield': dict(color=(0.05, 0.05, 0.052), rough=0.85, tex='leather', tile=0.18, nstr=0.8),
     'panel_body': dict(color=(0.09, 0.09, 0.095), rough=0.55, tex='plastic', tile=0.15, nstr=0.35),
@@ -158,10 +160,26 @@ def shell():
     rbox(g, (0.075, 0.05, 0.055), 0.012, 'black', m=T(*cpos), seg=3, flat=1)
     rbox(g, (0.05, 0.03, 0.03), 0.006, 'black', m=T(*(cb + v3(0, -0.004, 0))), seg=2, flat=1)
     lathe(g, [(0, 0), (0.021, 0), (0.021, 0.004), (0, 0.004)], 'white', seg=20, m=M(T(*(cpos + v3(0, 0.0, 0.026))), RX(math.pi / 2)))
+    trim_gaps(g)
     panel_body(g)
     pedestal(g)
     fittings(g)
     return g
+
+
+# where two lining parts of different material meet (sidewall and headliner, sidewall and window surround, floor and wall,
+# bulkhead): a dark parting line instead of a bare change of colour; and the rubber gasket round each pane
+GAP_PAIRS = [('trim', 'headliner'), ('trim', 'frame'), ('headliner', 'frame'), ('trim', 'carpet'), ('trim', 'firewall'),
+             ('trim', 'trim_dark'), ('headliner', 'trim_dark'), ('carpet', 'firewall'), ('carpet', 'trim_dark')]
+
+
+def trim_gaps(g):
+    for line in RK.material_seams(g, GAP_PAIRS):
+        if len(line) >= 2:
+            tube(g, line, 0.0022, 'gap', sides=6, caps=False)
+    for line in RK.chains([(a, b) for a, b, _ in getattr(g, 'GASKET', [])]):
+        if len(line) >= 2:
+            tube(g, line, 0.0032, "seal", sides=6, caps=False)
 
 
 def _at(p, n):
@@ -215,8 +233,7 @@ def fittings(g):
             rbox(g, (0.080, 0.006, 0.040), 0.003, 'trim_dark', m=M(F, T(0, 0.003, 0)), seg=1, flat=1)
             for dx in (-0.02, 0.02):
                 lathe(g, [(0, 0.004), (0.007, 0.004), (0.007, 0.011), (0.0045, 0.012), (0, 0.012)], 'chrome', seg=12, m=M(F, T(dx, 0, 0)))
-        # seat rails on the floor (no footwell mats: a few millimetres over the carpet they flicker against it at the
-        # depth precision of a scene that reaches the horizon)
+        # seat rails on the floor
         for dx in (-0.16, 0.16):
             rbox(g, (0.032, 0.016, 0.78), 0.004, 'alu', m=T(xc + dx, YF + 0.008, -0.36), seg=1, flat=(1, 1, 6))
         # shoulder harness over the seat back to the lap-belt buckle
@@ -255,32 +272,59 @@ def fittings(g):
             lathe(g, [(0, 0), (0.016, 0), (0.016, 0.012), (0, 0.012)], 'black', seg=10, m=_at(base, -(P[1] - P[0])))
 
 
-def _runs(pts):
-    """contiguous runs (≥ 3 points) of a list with misses (None)"""
+def _runs(hs):
+    """contiguous runs (≥ 3) of ray hits with misses (None)"""
     out, cur = [], []
-    for q in pts + [None]:
-        if q is None:
+    for h in list(hs) + [None]:
+        if h is None:
             if len(cur) >= 3:
                 out.append(cur)
             cur = []
         else:
-            cur.append(q)
+            cur.append(h)
     return out
 
 
+def stitches(g, hits, offs, pitch=0.0050, ln=0.0032, wd=0.0012, lift=0.0008, mat='stitch'):
+    """lock stitches beside a seam: hits = [(point, normal)] along it; offs = sideways offsets of the stitch rows (m)"""
+    P = np.array([h[0] for h in hits]); N = np.array([nrm(h[1]) for h in hits])
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    if d[-1] < pitch * 2:
+        return
+    for s in np.arange(pitch * 0.5, d[-1] - pitch * 0.4, pitch):
+        k = min(int(np.searchsorted(d, s)) - 1, len(P) - 2); k = max(k, 0)
+        f = (s - d[k]) / max(d[k + 1] - d[k], 1e-9)
+        p = P[k] + (P[k + 1] - P[k]) * f; n = nrm(N[k] + (N[k + 1] - N[k]) * f); t = nrm(P[k + 1] - P[k])
+        b = nrm(np.cross(n, t))
+        for o in offs:
+            c = p + b * o + n * lift
+            q = np.array([c - t * ln / 2 - b * wd / 2, c + t * ln / 2 - b * wd / 2, c + t * ln / 2 + b * wd / 2, c - t * ln / 2 + b * wd / 2])
+            g.add(q, [[0, 1, 2, 3]], mat, toward=c + n)
+
+
 def seat_seams(g):
-    """piped seams of the leather seats: two fore-aft welts and one across on the cushion, the same on the back"""
+    """the leather seats: piped seams (two fore-aft welts and one across, on cushion and back) with a row of stitches on
+    each side, and stitched pleat channels across the inserts between the welts"""
     S = RK.triangles(['bigseat.000', 'bigseat.002'])
-    lines = []
+    piped, pleats = [], []
     for xc in (-0.39, 0.39):
         for dx in (-0.105, 0.105):
-            lines.append([RK.ray(S, (xc + dx, -0.58, z), (0, -1, 0)) for z in np.linspace(-0.66, -0.27, 14)])
-            lines.append([RK.ray(S, (xc + dx, y, -0.7), (0, 0, 1)) for y in np.linspace(-0.52, -0.11, 14)])
-        lines.append([RK.ray(S, (x, -0.58, -0.47), (0, -1, 0)) for x in np.linspace(xc - 0.105, xc + 0.105, 9)])
-        lines.append([RK.ray(S, (x, -0.33, -0.7), (0, 0, 1)) for x in np.linspace(xc - 0.105, xc + 0.105, 9)])
-    for hs in lines:
-        for run in _runs([None if h is None else h[0] + nrm(h[1]) * 0.0015 for h in hs]):
-            tube(g, run, 0.0028, 'seat_cream_dark', sides=5)
+            piped.append([RK.ray(S, (xc + dx, -0.58, z), (0, -1, 0)) for z in np.linspace(-0.66, -0.27, 27)])
+            piped.append([RK.ray(S, (xc + dx, y, -0.7), (0, 0, 1)) for y in np.linspace(-0.52, -0.11, 27)])
+        piped.append([RK.ray(S, (x, -0.58, -0.47), (0, -1, 0)) for x in np.linspace(xc - 0.105, xc + 0.105, 15)])
+        piped.append([RK.ray(S, (x, -0.33, -0.7), (0, 0, 1)) for x in np.linspace(xc - 0.105, xc + 0.105, 15)])
+        for z in (-0.38, -0.56):
+            pleats.append([RK.ray(S, (x, -0.58, z), (0, -1, 0)) for x in np.linspace(xc - 0.100, xc + 0.100, 15)])
+        for y in (-0.43, -0.23, -0.16):
+            pleats.append([RK.ray(S, (x, y, -0.7), (0, 0, 1)) for x in np.linspace(xc - 0.100, xc + 0.100, 15)])
+    for hs in piped:
+        for run in _runs(hs):
+            tube(g, [h[0] + nrm(h[1]) * 0.0015 for h in run], 0.0028, 'seat_cream_dark', sides=6)
+            stitches(g, run, (-0.0068, 0.0068))
+    for hs in pleats:
+        for run in _runs(hs):
+            tube(g, [h[0] - nrm(h[1]) * 0.0004 for h in run], 0.0016, 'seat_cream_dark', sides=5)
+            stitches(g, run, (-0.0042, 0.0042))
 
 
 def visors(g, rails=False):
@@ -639,13 +683,15 @@ def build():
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref', 'livery_albedo.jpg'), os.path.join(TEX, 'livery_albedo.jpg'))
     C.reset(); C.material_specs(MATS, TEX)
     root = C.empty('b200_cockpit'); objs = {}; ctrl = {}
-    objs['shell'] = C.to_object('shell', shell(), parent=root)
+    objs['shell'] = C.to_object('shell', shell(), parent=root, bevels=[
+        ({'trim', 'headliner', 'frame'}, 0.014, 3, 28),
+        ({'trim_dark', 'console', 'panel_body', 'carpet', 'firewall'}, 0.006, 2, 28)])
     objs['exterior'] = C.to_object('exterior', exterior(), parent=root, ao=False)
     for sd, nm in ((-1, 'propeller_L'), (1, 'propeller_R')):
         objs[nm] = C.to_object(nm, propeller(sd), parent=root, ao=False)
     # padded glareshield lip: in front of the live panel, so its own unit (foreground pass in the app)
     lp = pp(1000, 230, -0.007)
-    objs['glare_lip'] = C.to_object('glare_lip', glareshield(), pivot=lp, parent=root)
+    objs['glare_lip'] = C.to_object('glare_lip', glareshield(), pivot=lp, parent=root, bevels=[({'glareshield'}, 0.007, 2, 28)])
     ctrl['glare_lip'] = dict(pivot=lp, fg=1, plane='main', translate=dict(axis=[0, 1, 0], positions={'FIXED': 0}), note='does not move')
     hardware(root, objs, ctrl)
     objs['panel_face'] = MAIN.face('panel_face', root, nu=30, nv=8, outline=topv)
