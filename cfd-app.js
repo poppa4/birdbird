@@ -69,8 +69,8 @@
   /* ---------------- state ---------------- */
   const S = {
     ds: null, dsDef: null, M: 0.15, alpha: 4, node: 'results', qty: 'cp', cmap: null, auto: true, vmin: -2, vmax: 1, bands: 0, lines: 1, nlev: 16,
-    frame: 'wind', show: { stream: 1, vec: 0, part: 0, mesh: 0, body: 1, cparrow: 0, forces: 1, sep: 1, sonic: 1 }, sdens: 22, swall: 0, si: 0,
-    dock: 'surface', blSide: 'u', blSt: 0.5, wakeX: 1.5, polar: 'cla',
+    frame: 'wind', show: { basics: 1, stream: 1, vec: 0, part: 0, mesh: 0, body: 1, cparrow: 0, forces: 1, sep: 1, sonic: 1 }, sdens: 22, swall: 0, si: 0,
+    dock: '', blSide: 'u', blSt: 0.5, wakeX: 1.5, polar: 'cla',
     wing: { AR: 9.4, taper: 0.24, washout: 3, h: 0.2, ground: 0, alpha: 4 }, probe: null, view: null
   };
   const sweeps = {}; let INDEX = null, EXP = {};
@@ -460,7 +460,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       if (!S.show.att) { pill(t('leading edge', 'forkant'), sL[0] + 6, sL[1] + 30, '#E9EEF2', 'left'); pill(t('trailing edge', 'bakkant'), sT[0] + 10, sT[1] + 26, '#E9EEF2', 'left'); }
     }
     // "where to look": a callout for the concept that set up this view (Key concepts → Show in the model)
-    if (S.show.hl && fieldReady && SURF) {
+    if ((S.show.hl || S.show.basics) && fieldReady && SURF) {
       const L0 = SURF.loops[0], NS = C.NS, mean = k => { let a = 0; for (let i = 0; i < NS; i++) a += L0.sy[k][i]; return a / NS; }, up = mean(0) > mean(1) ? 0 : 1, lo = 1 - up;
       const SP = (k, i) => b2s(L0.sx[k][i], L0.sy[k][i]);
       const pill2 = (px, py, t1, t2, col, al) => { x.save(); x.font = '700 13px "Public Sans",system-ui,sans-serif'; const w1 = x.measureText(t1).width; x.font = '500 12px "Public Sans",system-ui,sans-serif'; const w2 = t2 ? x.measureText(t2).width : 0, bw = Math.max(w1, w2) + 20, bh = t2 ? 42 : 24;
@@ -473,6 +473,16 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       const near = (k, f) => { const x0 = L0.sx[k][0], x1 = L0.sx[k][NS - 1]; let bi = 0, bd = 9; for (let i = 0; i < NS; i++) { const d = Math.abs((L0.sx[k][i] - x0) / ((x1 - x0) || 1) - f); if (d < bd) { bd = d; bi = i; } } return bi; };
       const mloc = cp => { const M = S.M, r = 1 + 0.7 * M * M * cp; if (r <= 0) return 2; return Math.sqrt(Math.max(0, 5 * ((1 + 0.2 * M * M) * Math.pow(r, -2 / 7) - 1))); };
       const T = (en, no) => t(en, no), RED = '#E0533F', BLU = '#3E8ED0', AMB = '#E09A1E', GRN = '#2E9E5B';
+      if (!S.show.hl && S.show.basics && SURF.loops.length === 1) {
+        const nar = w < 560, T2 = (en, no) => nar ? '' : T(en, no);   // phones: names only, so the labels do not overlap
+        // the stagnation point: the highest pressure near the nose
+        let best = -9, bk = 0, bi = 0; for (let k = 0; k < 2; k++) for (let i = 0; i < NS * 0.3; i++) if (L0.cp[k][i] > best) { best = L0.cp[k][i]; bk = k; bi = i; }
+        callout(SP(bk, bi), nar ? -20 : -70, 64, T('Stagnation point', 'Stagnasjonspunkt'), T2('the air splits and stops: highest pressure', 'luften deler seg og stopper: høyest trykk'), RED);
+        const iu = minI(up); callout(SP(up, iu), -40, -86, T('Suction peak', 'Sugtopp'), T2('fastest air, lowest pressure', 'raskest luft, lavest trykk'), BLU);
+        const sp = (L0.sep || []).find(q => q.side === up) || (L0.sep || [])[0];
+        if (sp) callout(SP(sp.side, sp.i0), 70, -40, T('Separation', 'Avløsning'), T2('the flow leaves the surface (red)', 'strømmen slipper overflaten (rødt)'), RED);
+        const te = SP(up, NS - 1); callout(te, 34, nar ? 70 : 58, T(sp ? 'Wake (separated)' : 'Wake', sp ? 'Kjølvann (avløst)' : 'Kjølvann'), T2(sp ? 'a wide, slow wake: high drag' : 'the flow leaves the trailing edge smoothly', sp ? 'et bredt, langsomt kjølvann: stor motstand' : 'strømmen forlater bakkanten jevnt'), AMB);
+      }
       switch (S.show.hl) {
         case 'ld': { const lp = SP(up, near(up, .3)); callout(lp, 70, -80, T('Lift: at right angles to the airflow', 'Løft: vinkelrett på luftstrømmen'), T('not straight up — it tilts with the airflow', 'ikke rett opp – det følger luftstrømmen'), AMB);
           callout(SP(up, near(up, .85)), 30, 70, T('Drag: along the airflow, backwards', 'Motstand: langs luftstrømmen, bakover'), T('drawn ten times longer so you can see it', 'tegnet ti ganger lengre så den synes'), RED); break; }
@@ -602,7 +612,16 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       `${t('Mach', 'Mach')} ${fmt(C.localMach(q, M), 3)}   1−p₀/p₀∞ ${fmt(C.ptLoss(r[2], q, M), 4)}`,
       `k/V∞² ${fsig(r[3] * r[3], 3)}   ωc/V∞ ${fsig(C.vortDecode(r[4], sw.vortdec), 3)}`
     ];
-    el.innerHTML = lines.join('<br>'); el.hidden = false;
+    const simple = document.body.classList.contains('depth-short') || !/depth-/.test(document.body.className);
+    if (simple) {
+      const pct = Math.round((q - 1) * 100), cp = r[2];
+      const sp = `${t('Speed', 'Fart')} <b>${fmt(q * Vinf, 0)} m/s</b> · ${Math.abs(pct) < 2 ? t('the same as the free stream', 'samme som friststrømmen') : pct > 0 ? t(`${pct} % faster than the free stream`, `${pct} % raskere enn friststrømmen`) : t(`${-pct} % slower than the free stream`, `${-pct} % saktere enn friststrømmen`)}`;
+      const pr = cp > 0.85 ? t('<b>Stagnation:</b> the air almost stops, pressure is highest', '<b>Stagnasjon:</b> luften står nesten stille, trykket er høyest')
+        : cp < -0.05 ? t('Pressure <b>below</b> ambient (suction)', 'Trykk <b>under</b> omgivelsene (sug)') : cp > 0.05 ? t('Pressure <b>above</b> ambient', 'Trykk <b>over</b> omgivelsene') : t('About ambient pressure', 'Omtrent omgivelsestrykk');
+      el.innerHTML = [sp, pr].concat(uw < 0 ? [t('<b>Backflow:</b> the flow has separated here', '<b>Tilbakestrømning:</b> strømmen har løsnet her')] : []).join('<br>');
+      el.classList.add('simple');
+    } else { el.innerHTML = lines.join('<br>'); el.classList.remove('simple'); }
+    el.hidden = false;
     const [w, h] = vpSize();
     el.style.left = Math.min(px + 14, w - 250) + 'px'; el.style.top = Math.min(py + 14, h - 120) + 'px';
     if (pin) { S.probe = b; dirty(); }
@@ -737,7 +756,8 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
   function dockDirty() { clearTimeout(dockTimer); dockTimer = setTimeout(renderDock, 60); }
   function renderTabs() {
     const tabs = S.node === 'wing' ? [['wing', 'Finite wing', 'Endelig vinge']] : DOCK;
-    if (S.node === 'wing') S.dock = 'wing'; else if (S.dock === 'wing') S.dock = 'surface';
+    /* the graphs stay closed until a tab is opened; the open tab closes again on a second tap */
+    if (S.node === 'wing') { if (S.dock) S.dock = 'wing'; } else if (S.dock === 'wing') S.dock = 'surface';
     $('dtabs').innerHTML = tabs.map(([k, en, no]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${S.dock === k}" class="${S.dock === k ? 'on' : ''}">${t(en, no)}</button>`).join('');
   }
   const COLS = ['#7FB4E8', '#F2A65A', '#9BD17F', '#E58FD6', '#F25F5C', '#C5B3FF'];
@@ -754,6 +774,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     if (!S.ds || !W) return;
     renderTabs();
     const B = $('dbody'), k = S.dock;
+    B.hidden = !k; if (!k) { B.innerHTML = ''; return; }
     if (k === 'wing') return renderWingDock(B);
     if (k === 'surface') {
       const ex = expCp(), e = EXP[S.ds.def.exp];
@@ -1117,7 +1138,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
       <h4>${t('Streamlines', 'Strømlinjer')}</h4>
       <label class="row">${t('Density', 'Tetthet')} <input type="range" id="pDen" min="8" max="60" step="1" value="${S.sdens}"><output>${S.sdens}</output></label>
       <label class="cx-chk"><input type="checkbox" id="pWall" ${S.swall ? 'checked' : ''}>${t('Seed next to the wall too (shows recirculation)', 'Frø også ved veggen (viser resirkulasjon)')}</label>
-      <h4>${t('Probe', 'Sonde')}</h4><p>${t('Point at the field to read every quantity at that point. Click or tap to pin the probe.', 'Pek i feltet for å lese alle størrelser i punktet. Klikk eller trykk for å feste sonden.')}</p>
+      <h4>${t('Probe', 'Sonde')}</h4><p>${t('Point at the field to read the speed and pressure there (Deep dive shows every quantity). Click or tap to pin the probe.', 'Pek i feltet for å lese alle størrelser i punktet. Klikk eller trykk for å feste sonden.')}</p>
       <p class="cx-note">${quantityNote(q)}</p>`;
     } else if (S.node === 'surfaceN') {
       h = `<h3>${t('Surface and forces', 'Overflate og krefter')}</h3><p>${t('The force arrows act at the centre of pressure. Pressure arrows: blue pulls away from the surface (suction, Cp < 0), red pushes on it (Cp > 0).', 'Kraftpilene virker i trykksenteret. Trykkpiler: blå trekker ut fra overflaten (sug, Cp < 0), rød trykker på den (Cp > 0).')}</p>
@@ -1248,7 +1269,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     S.qty = qty; S.cmap = null; S.auto = true; $('sQty').value = qty;
     Object.assign(S.show, { stream: 1, vec: 0, part: 0, cparrow: 0, forces: 1, sep: 1, sonic: 1, geo: 0, hl: '', att: 0 }, show || {});
     S.swall = extra && extra.swall ? 1 : 0;
-    if (dock) S.dock = dock;
+    if (dock && S.dock) S.dock = dock;   // switch tab only if the graphs are already open: they never open by themselves
     if (S.node === 'wing' || S.node === 'learn' || S.node === 'mesh') { S.node = 'results'; }
     setState({ M, alpha: a });
     renderTree(); renderProp(); renderToggles(); $('wingview').hidden = true;
@@ -1283,7 +1304,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
   }
   function snapMach(v) { for (const m of S.ds.machs) if (Math.abs(m - v) < 0.008) return m; return Math.round(v * 1000) / 1000; }
   function renderToggles() {
-    const T = [['stream', 'Streamlines', 'Strømlinjer'], ['part', 'Particles', 'Partikler'], ['vec', 'Vectors', 'Vektorer'], ['cparrow', 'Pressure arrows', 'Trykkpiler'], ['forces', 'Forces', 'Krefter'], ['sep', 'Separation', 'Avløsning'], ['mesh', 'Mesh', 'Nett']];
+    const T = [['basics', 'Labels', 'Navn'], ['stream', 'Streamlines', 'Strømlinjer'], ['part', 'Particles', 'Partikler'], ['vec', 'Vectors', 'Vektorer'], ['cparrow', 'Pressure arrows', 'Trykkpiler'], ['forces', 'Forces', 'Krefter'], ['sep', 'Separation', 'Avløsning'], ['mesh', 'Mesh', 'Nett']];
     $('togs').innerHTML = T.map(([k, en, no]) => `<button type="button" data-t="${k}" aria-pressed="${!!S.show[k]}" class="${S.show[k] ? 'on' : ''}">${t(en, no)}</button>`).join('');
   }
   function fillQty() { $('sQty').innerHTML = Q.map(q => `<option value="${q.k}">${t(q.en, q.no)}</option>`).join(''); $('sQty').value = S.qty; }
@@ -1360,7 +1381,7 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
     $('segFrame').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.frame = b.dataset.v; $('segFrame').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); streams = null; fit(); };
     $('togs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.t; S.show[k] = S.show[k] ? 0 : 1; if (k === 'mesh' && S.show.mesh) ensureMesh(W.list[0].s.sw); if (k === 'part') parts = null; renderToggles(); dirty(); };
     $('tree').onclick = e => { const b = e.target.closest('button'); if (b) setNode(b.dataset.n); };
-    $('dtabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.dock = b.dataset.k; renderDock(); };
+    $('dtabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.dock = S.dock === b.dataset.k ? '' : b.dataset.k; renderDock(); };
     $('bFit').onclick = () => fit(); $('bZoomLE').onclick = () => fit('le'); $('bZoomTE').onclick = () => fit('te');
     $('bFull').onclick = () => { const a = $('app'); if (document.fullscreenElement) document.exitFullscreen(); else if (a.requestFullscreen) a.requestFullscreen(); };
     document.addEventListener('fullscreenchange', () => setTimeout(resize, 60));
