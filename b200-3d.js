@@ -130,7 +130,7 @@ G.B200_3D=CK.make({
   cls:'d3b200',
   /* glTF flight deck (models/b200-cockpit.glb): wheels, the power quadrant, flap and gear handles and the trim wheel are in front
      of the live panel planes, so on the foreground pass; the flat drawn levers they replace are hidden (touch zones stay) */
-  glb:{id:'b200',v:2,
+  glb:{id:'b200',v:3,
     fg:['yoke_L','yoke_R','power_L','power_R','prop_L','prop_R','condition_L','condition_R','flap_lever','gear_handle','trim_wheel'],
     grab:['yoke_L','yoke_R'], blades:['prop'], direct:['yoke_L','yoke_R','pedal_L_l','pedal_L_r','pedal_R_l','pedal_R_r'], tint:{y0:0.22,y1:0.32,z0:-1.0,z1:-0.8,z2:1,z3:1.2},
     hide:['pwrL','pwrR','propL','propR','condL','condR','flaps','gear'].map(k=>`g.ctl[data-id="${k}"] .mv`).concat(['g.ctl[data-id="trim"] .mv.wr']),

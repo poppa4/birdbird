@@ -20,7 +20,7 @@ TEX = os.environ.get('COCKPIT_TEX', '/tmp/blender3d/tex')
 SHOTS = os.environ.get('COCKPIT_SHOTS', '/tmp/gltfshots')
 PANEL_IMG = os.environ.get('PANEL_IMG_B200', '/tmp/blender3d/b200_full.png')
 
-YF, YR, YS, XW = -1.12, 0.36, -0.20, 0.68
+YF, YR, YS, XW = -1.12, 0.376, -0.20, 0.69
 ZWB, ZWT, ZB, ZR = -1.24, -0.80, 0.18, 0.80
 EYE_L, EYE_R = (-0.37, 0.12, 0.0), (0.37, 0.12, 0.0)
 PS, TILT, PV = 0.00058, 10, 1266
@@ -50,15 +50,88 @@ def pp(u, v, o=0.0):
     return MAIN.p(u, v, o)
 
 
+# ---- cabin cross-section: one section for floor, walls and roof (half, x ≥ 0, floor → roof centre), corner-cut smooth.
+# 54 in wide, 57 in high (SOURCES.md); vertical sidewall up to the sill, then the roof curve. Every shell surface lies on it,
+# so walls, posts, window frames and headliner are one continuous skin.
+def _chaikin(P, k):
+    P = np.asarray(P, float)
+    for _ in range(k):
+        Q = [P[0]]
+        for a, b in zip(P[:-1], P[1:]):
+            Q += [a * 0.75 + b * 0.25, a * 0.25 + b * 0.75]
+        Q.append(P[-1]); P = np.array(Q)
+    return P
+
+
+_HP = _chaikin([(XW, YF), (XW, -0.16), (0.684, 0.02), (0.655, 0.15), (0.60, 0.25), (0.50, 0.325), (0.34, 0.364), (0.15, YR), (0.0, YR)], 5)
+_HS = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_HP, axis=0), axis=1))])
+SROOF = float(_HS[-1])                       # arc length floor → roof centre
+Y_CORNER = 0.275                             # top corners of the windshield sit on the section here
+
+
+def sec(s):
+    """section point (x ≥ 0, y) at arc length s from the floor"""
+    return float(np.interp(s, _HS, _HP[:, 0])), float(np.interp(s, _HS, _HP[:, 1]))
+
+
+def sec_t(s):
+    """unit tangent (dx, dy) of the half section at s (toward the roof centre)"""
+    a, b = np.array(sec(max(0, s - 0.004))), np.array(sec(min(SROOF, s + 0.004)))
+    d = b - a; return d / np.linalg.norm(d)
+
+
+def s_of_y(y):
+    k = int(np.searchsorted(_HP[:, 1], 0.33))
+    return float(np.interp(y, _HP[:k, 1], _HS[:k]))
+
+
+def x_of_y(y):
+    return sec(s_of_y(y))[0]
+
+
+def y_roof(x):
+    """roof height above |x| (only for |x| at or inside the windshield corners)"""
+    k = int(np.searchsorted(_HP[:, 1], Y_CORNER - 0.02))
+    return float(np.interp(abs(x), _HP[k:, 0][::-1], _HP[k:, 1][::-1]))
+
+
+def x_roof(y):
+    """|x| of the roof at height y (above the windshield corners)"""
+    k = int(np.searchsorted(_HP[:, 1], Y_CORNER - 0.02))
+    return float(np.interp(y, _HP[k:, 1], _HP[k:, 0]))
+
+
+X1 = x_of_y(Y_CORNER)
+
+
+# the fuselage narrows toward the nose ahead of the side consoles: the walls close in on the panel ends
+KT_Z0, KT_Z1, KT = -0.80, -1.02, 0.85
+
+
+def ktaper(z):
+    t = min(1.0, max(0.0, (KT_Z0 - z) / (KT_Z0 - KT_Z1)))
+    return 1.0 - (1.0 - KT) * t * t * (3 - 2 * t)
+
+
+def wall_x(y, z):
+    """|x| of the sidewall at height y (up to the windshield corners) and station z"""
+    return x_of_y(y) * ktaper(z)
+
+
+def cyl(sd, s, z, o=0.0):
+    """shell point on side sd (−1 left, +1 right) at arc length s, station z; o = offset outward (+) / inward (−)"""
+    x, y = sec(s); tx, ty = sec_t(s)
+    return v3(sd * (x + ty * o) * ktaper(z), y - tx * o, z)
+
+
 def ws(a, t):
-    """two-piece windshield: a across (−1 … 1), t base (0) → top (1)"""
-    b = v3(a * 0.60, -0.035 + 0.02 * a * a, ZWB + 0.16 * a * a)
-    p = v3(a * 0.64, YR - 0.06 + 0.02 * (1 - a * a), ZWT + 0.07 * a * a)
-    q = b + (p - b) * t; q[2] -= 0.03 * math.sin(math.pi * t); return q
-
-
-def zFront(y):
-    return ZWB + 0.16 if y < -0.015 else ZWB + 0.16 + (ZWT + 0.07 - (ZWB + 0.16)) * min(1, (y + 0.015) / (YR - 0.04 + 0.015))
+    """two-piece windshield: a across (−1 … 1), t base (0) → top (1). Its whole outline lies on the cabin section, so the
+    posts, header and headliner close onto it without gaps"""
+    by = -0.035 + 0.02 * a * a; bz = ZWB + 0.16 * a * a
+    ty = y_roof(abs(a) * X1); tz = ZWT + 0.07 * a * a
+    ys = -0.015 + (Y_CORNER + 0.015) * t
+    z = bz + (tz - bz) * t - 0.03 * math.sin(math.pi * t)
+    return v3(a * x_of_y(ys) * ktaper(z), by + (ty - by) * t, z)
 
 
 MATS = {
@@ -88,6 +161,7 @@ MATS = {
     'yoke':      dict(color=(0.05, 0.05, 0.055), rough=0.4),
     'yoke_hub':  dict(color=(0.16, 0.16, 0.17), rough=0.45),
     'strap':     dict(color=(0.20, 0.21, 0.23), rough=0.9, tex='fabric', tile=0.12, nstr=0.8),
+    'curtain':   dict(color=(0.16, 0.17, 0.20), rough=0.95, tex='fabric', tile=0.2, nstr=0.9),
     'skin':      dict(color=(0.93, 0.93, 0.91), rough=0.32, ao=False),
     'skin_under': dict(color=(0.82, 0.82, 0.80), rough=0.45, ao=False),
     'stripe':    dict(color=(0.55, 0.12, 0.10), rough=0.35, ao=False),
@@ -102,6 +176,116 @@ SEATM = dict(cover='leather', side='leather_dark', shell='console', metal='steel
 SEAT_Z = -0.02
 
 
+def _patch(g, P, mat, wrap=False):
+    """quad sheet from a (rows × cols × 3) point array; normals toward the cabin axis"""
+    P = np.asarray(P, float); nr, nc = P.shape[:2]
+    V = P.reshape(-1, 3); F = []
+    cols = nc if wrap else nc - 1
+    for j in range(nr - 1):
+        for i in range(cols):
+            i1 = (i + 1) % nc
+            F.append([j * nc + i, j * nc + i1, (j + 1) * nc + i1, (j + 1) * nc + i])
+    mid = P[nr // 2, nc // 2]
+    g.add(V, F, mat, toward=v3(0, -0.30, mid[2]))
+
+
+# ---- side windows: one large crew window each side, front edge parallel to the A post, rounded corners
+WIN_Y0, WIN_Y1, WIN_ZR, WIN_GAP, WIN_R = -0.06, 0.25, 0.12, 0.07, 0.07
+ZA = ZWB + 0.16                  # windshield base corner station
+ZC = 0.34                        # aft end of the window block
+
+
+def zf_side(s):
+    """front edge of the shell along the side: the windshield side edge above its base corner, else the corner station"""
+    y = sec(s)[1]
+    if y <= -0.015:
+        return ZA
+    t = min(1.0, (y + 0.015) / (Y_CORNER + 0.015))
+    return float(ws(1, t)[2])
+
+
+def win_contour(n=480):
+    """the window outline in (s, z), dense, counter-clockwise: a convex quad with its corners rounded (inset, then out)"""
+    sb, st = s_of_y(WIN_Y0), s_of_y(WIN_Y1)
+    s_ws, s_wt = s_of_y(-0.015), s_of_y(Y_CORNER)
+    za, zb = zf_side(s_ws), zf_side(s_wt)
+    zl = lambda q: za + (zb - za) * (q - s_ws) / (s_wt - s_ws) + WIN_GAP     # straight line parallel to the post
+    Q = [np.array(c) for c in ((sb, zl(sb)), (sb, WIN_ZR), (st, WIN_ZR), (st, zl(st)))]
+    n4 = len(Q); E = [(Q[i], Q[(i + 1) % n4]) for i in range(n4)]
+    area = sum(a[0] * b[1] - a[1] * b[0] for a, b in E)
+    def onrm(a, b):
+        d = (b - a) / np.linalg.norm(b - a); nn = np.array([d[1], -d[0]])
+        return nn if area > 0 else -nn
+    N = [onrm(a, b) for a, b in E]
+    def isect(p1, d1, p2, d2):
+        A = np.array([d1, -d2]).T; t = np.linalg.solve(A, p2 - p1); return p1 + d1 * t[0]
+    pts = []
+    for i in range(n4):
+        a, b = E[i - 1]; c, d = E[i]
+        qi = isect(a - N[i - 1] * WIN_R, b - a, c - N[i] * WIN_R, d - c)
+        a0 = math.atan2(N[i - 1][1], N[i - 1][0]); a1 = math.atan2(N[i][1], N[i][0])
+        da = (a1 - a0) % (2 * math.pi)
+        if da > math.pi: da -= 2 * math.pi
+        for k in range(24):
+            th = a0 + da * k / 23; pts.append(qi + WIN_R * np.array([math.cos(th), math.sin(th)]))
+    # resample evenly along the outline
+    P = np.array(pts + [pts[0]]); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    tt = np.linspace(0, L[-1], n, endpoint=False)
+    return np.stack([np.interp(tt, L, P[:, 0]), np.interp(tt, L, P[:, 1])], 1)
+
+
+def _side(g, sd, cab):
+    s_bb, s_ws, s_wt = s_of_y(-0.10), s_of_y(-0.015), s_of_y(Y_CORNER)
+    Cd = win_contour()
+    cen = Cd.mean(0); hs = (Cd[:, 0].max() - Cd[:, 0].min()) / 2; hz = (Cd[:, 1].max() - Cd[:, 1].min()) / 2
+    ang = lambda q: math.atan2((q[0] - cen[0]) / hs, (q[1] - cen[1]) / hz)
+    # outer boundary of the window block, sampled once and shared with the neighbouring sheets
+    Zb = list(np.linspace(ZA, ZC, 30))                                            # bottom edge (s = s_bb), fore → aft
+    Sa = list(np.linspace(s_bb, s_wt, 12))                                        # aft edge (z = ZC), bottom → top
+    Zt = list(np.linspace(ZC, zf_side(s_wt), 28))                                 # top edge (s = s_wt), aft → fore
+    Sf = list(np.linspace(s_wt, s_ws, 12)) + list(np.linspace(s_ws, s_bb, 4))[1:]  # front edge, top → bottom
+    B = [(s_bb, z) for z in Zb[:-1]] + [(q, ZC) for q in Sa[:-1]] + [(s_wt, z) for z in Zt[:-1]] + [(q, zf_side(q)) for q in Sf[:-1]]
+    B = np.array(B)
+    # matching outline points: same direction from the window centre (scaled so the window reads as a square)
+    ca = np.array([ang(q) for q in Cd]); order = np.argsort(ca); ca = ca[order]; Cs = Cd[order]
+    ca = np.concatenate([ca - 2 * math.pi, ca, ca + 2 * math.pi]); Cs = np.concatenate([Cs, Cs, Cs])
+    Cm = np.array([[np.interp(ang(q), ca, Cs[:, 0]), np.interp(ang(q), ca, Cs[:, 1])] for q in B])
+    lv = (0, 0.18, 0.45, 1.0)
+    ring = [[cyl(sd, *(Cm[k] + (B[k] - Cm[k]) * f)) for k in range(len(B))] for f in lv]
+    _patch(g, ring, 'trim', wrap=True)
+    # aft of the window: plain wall to the cockpit divider
+    Za = list(np.linspace(ZC, ZR, 10))
+    _patch(g, [[cyl(sd, q, z) for z in Za] for q in Sa], 'trim')
+    # cheek ahead of the window block, beside the glareshield
+    Zk = list(np.linspace(-1.26, ZA, 5))
+    Sk = [q for q in Sf if q <= s_ws + 1e-9][::-1]
+    _patch(g, [[cyl(sd, q, z) for z in Zk] for q in Sk], 'trim')
+    # lower wall: floor → just under the window block, firewall → divider (columns include every z above it)
+    Zl = sorted(set([round(z, 6) for z in Zk + Zb + Za]))
+    Sl = list(np.linspace(0, s_bb, 9))
+    _patch(g, [[cyl(sd, q, z) for z in Zl] for q in Sl], 'trim')
+    # window: trim lip on the wall, the reveal through the skin, and the pane at the outer end of the reveal
+    Cw = Cd[::3]; n = len(Cw); T3 = []
+    prof = [(0.045, 0.0), (0.040, 0.004), (0.028, 0.008), (0.010, 0.009), (0.0, 0.005), (-0.003, -0.004), (-0.004, -0.030), (-0.002, -0.062)]
+    for k in range(n):
+        q = Cw[k]; dq = Cw[(k + 1) % n] - Cw[k - 1]; dq = dq / np.linalg.norm(dq)
+        nq = np.array([dq[1], -dq[0]])
+        if np.dot(nq, q - cen) < 0: nq = -nq                                     # in-surface, away from the opening
+        tx, ty = sec_t(q[0]); ts = v3(sd * tx, ty, 0)
+        d3 = nrm(ts * nq[0] + v3(0, 0, 1) * nq[1])
+        base = cyl(sd, q[0], q[1]); nin = cyl(sd, q[0], q[1], -1.0) - base
+        T3.append([base + d3 * d + nin * h for d, h in prof])
+    _patch(g, np.array(T3).transpose(1, 0, 2), 'frame', wrap=True)
+    return Cd, cen
+
+
+def win_glass(sd):
+    g = Geo(); Cd = win_contour(); cen = Cd.mean(0)
+    rings = [[cyl(sd, *(cen + (q - cen) * f), 0.058) for q in Cd[::6]] for f in (1.0, 0.7, 0.4, 0.02)]
+    _patch(g, rings, 'glass', wrap=True)
+    return g
+
+
 def shell():
     g = Geo(); cab = v3(0, -0.3, 0.1)
     def floor(u, v):
@@ -110,56 +294,69 @@ def shell():
     grid(g, 12, 24, floor, 'carpet', toward=cab)
     grid(g, 12, 6, lambda u, v: (-XW - 0.02 + u * 2 * (XW + 0.02), YF + 0.12 + v * (-0.62 - YF - 0.12), -1.24 - 0.03 * v), 'firewall', toward=cab)
     for sd in (-1, 1):
-        grid(g, 26, 8, lambda u, v: (sd * (XW + 0.012 * math.sin(math.pi * v)), YF + v * (YS - YF), -1.26 + u * (ZR + 1.26)), 'trim', toward=cab)
-        grid(g, 26, 1, lambda u, v: (sd * (XW - 0.05 * (1 - v)), YS + 0.002, -1.26 + u * (ZR + 1.26)), 'trim_dark', toward=v3(0, 0.4, 0))
-        rbox(g, (0.07, 0.05, 0.44), (0.02, 0.02, 0.03), 'leather_dark', m=T(sd * (XW - 0.05), -0.36, 0.14), seg=3, flat=(2, 1, 4))
-        grid(g, 4, 4, lambda u, v: (sd * XW, YS + v * (-0.015 - YS), -1.26 + u * 0.17), 'trim', toward=cab)
-        # A post, side-window divider post, B post, upper and sill rails (rounded), window seals
-        ap = [ws(sd, i / 12) + v3(sd * 0.010, 0, 0.004) for i in range(13)]
-        tube(g, ap, 0.04, 'frame', sides=10, ry=0.026, up=v3(sd, 0, 0.35))
-        for zc, wz in ((-0.30, 0.07), (ZB, 0.07)):
-            rbox(g, (0.045, YR - 0.04 - YS + 0.02, wz), 0.012, 'frame', m=T(sd * (XW + 0.004), (YS + YR - 0.04) / 2, zc), seg=2, flat=(1, 3, 1))
-        rbox(g, (0.05, 0.05, ZR - ZWT + 0.02), 0.012, 'frame', m=T(sd * (XW + 0.002), YR - 0.055, (ZWT + ZR) / 2), seg=2, flat=(1, 1, 6))
-        rbox(g, (0.04, 0.03, ZR - ZWT + 0.4), 0.01, 'frame', m=T(sd * (XW + 0.002), YS + 0.012, (ZWT + ZR) / 2 - 0.1), seg=2, flat=(1, 1, 6))
+        _side(g, sd, cab)
+    # headliner: the section over the roof, from the windshield header to the divider (columns match the side block)
+    s_wt = s_of_y(Y_CORNER)
+    zf0 = zf_side(s_wt)
+    Zr = sorted(set([round(z, 6) for z in list(np.linspace(ZC, zf0, 28)) + list(np.linspace(ZC, ZR, 10))]))
+    vr = [(z - zf0) / (ZR - zf0) for z in Zr]
+    rows = []
+    for sg in np.linspace(-(SROOF - s_wt), SROOF - s_wt, 33):
+        sd = -1 if sg < 0 else 1; q = SROOF - abs(sg)
+        x = sec(q)[0]; zf = float(ws(sd * min(1, x / X1), 1)[2])
+        rows.append([cyl(sd, q, zf + v * (ZR - zf)) for v in vr])
+    _patch(g, rows, 'headliner')
+    for sd in (-1, 1):
+        rbox(g, (0.07, 0.05, 0.44), (0.02, 0.02, 0.03), 'leather_dark', m=T(sd * (XW - 0.05), -0.36, 0.14), seg=3, flat=(2, 1, 4))  # armrest
+        # sill rail under the window: a padded ledge along the wall from the side console back to the divider
+        sr = [cyl(sd, s_of_y(-0.135), z, -0.012) for z in np.linspace(-0.78, ZR - 0.01, 12)]
+        tube(g, sr, 0.022, 'trim_dark', sides=10, ry=0.012, up=v3(0, 1, 0))
         # side console (left: fuel panel; right: circuit breakers) – the live sub-panel sits on its sloped top
         P = [(-0.70, YF), (-0.70, -0.387), (-0.574, -0.604), (-0.574, YF)]
         if sd > 0:
             P = [(-x, y) for x, y in P][::-1]
         prism(g, P, 0.50, 'console', m=T(0, 0, -0.65))
         tube(g, [v3(sd * 0.70, -0.387, -0.90), v3(sd * 0.70, -0.387, -0.40)], 0.008, 'trim_dark', sides=6)
-        # wall pocket for charts behind the console
-        rbox(g, (0.03, 0.22, 0.34), 0.01, 'trim_dark', m=T(sd * (XW - 0.012), -0.68, -0.12), seg=2, flat=1)
-        # fresh-air eyeball outlet on the sidewall near the windshield, map light
-        lathe(g, [(0, 0), (0.03, 0), (0.03, 0.01), (0.022, 0.018), (0, 0.018)], 'black', seg=16, m=M(T(sd * (XW - 0.02), -0.06, -1.02), RZ(sd * math.pi / 2)))
-        lathe(g, [(0, 0), (0.016, 0), (0.016, 0.03), (0, 0.03)], 'black', seg=12, m=M(T(sd * (XW - 0.035), YR - 0.12, -0.20), RZ(sd * 0.9)))
-        # sun visor on the header rail
-        vc = v3(sd * 0.36, YR - 0.07, ZWT + 0.10)
-        rbox(g, (0.36, 0.014, 0.15), (0.02, 0.006, 0.02), 'trim', m=M(T(*vc), RX(0.15)), seg=2, flat=(4, 1, 2))
-        tube(g, [vc + v3(sd * 0.18, 0, -0.07), vc + v3(-sd * 0.18, 0, -0.07)], 0.005, 'alu', sides=8)
-        # harness from the seat-back top
+        rbox(g, (0.03, 0.22, 0.34), 0.01, 'trim_dark', m=T(sd * (XW - 0.012), -0.68, -0.12), seg=2, flat=1)   # chart pocket
+        # A post: a padded trim strip along the windshield edge, flush with the shell
+        ap = [ws(sd, i / 14) + (cyl(sd, s_of_y(ws(sd, i / 14)[1]), 0, -1.0) - cyl(sd, s_of_y(ws(sd, i / 14)[1]), 0)) * 0.006 for i in range(15)]
+        tube(g, ap, 0.026, 'frame', sides=10, ry=0.012, up=v3(sd, 0.25, 0.3))
+        # fresh-air eyeball outlet on the cheek, map light aft of the window
+        pe = cyl(sd, s_of_y(-0.05), -1.16, -0.002)
+        lathe(g, [(0, 0), (0.03, 0), (0.03, 0.01), (0.022, 0.018), (0, 0.018)], 'black', seg=16, m=M(T(*pe), RZ(sd * math.pi / 2)))
+        pm = cyl(sd, s_of_y(0.20), 0.27, -0.002)
+        lathe(g, [(0, 0), (0.016, 0), (0.016, 0.03), (0, 0.03)], 'black', seg=12, m=M(T(*pm), RZ(sd * 1.1)))
+        # sun visor folded up under the headliner, behind the header
+        vc = v3(sd * 0.33, y_roof(0.33) - 0.026, ZWT + 0.13)
+        rbox(g, (0.34, 0.012, 0.15), (0.02, 0.005, 0.02), 'trim', m=M(T(*vc), RX(0.12)), seg=2, flat=(4, 1, 2))
+        tube(g, [vc + v3(sd * 0.17, 0.004, -0.07), vc + v3(-sd * 0.17, 0.004, -0.07)], 0.005, 'alu', sides=8)
         x0 = sd * 0.37
         Pt.harness(g, v3(x0 + sd * 0.11, -0.18 + 0.62, SEAT_Z + 0.44), v3(x0 + sd * 0.11, 0.05, SEAT_Z + 0.32), v3(x0 + sd * 0.02, -0.40, SEAT_Z + 0.16),
                    v3(x0 - sd * 0.10, -0.66, SEAT_Z + 0.05), 'strap', 'alu')
-    # headliner, windshield header, centre post
-    grid(g, 14, 18, lambda u, v: (-XW + u * 2 * XW, YR - 0.06 + 0.06 * (1 - ((-XW + u * 2 * XW) / XW) ** 2), ZWT + 0.03 + v * (ZR - ZWT - 0.03)), 'headliner', toward=cab)
-    hdr = [ws(-1 + i / 8, 1) + v3(0, -0.012, 0.016) for i in range(17)]
-    tube(g, hdr, 0.04, 'frame', sides=8, ry=0.024, up=v3(0, 0.3, 1))
-    cp = [ws(0, i / 8) + v3(0, 0, 0.012) for i in range(9)]
-    tube(g, cp, 0.032, 'frame', sides=8, ry=0.02, up=v3(0, 0, 1))
-    # upper panel housing (the live upper panel on its face) and its mount to the roof
-    um = UPPER.frame(UPPER.rect[0] + UPPER.rect[2] / 2, UPPER.rect[1] + UPPER.rect[3] / 2)
-    rbox(g, (0.33, 0.07, 0.215), (0.012, 0.012, 0.012), 'console', m=M(um, T(0, -0.037, 0)), seg=2, flat=(2, 1, 2))
-    rbox(g, (0.24, 0.10, 0.12), 0.015, 'console', m=T(0, YR - 0.06, -0.82), seg=2, flat=1)
-    # magnetic compass on the centre post (standby)
-    cpos = ws(0, 0.86) + v3(0, -0.03, 0.06)
-    tube(g, [ws(0, 0.97) + v3(0, 0, 0.03), cpos + v3(0, 0.03, 0)], 0.008, 'black', sides=8)          # bracket from the header
-    rbox(g, (0.062, 0.05, 0.05), 0.012, 'black', m=T(*cpos), seg=3, flat=1)                         # housing
-    lathe(g, [(0, 0), (0.019, 0), (0.019, 0.004), (0, 0.004)], 'white', seg=20, m=M(T(*(cpos + v3(0, 0.002, 0.025))), RX(math.pi / 2)))  # lit card window
-    # cockpit divider behind the seats with the door opening
+    # windshield header and centre post (trim over the glass edges)
+    hdr = [ws(-1 + i / 12, 1) + v3(0, -0.010, 0.012) for i in range(25)]
+    tube(g, hdr, 0.03, 'frame', sides=8, ry=0.014, up=v3(0, 0.5, 1))
+    cp = [ws(0, i / 10) + v3(0, 0, 0.010) for i in range(11)]
+    tube(g, cp, 0.028, 'frame', sides=8, ry=0.016, up=v3(0, 0, 1))
+    # upper panel pod: from the windshield header back to the roof; the live upper panel is its lower face
+    hw = (UPPER.rect[2] / 2 + 16) * UPPER.ps
+    pb = UPPER.p(997, 242 + 16, 0.002); pt = UPPER.p(997, -12, 0.002)
+    pod = [(pb[2], pb[1]), (pt[2], pt[1]), (pt[2], YR + 0.03), (pb[2] - 0.01, YR + 0.03)]
+    prism(g, pod, 2 * hw, 'console', m=basis(v3(0, 0, 0), v3(0, 0, 1), v3(0, 1, 0), v3(1, 0, 0)))
+    # magnetic compass hanging from the header on the centre post
+    cpos = ws(0, 0.80) + v3(0, -0.02, 0.07)
+    tube(g, [ws(0, 0.95) + v3(0, -0.01, 0.03), cpos + v3(0, 0.03, 0)], 0.008, 'black', sides=8)
+    rbox(g, (0.062, 0.05, 0.05), 0.012, 'black', m=T(*cpos), seg=3, flat=1)
+    lathe(g, [(0, 0), (0.019, 0), (0.019, 0.004), (0, 0.004)], 'white', seg=20, m=M(T(*(cpos + v3(0, 0.002, 0.025))), RX(math.pi / 2)))
+    # cockpit divider behind the seats, cut to the section, with a curtain in the doorway
     for sd in (-1, 1):
-        grid(g, 4, 8, lambda u, v: (sd * (0.26 + u * (XW - 0.26)), YF + v * (YR - YF), ZR), 'trim_dark', toward=cab)
-    grid(g, 4, 2, lambda u, v: (-0.26 + u * 0.52, 0.1 + v * (YR - 0.1), ZR), 'trim_dark', toward=cab)
+        def div(u, v, sd=sd):
+            y = YF + v * (y_roof(0.26) - YF); xw = x_of_y(y) if y <= Y_CORNER else max(0.26, x_roof(y))
+            return (sd * (0.26 + u * (xw - 0.26 + 0.004)), y, ZR)
+        grid(g, 4, 14, div, 'trim_dark', toward=cab)
+    grid(g, 8, 3, lambda u, v: (-0.26 + u * 0.52, 0.10 + v * (y_roof(-0.26 + u * 0.52) + 0.004 - 0.10), ZR), 'trim_dark', toward=cab)
     tube(g, [v3(-0.26, YF, ZR - 0.01), v3(-0.26, 0.1, ZR - 0.01), v3(0.26, 0.1, ZR - 0.01), v3(0.26, YF, ZR - 0.01)], 0.012, 'trim', sides=6)
+    grid(g, 24, 6, lambda u, v: (-0.25 + u * 0.50, YF + v * (0.09 - YF), ZR + 0.03 + 0.012 * math.sin(u * 2 * math.pi * 6)), 'curtain', toward=cab)
     panel_body(g)
     pedestal(g)
     for xc in (-0.37, 0.37):
@@ -173,7 +370,8 @@ def panel_body(g):
         u0 = 20 if sd < 0 else 1980; v0 = topv(u0)
         def cap(a, b):
             p = pp(u0, v0 + b * (PV - v0), 0.002)
-            return (sd * (abs(p[0]) + a * (XW - abs(p[0]))), p[1], p[2] + a * 0.02)
+            w = wall_x(p[1], p[2]) + 0.004
+            return (sd * (abs(p[0]) + a * (w - abs(p[0]))), p[1], p[2])
         grid(g, 1, 8, cap, 'panel_body', toward=cab)
     grid(g, 30, 1, lambda a, b: pp(20 + a * 1960, topv(20 + a * 1960) + b * (PV - topv(20 + a * 1960)), 0.008), 'panel_body', toward=cab)
     # lower lip & knee area
@@ -195,7 +393,7 @@ def panel_body(g):
     for sd, i0 in ((-1, 0), (1, n)):
         def wing(a, b, i0=i0, sd=sd):
             p = L3[i0] + (F3[i0] - L3[i0]) * b; p[1] += math.sin(b * math.pi) * 0.012
-            q = p.copy(); q[0] = sd * (XW - 0.004); q[1] -= 0.01 * a
+            q = p.copy(); q[0] = sd * (wall_x(p[1], p[2]) + 0.002); q[1] -= 0.01 * a
             return p + (q - p) * a
         grid(g, 3, 6, wing, 'glareshield', toward=v3(0, 1, 0.1))
     # column boots
@@ -263,8 +461,8 @@ def exterior():
             return (x, -1.28 + u * 7.6 * 0.05 + (th if top else -th * 0.4), le + t * ch)
         grid(g, 16, 10, lambda u, v: wing(u, v, True), 'skin', toward=v3(sd * 2, 3, 0))
         grid(g, 16, 10, lambda u, v: wing(u, v, False), 'skin_under', toward=v3(sd * 2, -3, 0))
-        grid(g, 10, 3, lambda u, v: (sd * (XW + 0.08), YS - 0.02 - v * 0.9, -1.3 + u * 2.4), 'skin', toward=v3(sd * 2, 0, 0))
-        grid(g, 10, 1, lambda u, v: (sd * (XW + 0.082), YS - 0.12 - v * 0.05, -1.3 + u * 2.4), 'stripe', toward=v3(sd * 2, 0, 0))
+        grid(g, 10, 4, lambda u, v: tuple(cyl(sd, s_of_y(WIN_Y0 - 0.005) * (1 - v) + s_of_y(-0.95) * v, -1.3 + u * 2.4, 0.07)), 'skin', toward=v3(sd * 2, 0, 0))
+        grid(g, 10, 1, lambda u, v: tuple(cyl(sd, s_of_y(-0.20 - 0.05 * v), -1.3 + u * 2.4, 0.072)), 'stripe', toward=v3(sd * 2, 0, 0))
         # exhaust stack
         tube(g, [v3(nx + sd * 0.40, ny + 0.05, -1.2), v3(nx + sd * 0.48, ny + 0.08, -0.85)], 0.09, 'exhaust', sides=10)
     grid(g, 8, 6, lambda u, v: (-0.72 + u * 1.44, YR + 0.06, ZWT - 0.05 + v * 1.7), 'skin_under', toward=v3(0, -1, 0))
@@ -308,11 +506,7 @@ def build():
     objs['glass'] = C.to_object('glass', g, parent=root, ao=False)
     g = Geo()
     for sd in (-1, 1):
-        def w1(a, b):
-            y = YS + 0.02 + b * (YR - 0.08 - YS); zf = zFront(y) + 0.02
-            return (sd * (XW + 0.014), y, zf + a * (-0.335 - zf))
-        grid(g, 4, 4, w1, 'glass', toward=v3(0, 0, 0))
-        grid(g, 3, 2, lambda a, b: (sd * (XW + 0.014), YS + 0.02 + b * (YR - 0.08 - YS), -0.265 + a * (ZB - 0.035 + 0.265)), 'glass', toward=v3(0, 0, 0))
+        g.merge(win_glass(sd))
     objs['glass_side'] = C.to_object('glass_side', g, parent=root, ao=False)
     ym = dict(column='chrome', hub='yoke_hub', plate='trim_dark', grip='yoke', red='knob_red', switch='black')
     for nm, (u, v) in zip(('yoke_L', 'yoke_R'), YK):
