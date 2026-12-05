@@ -1073,12 +1073,12 @@ precision mediump float; out vec4 o; void main(){ o=vec4(.86,.92,1.,.42); }`;
 
   /* ---------------- outline & properties ---------------- */
   const TREE = [
+    ['g6', 'Learn', 'Lær'], ['learn', '081 Key concepts', '081 Nøkkelbegreper', '◆'],
     ['g1', 'Pre-processing', 'Forbehandling'], ['geometry', 'Geometry', 'Geometri', '1'], ['mesh', 'Mesh', 'Beregningsnett', '2'],
     ['g2', 'Setup', 'Oppsett'], ['models', 'Physics and models', 'Fysikk og modeller', '3'], ['bc', 'Boundary conditions', 'Randbetingelser', '4'],
     ['g3', 'Solution', 'Løsning'], ['solver', 'Solver and convergence', 'Løser og konvergens', '5'],
     ['g4', 'Results', 'Resultater'], ['results', 'Contours and flow', 'Konturer og strømning', '6'], ['surfaceN', 'Surface and forces', 'Overflate og krefter', '7'],
-    ['g5', 'Beyond 2D', 'Utover 2D'], ['wing', 'Finite wing and ground effect', 'Endelig vinge og bakkeeffekt', '8', 'MODEL'],
-    ['g6', 'Learn', 'Lær'], ['learn', '081 Key concepts', '081 Nøkkelbegreper', '◆']
+    ['g5', 'Beyond 2D', 'Utover 2D'], ['wing', 'Finite wing and ground effect', 'Endelig vinge og bakkeeffekt', '8', 'MODEL']
   ];
   function renderTree() {
     $('tree').innerHTML = TREE.map(([k, en, no, n, tag]) => n ? `<button type="button" data-n="${k}" class="${S.node === k ? 'on' : ''}"><i>${n}</i>${t(en, no)}${tag ? `<em>${t('MODEL', 'MODELL')}</em>` : ''}</button>` : `<div class="tg">${t(en, no)}</div>`).join('');
